@@ -43,10 +43,41 @@ describe('Given au-button', () => {
 - `npm run test:e2e:cross-browser` — Chromium, Firefox and WebKit suite after installing all three browsers.
 - `npm run check` — lint, typecheck, token generation, architecture, unit/component tests and package verification. `npm run format` and `npm run format:check` are separate formatting commands.
 
-The browser suite validates the foundation story and the first component workflows: native button semantics, component-owned loading state, CSS Custom Property overrides through Shadow DOM, native label association, and serious/critical axe findings. Component-specific browser coverage grows with the component catalogue.
+The browser suite validates the foundation story and the first component workflows: native button semantics and click-event propagation across Shadow DOM, disabled/loading activation suppression, component-owned loading state, CSS Custom Property overrides through Shadow DOM, native label association, inline SVG icon rendering, icon accessibility, icon composition inside `au-button`, and serious/critical axe findings. Component-specific browser coverage grows with the component catalogue.
 
 ### Storybook component registration
 
 Storybook imports the generated `dist/components/<tag>.js` custom-element modules through `.storybook/register-components.mjs`. This intentionally registers only components with stories instead of loading the full Stencil lazy loader. The `dist-custom-elements` target uses `auto-define-custom-elements`, so importing a component module defines that custom element and its Stencil-managed dependencies. `npm run build:lib` verifies that every currently documented component has both its JS module and declarations before Storybook starts.
 
 Component JavaScript is emitted to `dist/components/<tag>.js`; component declarations are emitted separately to `dist/types/components/<tag>/<tag>.d.ts`. Keep package export maps aligned with these distinct output directories.
+
+
+## Component test DOM
+
+Component specs use `@stencil/vitest`'s Stencil renderer for deterministic component output, reflected attributes, props, slots and Shadow DOM structure. The renderer's test nodes are not a substitute for native browser elements: do not rely on properties such as `HTMLButtonElement.disabled` being implemented on queried test nodes. Assert the rendered `disabled` attribute in component specs. Use Playwright for native browser semantics, including the actual `HTMLButtonElement.disabled` property, keyboard activation and click suppression.
+
+## Vitest configuration and native DOM assertions
+
+Aurora keeps `vitest.config.mts` as its single canonical Vitest configuration. The `.mts` extension makes its ESM module format explicit without changing the package-wide module type.
+
+Run `npm run repair:vitest-config` before invoking Vitest directly. The migration removes a stale `vitest.config.ts` when the canonical `.mts` file exists, or renames the legacy file when it is the only configuration. The `typecheck`, `test`, and `test:watch` scripts run this migration automatically.
+
+Component tests use Stencil's test environment backed by `happy-dom`. Unit/component tests assert rendered attributes and component state; Playwright E2E tests remain the source of truth for browser-native behavior such as `HTMLButtonElement.disabled`, keyboard activation, and click suppression.
+
+
+### Resolving Storybook stories in browser tests
+
+Playwright tests resolve stories through Storybook's `/index.json` using the public pair of story title and exported story name. The resolver normalizes case, whitespace, punctuation and Unicode accents because Storybook's display name (for example, `Color Tokens`) can differ in capitalization from the authored export (`ColorTokens`). It also supports a normalized generated-ID fallback when index metadata is incomplete, while keeping generated IDs out of test fixtures. Missing-story errors list available entries to make catalogue mismatches diagnosable. Accessibility tests must assert that their expected component or story content is present before running axe, so an empty Storybook error page cannot pass an accessibility check.
+
+
+### Playwright Storybook runtime
+
+Playwright starts a fresh Storybook instance on port `6106` through `storybook:e2e`.
+This intentionally avoids reusing a developer's potentially stale Storybook server on port `6006`.
+The Storybook preview imports the built consumer styles (`dist/styles.css` and
+`dist/themes/*.css`) so browser tests exercise the same CSS assets that the package publishes.
+E2E tests should wait for their story content before reading computed styles or running axe.
+
+Slotted component content remains in the light DOM of its owning custom-element host.
+For example, an `au-icon` slotted into `au-button` must be queried as a child of the
+`au-button` host, not as a descendant of the native button inside its Shadow Root.

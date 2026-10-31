@@ -20,7 +20,7 @@ Aurora is a themeable, framework-agnostic Web Components library and design-syst
 
 ## Source domains
 
-`actions`, `forms`, `layout`, `navigation`, `data-display`, `feedback`, and `overlays`. These are responsibility boundaries, not a fixed component backlog. Foundations (tokens, themes, utilities, and accessibility) are shared infrastructure. Cross-domain imports are checked automatically.
+`actions`, `forms`, `layout`, `navigation`, `data-display`, `feedback`, and `overlays`. These are responsibility boundaries, not a fixed component backlog. `src/components/primitives` contains low-level components such as `au-icon` that may be composed by product domains. Foundations (tokens, icons, themes, utilities, and accessibility) are shared infrastructure. Cross-domain imports are checked automatically.
 
 ## Development
 
@@ -38,14 +38,18 @@ The first networked install must generate `package-lock.json`; CI currently uses
 
 ## Design tokens and theming
 
-See [Theming](docs/THEMING.md) for CSS Custom Property overrides, optional themes, Sass map configuration, and opt-in utility generation.
+Import `@re-code/aurora/styles.css` once to enable default semantic tokens, reduced-motion and forced-colors foundations. Optional themes remain separate imports. See [Theming](docs/THEMING.md) for CSS Custom Property overrides, Sass map configuration, and opt-in utility generation.
 
 ## Component development
 
-The first components are `au-label` and `au-button`. Their public contracts, composition rules, and tests establish the conventions for later components.
+The first product components are `au-label` and `au-button`; `au-icon` is the first shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
 
 - [Component catalogue direction](docs/COMPONENT_CATALOG.md): when a public component is justified.
 - [Component conventions](docs/COMPONENT_CONVENTIONS.md): directory structure, state ownership, API conventions, and tests.
+
+## Icons
+
+See [Icon system](docs/ICONS.md) for the Lucide-based, tree-shakeable icon API and registration contract.
 
 ## Testing
 
@@ -82,3 +86,5 @@ Storybook documents the components using Lit-based Web Component stories. Its pr
 ### Repair Storybook configuration
 
 If a ZIP update leaves stale files in the hidden `.storybook` directory, run `npm run repair:storybook-config`. The library build regenerates per-component Storybook registration from the package exports. See [Storybook troubleshooting](docs/STORYBOOK_TROUBLESHOOTING.md).
+
+Event contracts are defined in [docs/EVENTS.md](docs/EVENTS.md).

@@ -10,7 +10,7 @@
     "tests/**/*.ts",
     "src/components/**/tests/**/*.spec.ts",
     "src/components/**/tests/**/*.spec.tsx",
-    "vitest.config.ts",
+    "vitest.config.mts",
     "vitest-setup.ts",
     "types/**/*.d.ts"
   ],

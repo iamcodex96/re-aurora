@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://127.0.0.1:6006';
+const baseURL = 'http://127.0.0.1:6106';
 const crossBrowser = process.env.PLAYWRIGHT_CROSS_BROWSER === 'true';
 const browserProjects = crossBrowser
   ? [
@@ -23,9 +23,9 @@ export default defineConfig({
   },
   projects: browserProjects,
   webServer: {
-    command: 'npm run storybook:serve',
+    command: 'npm run storybook:e2e',
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

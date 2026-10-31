@@ -16,6 +16,11 @@ export default defineVitestConfig({
           name: 'component',
           include: ['src/components/**/tests/**/*.spec.{ts,tsx}'],
           environment: 'stencil',
+          environmentOptions: {
+            stencil: {
+              domEnvironment: 'happy-dom',
+            },
+          },
           setupFiles: ['./vitest-setup.ts'],
         },
       },

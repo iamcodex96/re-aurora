@@ -8,7 +8,7 @@ export default tseslint.config(
   },
   ...tseslint.configs.recommended,
   {
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', 'stories/**/*.ts', '.storybook/**/*.ts', 'scripts/**/*.mjs', 'stencil.config.ts', 'vitest.config.ts', 'playwright.config.ts'],
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', 'stories/**/*.ts', '.storybook/**/*.ts', 'scripts/**/*.mjs', 'stencil.config.ts', 'vitest.config.mts', 'playwright.config.ts'],
     languageOptions: {
       globals: {
         ...globals.browser,

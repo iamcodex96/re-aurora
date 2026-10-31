@@ -1,0 +1,36 @@
+:host {
+  --_aurora-icon-size: var(--aurora-icon-size, 1.25rem);
+  color: var(--aurora-icon-color, currentColor);
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: var(--_aurora-icon-size);
+  line-height: 1;
+  vertical-align: middle;
+  width: var(--_aurora-icon-size);
+}
+
+:host([size='small']) {
+  --_aurora-icon-size: var(--aurora-icon-size-small, 1rem);
+}
+
+:host([size='medium']) {
+  --_aurora-icon-size: var(--aurora-icon-size-medium, 1.25rem);
+}
+
+:host([size='large']) {
+  --_aurora-icon-size: var(--aurora-icon-size-large, 1.5rem);
+}
+
+.icon__graphic {
+  color: inherit;
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+@media (forced-colors: active) {
+  :host {
+    color: CanvasText;
+  }
+}

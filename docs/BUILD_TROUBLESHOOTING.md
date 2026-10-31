@@ -26,3 +26,8 @@ A successful library build must produce one JavaScript custom-element module and
 ## Storybook config repair
 
 The `typecheck`, `storybook:serve`, and `build-storybook` scripts regenerate the hidden `.storybook` configuration automatically. There is no longer a manual `npm run repair:storybook-config` prerequisite for those workflows. The repair command remains available for local recovery.
+
+### Vitest still reports `vitest.config.ts`
+
+Aurora's canonical configuration is `vitest.config.mts`. If a project was updated by merging ZIP contents, an old `vitest.config.ts` may remain and take precedence. Run `npm run repair:vitest-config`; normal `typecheck`, `test`, and `test:watch` commands also run this migration automatically.
+

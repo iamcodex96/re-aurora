@@ -49,7 +49,7 @@ Domain responsibilities and the component admission criteria are documented in [
 
 ## Stencil source discovery and package entrypoints
 
-Stencil compiles decorated component sources from `src/components` (configured explicitly with `srcDir: 'src'`). The domain is the first child directory below that compiler-owned root, so code remains domain-oriented while following Stencil's component-source convention. `src/domains` stores dependency declarations and domain documentation, not Stencil component implementations.
+Stencil compiles decorated component sources from `src/components` (configured explicitly with `srcDir: 'src'`). The product domain is the first child directory below that compiler-owned root; the shared `primitives/` layer sits alongside the product domains for cross-domain building blocks, so code remains domain-oriented while following Stencil's component-source convention. `src/domains` stores dependency declarations and domain documentation, not Stencil component implementations.
 
 The package root `src/index.ts` is reserved for runtime utilities, tokens, constants, and data structures. It must not export decorated Stencil components. Component classes are emitted independently by the `dist-custom-elements` output target and exposed through explicit package subpaths such as `@re-code/aurora/actions/au-button` and `@re-code/aurora/forms/au-label`.
 
@@ -80,7 +80,7 @@ Extract internal helpers or subcomponents when complexity warrants it. Do not cr
 - CSS custom property prefix: `--aurora-`.
 - Public component options use consistent semantic names such as `variant`, `size`, `disabled`, `loading`, and `type` where appropriate.
 - Component option values are exported as namespaced TypeScript constants and derived union types, e.g. `BUTTON_VARIANTS` and `BUTTON_SIZES`. Shared design tokens such as `SIZES` are a separate foundations API.
-- Prefer native DOM events and native HTML behavior. Introduce custom event contracts only where there is a concrete need.
+- Prefer native DOM events and native HTML behavior. Do not duplicate native events with Stencil `@Event()` emitters. Use typed custom events only for component-specific outcomes that native events do not express; document their detail and propagation contract in [Aurora event conventions](EVENTS.md).
 - Slots, property/attribute reflection, events, keyboard behavior, applicable CSS parts/custom properties, and accessibility semantics are part of the public contract and must be documented.
 - Validate public attribute values at runtime; TypeScript declarations cannot constrain arbitrary markup or JavaScript callers.
 
@@ -92,7 +92,7 @@ Extract internal helpers or subcomponents when complexity warrants it. Do not cr
 - Runtime constants and derived token types in generated `tokens.generated.mjs` plus `tokens.generated.d.mts`.
 - Package-level ESM/CJS modules and declarations for `@re-code/aurora/tokens`, generated during the styles build.
 
-Semantic colors and component-facing semantic properties are CSS Custom Properties. These are the public runtime theming contract and inherit through Shadow DOM. Sass maps are a compile-time configuration surface; changing them does not mutate already-running JavaScript values.
+Semantic colors and component-facing semantic properties are CSS Custom Properties. The public global stylesheet is compiled from `src/styles/global.scss` by `scripts/build-styles.mjs` and published as `dist/styles.css` (`@re-code/aurora/styles.css`). Consumers import it once; its root custom properties inherit naturally through Shadow DOM. Stencil owns component-scoped styles only. Sass maps are a compile-time configuration surface; changing them does not mutate already-running JavaScript values.
 
 Theme hierarchy:
 
@@ -101,7 +101,7 @@ Theme hierarchy:
 3. Project-level CSS Custom Property overrides.
 4. Local contextual overrides when genuinely needed.
 
-Only neutral and dark color-scheme defaults are included by the default global stylesheet. Glass and minimal styles are opt-in. Components must consume semantic/component variables and must never depend on glass-specific tokens.
+Only neutral and dark color-scheme defaults are included by the default public stylesheet. Reduced-motion and forced-colors semantic overrides are included there too. Glass and minimal styles are separate opt-in CSS assets. Components must consume semantic/component variables and must never depend on glass-specific tokens.
 
 ## Sass utilities
 
@@ -135,7 +135,7 @@ Do not declare `sideEffects: false` globally because registration and style entr
 
 ## Current implementation boundary
 
-- The first components are deliberately limited to `au-label` and `au-button` while their API, themeability, accessibility, and packaging are validated.
+- The first product-domain components are `au-label` and `au-button`; `au-icon` is the first shared primitive. Their API, themeability, accessibility, registration, and packaging are validated before broadening the catalogue.
 - Do not expand the catalogue until these foundations and component contracts have passed the project validation pipeline.
 - No one-to-one recreation of Semantic UI's component catalogue or API.
 - No Vue/React/Angular wrappers.
@@ -157,3 +157,10 @@ The package root currently exports design-token runtime values only. After Stenc
 ## Compiler and Storybook configuration
 
 The root `tsconfig.json` is also consumed by Stencil and must not set `noEmit: true`; Stencil needs to transpile TSX component sources. Type-only checks invoke `tsc --noEmit` at the command line instead. Storybook configuration files are generated by `repair:storybook-config` and regenerated automatically by the typecheck and Storybook workflows.
+
+
+## Primitive components and icons
+
+`src/components/primitives` is a shared component layer rather than an eighth product domain. Primitives may depend on foundations/shared contracts but must not depend on product-domain components. Product-domain components may depend on a primitive only through its public component entrypoint. The first primitive is `au-icon`.
+
+The icon identifier object (`ICONS`) contains stable string IDs only. Each Lucide SVG definition is exposed from its own ESM subpath and registered explicitly; `au-icon` consumes the shared registry and renders sanitized inline SVG nodes inside its Shadow Root. This keeps SVG data separate from the base custom element and allows consumer bundlers to include only explicitly imported icon modules.

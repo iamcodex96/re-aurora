@@ -27,3 +27,29 @@ The Storybook dev server starts only after `build:lib` and `check:storybook` suc
 
 
 If TypeScript still reports `docs.autodocs` in `.storybook/main.ts`, the local checkout contains a stale hidden config file. Run `npm run repair:storybook-config` before `npm run typecheck`; this command rewrites `main.ts` and `preview.ts` for Storybook 10 + Web Components.
+
+## Playwright reports missing controls across multiple stories
+
+Do not hardcode generated IDs such as `actions-button-playground` in browser tests. Storybook 10 generates IDs from the story title and exported story name (for example, `Actions/Button` + `Playground` can become `actions-button--playground`). These IDs can change when titles or naming conventions change.
+
+Aurora's E2E helper resolves a story through `/index.json` using its public title and exported story name. If a story is renamed, the helper fails with the missing title/name rather than silently navigating to a Storybook not-found page. Accessibility tests also assert that the expected component is present before running axe, preventing empty error pages from passing accessibility checks.
+
+
+## Playwright uses a dedicated preview server
+
+`npm run test:e2e` starts a fresh Storybook process on `127.0.0.1:6106`.
+The normal interactive Storybook server remains on port `6006`. This prevents E2E tests
+from silently reusing an old interactive server with stale preview assets or component builds.
+
+Storybook imports the built package styles (`dist/styles.css` and the built optional themes).
+The `check:storybook` command verifies these assets exist before the preview starts.
+
+
+## Foundation token checks fail in Playwright
+
+Storybook and consumer applications must load the same public stylesheet: `dist/styles.css`, exported as `@re-code/aurora/styles.css`. The library build generates it from `src/styles/global.scss`. `npm run check:storybook` verifies that the compiled asset contains the default semantic tokens and the reduced-motion/forced-colors overrides. Do not import a Stencil-internal global CSS path or compile a separate preview-only copy.
+
+
+## Foundations E2E tests cannot resolve the design-token story
+
+Storybook derives the display name `Color Tokens` from the `ColorTokens` export. The Playwright resolver compares normalized public title/name labels (case- and punctuation-insensitive) and can fall back to the normalized index ID. Keep tests expressed in terms of the public title and story name, not generated IDs. If resolution fails, the helper prints the available indexed stories.

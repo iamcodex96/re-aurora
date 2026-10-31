@@ -1,6 +1,6 @@
 # Stencil component source root
 
-`src/components` is the compiler-owned source root for decorated Stencil components. Keep the DDD domain as the first child directory (`actions/`, `forms/`, etc.) and each public custom element in its own directory.
+`src/components` is the compiler-owned source root for decorated Stencil components. Keep the DDD domain as the first child directory (`actions/`, `forms/`, etc.); shared building blocks live under `primitives/` and each public custom element in its own directory.
 
 The component directory contains its `<tag>.tsx`, `<tag>.scss`, types, constants, tests, Storybook stories, documentation, and public source entrypoint. The `@Component()` implementation must remain under `src/components/**`; files under `src/domains/` are architecture metadata and documentation only.
 

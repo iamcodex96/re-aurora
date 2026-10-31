@@ -5,6 +5,10 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { IconName } from "./foundations/icons/icon.constants";
+import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
+export { IconName } from "./foundations/icons/icon.constants";
+export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export namespace Components {
     interface AuButton {
         /**
@@ -37,6 +41,30 @@ export namespace Components {
          */
         "variant": ButtonVariant;
     }
+    interface AuIcon {
+        /**
+          * Accessible name for a meaningful standalone icon.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Explicitly hides or exposes the icon. Without this prop, a labelled icon is meaningful.
+         */
+        "decorative"?: boolean;
+        /**
+          * Stable identifier from ICONS or a registered `custom:` identifier.
+         */
+        "name"?: IconName;
+        /**
+          * Rendered icon size. Defaults to `medium`.
+          * @default 'medium'
+         */
+        "size": AuIconSize;
+        /**
+          * SVG stroke width. Invalid values fall back to 2.
+          * @default 2
+         */
+        "strokeWidth": number;
+    }
     interface AuLabel {
         /**
           * Native label association. Only resolves controls in the same DOM tree scope.
@@ -61,6 +89,12 @@ declare global {
         prototype: HTMLAuButtonElement;
         new (): HTMLAuButtonElement;
     };
+    interface HTMLAuIconElement extends Components.AuIcon, HTMLStencilElement {
+    }
+    var HTMLAuIconElement: {
+        prototype: HTMLAuIconElement;
+        new (): HTMLAuIconElement;
+    };
     interface HTMLAuLabelElement extends Components.AuLabel, HTMLStencilElement {
     }
     var HTMLAuLabelElement: {
@@ -69,6 +103,7 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "au-button": HTMLAuButtonElement;
+        "au-icon": HTMLAuIconElement;
         "au-label": HTMLAuLabelElement;
     }
 }
@@ -104,6 +139,30 @@ declare namespace LocalJSX {
          */
         "variant"?: ButtonVariant;
     }
+    interface AuIcon {
+        /**
+          * Accessible name for a meaningful standalone icon.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Explicitly hides or exposes the icon. Without this prop, a labelled icon is meaningful.
+         */
+        "decorative"?: boolean;
+        /**
+          * Stable identifier from ICONS or a registered `custom:` identifier.
+         */
+        "name"?: IconName;
+        /**
+          * Rendered icon size. Defaults to `medium`.
+          * @default 'medium'
+         */
+        "size"?: AuIconSize;
+        /**
+          * SVG stroke width. Invalid values fall back to 2.
+          * @default 2
+         */
+        "strokeWidth"?: number;
+    }
     interface AuLabel {
         /**
           * Native label association. Only resolves controls in the same DOM tree scope.
@@ -129,6 +188,13 @@ declare namespace LocalJSX {
         "loading": boolean;
         "ariaLabel": string;
     }
+    interface AuIconAttributes {
+        "name": IconName;
+        "size": AuIconSize;
+        "strokeWidth": number;
+        "ariaLabel": string;
+        "decorative": boolean;
+    }
     interface AuLabelAttributes {
         "htmlFor": string;
         "required": boolean;
@@ -137,6 +203,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
+        "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
     }
 }
@@ -145,6 +212,7 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
+            "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
         }
     }

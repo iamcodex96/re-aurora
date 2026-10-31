@@ -7,10 +7,9 @@ A themed action control built on the native HTML `<button>` element.
 ```html
 <au-button variant="primary" size="medium">Save changes</au-button>
 <au-button variant="outline" loading>Saving changes</au-button>
-<au-button type="submit">Submit form</au-button>
 ```
 
-Use the native button type explicitly when submitting or resetting a form. The default is `button` to prevent accidental submission. Icon-only buttons must provide an `aria-label`.
+The default native button type is `button` to prevent accidental submission. Icon-only buttons must provide an `aria-label`. Although the `type` property currently accepts `submit` and `reset`, form association with an ancestor form outside the component's Shadow DOM has not yet been implemented or verified; do not rely on those values for form submission/reset until that contract is completed.
 
 ## Public API
 
@@ -23,7 +22,51 @@ Use the native button type explicitly when submitting or resetting a form. The d
 | `loading` | `boolean` | `false` | Shows an inline indicator, sets `aria-busy`, and disables activation while preserving the slotted label. |
 | `aria-label` (`ariaLabel`) | `string` | — | Accessible name for icon-only or non-textual content. |
 
-The component emits no custom events. Native click and form behavior remain available through the internal native button.
+## Events
+
+`au-button` exposes the native DOM `click` event from its internal HTML button. It does not re-emit a second custom click event: the browser's click event already bubbles and is composed across the Shadow DOM boundary. Outside listeners receive the `<au-button>` host as the retargeted `event.target`.
+
+| Event | Type | Bubbles | Composed | When |
+|---|---|---:|---:|---|
+| `click` | `MouseEvent` (native DOM event) | Yes | Yes | The enabled button is activated by pointer, keyboard, or assistive technology. |
+
+Disabled and loading buttons use the native `disabled` state, so they do not activate and do not dispatch `click`.
+
+### Vanilla JavaScript
+
+```ts
+const button = document.querySelector('au-button');
+
+button?.addEventListener('click', (event: MouseEvent) => {
+  saveChanges(event);
+});
+```
+
+### Vue
+
+```vue
+<au-button @click="saveChanges">Save changes</au-button>
+```
+
+Use `@click`, the standard Vue event listener shorthand. `@event:on-click` is not the event name exposed by this component.
+
+### Lit
+
+```ts
+html`<au-button @click=${saveChanges}>Save changes</au-button>`;
+```
+
+### Stencil JSX
+
+```tsx
+<au-button onClick={(event: MouseEvent) => this.saveChanges(event)}>
+  Save changes
+</au-button>
+```
+
+The native event's `target` is retargeted to the `<au-button>` host when observed outside its Shadow DOM. Use `currentTarget` when you need the listener host.
+
+Aurora will use Stencil's `@Event()` / `EventEmitter<T>` only for component-specific custom events that add meaning beyond an existing native DOM event. Such events must have typed `detail`, documented propagation behavior, and a stable public name. Do not wrap or duplicate native events such as `click`, `focus`, or `blur`.
 
 ## Composition and states
 
@@ -44,3 +87,8 @@ Reduced motion disables the spinner rotation and transitions. Forced-colors mode
 
 
 The component's public properties are represented in Stencil-generated component declarations. Internal TypeScript contracts are kept separate from the runtime export barrel.
+
+
+### Testing native disabled behavior
+
+Component specs verify the reflected `disabled` attribute. Browser-native `HTMLButtonElement.disabled` behavior, keyboard activation and click suppression are verified in the Playwright suite.

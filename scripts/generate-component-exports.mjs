@@ -23,7 +23,7 @@ async function findByBasename(directory, basename) {
 }
 
 const componentEntries = Object.entries(manifest.exports ?? {}).filter(([subpath, value]) =>
-  /^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays)\/[a-z0-9-]+$/.test(subpath) &&
+  /^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays|primitives)\/[a-z0-9-]+$/.test(subpath) &&
   value && typeof value === 'object',
 );
 if (componentEntries.length === 0) throw new Error('No component subpath exports were found in package.json.');

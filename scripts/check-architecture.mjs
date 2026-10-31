@@ -15,6 +15,7 @@ const domainNames = [
   'feedback',
   'overlays',
 ];
+const componentLayers = [...domainNames, 'primitives'];
 const sourceExtensions = new Set(['.ts', '.tsx', '.mts', '.scss', '.mjs']);
 const componentRequiredEntries = ['tests', 'stories', 'README.md', 'index.ts'];
 const violations = [];
@@ -46,6 +47,10 @@ function componentDomain(relativePath) {
 
 function componentName(relativePath) {
   return relativePath.match(/^components\/[^/]+\/(au-[^/]+)(?:\/|$)/)?.[1];
+}
+
+function componentLayer(relativePath) {
+  return relativePath.match(/^components\/([^/]+)\//)?.[1];
 }
 
 function isPublicComponentEntry(targetRelative) {
@@ -98,10 +103,10 @@ for (const domain of domainNames) visitDomain(domain);
 
 // Stencil discovers component source files from src/components. Keep the DDD
 // domain as the first directory below that compiler-owned component root.
-for (const domain of domainNames) {
+for (const domain of componentLayers) {
   const domainPath = join(componentRoot, domain);
   if (!(await hasExpectedKind(domainPath, 'directory'))) {
-    violations.push(`Missing Stencil component domain directory: src/components/${domain}`);
+    violations.push(`Missing Stencil component layer directory: src/components/${domain}`);
     continue;
   }
 
@@ -197,6 +202,7 @@ for (const file of files) {
   const content = await readFile(file, 'utf8');
   const currentRelative = relative(sourceRoot, file).replaceAll('\\', '/');
   const currentDomain = componentDomain(currentRelative);
+  const currentLayerName = componentLayer(currentRelative);
   const currentComponent = componentName(currentRelative);
   const currentLayer = currentRelative.split('/')[0];
 
@@ -207,11 +213,12 @@ for (const file of files) {
     const resolved = resolve(dirname(file), specifier).replaceAll('\\', '/');
     const targetRelative = relative(sourceRoot, resolved).replaceAll('\\', '/');
     const targetDomain = componentDomain(targetRelative);
+    const targetComponentLayer = componentLayer(targetRelative);
     const targetComponent = componentName(targetRelative);
     const targetLayer = targetRelative.split('/')[0];
 
     if (currentDomain && targetDomain && currentDomain !== targetDomain) {
-      if (!(domainDependencies[currentDomain] ?? []).includes(targetDomain)) {
+      if (targetDomain !== 'primitives' && !(domainDependencies[currentDomain] ?? []).includes(targetDomain)) {
         violations.push(
           `${currentRelative} imports undeclared domain '${targetDomain}'. Declare ${currentDomain} -> ${targetDomain} in src/domains/dependencies.json.`,
         );
@@ -245,6 +252,12 @@ for (const file of files) {
     if (currentDomain && targetLayer === 'integrations') {
       violations.push(`${currentRelative} component domain depends on an optional integration (${targetRelative}).`);
     }
+    if (currentLayerName === 'primitives' && targetDomain && targetDomain !== 'primitives') {
+      violations.push(`${currentRelative} primitive cannot depend on product domain '${targetDomain}' (${targetRelative}).`);
+    }
+    if (currentDomain && currentDomain !== 'primitives' && targetComponentLayer === 'primitives' && targetComponent && !isPublicComponentEntry(targetRelative)) {
+      violations.push(`${currentRelative} must consume primitive ${targetComponent} through its public entrypoint (${targetRelative}).`);
+    }
   }
 }
 
@@ -255,6 +268,6 @@ if (violations.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Architecture boundaries passed (${domainNames.length} domains, ${componentCount} components, ${files.length} source files).`,
+    `Architecture boundaries passed (${domainNames.length} product domains + primitives layer, ${componentCount} components, ${files.length} source files).`,
   );
 }

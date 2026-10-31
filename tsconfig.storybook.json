@@ -12,7 +12,8 @@
     "stories/**/*.ts",
     "stories/**/*.tsx",
     "src/components/**/stories/**/*.ts",
-    "src/components/**/stories/**/*.tsx"
+    "src/components/**/stories/**/*.tsx",
+    "types/**/*.d.ts"
   ],
   "exclude": [
     "node_modules",

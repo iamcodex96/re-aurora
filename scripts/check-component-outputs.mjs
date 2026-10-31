@@ -7,7 +7,7 @@ const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'
 const failures = [];
 
 for (const [subpath, entry] of Object.entries(manifest.exports ?? {})) {
-  if (!/^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays)\/[a-z0-9-]+$/.test(subpath)) continue;
+  if (!/^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays|primitives)\/[a-z0-9-]+$/.test(subpath)) continue;
   for (const field of ['import', 'types']) {
     const target = entry?.[field];
     if (typeof target !== 'string' || !target.startsWith('./')) {

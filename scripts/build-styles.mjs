@@ -19,6 +19,7 @@ await cp(resolve(root, 'src/foundations'), resolve(dist, 'foundations'), {
 });
 
 const builds = [
+  ['src/styles/global.scss', 'dist/styles.css'],
   ['src/styles/themes/glass.scss', 'dist/themes/glass.css'],
   ['src/styles/themes/minimal.scss', 'dist/themes/minimal.css'],
   ['src/styles/utilities.scss', 'dist/utilities.css'],

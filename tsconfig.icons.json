@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": false,
+    "outDir": "./dist/icons",
+    "rootDir": "./src/foundations/icons",
+    "sourceMap": false,
+    "types": []
+  },
+  "include": ["src/foundations/icons/**/*.ts"],
+  "exclude": ["node_modules", "dist", "loader"]
+}

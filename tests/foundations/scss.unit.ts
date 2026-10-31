@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { compileString } from 'sass';
+import { compile, compileString } from 'sass';
 
 describe('Given Aurora Sass foundations', () => {
+
+  it('When the public global stylesheet is compiled, Then it includes default semantic tokens and accessibility media overrides', () => {
+    const result = compile('src/styles/global.scss', { style: 'expanded' });
+
+    expect(result.css).toContain('--aurora-color-surface: #ffffff');
+    expect(result.css).toContain('--aurora-motion-duration-long: 1000ms');
+    expect(result.css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(result.css).toContain('@media (forced-colors: active)');
+    expect(result.css).toContain('--aurora-color-surface: Canvas !important');
+    expect(result.css).toContain('--aurora-color-text: CanvasText !important');
+  });
   it('When spacing utilities are generated, Then they consume runtime CSS custom properties', () => {
     const result = compileString(
       `

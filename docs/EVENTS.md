@@ -1,0 +1,89 @@
+# Aurora event conventions
+
+Aurora exposes the platform's DOM event model. There is no Aurora-specific event-binding syntax in HTML; consumers use the listener syntax of their framework or `addEventListener`.
+
+## 1. Prefer native events
+
+When an element wraps a native control and the browser event already expresses the interaction, expose that event rather than dispatching a second custom event.
+
+For example, `au-button` contains a native `<button>`. Its native `click` event bubbles and is composed across the Shadow DOM boundary. Consumers can listen on `<au-button>` directly. The event target is retargeted to the custom-element host outside the shadow tree.
+
+```ts
+const button = document.querySelector<HTMLElement>('au-button');
+button?.addEventListener('click', handleClick);
+```
+
+Framework templates use their normal event syntax:
+
+```vue
+<!-- Vue -->
+<au-button @click="saveChanges()">Save</au-button>
+```
+
+```ts
+// Lit
+html`<au-button @click=${saveChanges}>Save</au-button>`;
+```
+
+```tsx
+// Stencil JSX
+<au-button onClick={saveChanges}>Save</au-button>
+```
+
+`@event:on-click` is not an Aurora directive or a standard Vue/Web Components event binding. The event name is simply `click`.
+
+Do not add a Stencil `@Event()` emitter for `click`, `focus`, or `blur` when the underlying native element already emits that event. Re-emitting it can create duplicate notifications and inconsistent event targets.
+
+## 2. Use custom events for new semantic information
+
+Use Stencil `@Event()` / `EventEmitter<T>` when a component needs to announce a component-specific outcome or expose data that has no suitable native event contract.
+
+Custom event conventions:
+
+- Use kebab-case names prefixed with `au-`, for example `au-value-change` or `au-selection-change`.
+- Define and export a TypeScript detail interface for non-empty payloads.
+- Set `bubbles: true` and `composed: true` when consumers must observe the event outside the component's Shadow DOM.
+- Set `cancelable: true` only for a deliberately cancellable, pre-action event (for example, a future `au-before-close`).
+- Document when it fires, its payload, propagation flags, and whether `preventDefault()` changes component behavior.
+
+Example for a future input-like component:
+
+```ts
+import { Component, Event as StencilEvent, EventEmitter, h } from '@stencil/core';
+
+interface AuValueChangeDetail {
+  value: string;
+}
+
+@StencilEvent({
+  eventName: 'au-value-change',
+  bubbles: true,
+  composed: true,
+}) valueChange!: EventEmitter<AuValueChangeDetail>;
+
+private notifyValueChange(value: string): void {
+  this.valueChange.emit({ value });
+}
+```
+
+A consumer can listen without any framework dependency:
+
+```ts
+input.addEventListener('au-value-change', (event) => {
+  const detail = (event as CustomEvent<AuValueChangeDetail>).detail;
+  updateValue(detail.value);
+});
+```
+
+## 3. Testing requirements
+
+For every public event, test:
+
+- It fires exactly when documented and only once per interaction.
+- Its payload and runtime type are correct (for custom events).
+- Its `bubbles`, `composed`, and `cancelable` flags match the public contract.
+- It can be observed from outside Shadow DOM when promised.
+- Disabled, loading, or otherwise unavailable controls do not emit activation events.
+- Cancellable events actually respect `preventDefault()`.
+
+Use real-browser Playwright coverage for event propagation across Shadow DOM. Unit tests alone are not sufficient to prove browser retargeting and composed behavior.

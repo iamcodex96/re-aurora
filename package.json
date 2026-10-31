@@ -37,7 +37,7 @@
       "import": "./loader/index.js",
       "require": "./loader/index.cjs"
     },
-    "./styles.css": "./dist/aurora/aurora.css",
+    "./styles.css": "./dist/styles.css",
     "./utilities.css": "./dist/utilities.css",
     "./themes/glass.css": "./dist/themes/glass.css",
     "./themes/minimal.css": "./dist/themes/minimal.css",
@@ -82,6 +82,10 @@
     "./scss/themes/minimal.scss": {
       "sass": "./dist/scss/themes/minimal.scss"
     },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js"
+    },
     "./actions/au-button": {
       "types": "./dist/types/components/actions/au-button/au-button.d.ts",
       "import": "./dist/components/au-button.js"
@@ -90,33 +94,89 @@
       "types": "./dist/types/components/forms/au-label/au-label.d.ts",
       "import": "./dist/components/au-label.js"
     },
+    "./primitives/au-icon": {
+      "types": "./dist/types/components/primitives/au-icon/au-icon.d.ts",
+      "import": "./dist/components/au-icon.js"
+    },
     "./au-button": {
       "import": "./dist/components/au-button.js",
       "types": "./dist/components/au-button.d.ts"
     },
+    "./au-icon": {
+      "import": "./dist/components/au-icon.js",
+      "types": "./dist/components/au-icon.d.ts"
+    },
     "./au-label": {
       "import": "./dist/components/au-label.js",
       "types": "./dist/components/au-label.d.ts"
+    },
+    "./icons/lucide/arrow-left": {
+      "types": "./dist/icons/lucide/arrow-left.d.ts",
+      "import": "./dist/icons/lucide/arrow-left.js"
+    },
+    "./icons/lucide/arrow-right": {
+      "types": "./dist/icons/lucide/arrow-right.d.ts",
+      "import": "./dist/icons/lucide/arrow-right.js"
+    },
+    "./icons/lucide/check": {
+      "types": "./dist/icons/lucide/check.d.ts",
+      "import": "./dist/icons/lucide/check.js"
+    },
+    "./icons/lucide/close": {
+      "types": "./dist/icons/lucide/close.d.ts",
+      "import": "./dist/icons/lucide/close.js"
+    },
+    "./icons/lucide/edit": {
+      "types": "./dist/icons/lucide/edit.d.ts",
+      "import": "./dist/icons/lucide/edit.js"
+    },
+    "./icons/lucide/info": {
+      "types": "./dist/icons/lucide/info.d.ts",
+      "import": "./dist/icons/lucide/info.js"
+    },
+    "./icons/lucide/menu": {
+      "types": "./dist/icons/lucide/menu.d.ts",
+      "import": "./dist/icons/lucide/menu.js"
+    },
+    "./icons/lucide/plus": {
+      "types": "./dist/icons/lucide/plus.d.ts",
+      "import": "./dist/icons/lucide/plus.js"
+    },
+    "./icons/lucide/search": {
+      "types": "./dist/icons/lucide/search.d.ts",
+      "import": "./dist/icons/lucide/search.js"
+    },
+    "./icons/lucide/settings": {
+      "types": "./dist/icons/lucide/settings.d.ts",
+      "import": "./dist/icons/lucide/settings.js"
+    },
+    "./icons/lucide/trash": {
+      "types": "./dist/icons/lucide/trash.d.ts",
+      "import": "./dist/icons/lucide/trash.js"
+    },
+    "./icons/lucide/warning": {
+      "types": "./dist/icons/lucide/warning.d.ts",
+      "import": "./dist/icons/lucide/warning.js"
     }
   },
   "scripts": {
     "tokens:generate": "node scripts/generate-tokens.mjs",
     "check:tokens": "node scripts/generate-tokens.mjs --check && node --check src/foundations/tokens/tokens.generated.mjs",
     "build:styles": "node scripts/build-styles.mjs",
-    "build:lib": "npm run check:architecture && npm run tokens:generate && stencil build && npm run build:styles && npm run package:types:generate && npm run components:exports:generate && npm run storybook:registration && npm run check:component-outputs",
+    "build:lib": "npm run check:architecture && npm run tokens:generate && stencil build && npm run build:styles && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
     "storybook:serve": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6006",
     "storybook": "npm run storybook:serve",
     "build-storybook": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook build",
-    "typecheck": "npm run repair:storybook-config && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.stencil.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.storybook.json && tsc --noEmit -p tsconfig.e2e.json",
-    "lint": "eslint \"src/**/*.{ts,tsx,mts,mjs}\" \"tests/**/*.{ts,tsx}\" \"stories/**/*.ts\" \".storybook/**/*.ts\" \"scripts/**/*.mjs\" stencil.config.ts vitest.config.ts playwright.config.ts eslint.config.mjs --max-warnings=0",
-    "test": "npm run build:lib && vitest run",
-    "test:watch": "vitest",
+    "typecheck": "npm run repair:storybook-config && npm run repair:vitest-config && npm run check:vitest-config && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.stencil.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.storybook.json && tsc --noEmit -p tsconfig.e2e.json && tsc --noEmit -p tsconfig.icons.json",
+    "lint": "eslint \"src/**/*.{ts,tsx,mts,mjs}\" \"tests/**/*.{ts,tsx}\" \"stories/**/*.ts\" \".storybook/**/*.ts\" \"scripts/**/*.mjs\" stencil.config.ts vitest.config.mts playwright.config.ts eslint.config.mjs --max-warnings=0",
+    "test": "npm run repair:vitest-config && npm run check:vitest-config && npm run build:lib && vitest run",
+    "test:watch": "npm run repair:vitest-config && npm run check:vitest-config && vitest",
     "test:e2e": "playwright test",
     "test:e2e:cross-browser": "node scripts/test-cross-browser.mjs",
     "test:e2e:ui": "playwright test --ui",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:package": "npm run build:lib && node scripts/check-package.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:tokens && npm run check:architecture && npm test && npm run check:package",
+    "check": "npm run repair:vitest-config && npm run check:vitest-config && npm run lint && npm run typecheck && npm run check:tokens && npm run check:architecture && npm test && npm run check:package",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean:stencil": "node scripts/clean-stencil-cache.mjs",
@@ -126,7 +186,13 @@
     "repair:storybook-config": "node scripts/repair-storybook-config.mjs",
     "package:types:generate": "node scripts/generate-package-types.mjs",
     "components:exports:generate": "node scripts/generate-component-exports.mjs",
-    "check:storybook:config": "node scripts/check-storybook-config.mjs"
+    "check:storybook:config": "node scripts/check-storybook-config.mjs",
+    "icons:build": "tsc -p tsconfig.icons.json && node scripts/finalize-icons-build.mjs && node scripts/generate-icon-exports.mjs",
+    "check:icons": "node scripts/check-icon-outputs.mjs",
+    "repair:vitest-config": "node scripts/repair-vitest-config.mjs",
+    "check:vitest-config": "node scripts/check-vitest-config.mjs",
+    "storybook:e2e": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6106",
+    "check:styles": "node scripts/check-styles.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -140,6 +206,7 @@
     "eslint": "10.13.0",
     "eslint-config-prettier": "10.1.8",
     "globals": "16.4.0",
+    "happy-dom": "21.0.4",
     "lit": "3.3.3",
     "prettier": "3.9.10",
     "sass": "1.105.2",
@@ -149,5 +216,8 @@
     "vite": "8.3.5",
     "vitest": "5.0.5"
   },
-  "sass": "./dist/scss/index.scss"
+  "sass": "./dist/scss/index.scss",
+  "dependencies": {
+    "@lucide/icons": "1.65.0"
+  }
 }

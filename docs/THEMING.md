@@ -8,7 +8,7 @@ Runtime token constants are available from the package root. Import token types 
 
 ## CSS runtime overrides
 
-Import `@re-code/aurora/styles.css` once in the application, then override semantic properties at the project or theme boundary:
+Import `@re-code/aurora/styles.css` once in the application. This public stylesheet is compiled from `src/styles/global.scss` into `dist/styles.css`; it contains the default semantic tokens plus reduced-motion and forced-colors overrides. Then override semantic properties at the project or theme boundary:
 
 ```css
 :root {

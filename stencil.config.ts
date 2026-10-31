@@ -4,9 +4,9 @@ import { sass } from '@stencil/sass';
 export const config: Config = {
   namespace: 'aurora',
   // Stencil discovers decorated components from src/components beneath this source root.
+  // Global semantic tokens are compiled by scripts/build-styles.mjs into the public styles.css asset.
   srcDir: 'src',
   plugins: [sass()],
-  globalStyle: 'src/styles/global.scss',
   generateExportMaps: true,
   outputTargets: [
     {

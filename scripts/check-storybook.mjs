@@ -34,6 +34,15 @@ if (main && !main.includes('../src/**/*.stories.')) {
 if (preview && !preview.includes("import './register-components.mjs'")) {
   errors.push(".storybook/preview.ts must import './register-components.mjs'.");
 }
+if (preview && !preview.includes("../dist/styles.css")) {
+  errors.push('.storybook/preview.ts must load the public consumer stylesheet from dist/styles.css.');
+}
+if (preview && !preview.includes("../dist/themes/glass.css")) {
+  errors.push('.storybook/preview.ts must load the built glass theme stylesheet.');
+}
+if (preview && !preview.includes("../dist/themes/minimal.css")) {
+  errors.push('.storybook/preview.ts must load the built minimal theme stylesheet.');
+}
 if (preview && !/tags\s*:\s*\[['"]autodocs['"]\]/.test(preview)) {
   errors.push(".storybook/preview.ts must enable Autodocs through tags: ['autodocs'].");
 }
@@ -46,6 +55,35 @@ for (const expectedImport of expectedImports) {
   if (!registration.includes(expectedImport)) {
     errors.push(`Generated Storybook registration is missing ${expectedImport}. Rebuild the library.`);
   }
+}
+
+for (const stylesheet of [
+  'dist/styles.css',
+  'dist/themes/glass.css',
+  'dist/themes/minimal.css',
+]) {
+  try {
+    await access(resolve(root, stylesheet));
+  } catch {
+    errors.push(`Built Storybook stylesheet is missing: ${stylesheet}. Run npm run build:lib first.`);
+  }
+}
+
+try {
+  const globalCss = await readFile(resolve(root, 'dist/styles.css'), 'utf8');
+  for (const requiredRule of [
+    '--aurora-color-surface',
+    '--aurora-motion-duration-long',
+    '@media (prefers-reduced-motion: reduce)',
+    '@media (forced-colors: active)',
+    'CanvasText',
+  ]) {
+    if (!globalCss.includes(requiredRule)) {
+      errors.push(`dist/styles.css is missing required foundations rule: ${requiredRule}`);
+    }
+  }
+} catch {
+  // The missing asset is already reported above.
 }
 
 if (errors.length) {

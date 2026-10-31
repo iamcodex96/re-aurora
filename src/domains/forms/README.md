@@ -7,8 +7,8 @@ These examples describe the domain's coverage, not a promise to implement every 
 ## Boundary rules
 
 - Own value contracts, form association, validation behavior, keyboard interaction, component constants, types, stories, and tests.
-- Do not import implementation files from another domain.
+- Components may depend on other component public entrypoints when the dependency follows the domain graph; never import another component’s private implementation.
 - Keep application-specific validation rules, API calls, and business models in consuming applications.
-- Define form-associated behavior, labels, descriptions, errors, and submission semantics before implementation.
+- Define form-associated behavior, labels, descriptions, errors, and submission semantics before implementation. `au-label` is a label primitive; a composite form control must own the native label/control relationship within the same DOM tree scope.
 - Shared behavior belongs in `src/foundations` or `src/shared` only when a real cross-domain need exists.
 - Do not add a component until its use cases, acceptance criteria, and tests are defined.

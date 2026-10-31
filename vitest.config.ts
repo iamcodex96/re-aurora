@@ -14,8 +14,9 @@ export default defineVitestConfig({
       {
         test: {
           name: 'component',
-          include: ['src/domains/**/*.spec.{ts,tsx}'],
+          include: ['src/components/**/tests/**/*.spec.{ts,tsx}'],
           environment: 'stencil',
+          setupFiles: ['./vitest-setup.ts'],
         },
       },
     ],

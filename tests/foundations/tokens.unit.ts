@@ -6,7 +6,7 @@ import {
   SIZES,
   WIDTHS,
   SPACING,
-} from '../../src/foundations/tokens/tokens.generated';
+} from '../../src/foundations/tokens/tokens.generated.mjs';
 
 describe('Given the canonical design-token source', () => {
   it('When TypeScript tokens are generated, Then the public maps match the source values', () => {

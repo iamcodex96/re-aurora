@@ -1,0 +1,75 @@
+import { Component, Prop, h } from '@stencil/core';
+import {
+  BUTTON_SIZES,
+  BUTTON_TYPES,
+  BUTTON_VARIANTS,
+  isButtonSize,
+  isButtonType,
+  isButtonVariant,
+} from './au-button.constants';
+
+type ButtonVariant = (typeof BUTTON_VARIANTS)[keyof typeof BUTTON_VARIANTS];
+type ButtonSize = (typeof BUTTON_SIZES)[keyof typeof BUTTON_SIZES];
+type ButtonType = (typeof BUTTON_TYPES)[keyof typeof BUTTON_TYPES];
+
+@Component({
+  tag: 'au-button',
+  styleUrl: 'au-button.scss',
+  shadow: true,
+})
+export class AuButton {
+  /** Visual intent of the button. Unknown values fall back to `primary`. */
+  @Prop({ reflect: true }) variant: ButtonVariant = BUTTON_VARIANTS.primary;
+
+  /** Density of the button. Unknown values fall back to `medium`. */
+  @Prop({ reflect: true }) size: ButtonSize = BUTTON_SIZES.medium;
+
+  /** Native button type. Defaults to `button` to avoid accidental form submission. */
+  @Prop({ reflect: true }) type: ButtonType = BUTTON_TYPES.button;
+
+  /** Prevents user interaction using the native disabled behavior. */
+  @Prop({ reflect: true }) disabled = false;
+
+  /** Shows an inline progress indicator while preserving the button's content and dimensions. */
+  @Prop({ reflect: true }) loading = false;
+
+  /** Accessible name for icon-only or otherwise non-textual button content. */
+  @Prop({ attribute: 'aria-label' }) ariaLabel?: string;
+
+  private get safeVariant(): ButtonVariant {
+    return isButtonVariant(this.variant) ? this.variant : BUTTON_VARIANTS.primary;
+  }
+
+  private get safeSize(): ButtonSize {
+    return isButtonSize(this.size) ? this.size : BUTTON_SIZES.medium;
+  }
+
+  private get safeType(): ButtonType {
+    return isButtonType(this.type) ? this.type : BUTTON_TYPES.button;
+  }
+
+  render() {
+    const isUnavailable = this.disabled || this.loading;
+
+    return (
+      <button
+        class={{
+          button: true,
+          [`button--${this.safeVariant}`]: true,
+          [`button--${this.safeSize}`]: true,
+          'button--loading': this.loading,
+        }}
+        part="control"
+        type={this.safeType}
+        disabled={isUnavailable}
+        aria-busy={this.loading ? 'true' : undefined}
+        aria-label={this.ariaLabel?.trim() || undefined}
+      >
+        {this.loading ? <span class="button__spinner" part="spinner" aria-hidden="true" /> : null}
+        <span class="button__content" part="content">
+          <slot />
+        </span>
+      </button>
+    );
+  }
+}

@@ -1,9 +1,24 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "resolveJsonModule": true
   },
-  "include": ["tests/**/*.ts", "vitest.config.ts"],
-  "exclude": ["node_modules", "dist", "loader", "storybook-static"]
+  "include": [
+    "tests/**/*.ts",
+    "src/components/**/tests/**/*.spec.ts",
+    "src/components/**/tests/**/*.spec.tsx",
+    "vitest.config.ts",
+    "vitest-setup.ts",
+    "types/**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "loader",
+    "storybook-static",
+    "src/components/**/stories"
+  ]
 }

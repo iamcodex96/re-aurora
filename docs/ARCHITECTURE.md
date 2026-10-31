@@ -1,6 +1,6 @@
 # Aurora architecture
 
-**Status: foundations and architecture baseline.** This document defines the system to validate before product components are introduced. No product UI components are implemented yet.
+**Status: first component implementations in progress.** `au-label` and `au-button` establish the first public component contracts and validate the foundations.
 
 ## Product direction
 
@@ -8,7 +8,7 @@ Aurora is a themeable, framework-agnostic Web Components library and design-syst
 
 [Semantic UI](https://semantic-ui.com/introduction/getting-started.html) is a north-star reference for the breadth of UI problems a mature library can solve. It is not a blueprint, component checklist, parity target, or instruction to reproduce its API, categories, visual design, or implementation. See [Component catalogue direction](COMPONENT_CATALOG.md).
 
-Aurora is implemented independently with Stencil, TypeScript/TSX, SCSS, native Web APIs, and CSS Custom Properties. TypeScript is used to make contracts explicit; runtime validation is still required for values entering through HTML attributes or untyped JavaScript. jQuery is not part of the stack or an internal abstraction.
+Aurora is implemented independently with Stencil, TypeScript/TSX, SCSS (compiled through the official `@stencil/sass` plugin), native Web APIs, and CSS Custom Properties. TypeScript is used to make contracts explicit; runtime validation is still required for values entering through HTML attributes or untyped JavaScript. jQuery is not part of the stack or an internal abstraction.
 
 ## Product principles
 
@@ -24,7 +24,7 @@ Aurora is implemented independently with Stencil, TypeScript/TSX, SCSS, native W
 
 ```text
 src/
-├── domains/
+├── components/                  # Stencil-discovered custom element sources
 │   ├── actions/
 │   ├── forms/
 │   ├── layout/
@@ -32,26 +32,33 @@ src/
 │   ├── data-display/
 │   ├── feedback/
 │   └── overlays/
+├── domains/                     # DDD boundaries and dependency graph
+│   ├── dependencies.json
+│   └── <domain>/README.md
 ├── foundations/
-│   ├── tokens/
-│   ├── themes/
-│   ├── utilities/
-│   └── accessibility/
 ├── shared/
 ├── integrations/
 │   ├── basics/
 │   └── flux/
 ├── scss/
 ├── styles/
-└── index.ts
+└── index.ts                     # Utilities/tokens only; never component exports
 ```
 
 Domain responsibilities and the component admission criteria are documented in [Component catalogue direction](COMPONENT_CATALOG.md). The directory layout for each public component is defined in [Component conventions](COMPONENT_CONVENTIONS.md).
 
+## Stencil source discovery and package entrypoints
+
+Stencil compiles decorated component sources from `src/components` (configured explicitly with `srcDir: 'src'`). The domain is the first child directory below that compiler-owned root, so code remains domain-oriented while following Stencil's component-source convention. `src/domains` stores dependency declarations and domain documentation, not Stencil component implementations.
+
+The package root `src/index.ts` is reserved for runtime utilities, tokens, constants, and data structures. It must not export decorated Stencil components. Component classes are emitted independently by the `dist-custom-elements` output target and exposed through explicit package subpaths such as `@re-code/aurora/actions/au-button` and `@re-code/aurora/forms/au-label`.
+
+Component implementation and component-specific constants remain normal TypeScript/TSX. Stencil owns transpilation of these files, including type aliases and type-only imports. The components must live under the configured `src/components` tree; placing decorated TSX only under `src/domains` leaves it outside Stencil’s component source convention. The canonical token generator emits the root utility runtime as `.mjs` and its declaration contract as `.d.mts`, because the package root re-exports that JavaScript ESM module. Do not work around a component-discovery or compiler configuration problem by converting component TSX and its constants to hand-maintained JavaScript.
+
 ## Dependency rules
 
 1. A domain may use foundations and genuinely shared contracts.
-2. Domains must not import another domain's implementation directly. Compose through public APIs or promote genuinely shared behavior only when a proven cross-domain need exists.
+2. Component dependencies are allowed when they follow a declared, acyclic domain graph. A component may import another component only through that component's public `index.ts`; private implementation imports are prohibited. Cross-domain edges must be declared in `src/domains/dependencies.json`.
 3. Foundations and shared contracts must not depend on domains or optional integrations.
 4. Domains must not depend on optional integrations.
 5. Integrations may depend on foundations/shared code, but not on domain internals or other optional integrations.
@@ -61,20 +68,20 @@ Domain responsibilities and the component admission criteria are documented in [
 
 ## Component structure and state ownership
 
-Each public component gets its own directory inside its domain. Its TSX/SCSS implementation, tests, stories, documentation, and public entrypoint stay together. See [Component conventions](COMPONENT_CONVENTIONS.md) for the canonical structure.
+Each public component gets its own directory inside its domain. Its TSX/SCSS implementation, tests, stories, documentation, and public entrypoint stay together, following Stencil’s one-component-per-directory convention. See [Component conventions](COMPONENT_CONVENTIONS.md) for the canonical structure.
 
-A component owns its own states. For example, `loading`, `disabled`, `pressed`, and `invalid` belong in the component implementation when they describe that component. A button's loading state is rendered within `aurora-button`; it does not require a parallel `loading/`, `skeleton/`, or `views/` implementation. A reusable skeleton may be a separate component only when it solves an independent, recurring problem and has its own stable API.
+A component owns its own states. For example, `loading`, `disabled`, `pressed`, and `invalid` belong in the component implementation when they describe that component. A button's loading state is rendered within `au-button`; it does not require a parallel `loading/`, `skeleton/`, or `views/` implementation. A reusable skeleton may be a separate component only when it solves an independent, recurring problem and has its own stable API.
 
 Extract internal helpers or subcomponents when complexity warrants it. Do not create nested folders pre-emptively or split a component into multiple views simply because it has multiple states.
 
 ## Naming and public API conventions
 
-- Custom element prefix: `aurora-` (e.g. `aurora-button`).
+- Custom element prefix: `au-` (e.g. `au-button`, `au-label`).
 - CSS custom property prefix: `--aurora-`.
 - Public component options use consistent semantic names such as `variant`, `size`, `disabled`, `loading`, and `type` where appropriate.
 - Component option values are exported as namespaced TypeScript constants and derived union types, e.g. `BUTTON_VARIANTS` and `BUTTON_SIZES`. Shared design tokens such as `SIZES` are a separate foundations API.
 - Prefer native DOM events and native HTML behavior. Introduce custom event contracts only where there is a concrete need.
-- Slots, property/attribute reflection, events, keyboard behavior, CSS parts, and accessibility semantics are part of the public contract and must be documented.
+- Slots, property/attribute reflection, events, keyboard behavior, applicable CSS parts/custom properties, and accessibility semantics are part of the public contract and must be documented.
 - Validate public attribute values at runtime; TypeScript declarations cannot constrain arbitrary markup or JavaScript callers.
 
 ## Design tokens and theming
@@ -82,8 +89,8 @@ Extract internal helpers or subcomponents when complexity warrants it. Do not cr
 `src/foundations/tokens/tokens.json` is the canonical source for shared scales (spacing/sizes, widths, radii, typography, shadows, motion, breakpoints, and z-index). `scripts/generate-tokens.mjs` generates:
 
 - Configurable Sass maps in `_config.scss` (maps use `!default` and can be overridden with `@use ... with (...)`). The spacing scale is also exposed as `SIZES`, with semantic names such as `SIZES.medium`.
-- Typed TypeScript constants in `tokens.generated.ts`.
-- Package-level token modules during the styles build.
+- Runtime constants and derived token types in generated `tokens.generated.mjs` plus `tokens.generated.d.mts`.
+- Package-level ESM/CJS modules and declarations for `@re-code/aurora/tokens`, generated during the styles build.
 
 Semantic colors and component-facing semantic properties are CSS Custom Properties. These are the public runtime theming contract and inherit through Shadow DOM. Sass maps are a compile-time configuration surface; changing them does not mutate already-running JavaScript values.
 
@@ -122,15 +129,31 @@ Tests use explicit imports and Given/When/Then naming. Use unit tests for pure f
 
 ## Packaging strategy
 
-The initial package remains a single npm package. It exposes the Stencil lazy loader, root package API, CSS assets, TypeScript token exports, and Sass modules. Stencil's `dist-custom-elements` output is enabled alongside `dist` as a foundation for granular custom-element delivery. Public entrypoints by component/domain are added only once real components exist and their generated output is verified; do not publish speculative or broken exports.
+The initial package remains a single npm package. It exposes the Stencil lazy loader, root package API, CSS assets, TypeScript token/component exports, and Sass modules. Stencil's `dist-custom-elements` output provides one generated module per component. Package subpaths expose `@re-code/aurora/actions/au-button` and `@re-code/aurora/forms/au-label` while the general lazy loader remains available. Verify those generated modules from a clean consumer after the first production build.
 
 Do not declare `sideEffects: false` globally because registration and style entry points may have side effects. Verify generated tarball contents and real consumer imports before release.
 
-## Non-goals before the first component
+## Current implementation boundary
 
-- No product component implementations until the catalogue decision and foundations validation are complete.
+- The first components are deliberately limited to `au-label` and `au-button` while their API, themeability, accessibility, and packaging are validated.
+- Do not expand the catalogue until these foundations and component contracts have passed the project validation pipeline.
 - No one-to-one recreation of Semantic UI's component catalogue or API.
 - No Vue/React/Angular wrappers.
 - No mandatory Basics or Flux dependency.
 - No CLI.
 - No repository publication, npm publication, remote creation, push, or commit unless separately requested.
+
+
+### Package declaration generation
+
+Stencil owns the lazy `dist` runtime and the per-component `dist-custom-elements` JavaScript/declaration outputs. The public root entrypoint exposes design tokens only, so `scripts/generate-package-types.mjs` creates `dist/types/index.d.ts` after Stencil and style/token packaging complete. Stencil primary-output validation is intentionally disabled because that declaration file is a package-level generated artifact, not a Stencil output. `check-component-outputs.mjs` validates the final paths before Storybook starts.
+
+
+### Generated package entry declarations and component exports
+
+The package root currently exports design-token runtime values only. After Stencil has completed and the style/token package files exist, `generate-package-types.mjs` writes the matching `dist/types/index.d.ts` entry. The build does not use Stencil primary-package validation for this manually generated package-level type entry. Component `import` and `types` subpath targets are discovered from the actual `dist/components` and `dist/types/components` files, then written to `package.json`; the output check validates those emitted paths rather than assuming a flattened directory layout.
+
+
+## Compiler and Storybook configuration
+
+The root `tsconfig.json` is also consumed by Stencil and must not set `noEmit: true`; Stencil needs to transpile TSX component sources. Type-only checks invoke `tsc --noEmit` at the command line instead. Storybook configuration files are generated by `repair:storybook-config` and regenerated automatically by the typecheck and Storybook workflows.

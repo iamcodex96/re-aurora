@@ -2,9 +2,9 @@
 
 ## One source for shared scales
 
-Edit `src/foundations/tokens/tokens.json`, then run `npm run tokens:generate`. Do not hand-edit `_config.scss` or `tokens.generated.ts`. CI runs `npm run check:tokens` to verify generated files are current.
+Edit `src/foundations/tokens/tokens.json`, then run `npm run tokens:generate`. Do not hand-edit `_config.scss`, `tokens.generated.mjs + tokens.generated.d.mts`. CI runs `npm run check:tokens` to verify generated files are current.
 
-TypeScript defaults are available from the package root and the `@re-code/aurora/tokens` subpath, including `SIZES`, `SPACING`, `WIDTHS`, `RADII` and `MOTION_DURATIONS`. `SIZES.medium` is `1rem` (16px at the default root font size), and the generated `.p-m` utility consumes `--aurora-spacing-medium`. Durations are numeric milliseconds for JavaScript APIs.
+Runtime token constants are available from the package root. Import token types from the dedicated `@re-code/aurora/tokens` subpath, which exposes both the constants and their TypeScript token types. Both entrypoints include `SIZES`, `SPACING`, `WIDTHS`, `RADII` and `MOTION_DURATIONS`. `SIZES.medium` is `1rem` (16px at the default root font size), and the generated `.p-m` utility consumes `--aurora-spacing-medium`. Durations are numeric milliseconds for JavaScript APIs.
 
 ## CSS runtime overrides
 

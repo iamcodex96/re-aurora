@@ -2,20 +2,18 @@
 
 ## One directory per public component
 
-Each public component lives inside its domain and owns its implementation, tests, Storybook stories, documentation, and public entrypoint.
+Each public custom element lives inside its responsibility domain. Its implementation, tests, Storybook stories, documentation, and public entrypoint stay together.
 
 ```text
-src/domains/actions/aurora-button/
-├── component/
-│   ├── aurora-button.tsx
-│   ├── aurora-button.scss
-│   ├── aurora-button.types.ts
-│   └── aurora-button.constants.ts
+src/components/actions/au-button/
+├── au-button.tsx
+├── au-button.scss
+├── au-button.types.ts
+├── au-button.constants.ts
 ├── tests/
-│   ├── aurora-button.unit.ts
-│   └── aurora-button.spec.tsx
+│   └── au-button.spec.tsx
 ├── stories/
-│   └── aurora-button.stories.ts
+│   └── au-button.stories.ts
 ├── README.md
 └── index.ts
 ```
@@ -26,23 +24,59 @@ This is the standard layout, not a requirement to create empty files. A small co
 
 A component owns its own visual and behavioral states. For example, `loading`, `disabled`, `pressed`, and `invalid` belong in the component contract and implementation when they describe that component's state.
 
-A button's loading state should normally render within `aurora-button.tsx` and be styled in `aurora-button.scss`. It does not need a second `loading/`, `skeleton/`, or `views/` implementation. Preserve the component's semantic identity, dimensions, and accessible name while changing its state presentation where appropriate.
+A button's loading state should render within `au-button` and be styled in its component stylesheet. It does not need a second `loading/`, `skeleton/`, or `views/` implementation. Preserve the component's semantic identity, dimensions, and accessible name while changing its state presentation where appropriate.
 
 A reusable placeholder such as a general content skeleton may become its own public component only when it has independent, recurring use cases and a stable API. It is not a second implementation of every component that can load.
 
-## Composition over duplication
+## Composition and dependency graph
 
-Extract a child component when it has an independent semantic responsibility, public contract, or genuine reuse across contexts. Keep a purely internal visual fragment private. Components may compose public APIs, but domains must not import one another's private implementation files.
+Components are independently reusable, but they do not have to be dependency-free. Composite and complex components may compose simpler public components when that relationship is semantically appropriate and provides real reuse.
+
+- Foundations never depend on domains.
+- A component may use another component only through its public `index.ts`; never import another component's private implementation files, `internal/`, tests, or stories.
+- Cross-domain dependencies must be declared in `src/domains/dependencies.json`.
+- The declared domain graph must remain acyclic.
+- Dependencies should point from higher-level compositions toward simpler primitives. A primitive must not depend on a composite that already uses it.
+- Do not add a dependency merely to share markup. Use native HTML or a private fragment when no independent component contract is needed.
+
+For example, a future `au-input` may compose `au-label` within the `forms` domain. The input must own the native label/control relationship inside the same DOM tree scope. An external native `label[for]` cannot target an input hidden inside another component's Shadow Root.
 
 ## Naming and contracts
 
-- Public tag names use the `aurora-` prefix.
-- Keep component-specific constants namespaced, e.g. `BUTTON_VARIANTS` and `BUTTON_SIZES`; derive TypeScript union types from those constants.
+- Public custom element tags and component directories use the `au-` prefix (e.g. `au-button`, `au-label`).
+- CSS custom properties retain the `--aurora-` prefix.
+- Keep component-specific constants namespaced, e.g. `BUTTON_VARIANTS`, `BUTTON_SIZES`, and `LABEL_SIZES`; derive TypeScript union types from those constants.
 - Shared design tokens such as `SIZES` and `MOTION_DURATIONS` remain in foundations and are not duplicated as component constants.
-- Prefer semantic properties (`variant`, `size`, `loading`, `disabled`) over collections of unrelated boolean flags.
-- Document properties, reflected attributes, defaults, events, slots, CSS custom properties, CSS parts, keyboard behavior, and accessibility semantics.
-- Keep component APIs independent of optional `@re-code/basics` and `@re-code/flux` integrations.
+- Prefer semantic properties (`variant`, `size`, `disabled`, `loading`, `type`) over collections of unrelated boolean flags.
+- Validate public attribute values at runtime; TypeScript declarations cannot constrain arbitrary markup or JavaScript callers.
+- Document properties, reflected attributes, defaults, events, slots, CSS custom properties, CSS parts, keyboard behavior, and accessibility semantics. Do not document CSS parts for components that intentionally render in light DOM.
+
+## Shadow DOM and semantic labels
+
+Shadow DOM is the default for components that own interactive controls. A component that intentionally needs native light-DOM semantics may opt into scoped light-DOM rendering and must document the reason.
+
+`au-label` uses scoped light-DOM rendering so `for` can associate with a native control in the same tree scope. Without `for`, it renders an inline label fragment suitable for composition inside a parent's native `<label>`. Composite controls must create the actual label/input relationship inside their own tree scope.
 
 ## Tests and stories
 
 Tests follow Given/When/Then naming and are written before implementation. Cover pure logic, Stencil behavior, accessible semantics, keyboard interaction, state transitions, and browser-only behavior at the appropriate layer. Storybook demonstrates representative states and themes; it is not a substitute for tests.
+
+## Stencil source discovery and runtime entrypoints
+
+Stencil discovers and compiles component implementations from `src/components` under `srcDir: 'src'`. Keep DDD ownership as the first directory below that compiler-owned root, for example `src/components/forms/au-label` and `src/components/actions/au-button`. The parallel `src/domains/<domain>` directories hold domain boundaries, dependency declarations, and domain-level documentation; they are not the decorated-component source root.
+
+The package root `src/index.ts` is reserved for shared runtime utilities, tokens, constants, and data structures. **Never export decorated Stencil components from this file or from domain barrels imported by it.** Stencil's `dist-custom-elements` output target emits one module per component; public package subpaths point directly at those generated modules. This keeps the component graph under Stencil's compiler and preserves granular imports.
+
+Component implementation and component-specific constants remain normal TypeScript/TSX. Stencil transpiles them as part of its component source graph, so type aliases, `import type`, and `export type` are valid there. The generated token runtime remains `.mjs` with `.d.mts` declarations because the package root utility entrypoint re-exports that JavaScript ESM module. Do not hand-edit generated token outputs; use the token generator.
+
+## Stencil and Storybook compiler boundaries
+
+- Decorated component TSX lives under `src/components/<domain>/<component>/`; the component directory itself is the implementation boundary, with tests and stories colocated. `src/domains/` is for DDD metadata/documentation only.
+- `stencil.config.ts` sets `srcDir: 'src'`. Keep the component tree under `src/components` so Stencil can discover and transpile decorated component files before Rollup bundles them.
+- The Storybook framework is `@storybook/web-components-vite`, and stories use Lit templates in `.stories.ts`. A React Storybook configuration is not applicable: Stencil TSX is not React JSX and does not imply a React runtime.
+
+### Storybook registration
+
+Storybook registration is generated by `scripts/generate-storybook-registration.mjs` from the component subpath exports in `package.json`. Do not edit `.storybook/register-components.mjs` manually or import the full lazy loader in Storybook: granular registration mirrors the package's per-component consumption model. Keep story IDs stable because Playwright smoke tests navigate to them.
+
+Component JavaScript is emitted to `dist/components/<tag>.js`; component declarations are emitted separately to `dist/types/components/<tag>/<tag>.d.ts`. Keep package export maps aligned with these distinct output directories.

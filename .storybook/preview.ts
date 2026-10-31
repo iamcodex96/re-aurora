@@ -1,4 +1,8 @@
+// Generated custom-element registrations are refreshed after every Stencil build.
+import './register-components.mjs';
 import '../src/styles/global.scss';
+import '../src/styles/themes/glass.scss';
+import '../src/styles/themes/minimal.scss';
 import './preview.scss';
 import type { Preview } from '@storybook/web-components-vite';
 
@@ -6,39 +10,36 @@ const preview: Preview = {
   globalTypes: {
     theme: {
       name: 'Theme',
-      description: 'Preview the Aurora design tokens in light and dark themes.',
+      description: 'Preview the same foundation tokens with different visual themes.',
       toolbar: {
         title: 'Theme',
         items: [
           { value: 'system', title: 'System preference' },
-          { value: 'light', title: 'Light' },
+          { value: 'default', title: 'Default' },
           { value: 'dark', title: 'Dark' },
+          { value: 'glass', title: 'Glass' },
+          { value: 'minimal', title: 'Minimal' },
         ],
       },
     },
   },
-  initialGlobals: {
-    theme: 'system',
-  },
+  initialGlobals: { theme: 'default' },
   decorators: [
     (Story, context) => {
       const theme = context.globals.theme;
-      if (theme === 'light' || theme === 'dark') {
-        document.documentElement.setAttribute('data-aurora-theme', theme);
-      } else {
+      if (theme === 'system') {
         document.documentElement.removeAttribute('data-aurora-theme');
+      } else {
+        document.documentElement.setAttribute('data-aurora-theme', String(theme));
       }
       return Story();
     },
   ],
   parameters: {
     layout: 'fullscreen',
-    controls: {
-      expanded: true,
-    },
-    a11y: {
-      test: 'error',
-    },
+    controls: { expanded: true },
+    a11y: { test: 'error' },
+    backgrounds: { disable: true },
   },
   tags: ['autodocs'],
 };

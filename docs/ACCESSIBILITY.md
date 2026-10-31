@@ -15,3 +15,9 @@ Accessibility is part of every component's public contract, not an optional them
 ## Verification
 
 For each interactive component, test keyboard-only use, focus visibility, accessible name/role/state, disabled/loading behavior, high zoom/reflow, forced colors, light/dark/optional themes, reduced motion, and axe results. Test components that manage modality or complex focus with at least one screen reader before release.
+
+## Initial component notes
+
+- `au-label` renders a native `<label>` only when `for` is provided; the referenced labelable control must be in the same DOM tree scope. Without `for`, it renders inline text intended for composition within a composite control's native label.
+- A composite control with an internal Shadow DOM input must own the `<label>` and input relationship inside that same shadow root. Do not rely on a sibling light-DOM `label[for]` to reach into a shadow root.
+- `au-button` uses a native `<button>`, defaults to `type="button"`, forwards an optional `aria-label`, and marks its native control busy while loading. The loading indicator is hidden from the accessibility tree while the original slotted label remains available.

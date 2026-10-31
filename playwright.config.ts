@@ -23,7 +23,7 @@ export default defineConfig({
   },
   projects: browserProjects,
   webServer: {
-    command: 'npm run build:lib && npm run storybook:serve',
+    command: 'npm run storybook:serve',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

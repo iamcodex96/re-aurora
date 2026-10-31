@@ -1,0 +1,53 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const packagePath = resolve(root, 'package.json');
+const manifest = JSON.parse(await readFile(packagePath, 'utf8'));
+
+async function findByBasename(directory, basename) {
+  const matches = [];
+  async function visit(current) {
+    let entries;
+    try { entries = await readdir(current, { withFileTypes: true }); }
+    catch { return; }
+    for (const entry of entries) {
+      const path = resolve(current, entry.name);
+      if (entry.isDirectory()) await visit(path);
+      else if (entry.isFile() && entry.name === basename) matches.push(path);
+    }
+  }
+  await visit(directory);
+  return matches;
+}
+
+const componentEntries = Object.entries(manifest.exports ?? {}).filter(([subpath, value]) =>
+  /^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays)\/[a-z0-9-]+$/.test(subpath) &&
+  value && typeof value === 'object',
+);
+if (componentEntries.length === 0) throw new Error('No component subpath exports were found in package.json.');
+
+const errors = [];
+for (const [subpath, value] of componentEntries) {
+  const tag = subpath.split('/').at(-1);
+  const jsMatches = await findByBasename(resolve(root, 'dist/components'), `${tag}.js`);
+  const typeMatches = await findByBasename(resolve(root, 'dist/types/components'), `${tag}.d.ts`);
+  if (jsMatches.length !== 1) {
+    errors.push(`${subpath}: expected exactly one dist/components/**/${tag}.js, found ${jsMatches.length}`);
+    continue;
+  }
+  if (typeMatches.length !== 1) {
+    errors.push(`${subpath}: expected exactly one dist/types/components/**/${tag}.d.ts, found ${typeMatches.length}`);
+    continue;
+  }
+  value.import = `./${relative(root, jsMatches[0]).split(sep).join('/')}`;
+  value.types = `./${relative(root, typeMatches[0]).split(sep).join('/')}`;
+}
+if (errors.length) {
+  console.error('Could not generate component exports from Stencil outputs:\n- ' + errors.join('\n- '));
+  process.exitCode = 1;
+} else {
+  await writeFile(packagePath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  console.log(`Generated ${componentEntries.length} component export maps from actual Stencil outputs.`);
+}

@@ -1,9 +1,11 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sourceRoot = join(root, 'src');
+const componentRoot = join(sourceRoot, 'components');
+const domainRoot = join(sourceRoot, 'domains');
 const domainNames = [
   'actions',
   'forms',
@@ -13,8 +15,8 @@ const domainNames = [
   'feedback',
   'overlays',
 ];
-const sourceExtensions = new Set(['.ts', '.tsx', '.scss']);
-const componentRequiredEntries = ['component', 'tests', 'stories', 'README.md', 'index.ts'];
+const sourceExtensions = new Set(['.ts', '.tsx', '.mts', '.scss', '.mjs']);
+const componentRequiredEntries = ['tests', 'stories', 'README.md', 'index.ts'];
 const violations = [];
 let componentCount = 0;
 
@@ -38,23 +40,83 @@ async function hasExpectedKind(path, expectedKind) {
   }
 }
 
+function componentDomain(relativePath) {
+  return relativePath.match(/^components\/([^/]+)\//)?.[1];
+}
+
+function componentName(relativePath) {
+  return relativePath.match(/^components\/[^/]+\/(au-[^/]+)(?:\/|$)/)?.[1];
+}
+
+function isPublicComponentEntry(targetRelative) {
+  const normalized = targetRelative.replace(/\.(?:tsx?|mts|mjs)$/, '');
+  const segments = normalized.split('/');
+  return segments.length === 3 || (segments.length === 4 && segments[3] === 'index');
+}
+
+const domainDependencies = JSON.parse(
+  await readFile(join(domainRoot, 'dependencies.json'), 'utf8'),
+);
+
 for (const domain of domainNames) {
-  const domainPath = join(sourceRoot, 'domains', domain);
-  try {
-    await readdir(domainPath);
-  } catch {
-    violations.push(`Missing domain boundary directory: src/domains/${domain}`);
+  if (!Array.isArray(domainDependencies[domain])) {
+    violations.push(`Missing dependency declaration for domain '${domain}'.`);
+    continue;
+  }
+
+  if (!(await hasExpectedKind(join(domainRoot, domain), 'directory'))) {
+    violations.push(`Missing domain metadata directory: src/domains/${domain}`);
+  }
+
+  for (const dependency of domainDependencies[domain]) {
+    if (!domainNames.includes(dependency)) {
+      violations.push(`Unknown domain dependency '${domain}' -> '${dependency}'.`);
+    }
+    if (dependency === domain) {
+      violations.push(`Domain '${domain}' cannot depend on itself.`);
+    }
+  }
+}
+
+const visitingDomains = new Set();
+const visitedDomains = new Set();
+function visitDomain(domain, trail = []) {
+  if (visitingDomains.has(domain)) {
+    violations.push(`Circular domain dependency: ${[...trail, domain].join(' -> ')}.`);
+    return;
+  }
+  if (visitedDomains.has(domain)) return;
+
+  visitingDomains.add(domain);
+  for (const dependency of domainDependencies[domain] ?? []) {
+    if (domainNames.includes(dependency)) visitDomain(dependency, [...trail, domain]);
+  }
+  visitingDomains.delete(domain);
+  visitedDomains.add(domain);
+}
+for (const domain of domainNames) visitDomain(domain);
+
+// Stencil discovers component source files from src/components. Keep the DDD
+// domain as the first directory below that compiler-owned component root.
+for (const domain of domainNames) {
+  const domainPath = join(componentRoot, domain);
+  if (!(await hasExpectedKind(domainPath, 'directory'))) {
+    violations.push(`Missing Stencil component domain directory: src/components/${domain}`);
     continue;
   }
 
   const entries = await readdir(domainPath, { withFileTypes: true });
   for (const entry of entries) {
-    if (!entry.isDirectory() || !entry.name.startsWith('aurora-')) continue;
+    if (!entry.isDirectory() || !entry.name.startsWith('au-')) continue;
 
     componentCount += 1;
     const componentPath = join(domainPath, entry.name);
+    if (!/^au-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.name)) {
+      violations.push(`Invalid public component directory name: ${relative(sourceRoot, componentPath)}.`);
+    }
+
     for (const requiredEntry of componentRequiredEntries) {
-      const expectedKind = ['component', 'tests', 'stories'].includes(requiredEntry)
+      const expectedKind = ['tests', 'stories'].includes(requiredEntry)
         ? 'directory'
         : 'file';
       if (!(await hasExpectedKind(join(componentPath, requiredEntry), expectedKind))) {
@@ -63,9 +125,62 @@ for (const domain of domainNames) {
         );
       }
     }
-    if (entry.name === 'aurora-' || entry.name !== entry.name.toLowerCase()) {
-      violations.push(`Invalid public component directory name: ${relative(sourceRoot, componentPath)}.`);
+
+    const implementationPath = join(componentPath, `${entry.name}.tsx`);
+    if (!(await hasExpectedKind(implementationPath, 'file'))) {
+      violations.push(
+        `Stencil component ${entry.name} must have its decorated implementation at ${relative(root, implementationPath)}.`,
+      );
+    } else {
+      const implementation = await readFile(implementationPath, 'utf8');
+      if (!implementation.includes('@Component(')) {
+        violations.push(`${relative(root, implementationPath)} must declare a Stencil @Component().`);
+      }
+      if (!implementation.includes(`tag: '${entry.name}'`)) {
+        violations.push(`${relative(root, implementationPath)} must declare tag '${entry.name}'.`);
+      }
     }
+  }
+}
+
+const files = await collect(sourceRoot);
+for (const file of files.filter((candidate) => candidate.endsWith('.tsx'))) {
+  const content = await readFile(file, 'utf8');
+  if (content.includes('@Component(') && !relative(sourceRoot, file).replaceAll('\\', '/').startsWith('components/')) {
+    violations.push(`Decorated Stencil components must live under src/components/: ${relative(root, file)}.`);
+  }
+}
+const tsconfig = JSON.parse(await readFile(join(root, 'tsconfig.json'), 'utf8'));
+if (!Array.isArray(tsconfig.include) || !tsconfig.include.includes('src')) {
+  violations.push("tsconfig.json must include the 'src' directory.");
+}
+if (tsconfig.compilerOptions?.noEmit === true) {
+  violations.push("tsconfig.json must not set compilerOptions.noEmit=true; Stencil needs to transpile component sources. Keep 'tsc --noEmit' in the typecheck scripts instead.");
+}
+if (Array.isArray(tsconfig.include) && tsconfig.include.includes('stencil.config.ts')) {
+  violations.push('stencil.config.ts must be typechecked separately through tsconfig.stencil.json.');
+}
+const stencilConfig = await readFile(join(root, 'stencil.config.ts'), 'utf8');
+if (!/srcDir\s*:\s*['\"]src['\"]/.test(stencilConfig)) {
+  violations.push("stencil.config.ts must explicitly set srcDir: 'src'.");
+}
+
+// The package root is Stencil's utilities entrypoint, not a barrel for
+// decorated components. Stencil's dist-custom-elements target creates
+// independent, tree-shakeable component entrypoints from src/components.
+const rootEntrypoint = await readFile(join(sourceRoot, 'index.ts'), 'utf8');
+if (/from\s+['"][^'"]*components\//.test(rootEntrypoint) || /export\s+\*\s+from\s+['"][^'"]*domains\//.test(rootEntrypoint)) {
+  violations.push('src/index.ts must not export Stencil components; use generated dist-custom-elements component entrypoints.');
+}
+
+const obsoleteRuntimeSources = [
+  join(sourceRoot, 'foundations', 'tokens', 'tokens.generated.ts'),
+  join(sourceRoot, 'components', 'actions', 'au-button', 'au-button.constants.mjs'),
+  join(sourceRoot, 'components', 'forms', 'au-label', 'au-label.constants.mjs'),
+];
+for (const obsoleteSource of obsoleteRuntimeSources) {
+  if (await hasExpectedKind(obsoleteSource, 'file')) {
+    violations.push(`Unexpected legacy/generated runtime module remains: ${relative(root, obsoleteSource)}.`);
   }
 }
 
@@ -77,46 +192,69 @@ for (const packageName of ['@re-code/basics', '@re-code/flux', 'jquery']) {
   }
 }
 
-const files = await collect(sourceRoot);
 const importPattern = /(?:from\s*|@use\s+|@forward\s+|import\s*\()\s*["']([^"']+)["']/g;
-
 for (const file of files) {
   const content = await readFile(file, 'utf8');
   const currentRelative = relative(sourceRoot, file).replaceAll('\\', '/');
-  const currentDomain = currentRelative.match(/^domains\/([^/]+)\//)?.[1];
+  const currentDomain = componentDomain(currentRelative);
+  const currentComponent = componentName(currentRelative);
   const currentLayer = currentRelative.split('/')[0];
 
   for (const match of content.matchAll(importPattern)) {
     const specifier = match[1];
     if (!specifier.startsWith('.')) continue;
+
     const resolved = resolve(dirname(file), specifier).replaceAll('\\', '/');
     const targetRelative = relative(sourceRoot, resolved).replaceAll('\\', '/');
-    const targetDomain = targetRelative.match(/^domains\/([^/]+)(?:\/|$)/)?.[1];
+    const targetDomain = componentDomain(targetRelative);
+    const targetComponent = componentName(targetRelative);
     const targetLayer = targetRelative.split('/')[0];
 
     if (currentDomain && targetDomain && currentDomain !== targetDomain) {
-      violations.push(`${currentRelative} imports another domain (${targetRelative}).`);
+      if (!(domainDependencies[currentDomain] ?? []).includes(targetDomain)) {
+        violations.push(
+          `${currentRelative} imports undeclared domain '${targetDomain}'. Declare ${currentDomain} -> ${targetDomain} in src/domains/dependencies.json.`,
+        );
+      }
+      if (!targetComponent || !isPublicComponentEntry(targetRelative)) {
+        violations.push(
+          `${currentRelative} must import a specific public component entrypoint, not another domain's internals (${targetRelative}).`,
+        );
+      }
     }
-    if (['foundations', 'shared'].includes(currentLayer) && ['domains', 'integrations'].includes(targetLayer)) {
+
+    if (
+      currentDomain && targetDomain && targetComponent &&
+      (currentDomain !== targetDomain || currentComponent !== targetComponent) &&
+      !isPublicComponentEntry(targetRelative)
+    ) {
+      violations.push(
+        `${currentRelative} must consume ${targetComponent}'s public index, not its private implementation (${targetRelative}).`,
+      );
+    }
+
+    if (['foundations', 'shared'].includes(currentLayer) && ['components', 'integrations'].includes(targetLayer)) {
       violations.push(`${currentRelative} crosses inward into ${targetLayer} (${targetRelative}).`);
     }
     if (currentLayer === 'integrations' && targetDomain) {
-      violations.push(`${currentRelative} integration imports a domain implementation (${targetRelative}).`);
+      violations.push(`${currentRelative} integration imports a component implementation (${targetRelative}).`);
     }
     if (currentLayer === 'integrations' && targetLayer === 'integrations') {
       violations.push(`${currentRelative} integration depends on another integration (${targetRelative}).`);
     }
     if (currentDomain && targetLayer === 'integrations') {
-      violations.push(`${currentRelative} domain depends on an optional integration (${targetRelative}).`);
+      violations.push(`${currentRelative} component domain depends on an optional integration (${targetRelative}).`);
     }
   }
 }
+
+if (componentCount === 0) violations.push('At least one Stencil component must be declared under src/components/<domain>.');
 
 if (violations.length) {
   console.error('Architecture boundary violations:\n- ' + violations.join('\n- '));
   process.exitCode = 1;
 } else {
   console.log(
-    `Architecture boundaries passed (${domainNames.length} domains, ${componentCount} component directories, ${files.length} source files).`,
+    `Architecture boundaries passed (${domainNames.length} domains, ${componentCount} components, ${files.length} source files).`,
   );
 }

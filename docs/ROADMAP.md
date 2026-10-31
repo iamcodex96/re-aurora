@@ -18,7 +18,8 @@
 - [x] Replace the deprecated Stencil Jest test setup with Vitest + `@stencil/vitest` configuration.
 - [x] Add Playwright E2E and axe accessibility smoke-test configuration.
 - [x] Add architecture and token-generation validation scripts.
-- [x] Prepare Stencil `dist` + `dist-custom-elements` outputs for future modular component delivery.
+- [x] Prepare Stencil `dist` + `dist-custom-elements` outputs for modular component delivery.
+- [x] Place decorated component TSX under `src/components` and keep `src/domains` for DDD metadata, with an explicit Stencil `srcDir` and architecture checks for discovery paths.
 - [ ] Generate a real npm lockfile in a networked environment and switch CI to `npm ci`.
 - [ ] Run installation, typecheck, unit tests, Stencil builds, Storybook build, Playwright, and package validation after dependency installation.
 - [ ] Confirm license and repository metadata before public release.
@@ -31,24 +32,28 @@
 - [ ] Add a Custom Elements Manifest and check it against public component metadata.
 - [ ] Complete keyboard, forced-colors, reduced-motion, and screen-reader test conventions.
 
-## Phase 3 — Component catalogue decisions (no implementation)
+## Phase 3 — Initial component selection
 
 - [ ] Review real application UI needs and use the Semantic UI reference to identify coverage gaps, not to create a parity checklist.
 - [ ] Evaluate candidate components using recurring need, composition-first, distinct API/behavior, accessibility, theming, modularity, and maintenance value.
-- [ ] Select only a small, useful first set and record why each belongs in Aurora.
-- [ ] Define public contracts, domain ownership, acceptance criteria, and non-goals for the first candidate.
+- [x] Select `au-label` and `au-button` as a deliberately small first set to validate labels, actions, state ownership, themes, and component contracts.
+- [x] Define their public contracts, domain ownership, acceptance criteria, and non-goals.
 
-## Phase 4 — First component implementation
+## Phase 4 — First component implementation (current)
 
-- [ ] Implement approved candidates with acceptance criteria and RED/GREEN/REFACTOR tests.
-- [ ] Keep component-owned states (loading, disabled, pressed, invalid, etc.) within the component unless an independently reusable component is justified.
-- [ ] Add Storybook stories and Playwright consumer tests for each public component.
+- [x] Write component specifications before implementation for `au-label` and `au-button`.
+- [x] Implement the first behavior and themeable styles for `au-label` and `au-button`.
+- [x] Keep component-owned states (loading, disabled, pressed, invalid, etc.) within the component unless an independently reusable component is justified.
+- [x] Add initial Storybook stories and Playwright consumer checks for both components; extend coverage for each new public component.
+- [ ] Run the dependency-backed RED/GREEN/REFACTOR cycle and correct any test/build failures.
 - [ ] Validate default and optional themes without changing component behavior.
 - [ ] Verify per-component imports and tree-shaking using real consumer builds.
+- [ ] Verify that a composite form control can consume `au-label` without crossing Shadow DOM label-association boundaries.
 
 ## Phase 5 — Domain expansion
 
 - [ ] Add further components only when their public APIs, accessibility behavior, tests, and domain boundaries are specified.
+- [ ] Declare every cross-domain component dependency in `src/domains/dependencies.json` and keep the graph acyclic.
 - [ ] Review composition, form association, events, slots, and focus contracts before implementing complex components.
 - [ ] Reassess the catalogue as native platform capabilities evolve; defer, combine, or reject candidates when a custom component adds no sufficient value.
 

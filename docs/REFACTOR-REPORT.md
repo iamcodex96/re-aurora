@@ -11,7 +11,7 @@
 - Defined a per-component directory convention that colocates implementation, tests, stories, documentation, and public entrypoint.
 - Specified component-owned visual/behavioral states: `loading`, `disabled`, and similar states stay in the component by default. A reusable skeleton is a separate component only when it has an independent use case and API.
 - Added/updated domain boundary documentation and the architecture checker for seven domains and future per-component directory conventions.
-- Kept `foundations`, `shared`, and optional `integrations/basics` / `integrations/flux` areas. No product components or ecosystem adapters were implemented.
+- Kept `foundations`, `shared`, and optional `integrations/basics` / `integrations/flux` areas. The first product components, `au-label` and `au-button`, are now implemented as the initial architecture validation.
 - Retained `tokens.json` as the canonical source for spacing/sizing, radii, typography, shadows, motion, breakpoints, and z-index values.
 - Retained generation of Sass maps, TypeScript constants/types, and package-level token modules.
 - Retained opt-in Sass utility mixins and CSS Custom Property runtime overrides.
@@ -19,25 +19,36 @@
 - Retained Vitest + `@stencil/vitest`, Playwright E2E, axe checks, architecture checks, token-generation checks, package-content validation, and Stencil `dist` / `dist-custom-elements` output preparation.
 - Updated README, architecture, roadmap, contributing guidance, component catalogue, component conventions, and domain documentation.
 
-## Checks completed for this update
+## First component implementation update
 
-- `node scripts/generate-tokens.mjs --check` — passed.
-- `node scripts/check-architecture.mjs` — passed (seven domains, zero product component directories, 36 source files).
-- `node --check` for all `scripts/*.mjs` — passed.
-- `package.json` and `.prettierrc.json` JSON parsing — passed.
-- Stale domain references checked; the old `inputs` domain is no longer used by the source architecture.
+- Added `au-label` in `forms` with native `label[for]` behavior in the same DOM tree scope and inline rendering for composition inside a future composite control.
+- Added `au-button` in `actions` using a native button, typed variants/sizes/types, runtime fallback for invalid markup attributes, native disabled behavior, and component-owned loading state.
+- Added per-component constants/types, Storybook stories, README documentation, Stencil component specs, and Playwright/axe checks.
+- Changed the public custom-element prefix to `au-`; CSS Custom Properties retain `--aurora-`.
+- Updated the architecture checker to support explicit, acyclic domain dependencies and require imports through public component entrypoints.
 
-## Checks not completed
+## Stencil component-discovery and Rollup correction
 
-There is still no generated `package-lock.json`; the earlier dependency installation could not complete in the execution environment. Therefore full TypeScript/ESLint, Sass compilation, Vitest, Stencil, Storybook, Playwright/axe, `npm pack`, and clean-consumer import validation remain unverified.
+- The build logs showed `transpile finished in 1 ms` while Rollup then parsed raw `.tsx` and TypeScript syntax. That meant the decorated components were outside Stencil's recognized component source tree and were being pulled into a Rollup entrypoint directly.
+- Moved the decorated component implementations from `src/domains/**` into the compiler-owned `src/components/<domain>/<component>/` tree. The `src/domains/` tree now contains only DDD dependency metadata and domain documentation.
+- Set `srcDir: 'src'` explicitly in `stencil.config.ts`. `src/index.ts` exports foundations/tokens only; it does not re-export decorated components. Stencil's `dist-custom-elements` target generates per-component modules for public package subpaths.
+- Restored component implementations, constants, and local types to ordinary TypeScript/TSX. Stencil owns their transpilation, including `type`, `import type`, `export type`, and `as const`. Only the generated token runtime remains `.mjs` with `.d.mts` declarations because it is a JavaScript module consumed by the package utility entrypoint.
+- Added architecture checks that every component directory has a matching decorated TSX implementation under `src/components`, with the expected `@Component({ tag })`, and that no decorated TSX remains under `src/domains`.
+- Kept Storybook on `@storybook/web-components-vite` with Lit stories. React Storybook configuration is not applicable to Stencil TSX and would introduce an unrelated React runtime.
+- Registered the official `@stencil/sass` plugin because Stencil does not compile `.scss` `styleUrl`/`globalStyle` files without an explicit Sass plugin; retained `sass` for the standalone styles build.
+- Replaced `toBeDisabled()` in component specs with native `HTMLButtonElement.disabled` assertions, avoiding a `jest-dom` dependency for a native property.
+- Added `npm run clean:stencil` to clear stale compiler cache and generated outputs after changing the source tree.
 
-Do not interpret the configured commands or test files as evidence that those commands pass. In a network-enabled environment, run `npm install`, review the generated lockfile, switch CI to `npm ci`, then run `npm run check`, `npm run build-storybook`, and `npm run test:e2e`.
+Static checks currently cover token determinism, architecture boundaries, JavaScript syntax, TypeScript/TSX syntax transpilation, and runtime token/constant smoke tests. A full Stencil build and dependency-backed test suite still need to run using the project's installed dependencies.
 
-## Explicitly not done
+- Storybook preview now imports only the generated per-component custom-element modules, rather than registering the entire lazy loader.
+- Storybook Autodocs is enabled through the supported global `tags: ['autodocs']` preview configuration.
+- Story arguments use explicit `StoryObj<Args>` types to preserve optional story controls.
+- The library build verifies the custom-element JS and declaration outputs required by Storybook and package exports.
 
-- No product UI components were created.
-- No `@re-code/basics` or `@re-code/flux` runtime dependency was added.
-- No code was migrated from `re;Flux`; its extraction audit remains pending.
-- No one-to-one Semantic UI component reproduction was attempted.
-- No license was selected and no repository metadata was invented.
-- No commit, remote repository, push, or npm publication was performed.
+
+## Follow-up: package output and Storybook config pipeline
+
+The Stencil build no longer validates the package root `types` field against a Stencil-generated `dist/types/index.d.ts`. The package root declaration is generated by `scripts/generate-package-types.mjs` after the token package files are written. Component subpath `import` and `types` mappings are discovered from actual Stencil output files by `scripts/generate-component-exports.mjs`, avoiding assumptions about whether Stencil flattens or preserves source folders.
+
+If a local hidden `.storybook/main.ts` still contains the obsolete `docs.autodocs` setting, run `npm run repair:storybook-config`. `npm run typecheck` now executes `check:storybook:config` first and prints that repair command instead of leaving a confusing TypeScript excess-property error.

@@ -1,3 +1,10 @@
+/**
+ * Package-level utility entrypoint.
+ *
+ * Stencil components are intentionally not exported from this file. They are
+ * emitted as individual custom-element modules by the dist-custom-elements
+ * output target and exposed through package subpath exports.
+ */
 export {
   BREAKPOINTS,
   FONT_SIZES,
@@ -11,18 +18,4 @@ export {
   SPACING,
   WIDTHS,
   Z_INDEX,
-} from './foundations/tokens/tokens.generated';
-export type {
-  BreakpointToken,
-  FontSizeToken,
-  FontWeightToken,
-  LineHeightToken,
-  MotionDurationToken,
-  MotionEasingToken,
-  RadiusToken,
-  ShadowToken,
-  SizeToken,
-  SpacingToken,
-  WidthToken,
-  ZIndexToken,
-} from './foundations/tokens/tokens.generated';
+} from './foundations/tokens/tokens.generated.mjs';

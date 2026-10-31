@@ -7,9 +7,7 @@ export const SPACING = Object.freeze({
   "large": "1.5rem",
   "extraLarge": "2rem",
   "doubleExtraLarge": "3rem"
-} as const);
-
-export type SpacingToken = keyof typeof SPACING;
+});
 
 export const RADII = Object.freeze({
   "none": "0",
@@ -18,9 +16,7 @@ export const RADII = Object.freeze({
   "lg": "0.75rem",
   "xl": "1rem",
   "pill": "999px"
-} as const);
-
-export type RadiusToken = keyof typeof RADII;
+});
 
 export const FONT_SIZES = Object.freeze({
   "xs": "0.75rem",
@@ -29,35 +25,27 @@ export const FONT_SIZES = Object.freeze({
   "lg": "1.125rem",
   "xl": "1.25rem",
   "2xl": "1.5rem"
-} as const);
-
-export type FontSizeToken = keyof typeof FONT_SIZES;
+});
 
 export const FONT_WEIGHTS = Object.freeze({
   "normal": 400,
   "medium": 500,
   "semibold": 600,
   "bold": 700
-} as const);
-
-export type FontWeightToken = keyof typeof FONT_WEIGHTS;
+});
 
 export const LINE_HEIGHTS = Object.freeze({
   "tight": 1.25,
   "normal": 1.5,
   "relaxed": 1.75
-} as const);
-
-export type LineHeightToken = keyof typeof LINE_HEIGHTS;
+});
 
 export const SHADOWS = Object.freeze({
   "none": "none",
   "sm": "0 1px 2px rgb(15 23 42 / 8%)",
   "md": "0 8px 24px rgb(15 23 42 / 12%)",
   "lg": "0 20px 56px rgb(15 23 42 / 16%)"
-} as const);
-
-export type ShadowToken = keyof typeof SHADOWS;
+});
 
 export const MOTION_DURATIONS = Object.freeze({
   "instant": 0,
@@ -65,25 +53,19 @@ export const MOTION_DURATIONS = Object.freeze({
   "normal": 180,
   "slow": 300,
   "long": 1000
-} as const);
-
-export type MotionDurationToken = keyof typeof MOTION_DURATIONS;
+});
 
 export const MOTION_EASINGS = Object.freeze({
   "standard": "cubic-bezier(0.2, 0.7, 0.2, 1)",
   "emphasized": "cubic-bezier(0.2, 0, 0, 1)"
-} as const);
-
-export type MotionEasingToken = keyof typeof MOTION_EASINGS;
+});
 
 export const BREAKPOINTS = Object.freeze({
   "sm": "40rem",
   "md": "48rem",
   "lg": "64rem",
   "xl": "80rem"
-} as const);
-
-export type BreakpointToken = keyof typeof BREAKPOINTS;
+});
 
 export const Z_INDEX = Object.freeze({
   "base": 0,
@@ -93,9 +75,7 @@ export const Z_INDEX = Object.freeze({
   "modal": 1300,
   "toast": 1400,
   "tooltip": 1500
-} as const);
-
-export type ZIndexToken = keyof typeof Z_INDEX;
+});
 
 export const WIDTHS = Object.freeze({
   "xs": "20rem",
@@ -105,9 +85,7 @@ export const WIDTHS = Object.freeze({
   "xl": "64rem",
   "full": "100%",
   "auto": "auto"
-} as const);
-
-export type WidthToken = keyof typeof WIDTHS;
+});
 
 export const SIZES = Object.freeze({
   extraSmall: SPACING.extraSmall,
@@ -116,6 +94,4 @@ export const SIZES = Object.freeze({
   large: SPACING.large,
   extraLarge: SPACING.extraLarge,
   doubleExtraLarge: SPACING.doubleExtraLarge,
-} as const);
-
-export type SizeToken = keyof typeof SIZES;
+});

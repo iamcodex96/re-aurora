@@ -11,7 +11,8 @@ export {
   SPACING,
   WIDTHS,
   Z_INDEX,
-} from './tokens.generated';
+} from './tokens.generated.mjs';
+
 export type {
   BreakpointToken,
   FontSizeToken,
@@ -25,4 +26,4 @@ export type {
   SpacingToken,
   WidthToken,
   ZIndexToken,
-} from './tokens.generated';
+} from './tokens.generated.mjs';

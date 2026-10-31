@@ -1,0 +1,38 @@
+:host {
+  --_label-color: var(--aurora-label-color, var(--aurora-color-text, #202733));
+  --_label-font-family: var(--aurora-label-font-family, var(--aurora-font-family, inherit));
+  --_label-font-weight: var(--aurora-label-font-weight, var(--aurora-font-weight-medium, 500));
+  --_label-line-height: var(--aurora-label-line-height, var(--aurora-line-height-normal, 1.5));
+
+  color: var(--_label-color);
+  display: inline;
+  font-family: var(--_label-font-family);
+}
+
+.label {
+  align-items: baseline;
+  color: inherit;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--aurora-label-font-size, var(--aurora-font-size-md, 1rem));
+  font-weight: var(--_label-font-weight);
+  gap: 0.25em;
+  line-height: var(--_label-line-height);
+}
+
+.label--small {
+  font-size: var(--aurora-label-small-font-size, var(--aurora-font-size-sm, 0.875rem));
+}
+
+.label--medium {
+  font-size: var(--aurora-label-medium-font-size, var(--aurora-font-size-md, 1rem));
+}
+
+.label--large {
+  font-size: var(--aurora-label-large-font-size, var(--aurora-font-size-lg, 1.125rem));
+}
+
+.label__required-indicator {
+  color: var(--aurora-label-required-color, var(--aurora-color-danger, #a32635));
+  font-weight: var(--aurora-label-required-font-weight, 700);
+}

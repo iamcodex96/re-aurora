@@ -13,7 +13,9 @@ await mkdir(dist, { recursive: true });
 await cp(resolve(root, 'src/scss'), resolve(dist, 'scss'), { recursive: true });
 await cp(resolve(root, 'src/foundations'), resolve(dist, 'foundations'), {
   recursive: true,
-  filter: (source) => source.endsWith('.scss') || !source.includes('.'),
+  filter: (source) =>
+    source.endsWith('.scss') ||
+    !source.includes('.'),
 });
 
 const builds = [

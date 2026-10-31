@@ -13,7 +13,16 @@ if (!pack || !Array.isArray(pack.files)) {
 }
 
 const included = new Set(pack.files.map(({ path }) => path));
-const required = [manifest.main, manifest.module, manifest.types, manifest.collection, manifest.sass]
+const required = [
+  manifest.main,
+  manifest.module,
+  manifest.types,
+  manifest.collection,
+  manifest.sass,
+  'dist/tokens.mjs',
+  'dist/tokens.cjs',
+  'dist/tokens.d.ts',
+]
   .filter(Boolean)
   .map((path) =>
   path.replace(/^\.\//, ''),

@@ -1,6 +1,6 @@
 # `@re-code/aurora`
 
-**Status: architecture/foundations phase. Not published. No product UI components implemented yet.**
+**Status: first component implementation phase. Not published. `au-label` and `au-button` are the initial components.**
 
 Aurora is a themeable, framework-agnostic Web Components library and design-system foundation. It offers reusable UI capabilities without imposing a visual identity or a framework runtime.
 
@@ -42,6 +42,8 @@ See [Theming](docs/THEMING.md) for CSS Custom Property overrides, optional theme
 
 ## Component development
 
+The first components are `au-label` and `au-button`. Their public contracts, composition rules, and tests establish the conventions for later components.
+
 - [Component catalogue direction](docs/COMPONENT_CATALOG.md): when a public component is justified.
 - [Component conventions](docs/COMPONENT_CONVENTIONS.md): directory structure, state ownership, API conventions, and tests.
 
@@ -61,3 +63,22 @@ See [Testing strategy](docs/TESTING.md). Vitest and `@stencil/vitest` cover unit
 - [Read-only `re;Flux` extraction audit](docs/EXTRACTION-AUDIT.md)
 
 The `re;Flux` extraction audit remains pending until its source checkout can be inspected. No files are being migrated from `re;Flux` as part of this refactor.
+
+## After moving Stencil component sources
+
+When migrating an existing checkout from the old `src/domains/**` component location, first remove the legacy component folders and stale Stencil outputs, then rebuild:
+
+```bash
+rm -rf src/domains/actions/au-button src/domains/forms/au-label
+npm run clean:stencil
+npm run build:lib
+```
+
+The canonical decorated-component source tree is `src/components/<domain>/<component>/`. `src/domains/` is reserved for architecture metadata and documentation.
+
+Storybook documents the components using Lit-based Web Component stories. Its preview registers only the documented Stencil component modules, keeping the development catalogue aligned with Aurora's granular exports. Run `npm run storybook` to open the catalogue.
+
+
+### Repair Storybook configuration
+
+If a ZIP update leaves stale files in the hidden `.storybook` directory, run `npm run repair:storybook-config`. The library build regenerates per-component Storybook registration from the package exports. See [Storybook troubleshooting](docs/STORYBOOK_TROUBLESHOOTING.md).

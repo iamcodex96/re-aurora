@@ -1,0 +1,50 @@
+@use 'config' as tokens;
+@use 'functions' as token-functions;
+
+@mixin emit-runtime-properties($selector: ':root') {
+  #{$selector} {
+    @each $name, $value in tokens.$spacing {
+      --aurora-spacing-#{token-functions.kebab-case($name)}: #{$value};
+    }
+
+    @each $name, $value in tokens.$widths {
+      --aurora-size-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$radii {
+      --aurora-radius-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$font-sizes {
+      --aurora-font-size-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$font-weights {
+      --aurora-font-weight-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$line-heights {
+      --aurora-line-height-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$shadows {
+      --aurora-shadow-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$motion-durations {
+      --aurora-motion-duration-#{$name}: #{$value}ms;
+    }
+
+    @each $name, $value in tokens.$motion-easings {
+      --aurora-motion-easing-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$breakpoints {
+      --aurora-breakpoint-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$z-index {
+      --aurora-z-index-#{$name}: #{$value};
+    }
+  }
+}

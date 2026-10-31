@@ -1,0 +1,26 @@
+@use '../tokens/config' as tokens;
+
+@mixin generate-typography-utilities(
+  $font-sizes: tokens.$font-sizes,
+  $font-weights: tokens.$font-weights,
+  $line-heights: tokens.$line-heights
+) {
+  @each $name, $value in $font-sizes {
+    .text-#{$name} { font-size: var(--aurora-font-size-#{$name}, #{$value}); }
+  }
+
+  @each $name, $value in $font-weights {
+    .font-#{$name} { font-weight: var(--aurora-font-weight-#{$name}, #{$value}); }
+  }
+
+  @each $name, $value in $line-heights {
+    .leading-#{$name} { line-height: var(--aurora-line-height-#{$name}, #{$value}); }
+  }
+
+  .text-left { text-align: left; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .text-start { text-align: start; }
+  .text-end { text-align: end; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

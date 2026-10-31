@@ -1,0 +1,22 @@
+@use 'spacing' as spacing;
+@use 'sizing' as sizing;
+@use 'typography' as typography;
+@use 'flex' as flex;
+@use 'grid' as grid;
+@use 'borders' as borders;
+
+@forward 'spacing' show generate-spacing-utilities;
+@forward 'sizing' show generate-sizing-utilities;
+@forward 'typography' show generate-typography-utilities;
+@forward 'flex' show generate-flex-utilities;
+@forward 'grid' show generate-grid-utilities;
+@forward 'borders' show generate-border-utilities;
+
+@mixin generate-all-utilities() {
+  @include spacing.generate-spacing-utilities();
+  @include sizing.generate-sizing-utilities();
+  @include typography.generate-typography-utilities();
+  @include flex.generate-flex-utilities();
+  @include grid.generate-grid-utilities();
+  @include borders.generate-border-utilities();
+}

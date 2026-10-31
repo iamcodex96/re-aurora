@@ -1,0 +1,15 @@
+@use '../tokens/config' as tokens;
+
+@mixin generate-sizing-utilities($scale: tokens.$widths) {
+  @each $name, $value in $scale {
+    .w-#{$name} { width: var(--aurora-size-#{$name}, #{$value}); }
+    .h-#{$name} { height: var(--aurora-size-#{$name}, #{$value}); }
+    .min-w-#{$name} { min-width: var(--aurora-size-#{$name}, #{$value}); }
+    .min-h-#{$name} { min-height: var(--aurora-size-#{$name}, #{$value}); }
+
+    @if $name != 'auto' {
+      .max-w-#{$name} { max-width: var(--aurora-size-#{$name}, #{$value}); }
+      .max-h-#{$name} { max-height: var(--aurora-size-#{$name}, #{$value}); }
+    }
+  }
+}

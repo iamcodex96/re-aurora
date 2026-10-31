@@ -1,0 +1,128 @@
+{
+  "name": "@re-code/aurora",
+  "version": "0.1.0",
+  "description": "A themeable, framework-agnostic Web Components foundation and utility system.",
+  "keywords": [
+    "web-components",
+    "design-system",
+    "stencil",
+    "custom-elements",
+    "theming",
+    "scss",
+    "accessibility"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0",
+    "npm": ">=10.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.cjs.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "collection": "./dist/collection/collection-manifest.json",
+  "files": [
+    "dist/",
+    "loader/"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js",
+      "require": "./loader/index.cjs.js"
+    },
+    "./styles.css": "./dist/aurora/aurora.css",
+    "./utilities.css": "./dist/utilities.css",
+    "./themes/glass.css": "./dist/themes/glass.css",
+    "./themes/minimal.css": "./dist/themes/minimal.css",
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.mjs",
+      "require": "./dist/tokens.cjs"
+    },
+    "./scss": {
+      "sass": "./dist/scss/index.scss"
+    },
+    "./scss/tokens": {
+      "sass": "./dist/scss/tokens.scss"
+    },
+    "./scss/utilities/spacing.scss": {
+      "sass": "./dist/scss/utilities/spacing.scss"
+    },
+    "./scss/utilities/sizing.scss": {
+      "sass": "./dist/scss/utilities/sizing.scss"
+    },
+    "./scss/utilities/typography.scss": {
+      "sass": "./dist/scss/utilities/typography.scss"
+    },
+    "./scss/utilities/flex.scss": {
+      "sass": "./dist/scss/utilities/flex.scss"
+    },
+    "./scss/utilities/grid.scss": {
+      "sass": "./dist/scss/utilities/grid.scss"
+    },
+    "./scss/utilities/borders.scss": {
+      "sass": "./dist/scss/utilities/borders.scss"
+    },
+    "./scss/themes/default.scss": {
+      "sass": "./dist/scss/themes/default.scss"
+    },
+    "./scss/themes/dark.scss": {
+      "sass": "./dist/scss/themes/dark.scss"
+    },
+    "./scss/themes/glass.scss": {
+      "sass": "./dist/scss/themes/glass.scss"
+    },
+    "./scss/themes/minimal.scss": {
+      "sass": "./dist/scss/themes/minimal.scss"
+    }
+  },
+  "scripts": {
+    "tokens:generate": "node scripts/generate-tokens.mjs",
+    "check:tokens": "node scripts/generate-tokens.mjs --check",
+    "build:styles": "node scripts/build-styles.mjs",
+    "build:lib": "npm run tokens:generate && stencil build && npm run build:styles",
+    "storybook:serve": "storybook dev --ci --host 127.0.0.1 --port 6006",
+    "storybook": "npm run build:lib && storybook dev -p 6006",
+    "build-storybook": "npm run build:lib && storybook build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.storybook.json && tsc --noEmit -p tsconfig.e2e.json",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\" \"stories/**/*.ts\" \".storybook/**/*.ts\" \"scripts/**/*.mjs\" stencil.config.ts vitest.config.ts playwright.config.ts eslint.config.mjs --max-warnings=0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:cross-browser": "node scripts/test-cross-browser.mjs",
+    "test:e2e:ui": "playwright test --ui",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:package": "npm run build:lib && node scripts/check-package.mjs",
+    "check": "npm run lint && npm run typecheck && npm run check:tokens && npm run check:architecture && npm test && npm run check:package",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "@stencil/core": "4.45.2",
+    "@stencil/vitest": "1.16.1",
+    "@storybook/addon-a11y": "10.6.5",
+    "@storybook/web-components-vite": "10.6.5",
+    "@types/node": "22.20.2",
+    "eslint": "10.13.0",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "16.4.0",
+    "prettier": "3.9.10",
+    "sass": "1.105.2",
+    "storybook": "10.6.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.71.1",
+    "vite": "8.3.5",
+    "vitest": "5.0.5",
+    "lit": "3.3.3"
+  },
+  "sass": "./dist/scss/index.scss"
+}

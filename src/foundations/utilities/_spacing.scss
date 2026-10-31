@@ -1,0 +1,42 @@
+@use 'sass:map';
+@use '../tokens/config' as tokens;
+@use '../tokens/functions' as token-functions;
+
+@mixin generate-spacing-utilities($scale: tokens.$spacing) {
+  @each $name, $value in $scale {
+    $class-name: map.get(tokens.$spacing-utility-aliases, $name);
+    @if $class-name == null {
+      $class-name: $name;
+    }
+    $token-name: token-functions.kebab-case($name);
+    $token: var(--aurora-spacing-#{$token-name}, #{$value});
+
+    .p-#{$class-name} { padding: $token; }
+    .px-#{$class-name} { padding-inline: $token; }
+    .py-#{$class-name} { padding-block: $token; }
+    .pt-#{$class-name} { padding-top: $token; }
+    .pr-#{$class-name} { padding-right: $token; }
+    .pb-#{$class-name} { padding-bottom: $token; }
+    .pl-#{$class-name} { padding-left: $token; }
+    .ps-#{$class-name} { padding-inline-start: $token; }
+    .pe-#{$class-name} { padding-inline-end: $token; }
+
+    .m-#{$class-name} { margin: $token; }
+    .mx-#{$class-name} { margin-inline: $token; }
+    .my-#{$class-name} { margin-block: $token; }
+    .mt-#{$class-name} { margin-top: $token; }
+    .mr-#{$class-name} { margin-right: $token; }
+    .mb-#{$class-name} { margin-bottom: $token; }
+    .ml-#{$class-name} { margin-left: $token; }
+    .ms-#{$class-name} { margin-inline-start: $token; }
+    .me-#{$class-name} { margin-inline-end: $token; }
+
+    .gap-#{$class-name} { gap: $token; }
+    .gap-x-#{$class-name} { column-gap: $token; }
+    .gap-y-#{$class-name} { row-gap: $token; }
+  }
+
+  .m-auto { margin: auto; }
+  .mx-auto { margin-inline: auto; }
+  .my-auto { margin-block: auto; }
+}

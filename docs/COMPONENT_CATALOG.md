@@ -1,0 +1,55 @@
+# Component catalogue direction
+
+## Reference, not a blueprint
+
+[Semantic UI](https://semantic-ui.com/introduction/getting-started.html) is a north-star reference for the breadth of UI problems a mature library may cover. It helps Aurora avoid an arbitrary or incomplete component catalogue.
+
+It is **not** a component checklist, implementation blueprint, compatibility target, or requirement to reproduce Semantic UI's API, categories, visual language, or behavior. Aurora must critically evaluate every candidate for modern Web Components, accessibility, composition, theming, bundle cost, and developer experience.
+
+The goal is not to match another library's component count. The goal is to cover recurring interface needs well enough that consumers do not need ad hoc, duplicated solutions for common UI behavior.
+
+## Domain map
+
+The following domains are responsibility boundaries. Examples are illustrative coverage areas, not approved components or a delivery commitment.
+
+| Domain | Problem space | Illustrative examples |
+|---|---|---|
+| `actions` | Triggering commands and actions | Button, action group |
+| `forms` | Entering, selecting, and validating values | Text field, checkbox, radio, select, switch, slider, form |
+| `layout` | Reusable structural composition | Container, stack, grid, divider, spacer |
+| `navigation` | Moving between destinations or sections | Breadcrumb, tabs, pagination, menu |
+| `data-display` | Presenting structured or descriptive information | Card, badge, avatar, list, table, statistic |
+| `feedback` | Communicating status, progress, and outcomes | Alert, message, toast, progress, loader, skeleton |
+| `overlays` | Layered, transient, or focus-managed interaction | Dialog, popover, tooltip, drawer, context menu |
+
+Some interface patterns can belong to different domains depending on their actual contract. For example, a dropdown that selects a value is a form control; a menu that triggers commands is an action/navigation composition. Choose the domain from responsibility, not from its visual appearance or the name used by another library.
+
+Cross-cutting behaviors such as focus management, visibility observation, or form-value utilities are not automatically separate component domains. Extract them into foundations/shared only when multiple real consumers justify a stable shared contract.
+
+## Component admission criteria
+
+Before adding a public component, answer these questions:
+
+1. **Recurring need:** Does it solve a common UI problem across more than one plausible application, rather than a single product's page-specific requirement?
+2. **Composition first:** Can consumers compose existing components or native HTML without duplicating meaningful behavior or accessibility logic?
+3. **Distinct contract:** Does it need its own public API, state model, events, slots, keyboard behavior, or form semantics?
+4. **Accessibility:** Can its accessible name, role, state, focus, keyboard interaction, and assistive-technology behavior be specified and tested?
+5. **Theming:** Can its appearance be expressed through semantic/component tokens and CSS parts without imposing a visual theme?
+6. **Modularity:** Can it be imported without pulling unrelated domains or optional integrations into the consumer bundle?
+7. **Maintenance value:** Is the value of a shared implementation greater than the API, testing, documentation, and long-term maintenance cost?
+
+A component should be proposed when the answers establish a real reusable abstraction. A visual wrapper around one native element, an application-specific workflow, or a pattern that composes cleanly from existing primitives should generally remain outside the public catalogue.
+
+## Implementation sequence
+
+For each approved candidate:
+
+1. Record the user problem, use cases, non-goals, and alternatives considered.
+2. Choose its domain based on responsibility.
+3. Define its public contract and accessibility acceptance criteria.
+4. Write failing tests before implementation (RED).
+5. Implement the smallest behavior that satisfies the contract (GREEN).
+6. Refactor while preserving behavior and domain boundaries (REFACTOR).
+7. Add Storybook examples, package-entry verification, and browser tests appropriate to the component.
+
+The catalogue is expected to evolve. Candidates can be deferred, combined, replaced by native platform capabilities, or rejected as new evidence emerges.

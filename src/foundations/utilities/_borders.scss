@@ -1,0 +1,14 @@
+@use '../tokens/config' as tokens;
+
+@mixin generate-border-utilities($radii: tokens.$radii, $shadows: tokens.$shadows) {
+  .border { border: 1px solid var(--aurora-color-border, currentColor); }
+  .border-0 { border: 0; }
+
+  @each $name, $value in $radii {
+    .rounded-#{$name} { border-radius: var(--aurora-radius-#{$name}, #{$value}); }
+  }
+
+  @each $name, $value in $shadows {
+    .shadow-#{$name} { box-shadow: var(--aurora-shadow-#{$name}, #{$value}); }
+  }
+}

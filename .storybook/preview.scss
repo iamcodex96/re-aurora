@@ -1,0 +1,60 @@
+.storybook-foundation {
+  min-height: 100vh;
+  padding: clamp(1.5rem, 4vw, 4rem);
+  background: var(--aurora-color-canvas);
+  color: var(--aurora-color-text);
+  font-family: var(--aurora-font-family);
+}
+
+.storybook-foundation__intro {
+  max-width: 48rem;
+  margin-bottom: 2rem;
+}
+
+.storybook-foundation__intro h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.1;
+}
+
+.storybook-foundation__intro p {
+  max-width: 42rem;
+  color: var(--aurora-color-text-muted);
+  line-height: 1.6;
+}
+
+.storybook-foundation__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+.storybook-foundation__swatch {
+  overflow: hidden;
+  min-height: 7rem;
+  border: 1px solid var(--aurora-color-border);
+  border-radius: var(--aurora-radius-md);
+  background: var(--aurora-color-surface);
+  box-shadow: var(--aurora-shadow-sm);
+}
+
+.storybook-foundation__color {
+  min-height: 4rem;
+  border-bottom: 1px solid var(--aurora-color-border);
+}
+
+.storybook-foundation__meta {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+}
+
+.storybook-foundation__meta strong {
+  font-size: 0.9rem;
+}
+
+.storybook-foundation__meta code {
+  color: var(--aurora-color-text-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}

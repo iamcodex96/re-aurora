@@ -1,0 +1,19 @@
+@use 'sass:string';
+
+@function kebab-case($value) {
+  $input: '#{$value}';
+  $output: '';
+
+  @for $index from 1 through string.length($input) {
+    $character: string.slice($input, $index, $index);
+    $lowercase: string.to-lower-case($character);
+
+    @if $character != $lowercase {
+      $output: '#{$output}-#{$lowercase}';
+    } @else {
+      $output: '#{$output}#{$character}';
+    }
+  }
+
+  @return $output;
+}

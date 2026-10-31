@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-aurora-theme] {
+    --aurora-motion-duration-instant: 0ms !important;
+    --aurora-motion-duration-fast: 0ms !important;
+    --aurora-motion-duration-normal: 0ms !important;
+    --aurora-motion-duration-slow: 0ms !important;
+    --aurora-motion-duration-long: 0ms !important;
+    scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-aurora-theme] {
+    --aurora-color-canvas: Canvas !important;
+    --aurora-color-surface: Canvas !important;
+    --aurora-color-surface-raised: Canvas !important;
+    --aurora-color-text: CanvasText !important;
+    --aurora-color-text-muted: CanvasText !important;
+    --aurora-color-primary: LinkText !important;
+    --aurora-color-primary-contrast: Canvas !important;
+    --aurora-color-border: CanvasText !important;
+    --aurora-color-focus: Highlight !important;
+    --aurora-effect-surface-backdrop: none !important;
+    --aurora-shadow-sm: none !important;
+    --aurora-shadow-md: none !important;
+    --aurora-shadow-lg: none !important;
+  }
+}

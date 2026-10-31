@@ -1,0 +1,39 @@
+[data-aurora-theme='minimal'] {
+  color-scheme: light;
+  --aurora-color-canvas: #ffffff;
+  --aurora-color-surface: #ffffff;
+  --aurora-color-surface-raised: #ffffff;
+  --aurora-color-text: #171717;
+  --aurora-color-text-muted: #525252;
+  --aurora-color-primary: #171717;
+  --aurora-color-primary-contrast: #ffffff;
+  --aurora-color-border: #d4d4d4;
+  --aurora-radius-sm: 0.125rem;
+  --aurora-radius-md: 0.25rem;
+  --aurora-radius-lg: 0.375rem;
+  --aurora-shadow-sm: none;
+  --aurora-shadow-md: none;
+  --aurora-shadow-lg: none;
+  --aurora-effect-surface-backdrop: none;
+}
+
+
+[data-aurora-theme='minimal'][data-aurora-color-scheme='dark'] {
+  color-scheme: dark;
+  --aurora-color-canvas: #111111;
+  --aurora-color-surface: #171717;
+  --aurora-color-surface-raised: #202020;
+  --aurora-color-text: #f5f5f5;
+  --aurora-color-text-muted: #c4c4c4;
+  --aurora-color-primary: #f5f5f5;
+  --aurora-color-primary-contrast: #171717;
+  --aurora-color-border: #525252;
+  --aurora-color-focus: #93c5fd;
+  --aurora-color-danger: #fca5a5;
+  --aurora-color-success: #86efac;
+  --aurora-color-warning: #fcd34d;
+  --aurora-shadow-sm: none;
+  --aurora-shadow-md: none;
+  --aurora-shadow-lg: none;
+  --aurora-effect-surface-backdrop: none;
+}

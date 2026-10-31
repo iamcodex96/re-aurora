@@ -1,0 +1,27 @@
+@use '../tokens' as tokens;
+
+:root {
+  color-scheme: light;
+
+  --aurora-color-canvas: #f7f8fa;
+  --aurora-color-surface: #ffffff;
+  --aurora-color-surface-raised: #ffffff;
+  --aurora-color-text: #202733;
+  --aurora-color-text-muted: #566273;
+  --aurora-color-primary: #3157a4;
+  --aurora-color-primary-contrast: #ffffff;
+  --aurora-color-border: #d4d9e1;
+  --aurora-color-focus: #2458c6;
+  --aurora-color-danger: #a32635;
+  --aurora-color-success: #176b48;
+  --aurora-color-warning: #795300;
+
+  --aurora-font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --aurora-motion-easing-default: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --aurora-effect-surface-backdrop: none;
+  --aurora-effect-surface-border: var(--aurora-color-border);
+
+}
+
+@include tokens.emit-runtime-properties();

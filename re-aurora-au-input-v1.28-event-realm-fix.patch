@@ -1,0 +1,79 @@
+diff --git a/docs/TESTING.md b/docs/TESTING.md
+index 9964aac..2681583 100644
+--- a/docs/TESTING.md
++++ b/docs/TESTING.md
+@@ -56,7 +56,7 @@ Component JavaScript is emitted to `dist/components/<tag>.js`; component declara
+ 
+ Component specs use `@stencil/vitest`'s Stencil renderer for deterministic component output, reflected attributes, props, slots and Shadow DOM structure. The renderer's test nodes are not a substitute for native browser elements: do not rely on properties such as `HTMLButtonElement.disabled` being implemented on queried test nodes. Assert the rendered `disabled` attribute in component specs. Use Playwright for native browser semantics, including the actual `HTMLButtonElement.disabled` property, keyboard activation and click suppression.
+ 
+-Construct events in the target node's document realm: use `root.ownerDocument.defaultView.Event` (or the target's `ownerDocument.defaultView.Event`) rather than the test runner's global `Event`. DOM implementations validate event constructors by realm, so a Node/global event may be rejected by a happy-dom target. Components that dispatch events from a host should likewise use `host.ownerDocument.defaultView.Event`; this also supports elements adopted into another document, such as an iframe.
++Construct events through the target's owning document with `target.ownerDocument.createEvent('Event')` and instantiate from the returned event's constructor. In the Stencil/happy-dom component renderer, `defaultView.Event` can resolve through a different window wrapper than the one used internally by the target's `EventTarget`, causing `dispatchEvent()` to reject the event. Components that dispatch events from a host should use the same document-derived constructor from `host.ownerDocument`; this also keeps the event associated with the document that owns an adopted element, such as one inside an iframe.
+ 
+ When happy-dom does not implement an IDL property for an HTML attribute, component tests should assert the serialized attribute instead of relying on an unsupported property getter. Reserve assertions about actual browser property semantics for Playwright. For enumerated attributes such as `spellcheck`, preserve explicit `true` and `false` values as the corresponding string attribute values; they are not ordinary presence-only boolean attributes.
+ 
+diff --git a/src/components/forms/au-input/au-input.tsx b/src/components/forms/au-input/au-input.tsx
+index 0e8d780..861547c 100644
+--- a/src/components/forms/au-input/au-input.tsx
++++ b/src/components/forms/au-input/au-input.tsx
+@@ -239,9 +239,12 @@ export class AuInput {
+   };
+ 
+   private handleChange = (): void => {
+-    // Use the host document's Event constructor so dispatch remains valid when
+-    // the custom element belongs to another window (for example, an iframe).
+-    const EventConstructor = this.host.ownerDocument.defaultView?.Event ?? Event;
++    // Derive the constructor from the owning document rather than defaultView.
++    // This keeps the event in the same DOM implementation/realm as the host,
++    // including when the element is adopted into another document.
++    const EventConstructor = this.host.ownerDocument.createEvent('Event').constructor as {
++      new (type: string, eventInitDict?: EventInit): Event;
++    };
+     this.host.dispatchEvent(new EventConstructor('change', { bubbles: true, composed: true }));
+   };
+ 
+diff --git a/src/components/forms/au-input/tests/au-input.spec.tsx b/src/components/forms/au-input/tests/au-input.spec.tsx
+index 87cceae..b8a9703 100644
+--- a/src/components/forms/au-input/tests/au-input.spec.tsx
++++ b/src/components/forms/au-input/tests/au-input.spec.tsx
+@@ -6,16 +6,17 @@ function getNativeInput(root: HTMLElement): HTMLInputElement {
+   return input as HTMLInputElement;
+ }
+ 
+-function dispatchDocumentEvent(
++function dispatchTargetEvent(
+   target: HTMLElement,
+   type: string,
+   init: EventInit = {},
+ ): void {
+-  // Resolve Event from the exact document that owns the dispatch target.
+-  // The Stencil renderer may use a different happy-dom window than the host
+-  // element (or Vitest's global window), and happy-dom rejects cross-window events.
+-  const EventConstructor = target.ownerDocument.defaultView?.Event;
+-  if (!EventConstructor) throw new Error('The dispatch target document must expose an Event constructor.');
++  // In the Stencil/happy-dom renderer, defaultView.Event can be a constructor
++  // from a different window wrapper. Document.createEvent() resolves through
++  // the document's internal window, which is the realm used by dispatchEvent.
++  const EventConstructor = target.ownerDocument.createEvent('Event').constructor as {
++    new (eventType: string, eventInitDict?: EventInit): Event;
++  };
+   target.dispatchEvent(new EventConstructor(type, init));
+ }
+ 
+@@ -116,7 +117,7 @@ describe('Given au-input', () => {
+     expect(input.value).toBe('initial');
+ 
+     input.value = 'updated';
+-    dispatchDocumentEvent(input, 'input', { bubbles: true, composed: true });
++    dispatchTargetEvent(input, 'input', { bubbles: true, composed: true });
+     expect((root as HTMLElement & { value: string }).value).toBe('updated');
+     await setProps({ placeholder: 'Updated placeholder' });
+     expect(getNativeInput(root).value).toBe('updated');
+@@ -131,7 +132,7 @@ describe('Given au-input', () => {
+     const observed: Event[] = [];
+     root.addEventListener('change', (event) => observed.push(event));
+ 
+-    dispatchDocumentEvent(input, 'change', { bubbles: true });
++    dispatchTargetEvent(input, 'change', { bubbles: true });
+ 
+     expect(observed).toHaveLength(1);
+     expect(observed[0]?.target).toBe(root);

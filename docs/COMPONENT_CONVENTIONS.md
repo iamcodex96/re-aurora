@@ -24,7 +24,7 @@ This is the standard layout, not a requirement to create empty files. A small co
 
 A component owns its own visual and behavioral states. For example, `loading`, `disabled`, `pressed`, and `invalid` belong in the component contract and implementation when they describe that component's state.
 
-A button's loading state should render within `au-button` and be styled in its component stylesheet. It does not need a second `loading/`, `skeleton/`, or `views/` implementation. Preserve the component's semantic identity, dimensions, and accessible name while changing its state presentation where appropriate.
+A button's loading state should render within `au-button` and be styled in its component stylesheet. It does not need a second `loading/`, `skeleton/`, or `views/` implementation. Preserve the component's semantic identity, dimensions, and accessible name while changing its state presentation where appropriate. Similarly, `au-input` owns its disabled, read-only, focused, and invalid states.
 
 A reusable placeholder such as a general content skeleton may become its own public component only when it has independent, recurring use cases and a stable API. It is not a second implementation of every component that can load.
 
@@ -39,7 +39,7 @@ Components are independently reusable, but they do not have to be dependency-fre
 - Dependencies should point from higher-level compositions toward simpler primitives. A primitive must not depend on a composite that already uses it.
 - Do not add a dependency merely to share markup. Use native HTML or a private fragment when no independent component contract is needed.
 
-For example, a future `au-input` may compose `au-label` within the `forms` domain. The input must own the native label/control relationship inside the same DOM tree scope. An external native `label[for]` cannot target an input hidden inside another component's Shadow Root.
+`au-input` owns its native `<label>` and `<input>` relationship inside one Shadow Root. It does not nest `au-label`, because a label in `au-label`'s separate tree scope cannot target the input. `au-label` remains useful for standalone light-DOM association with native controls in the same tree scope.
 
 ## Naming and contracts
 
@@ -56,6 +56,41 @@ For example, a future `au-input` may compose `au-label` within the `forms` domai
 Shadow DOM is the default for components that own interactive controls. A component that intentionally needs native light-DOM semantics may opt into scoped light-DOM rendering and must document the reason.
 
 `au-label` uses scoped light-DOM rendering so `for` can associate with a native control in the same tree scope. Without `for`, it renders an inline label fragment suitable for composition inside a parent's native `<label>`. Composite controls must create the actual label/input relationship inside their own tree scope.
+
+## Native element refs and strict optional properties
+
+Stencil JSX `ref` callbacks accept an optional element. Keep the callback parameter contextually typed by Stencil instead of narrowing it to a required element type, and handle the absent value before accessing the element. When a component stores a ref, declare the field as an explicit union such as `private inputElement: HTMLInputElement | undefined;` rather than an optional class property (`inputElement?: HTMLInputElement`). With `exactOptionalPropertyTypes`, an optional property may be omitted but cannot be assigned `undefined`; an explicit union can represent the ref lifecycle directly.
+
+```tsx
+private inputElement: HTMLInputElement | undefined;
+
+// In render():
+<input
+  ref={(element) => {
+    this.inputElement = element;
+    if (!element) return;
+    // Work with the mounted native element here.
+  }}
+/>
+```
+
+Apply the same pattern to other native refs (`HTMLButtonElement`, `HTMLTextAreaElement`, SVG elements, and so on). Do not weaken `exactOptionalPropertyTypes` to work around a ref mismatch.
+
+### Optional native attributes
+
+With `exactOptionalPropertyTypes`, do not pass `string | undefined`, `boolean | undefined`, or similar values directly to optional native JSX attributes. Omit unset attributes instead. For a small number of attributes, use conditional object spreads; for a larger attribute set, a component-scoped helper may remove only `undefined` values before spreading the object into JSX. Such a helper must preserve meaningful falsy values (`false`, `0`, and `''`) rather than filtering by truthiness. Keep one-off helpers inside their owning component; promote them to shared foundations only after multiple domains have a demonstrated need.
+
+```tsx
+const nativeAttributes = omitUndefinedAttributes({
+  autoComplete: this.autocomplete,
+  spellcheck: this.spellcheck,
+  min: this.min,
+});
+
+<input {...nativeAttributes} />
+```
+
+Do not silence these errors with type assertions, broaden Stencil's intrinsic element types, or disable `exactOptionalPropertyTypes`.
 
 ## Tests and stories
 

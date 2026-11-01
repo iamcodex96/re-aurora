@@ -33,6 +33,8 @@ describe('Given Aurora icon foundations', () => {
   it('When reading built-in icon identifiers, Then each identifier is stable and namespaced', () => {
     expect(ICONS.outline.search).toBe('outline:search');
     expect(ICONS.outline.close).toBe('outline:close');
+    expect(Object.values(ICONS.outline)).toHaveLength(63);
+    expect(new Set(Object.values(ICONS.outline)).size).toBe(63);
     expect(Object.values(ICONS.outline).every((name) => name.startsWith('outline:'))).toBe(true);
   });
 

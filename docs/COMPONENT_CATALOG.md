@@ -15,7 +15,7 @@ The following domains are responsibility boundaries. Examples are illustrative c
 | Domain | Problem space | Illustrative examples |
 |---|---|---|
 | `actions` | Triggering commands and actions | Button, action group |
-| `forms` | Entering, selecting, and validating values | Text field, checkbox, radio, select, switch, slider, form |
+| `forms` | Entering, selecting, and validating values | Input, checkbox, radio, select, switch, slider, form |
 | `layout` | Reusable structural composition | Container, stack, grid, divider, spacer |
 | `navigation` | Moving between destinations or sections | Breadcrumb, tabs, pagination, menu |
 | `data-display` | Presenting structured or descriptive information | Card, badge, avatar, list, table, statistic |

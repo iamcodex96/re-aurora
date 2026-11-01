@@ -45,22 +45,75 @@ import { ICONS, ICON_SIZES } from '@re-code/aurora/icons';
 
 Each Lucide icon has its own package subpath. Importing one icon does not import the other SVG definitions. The `ICONS` object contains only stable string identifiers and no SVG payload. `ICON_SIZES` and its `IconSize` type are exported from the same entrypoint so size options can be used without duplicating string literals.
 
-## Current outline set
+## Curated outline set
 
-| Identifier | Lucide source |
-|---|---|
-| `ICONS.outline.search` | Search |
-| `ICONS.outline.plus` | Plus |
-| `ICONS.outline.close` | X |
-| `ICONS.outline.check` | Check |
-| `ICONS.outline.menu` | Menu |
-| `ICONS.outline.settings` | Settings |
-| `ICONS.outline.trash` | Trash2 |
-| `ICONS.outline.edit` | Pencil |
-| `ICONS.outline.arrowLeft` | ArrowLeft |
-| `ICONS.outline.arrowRight` | ArrowRight |
-| `ICONS.outline.info` | Info |
-| `ICONS.outline.warning` | TriangleAlert |
+Aurora exposes 63 commonly useful identifiers across navigation, actions, identity, communication, status, files, and general application UI. The set is intentionally curated rather than a re-export of the full Lucide catalogue.
+
+| Identifier | Stable name | Lucide source |
+|---|---|---|
+| `ICONS.outline.search` | `search` | `Search` |
+| `ICONS.outline.plus` | `plus` | `Plus` |
+| `ICONS.outline.minus` | `minus` | `Minus` |
+| `ICONS.outline.close` | `close` | `X` |
+| `ICONS.outline.check` | `check` | `Check` |
+| `ICONS.outline.menu` | `menu` | `Menu` |
+| `ICONS.outline.settings` | `settings` | `Settings` |
+| `ICONS.outline.trash` | `trash` | `Trash2` |
+| `ICONS.outline.edit` | `edit` | `Pencil` |
+| `ICONS.outline.arrowLeft` | `arrow-left` | `ArrowLeft` |
+| `ICONS.outline.arrowRight` | `arrow-right` | `ArrowRight` |
+| `ICONS.outline.arrowUp` | `arrow-up` | `ArrowUp` |
+| `ICONS.outline.arrowDown` | `arrow-down` | `ArrowDown` |
+| `ICONS.outline.arrowUpRight` | `arrow-up-right` | `ArrowUpRight` |
+| `ICONS.outline.chevronLeft` | `chevron-left` | `ChevronLeft` |
+| `ICONS.outline.chevronRight` | `chevron-right` | `ChevronRight` |
+| `ICONS.outline.chevronUp` | `chevron-up` | `ChevronUp` |
+| `ICONS.outline.chevronDown` | `chevron-down` | `ChevronDown` |
+| `ICONS.outline.info` | `info` | `Info` |
+| `ICONS.outline.warning` | `warning` | `TriangleAlert` |
+| `ICONS.outline.circleAlert` | `circle-alert` | `CircleAlert` |
+| `ICONS.outline.circleCheck` | `circle-check` | `CircleCheck` |
+| `ICONS.outline.circleX` | `circle-x` | `CircleX` |
+| `ICONS.outline.circleQuestionMark` | `circle-question-mark` | `CircleQuestionMark` |
+| `ICONS.outline.user` | `user` | `User` |
+| `ICONS.outline.userRound` | `user-round` | `UserRound` |
+| `ICONS.outline.users` | `users` | `Users` |
+| `ICONS.outline.mail` | `mail` | `Mail` |
+| `ICONS.outline.phone` | `phone` | `Phone` |
+| `ICONS.outline.calendar` | `calendar` | `Calendar` |
+| `ICONS.outline.calendarDays` | `calendar-days` | `CalendarDays` |
+| `ICONS.outline.clock` | `clock` | `Clock` |
+| `ICONS.outline.home` | `home` | `House` |
+| `ICONS.outline.mapPin` | `map-pin` | `MapPin` |
+| `ICONS.outline.globe` | `globe` | `Globe` |
+| `ICONS.outline.eye` | `eye` | `Eye` |
+| `ICONS.outline.eyeOff` | `eye-off` | `EyeOff` |
+| `ICONS.outline.lock` | `lock` | `Lock` |
+| `ICONS.outline.lockOpen` | `lock-open` | `LockOpen` |
+| `ICONS.outline.filter` | `filter` | `Funnel` |
+| `ICONS.outline.copy` | `copy` | `Copy` |
+| `ICONS.outline.download` | `download` | `Download` |
+| `ICONS.outline.upload` | `upload` | `Upload` |
+| `ICONS.outline.externalLink` | `external-link` | `ExternalLink` |
+| `ICONS.outline.ellipsis` | `ellipsis` | `Ellipsis` |
+| `ICONS.outline.ellipsisVertical` | `ellipsis-vertical` | `EllipsisVertical` |
+| `ICONS.outline.refreshCw` | `refresh-cw` | `RefreshCw` |
+| `ICONS.outline.heart` | `heart` | `Heart` |
+| `ICONS.outline.star` | `star` | `Star` |
+| `ICONS.outline.bell` | `bell` | `Bell` |
+| `ICONS.outline.shieldCheck` | `shield-check` | `ShieldCheck` |
+| `ICONS.outline.fileText` | `file-text` | `FileText` |
+| `ICONS.outline.send` | `send` | `Send` |
+| `ICONS.outline.logOut` | `log-out` | `LogOut` |
+| `ICONS.outline.bookmark` | `bookmark` | `Bookmark` |
+| `ICONS.outline.zap` | `zap` | `Zap` |
+| `ICONS.outline.activity` | `activity` | `Activity` |
+| `ICONS.outline.sun` | `sun` | `Sun` |
+| `ICONS.outline.moon` | `moon` | `Moon` |
+| `ICONS.outline.loaderCircle` | `loader-circle` | `LoaderCircle` |
+| `ICONS.outline.creditCard` | `credit-card` | `CreditCard` |
+| `ICONS.outline.package` | `package` | `Package` |
+| `ICONS.outline.chartNoAxesCombined` | `chart-no-axes-combined` | `ChartNoAxesCombined` |
 
 ## Registry
 

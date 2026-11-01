@@ -46,15 +46,18 @@
 - [x] Keep component-owned states (loading, disabled, pressed, invalid, etc.) within the component unless an independently reusable component is justified.
 - [x] Add initial Storybook stories and Playwright consumer checks for `au-label` and `au-button`; extend coverage for each new public component.
 - [x] Add `au-icon` as the first shared primitive with Lucide data modules, typed `ICONS` identifiers, explicit registration, inline SVG rendering, theming, and accessibility tests.
+- [x] Expand the curated Lucide outline set to 63 individually importable icons without changing existing identifiers.
 - [x] Define native-vs-custom event conventions and verify `au-button` click propagation through Shadow DOM, including disabled/loading suppression.
 - [ ] Run the dependency-backed RED/GREEN/REFACTOR cycle and correct any test/build failures.
 - [ ] Validate default and optional themes without changing component behavior.
 - [ ] Verify per-component imports and tree-shaking (including individual Lucide icon subpaths) using real consumer builds.
-- [ ] Verify that a composite form control can consume `au-label` without crossing Shadow DOM label-association boundaries.
+- [x] Keep `au-input`'s native label/control association within its own Shadow DOM instead of depending on an external label in a different tree scope.
 - [ ] Implement and browser-test form-associated `au-button` submit/reset behavior before documenting those types as supported in ancestor forms.
 
 ## Phase 5 — Domain expansion
 
+- [x] Select and specify `au-input` as the first form-associated text-entry component, including native event, validation, reset, accessibility, and theming contracts.
+- [x] Implement `au-input` with unit specs, Storybook states, and Chromium Playwright acceptance tests. Execution remains pending in a dependency-installed environment.
 - [ ] Add further components only when their public APIs, accessibility behavior, tests, and domain boundaries are specified.
 - [ ] Declare every cross-domain component dependency in `src/domains/dependencies.json` and keep the graph acyclic.
 - [ ] Review composition, form association, events, slots, and focus contracts before implementing complex components.

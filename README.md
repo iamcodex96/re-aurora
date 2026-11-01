@@ -1,6 +1,6 @@
 # `@re-code/aurora`
 
-**Status: first component implementation phase. Not published. `au-label` and `au-button` are the initial components.**
+**Status: component implementation phase. Not published. Initial components: `au-button`, `au-label`, `au-input`, and `au-icon`.**
 
 Aurora is a themeable, framework-agnostic Web Components library and design-system foundation. It offers reusable UI capabilities without imposing a visual identity or a framework runtime.
 
@@ -42,7 +42,7 @@ Import `@re-code/aurora/styles.css` once to enable default semantic tokens, redu
 
 ## Component development
 
-The first product components are `au-label` and `au-button`; `au-icon` is the first shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
+The initial product components are `au-button`, `au-label`, and `au-input`; `au-icon` is the first shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
 
 - [Component catalogue direction](docs/COMPONENT_CATALOG.md): when a public component is justified.
 - [Component conventions](docs/COMPONENT_CONVENTIONS.md): directory structure, state ownership, API conventions, and tests.

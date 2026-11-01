@@ -7,8 +7,10 @@
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
+import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
+export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 export namespace Components {
     interface AuButton {
         /**
@@ -65,6 +67,119 @@ export namespace Components {
          */
         "strokeWidth": number;
     }
+    interface AuInput {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Native autocapitalize hint.
+         */
+        "autocapitalize"?: string;
+        /**
+          * Native autocomplete token or token list.
+         */
+        "autocomplete"?: string;
+        /**
+          * Initial value used when `value` is not supplied and when the owning form resets.
+         */
+        "defaultValue"?: string;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Native virtual-keyboard hint. Unsupported values are omitted.
+         */
+        "inputMode"?: InputMode;
+        /**
+          * Exposes an invalid state even when the native input has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Visible label associated with the native input inside this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Native maximum value for number/date-like input types.
+         */
+        "max"?: number | string;
+        /**
+          * Native maximum text length.
+         */
+        "maxLength"?: number;
+        /**
+          * Native minimum value for number/date-like input types.
+         */
+        "min"?: number | string;
+        /**
+          * Native minimum text length.
+         */
+        "minLength"?: number;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Native regular-expression constraint.
+         */
+        "pattern"?: string;
+        /**
+          * Placeholder shown while the value is empty.
+         */
+        "placeholder"?: string;
+        /**
+          * Prevents editing while keeping the value available to form submission.
+          * @default false
+         */
+        "readOnly": boolean;
+        /**
+          * Marks the field as required and participates in native constraint validation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the native input without exposing its Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Control density. Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size": InputSize;
+        /**
+          * Enables or disables native spell checking.
+         */
+        "spellcheck"?: boolean;
+        /**
+          * Native step constraint for number/date-like input types.
+         */
+        "step"?: number | string;
+        /**
+          * Native input type. Unknown values fall back to `text`.
+          * @default 'text'
+         */
+        "type": InputType;
+        /**
+          * Current value. This property is mutable so native input edits remain observable to consumers.
+          * @default ''
+         */
+        "value": string;
+    }
     interface AuLabel {
         /**
           * Native label association. Only resolves controls in the same DOM tree scope.
@@ -95,6 +210,12 @@ declare global {
         prototype: HTMLAuIconElement;
         new (): HTMLAuIconElement;
     };
+    interface HTMLAuInputElement extends Components.AuInput, HTMLStencilElement {
+    }
+    var HTMLAuInputElement: {
+        prototype: HTMLAuInputElement;
+        new (): HTMLAuInputElement;
+    };
     interface HTMLAuLabelElement extends Components.AuLabel, HTMLStencilElement {
     }
     var HTMLAuLabelElement: {
@@ -104,6 +225,7 @@ declare global {
     interface HTMLElementTagNameMap {
         "au-button": HTMLAuButtonElement;
         "au-icon": HTMLAuIconElement;
+        "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
     }
 }
@@ -163,6 +285,115 @@ declare namespace LocalJSX {
          */
         "strokeWidth"?: number;
     }
+    interface AuInput {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Native autocapitalize hint.
+         */
+        "autocapitalize"?: string;
+        /**
+          * Native autocomplete token or token list.
+         */
+        "autocomplete"?: string;
+        /**
+          * Initial value used when `value` is not supplied and when the owning form resets.
+         */
+        "defaultValue"?: string;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Native virtual-keyboard hint. Unsupported values are omitted.
+         */
+        "inputMode"?: InputMode;
+        /**
+          * Exposes an invalid state even when the native input has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Visible label associated with the native input inside this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Native maximum value for number/date-like input types.
+         */
+        "max"?: number | string;
+        /**
+          * Native maximum text length.
+         */
+        "maxLength"?: number;
+        /**
+          * Native minimum value for number/date-like input types.
+         */
+        "min"?: number | string;
+        /**
+          * Native minimum text length.
+         */
+        "minLength"?: number;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Native regular-expression constraint.
+         */
+        "pattern"?: string;
+        /**
+          * Placeholder shown while the value is empty.
+         */
+        "placeholder"?: string;
+        /**
+          * Prevents editing while keeping the value available to form submission.
+          * @default false
+         */
+        "readOnly"?: boolean;
+        /**
+          * Marks the field as required and participates in native constraint validation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Control density. Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size"?: InputSize;
+        /**
+          * Enables or disables native spell checking.
+         */
+        "spellcheck"?: boolean;
+        /**
+          * Native step constraint for number/date-like input types.
+         */
+        "step"?: number | string;
+        /**
+          * Native input type. Unknown values fall back to `text`.
+          * @default 'text'
+         */
+        "type"?: InputType;
+        /**
+          * Current value. This property is mutable so native input edits remain observable to consumers.
+          * @default ''
+         */
+        "value"?: string;
+    }
     interface AuLabel {
         /**
           * Native label association. Only resolves controls in the same DOM tree scope.
@@ -195,6 +426,33 @@ declare namespace LocalJSX {
         "ariaLabel": string;
         "decorative": boolean;
     }
+    interface AuInputAttributes {
+        "type": InputType;
+        "size": InputSize;
+        "name": string;
+        "label": string;
+        "value": string;
+        "defaultValue": string;
+        "placeholder": string;
+        "required": boolean;
+        "disabled": boolean;
+        "readOnly": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "autocomplete": string;
+        "autocapitalize": string;
+        "inputMode": InputMode;
+        "spellcheck": boolean;
+        "min": string;
+        "max": string;
+        "step": string;
+        "minLength": number;
+        "maxLength": number;
+        "pattern": string;
+        "form": string;
+        "ariaLabel": string;
+    }
     interface AuLabelAttributes {
         "htmlFor": string;
         "required": boolean;
@@ -204,6 +462,7 @@ declare namespace LocalJSX {
     interface IntrinsicElements {
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
+        "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
     }
 }
@@ -213,6 +472,7 @@ declare module "@stencil/core" {
         interface IntrinsicElements {
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
+            "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
         }
     }

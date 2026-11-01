@@ -7,6 +7,7 @@ test.describe('Given the Storybook catalogue', () => {
     await expectStoryIndexed(request, [
       { title: 'Actions/Button', name: 'Playground' },
       { title: 'Forms/Label', name: 'Associated Control' },
+      { title: 'Forms/Input', name: 'Playground' },
       { title: 'Primitives/Icon', name: 'Playground' },
       { title: 'Foundations/Design tokens', name: 'Color Tokens' },
     ]);

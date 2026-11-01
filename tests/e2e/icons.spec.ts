@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { resolveStoryUrl } from './helpers/storybook';
+import { ICONS } from '../../src/foundations/icons/icon.constants';
 
 test.describe('Given au-icon', () => {
   test('When a registered Lucide icon is rendered, Then it exposes inline SVG and remains decorative by default', async ({ page, request }) => {
@@ -31,8 +32,9 @@ test.describe('Given au-icon', () => {
   test('When the icon catalogue is rendered, Then every documented identifier has an SVG', async ({ page, request }) => {
     await page.goto(await resolveStoryUrl(request, 'Primitives/Icon', 'Catalogue'));
     const icons = page.locator('au-icon');
-    await expect(icons).toHaveCount(12);
-    await expect(page.locator('au-icon svg')).toHaveCount(12);
+    const expectedCount = Object.keys(ICONS.outline).length;
+    await expect(icons).toHaveCount(expectedCount);
+    await expect(page.locator('au-icon svg')).toHaveCount(expectedCount);
   });
 
   test('When the icon playground is rendered, Then axe reports no serious accessibility violations', async ({ page, request }) => {

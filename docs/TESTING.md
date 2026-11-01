@@ -56,6 +56,10 @@ Component JavaScript is emitted to `dist/components/<tag>.js`; component declara
 
 Component specs use `@stencil/vitest`'s Stencil renderer for deterministic component output, reflected attributes, props, slots and Shadow DOM structure. The renderer's test nodes are not a substitute for native browser elements: do not rely on properties such as `HTMLButtonElement.disabled` being implemented on queried test nodes. Assert the rendered `disabled` attribute in component specs. Use Playwright for native browser semantics, including the actual `HTMLButtonElement.disabled` property, keyboard activation and click suppression.
 
+Construct events through the target's owning document with `target.ownerDocument.createEvent('Event')` and instantiate from the returned event's constructor. In the Stencil/happy-dom component renderer, `defaultView.Event` can resolve through a different window wrapper than the one used internally by the target's `EventTarget`, causing `dispatchEvent()` to reject the event. Components that dispatch events from a host should use the same document-derived constructor from `host.ownerDocument`; this also keeps the event associated with the document that owns an adopted element, such as one inside an iframe.
+
+When happy-dom does not implement an IDL property for an HTML attribute, component tests should assert the serialized attribute instead of relying on an unsupported property getter. Reserve assertions about actual browser property semantics for Playwright. For enumerated attributes such as `spellcheck`, preserve explicit `true` and `false` values as the corresponding string attribute values; they are not ordinary presence-only boolean attributes.
+
 ## Vitest configuration and native DOM assertions
 
 Aurora keeps `vitest.config.mts` as its single canonical Vitest configuration. The `.mts` extension makes its ESM module format explicit without changing the package-wide module type.
@@ -63,6 +67,10 @@ Aurora keeps `vitest.config.mts` as its single canonical Vitest configuration. T
 Run `npm run repair:vitest-config` before invoking Vitest directly. The migration removes a stale `vitest.config.ts` when the canonical `.mts` file exists, or renames the legacy file when it is the only configuration. The `typecheck`, `test`, and `test:watch` scripts run this migration automatically.
 
 Component tests use Stencil's test environment backed by `happy-dom`. Unit/component tests assert rendered attributes and component state; Playwright E2E tests remain the source of truth for browser-native behavior such as `HTMLButtonElement.disabled`, keyboard activation, and click suppression.
+
+### Form-associated custom elements in component tests
+
+`happy-dom` does not currently provide `HTMLElement.attachInternals()`. The component-test setup installs a minimal test-only shim before Stencil registers components decorated with `@AttachInternals`. The shim only supplies the `setFormValue()` and `setValidity()` methods needed for component initialization and render-time synchronization; it does not simulate browser form behaviour. Keep form submission (`FormData`), constraint validation, reset callbacks, disabled-fieldset propagation, and state restoration in Playwright tests running in a real browser. The shim is not included in the published package and must never be imported by component runtime code.
 
 
 ### Resolving Storybook stories in browser tests

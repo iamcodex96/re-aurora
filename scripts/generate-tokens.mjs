@@ -9,7 +9,7 @@ const checkOnly = process.argv.includes('--check');
 
 const expectedTokenGroups = [
   'spacing', 'widths', 'radii', 'fontSizes', 'fontWeights', 'lineHeights',
-  'shadows', 'motionDurations', 'motionEasings', 'breakpoints', 'zIndex',
+  'fontFamilies', 'letterSpacings', 'shadows', 'motionDurations', 'motionEasings', 'breakpoints', 'zIndex',
 ];
 for (const group of expectedTokenGroups) {
   const values = source[group];
@@ -37,6 +37,8 @@ const sassNames = {
   fontSizes: 'font-sizes',
   fontWeights: 'font-weights',
   lineHeights: 'line-heights',
+  fontFamilies: 'font-families',
+  letterSpacings: 'letter-spacings',
   shadows: 'shadows',
   motionDurations: 'motion-durations',
   motionEasings: 'motion-easings',
@@ -50,6 +52,8 @@ const tsNames = {
   fontSizes: 'FONT_SIZES',
   fontWeights: 'FONT_WEIGHTS',
   lineHeights: 'LINE_HEIGHTS',
+  fontFamilies: 'FONT_FAMILIES',
+  letterSpacings: 'LETTER_SPACINGS',
   shadows: 'SHADOWS',
   motionDurations: 'MOTION_DURATIONS',
   motionEasings: 'MOTION_EASINGS',
@@ -59,12 +63,16 @@ const tsNames = {
 const typeNames = {
   spacing: 'SpacingToken', widths: 'WidthToken', radii: 'RadiusToken',
   fontSizes: 'FontSizeToken', fontWeights: 'FontWeightToken',
-  lineHeights: 'LineHeightToken', shadows: 'ShadowToken',
+  lineHeights: 'LineHeightToken', fontFamilies: 'FontFamilyToken',
+  letterSpacings: 'LetterSpacingToken', shadows: 'ShadowToken',
   motionDurations: 'MotionDurationToken', motionEasings: 'MotionEasingToken',
   breakpoints: 'BreakpointToken', zIndex: 'ZIndexToken',
 };
 
-function sassValue(value) {
+function sassValue(value, group) {
+  // Font-family stacks are comma-separated CSS values. Quote them in Sass maps
+  // so their commas remain part of one map value instead of becoming entries.
+  if (group === 'fontFamilies' && typeof value === 'string') return JSON.stringify(value);
   return String(value);
 }
 
@@ -78,9 +86,10 @@ const sassLines = [
   '',
 ];
 for (const [key, values] of Object.entries(source)) {
-  const pairs = Object.entries(values).map(([name, value]) => `  ${sassKey(name)}: ${sassValue(value)}`).join(',\n');
+  const pairs = Object.entries(values).map(([name, value]) => `  ${sassKey(name)}: ${sassValue(value, key)}`).join(',\n');
   sassLines.push(`$${sassNames[key]}: (\n${pairs}\n) !default;`, '');
 }
+sassLines.push(`$typography: (\n  families: $font-families,\n  sizes: $font-sizes,\n  weights: $font-weights,\n  line-heights: $line-heights,\n  letter-spacings: $letter-spacings\n);`, '');
 sassLines.push(`$spacing-utility-aliases: (\n  extraSmall: xs,\n  small: s,\n  medium: m,\n  large: l,\n  extraLarge: xl,\n  doubleExtraLarge: '2xl'\n) !default;`, '');
 
 const jsLines = [

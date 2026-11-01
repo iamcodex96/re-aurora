@@ -25,6 +25,9 @@ if (!preview.includes("tags: ['autodocs']")) {
 if (!preview.includes("import './register-components.mjs'")) {
   errors.push(".storybook/preview.ts must import './register-components.mjs'.");
 }
+if (!/import\s+['"]\.\.\/dist\/utilities\.css['"]\s*;?/.test(preview)) {
+  errors.push(".storybook/preview.ts must import '../dist/utilities.css' so foundation utility stories render as documented.");
+}
 if (errors.length) {
   console.error('Storybook source configuration check failed:\n- ' + errors.join('\n- '));
   process.exitCode = 1;

@@ -1,0 +1,1032 @@
+diff --git a/docs/ICONS.md b/docs/ICONS.md
+index c9f7095..b246b59 100644
+--- a/docs/ICONS.md
++++ b/docs/ICONS.md
+@@ -2,25 +2,21 @@
+ 
+ Aurora uses [Lucide](https://lucide.dev/) as its initial outline icon source. Aurora owns the Web Component renderer, identifier API, registration lifecycle, sizing, theming, and accessibility contract. Lucide supplies individual SVG icon data only; no framework-specific renderer is used.
+ 
+-## Tree-shakeable imports
++## Automatic lazy loading and tree-shakeable imports
+ 
+-Install Aurora normally; `@lucide/icons` is a runtime dependency that supplies tree-shakeable SVG icon data. Import the icon identifiers/registry separately from each icon definition:
++Built-in Lucide icons are loaded automatically by `au-icon`. Import the component and the stable identifier constants; no individual SVG module or registration call is required:
+ 
+ ```ts
+ import '@re-code/aurora/primitives/au-icon';
+-import { ICONS, ICON_SIZES, registerIcons } from '@re-code/aurora/icons';
+-import { search } from '@re-code/aurora/icons/lucide/search';
+-import { plus } from '@re-code/aurora/icons/lucide/plus';
+-
+-registerIcons(search, plus);
++import { ICONS, ICON_SIZES } from '@re-code/aurora/icons';
+ ```
+ 
+-Then render the registered icon:
+-
+ ```html
+ <au-icon name="outline:search" size="medium" decorative></au-icon>
+ ```
+ 
++The `au-icon` component resolves built-in identifiers through a generated static import map. Each icon definition is behind its own dynamic import, so the browser loads only the requested icon module. Loading does not block the component's first render: its fallback slot remains available until the icon arrives. Concurrent requests share the same in-flight promise, successful modules are cached, and definitions are registered in Aurora's shared icon registry. Applications that render many different icons will naturally load those requested icon chunks; unused icon modules remain unloaded.
++
+ Prefer the public constants in typed framework bindings:
+ 
+ ```ts
+@@ -43,7 +39,18 @@ import { ICONS, ICON_SIZES } from '@re-code/aurora/icons';
+ </template>
+ ```
+ 
+-Each Lucide icon has its own package subpath. Importing one icon does not import the other SVG definitions. The `ICONS` object contains only stable string identifiers and no SVG payload. `ICON_SIZES` and its `IconSize` type are exported from the same entrypoint so size options can be used without duplicating string literals.
++### Advanced explicit imports
++
++Individual definitions remain available when an application wants to register or preload icons explicitly:
++
++```ts
++import { registerIcons } from '@re-code/aurora/icons';
++import { search } from '@re-code/aurora/icons/lucide/search';
++
++registerIcons(search);
++```
++
++The package exposes individual icon files through a single wildcard `exports` pattern (`./icons/lucide/*`) rather than generating one `package.json` entry per icon. Each module remains independently importable and tree-shakeable.
+ 
+ ## Curated outline set
+ 
+@@ -117,9 +124,7 @@ Aurora exposes 63 commonly useful identifiers across navigation, actions, identi
+ 
+ ## Registry
+ 
+-`registerIcons(...definitions)` is explicit and idempotent; it can be called before or after an icon component connects. The registry validates namespaced identifiers, SVG node types, dimensions, and primitive attribute values. It supports both flat `[tag, attributes]` nodes and recursively nested `[tag, attributes, children]` groups, validating every descendant before registration. To bound work on consumer-provided icon data, a definition is limited to 32 nested levels and 512 SVG nodes. It is shared through a namespaced `Symbol.for` key so independently bundled package entrypoints use the same registry in one JavaScript realm. `unregisterIcons(...names)` supports teardown and tests. Applications can provide their own SVG data using the `custom:` namespace and the exported `IconRegistration` type.
+-
+-Do not register the full Lucide catalogue by default. Import only the icon modules used by the consuming application.
++`registerIcons(...definitions)` remains available for explicit registration of custom or preloaded definitions. It is idempotent and can be called before or after an icon component connects. Built-in Lucide icons are loaded automatically when `au-icon` receives a recognized `outline:` identifier; consumers do not need to register them manually. The registry validates namespaced identifiers, SVG node types, dimensions, and primitive attribute values. It supports both flat `[tag, attributes]` nodes and recursively nested `[tag, attributes, children]` groups, validating every descendant before registration. To bound work on consumer-provided icon data, a definition is limited to 32 nested levels and 512 SVG nodes. It is shared through a namespaced `Symbol.for` key so independently bundled package entrypoints use the same registry in one JavaScript realm. `unregisterIcons(...names)` supports teardown and tests. Applications can provide their own SVG data using the `custom:` namespace and the exported `IconRegistration` type.
+ 
+ ## Accessibility
+ 
+diff --git a/package.json b/package.json
+index 74b18cc..e45b60a 100644
+--- a/package.json
++++ b/package.json
+@@ -86,6 +86,10 @@
+       "types": "./dist/icons/index.d.ts",
+       "import": "./dist/icons/index.js"
+     },
++    "./icons/lucide/*": {
++      "types": "./dist/icons/lucide/*.d.ts",
++      "import": "./dist/icons/lucide/*.js"
++    },
+     "./actions/au-button": {
+       "types": "./dist/types/components/au-button/au-button.d.ts",
+       "import": "./dist/components/au-button.js"
+@@ -101,265 +105,13 @@
+     "./primitives/au-icon": {
+       "types": "./dist/types/components/au-icon/au-icon.d.ts",
+       "import": "./dist/components/au-icon.js"
+-    },
+-    "./icons/lucide/activity": {
+-      "types": "./dist/icons/lucide/activity.d.ts",
+-      "import": "./dist/icons/lucide/activity.js"
+-    },
+-    "./icons/lucide/arrow-down": {
+-      "types": "./dist/icons/lucide/arrow-down.d.ts",
+-      "import": "./dist/icons/lucide/arrow-down.js"
+-    },
+-    "./icons/lucide/arrow-left": {
+-      "types": "./dist/icons/lucide/arrow-left.d.ts",
+-      "import": "./dist/icons/lucide/arrow-left.js"
+-    },
+-    "./icons/lucide/arrow-right": {
+-      "types": "./dist/icons/lucide/arrow-right.d.ts",
+-      "import": "./dist/icons/lucide/arrow-right.js"
+-    },
+-    "./icons/lucide/arrow-up": {
+-      "types": "./dist/icons/lucide/arrow-up.d.ts",
+-      "import": "./dist/icons/lucide/arrow-up.js"
+-    },
+-    "./icons/lucide/arrow-up-right": {
+-      "types": "./dist/icons/lucide/arrow-up-right.d.ts",
+-      "import": "./dist/icons/lucide/arrow-up-right.js"
+-    },
+-    "./icons/lucide/bell": {
+-      "types": "./dist/icons/lucide/bell.d.ts",
+-      "import": "./dist/icons/lucide/bell.js"
+-    },
+-    "./icons/lucide/bookmark": {
+-      "types": "./dist/icons/lucide/bookmark.d.ts",
+-      "import": "./dist/icons/lucide/bookmark.js"
+-    },
+-    "./icons/lucide/calendar": {
+-      "types": "./dist/icons/lucide/calendar.d.ts",
+-      "import": "./dist/icons/lucide/calendar.js"
+-    },
+-    "./icons/lucide/calendar-days": {
+-      "types": "./dist/icons/lucide/calendar-days.d.ts",
+-      "import": "./dist/icons/lucide/calendar-days.js"
+-    },
+-    "./icons/lucide/chart-no-axes-combined": {
+-      "types": "./dist/icons/lucide/chart-no-axes-combined.d.ts",
+-      "import": "./dist/icons/lucide/chart-no-axes-combined.js"
+-    },
+-    "./icons/lucide/check": {
+-      "types": "./dist/icons/lucide/check.d.ts",
+-      "import": "./dist/icons/lucide/check.js"
+-    },
+-    "./icons/lucide/chevron-down": {
+-      "types": "./dist/icons/lucide/chevron-down.d.ts",
+-      "import": "./dist/icons/lucide/chevron-down.js"
+-    },
+-    "./icons/lucide/chevron-left": {
+-      "types": "./dist/icons/lucide/chevron-left.d.ts",
+-      "import": "./dist/icons/lucide/chevron-left.js"
+-    },
+-    "./icons/lucide/chevron-right": {
+-      "types": "./dist/icons/lucide/chevron-right.d.ts",
+-      "import": "./dist/icons/lucide/chevron-right.js"
+-    },
+-    "./icons/lucide/chevron-up": {
+-      "types": "./dist/icons/lucide/chevron-up.d.ts",
+-      "import": "./dist/icons/lucide/chevron-up.js"
+-    },
+-    "./icons/lucide/circle-alert": {
+-      "types": "./dist/icons/lucide/circle-alert.d.ts",
+-      "import": "./dist/icons/lucide/circle-alert.js"
+-    },
+-    "./icons/lucide/circle-check": {
+-      "types": "./dist/icons/lucide/circle-check.d.ts",
+-      "import": "./dist/icons/lucide/circle-check.js"
+-    },
+-    "./icons/lucide/circle-question-mark": {
+-      "types": "./dist/icons/lucide/circle-question-mark.d.ts",
+-      "import": "./dist/icons/lucide/circle-question-mark.js"
+-    },
+-    "./icons/lucide/circle-x": {
+-      "types": "./dist/icons/lucide/circle-x.d.ts",
+-      "import": "./dist/icons/lucide/circle-x.js"
+-    },
+-    "./icons/lucide/clock": {
+-      "types": "./dist/icons/lucide/clock.d.ts",
+-      "import": "./dist/icons/lucide/clock.js"
+-    },
+-    "./icons/lucide/close": {
+-      "types": "./dist/icons/lucide/close.d.ts",
+-      "import": "./dist/icons/lucide/close.js"
+-    },
+-    "./icons/lucide/copy": {
+-      "types": "./dist/icons/lucide/copy.d.ts",
+-      "import": "./dist/icons/lucide/copy.js"
+-    },
+-    "./icons/lucide/credit-card": {
+-      "types": "./dist/icons/lucide/credit-card.d.ts",
+-      "import": "./dist/icons/lucide/credit-card.js"
+-    },
+-    "./icons/lucide/download": {
+-      "types": "./dist/icons/lucide/download.d.ts",
+-      "import": "./dist/icons/lucide/download.js"
+-    },
+-    "./icons/lucide/edit": {
+-      "types": "./dist/icons/lucide/edit.d.ts",
+-      "import": "./dist/icons/lucide/edit.js"
+-    },
+-    "./icons/lucide/ellipsis": {
+-      "types": "./dist/icons/lucide/ellipsis.d.ts",
+-      "import": "./dist/icons/lucide/ellipsis.js"
+-    },
+-    "./icons/lucide/ellipsis-vertical": {
+-      "types": "./dist/icons/lucide/ellipsis-vertical.d.ts",
+-      "import": "./dist/icons/lucide/ellipsis-vertical.js"
+-    },
+-    "./icons/lucide/external-link": {
+-      "types": "./dist/icons/lucide/external-link.d.ts",
+-      "import": "./dist/icons/lucide/external-link.js"
+-    },
+-    "./icons/lucide/eye": {
+-      "types": "./dist/icons/lucide/eye.d.ts",
+-      "import": "./dist/icons/lucide/eye.js"
+-    },
+-    "./icons/lucide/eye-off": {
+-      "types": "./dist/icons/lucide/eye-off.d.ts",
+-      "import": "./dist/icons/lucide/eye-off.js"
+-    },
+-    "./icons/lucide/file-text": {
+-      "types": "./dist/icons/lucide/file-text.d.ts",
+-      "import": "./dist/icons/lucide/file-text.js"
+-    },
+-    "./icons/lucide/filter": {
+-      "types": "./dist/icons/lucide/filter.d.ts",
+-      "import": "./dist/icons/lucide/filter.js"
+-    },
+-    "./icons/lucide/globe": {
+-      "types": "./dist/icons/lucide/globe.d.ts",
+-      "import": "./dist/icons/lucide/globe.js"
+-    },
+-    "./icons/lucide/heart": {
+-      "types": "./dist/icons/lucide/heart.d.ts",
+-      "import": "./dist/icons/lucide/heart.js"
+-    },
+-    "./icons/lucide/home": {
+-      "types": "./dist/icons/lucide/home.d.ts",
+-      "import": "./dist/icons/lucide/home.js"
+-    },
+-    "./icons/lucide/info": {
+-      "types": "./dist/icons/lucide/info.d.ts",
+-      "import": "./dist/icons/lucide/info.js"
+-    },
+-    "./icons/lucide/loader-circle": {
+-      "types": "./dist/icons/lucide/loader-circle.d.ts",
+-      "import": "./dist/icons/lucide/loader-circle.js"
+-    },
+-    "./icons/lucide/lock": {
+-      "types": "./dist/icons/lucide/lock.d.ts",
+-      "import": "./dist/icons/lucide/lock.js"
+-    },
+-    "./icons/lucide/lock-open": {
+-      "types": "./dist/icons/lucide/lock-open.d.ts",
+-      "import": "./dist/icons/lucide/lock-open.js"
+-    },
+-    "./icons/lucide/log-out": {
+-      "types": "./dist/icons/lucide/log-out.d.ts",
+-      "import": "./dist/icons/lucide/log-out.js"
+-    },
+-    "./icons/lucide/mail": {
+-      "types": "./dist/icons/lucide/mail.d.ts",
+-      "import": "./dist/icons/lucide/mail.js"
+-    },
+-    "./icons/lucide/map-pin": {
+-      "types": "./dist/icons/lucide/map-pin.d.ts",
+-      "import": "./dist/icons/lucide/map-pin.js"
+-    },
+-    "./icons/lucide/menu": {
+-      "types": "./dist/icons/lucide/menu.d.ts",
+-      "import": "./dist/icons/lucide/menu.js"
+-    },
+-    "./icons/lucide/minus": {
+-      "types": "./dist/icons/lucide/minus.d.ts",
+-      "import": "./dist/icons/lucide/minus.js"
+-    },
+-    "./icons/lucide/moon": {
+-      "types": "./dist/icons/lucide/moon.d.ts",
+-      "import": "./dist/icons/lucide/moon.js"
+-    },
+-    "./icons/lucide/package": {
+-      "types": "./dist/icons/lucide/package.d.ts",
+-      "import": "./dist/icons/lucide/package.js"
+-    },
+-    "./icons/lucide/phone": {
+-      "types": "./dist/icons/lucide/phone.d.ts",
+-      "import": "./dist/icons/lucide/phone.js"
+-    },
+-    "./icons/lucide/plus": {
+-      "types": "./dist/icons/lucide/plus.d.ts",
+-      "import": "./dist/icons/lucide/plus.js"
+-    },
+-    "./icons/lucide/refresh-cw": {
+-      "types": "./dist/icons/lucide/refresh-cw.d.ts",
+-      "import": "./dist/icons/lucide/refresh-cw.js"
+-    },
+-    "./icons/lucide/search": {
+-      "types": "./dist/icons/lucide/search.d.ts",
+-      "import": "./dist/icons/lucide/search.js"
+-    },
+-    "./icons/lucide/send": {
+-      "types": "./dist/icons/lucide/send.d.ts",
+-      "import": "./dist/icons/lucide/send.js"
+-    },
+-    "./icons/lucide/settings": {
+-      "types": "./dist/icons/lucide/settings.d.ts",
+-      "import": "./dist/icons/lucide/settings.js"
+-    },
+-    "./icons/lucide/shield-check": {
+-      "types": "./dist/icons/lucide/shield-check.d.ts",
+-      "import": "./dist/icons/lucide/shield-check.js"
+-    },
+-    "./icons/lucide/star": {
+-      "types": "./dist/icons/lucide/star.d.ts",
+-      "import": "./dist/icons/lucide/star.js"
+-    },
+-    "./icons/lucide/sun": {
+-      "types": "./dist/icons/lucide/sun.d.ts",
+-      "import": "./dist/icons/lucide/sun.js"
+-    },
+-    "./icons/lucide/trash": {
+-      "types": "./dist/icons/lucide/trash.d.ts",
+-      "import": "./dist/icons/lucide/trash.js"
+-    },
+-    "./icons/lucide/upload": {
+-      "types": "./dist/icons/lucide/upload.d.ts",
+-      "import": "./dist/icons/lucide/upload.js"
+-    },
+-    "./icons/lucide/user": {
+-      "types": "./dist/icons/lucide/user.d.ts",
+-      "import": "./dist/icons/lucide/user.js"
+-    },
+-    "./icons/lucide/user-round": {
+-      "types": "./dist/icons/lucide/user-round.d.ts",
+-      "import": "./dist/icons/lucide/user-round.js"
+-    },
+-    "./icons/lucide/users": {
+-      "types": "./dist/icons/lucide/users.d.ts",
+-      "import": "./dist/icons/lucide/users.js"
+-    },
+-    "./icons/lucide/warning": {
+-      "types": "./dist/icons/lucide/warning.d.ts",
+-      "import": "./dist/icons/lucide/warning.js"
+-    },
+-    "./icons/lucide/zap": {
+-      "types": "./dist/icons/lucide/zap.d.ts",
+-      "import": "./dist/icons/lucide/zap.js"
+     }
+   },
+   "scripts": {
+     "tokens:generate": "node scripts/generate-tokens.mjs",
+     "check:tokens": "node scripts/generate-tokens.mjs --check && node --check src/foundations/tokens/tokens.generated.mjs",
+     "build:styles": "node scripts/build-styles.mjs",
+-    "build:lib": "npm run check:architecture && npm run tokens:generate && stencil build && npm run build:styles && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
++    "build:lib": "npm run check:architecture && npm run tokens:generate && npm run icons:loader:generate && stencil build && npm run build:styles && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
+     "storybook:serve": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6006",
+     "storybook": "npm run storybook:serve",
+     "build-storybook": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook build",
+@@ -384,11 +136,13 @@
+     "components:exports:generate": "node scripts/generate-component-exports.mjs",
+     "check:storybook:config": "node scripts/check-storybook-config.mjs",
+     "icons:build": "tsc -p tsconfig.icons.json && node scripts/finalize-icons-build.mjs && node scripts/generate-icon-exports.mjs",
+-    "check:icons": "node scripts/check-icon-outputs.mjs",
++    "check:icons": "node scripts/check-icon-outputs.mjs && npm run icons:loader:check",
+     "repair:vitest-config": "node scripts/repair-vitest-config.mjs",
+     "check:vitest-config": "node scripts/check-vitest-config.mjs",
+     "storybook:e2e": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6106",
+-    "check:styles": "node scripts/check-styles.mjs"
++    "check:styles": "node scripts/check-styles.mjs",
++    "icons:loader:generate": "node scripts/generate-icon-loader.mjs",
++    "icons:loader:check": "node scripts/generate-icon-loader.mjs --check"
+   },
+   "devDependencies": {
+     "@axe-core/playwright": "4.14.0",
+diff --git a/scripts/check-icon-outputs.mjs b/scripts/check-icon-outputs.mjs
+index 3509567..1edbae4 100644
+--- a/scripts/check-icon-outputs.mjs
++++ b/scripts/check-icon-outputs.mjs
+@@ -1,30 +1,68 @@
+-import { access, readFile } from 'node:fs/promises';
++import { access, readFile, readdir } from 'node:fs/promises';
+ import { resolve } from 'node:path';
+-import { fileURLToPath } from 'node:url';
++import { fileURLToPath, pathToFileURL } from 'node:url';
+ 
+ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+ const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+ const failures = [];
++const iconSource = resolve(root, 'src/foundations/icons/lucide');
++const iconFiles = (await readdir(iconSource, { withFileTypes: true }))
++  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts') && entry.name !== 'index.ts')
++  .map((entry) => entry.name.slice(0, -3))
++  .sort();
++
+ if (typeof manifest.dependencies?.['@lucide/icons'] !== 'string') {
+   failures.push('The runtime dependency @lucide/icons must be declared in package.json.');
+ }
+-const iconExports = Object.entries(manifest.exports ?? {}).filter(([key]) => key.startsWith('./icons/lucide/'));
+-if (iconExports.length === 0) failures.push('No granular Lucide icon exports are declared.');
+-for (const [subpath, entry] of iconExports) {
+-  for (const field of ['import', 'types']) {
+-    const target = entry?.[field];
+-    if (typeof target !== 'string') {
+-      failures.push(`${subpath} is missing its ${field} export.`);
+-      continue;
+-    }
+-    try { await access(resolve(root, target.slice(2))); }
+-    catch { failures.push(`${subpath} ${field} output is missing: ${target}`); }
++
++const wildcardExport = manifest.exports?.['./icons/lucide/*'];
++if (wildcardExport?.types !== './dist/icons/lucide/*.d.ts') {
++  failures.push("The wildcard icon export must map types to './dist/icons/lucide/*.d.ts'.");
++}
++if (wildcardExport?.import !== './dist/icons/lucide/*.js') {
++  failures.push("The wildcard icon export must map imports to './dist/icons/lucide/*.js'.");
++}
++const legacyIconExports = Object.keys(manifest.exports ?? {}).filter((key) => /^\.\/icons\/lucide\/[^*]/.test(key));
++if (legacyIconExports.length > 0) {
++  failures.push(`Individual Lucide exports must be replaced by the wildcard export: ${legacyIconExports.join(', ')}`);
++}
++
++for (const name of iconFiles) {
++  for (const extension of ['js', 'd.ts']) {
++    const target = `dist/icons/lucide/${name}.${extension}`;
++    try { await access(resolve(root, target)); }
++    catch { failures.push(`Lucide icon output is missing: ${target}`); }
++  }
++
++  try {
++    const actual = import.meta.resolve(`@re-code/aurora/icons/lucide/${name}`);
++    const expected = pathToFileURL(resolve(root, `dist/icons/lucide/${name}.js`)).href;
++    if (actual !== expected) failures.push(`Wildcard export resolves '${name}' to an unexpected path: ${actual}`);
++  } catch {
++    failures.push(`Wildcard package export cannot resolve '@re-code/aurora/icons/lucide/${name}'.`);
+   }
+ }
+-for (const target of ['./dist/icons/index.js', './dist/icons/index.d.ts', './dist/icons/icon.constants.d.ts', './dist/icons/package.json']) {
+-  try { await access(resolve(root, target.slice(2))); }
+-  catch { failures.push(`Icon package output is missing: ${target}`); }
++
++for (const target of [
++  './dist/icons/index.js',
++  './dist/icons/index.d.ts',
++  './dist/icons/icon.constants.d.ts',
++  './dist/icons/package.json',
++  './src/components/primitives/au-icon/built-in-icon-loader.generated.ts',
++]) {
++  try { await access(resolve(root, target.replace(/^\.\//, ''))); }
++  catch { failures.push(`Required icon build file is missing: ${target}`); }
++}
++
++try {
++  const story = await readFile(resolve(root, 'src/components/primitives/au-icon/stories/au-icon.stories.ts'), 'utf8');
++  if (story.includes('foundations/icons/lucide/')) {
++    failures.push('The au-icon Storybook stories must not eagerly import every Lucide definition.');
++  }
++} catch {
++  failures.push('The au-icon Storybook story is missing.');
+ }
++
+ try {
+   const rootTypes = await readFile(resolve(root, 'dist/icons/index.d.ts'), 'utf8');
+   if (!rootTypes.includes('ICONS') || !rootTypes.includes('ICON_SIZES')) {
+@@ -33,9 +71,10 @@ try {
+ } catch {
+   // Missing output is already reported by the required-file checks above.
+ }
++
+ if (failures.length) {
+   console.error('Aurora icon package validation failed:\n- ' + failures.join('\n- '));
+   process.exitCode = 1;
+ } else {
+-  console.log(`Aurora icon package verified (${iconExports.length} granular icon modules).`);
++  console.log(`Aurora icon package verified (${iconFiles.length} icon modules behind one wildcard export).`);
+ }
+diff --git a/scripts/check-package.mjs b/scripts/check-package.mjs
+index d7ea62d..73f15bf 100644
+--- a/scripts/check-package.mjs
++++ b/scripts/check-package.mjs
+@@ -41,7 +41,22 @@ for (const value of Object.values(manifest.exports ?? {})) {
+   required.push(...collectExportTargets(value));
+ }
+ 
+-const missing = [...new Set(required)].filter((path) => !included.has(path));
++const expandedRequired = [];
++const missing = [];
++for (const target of [...new Set(required)]) {
++  if (!target.includes('*')) {
++    expandedRequired.push(target);
++    continue;
++  }
++
++  const [prefix, suffix = ''] = target.split('*');
++  const matches = [...included].filter((path) => path.startsWith(prefix) && path.endsWith(suffix));
++  if (matches.length === 0) missing.push(target);
++  else expandedRequired.push(...matches);
++}
++for (const path of expandedRequired) {
++  if (!included.has(path)) missing.push(path);
++}
+ const forbidden = pack.files
+   .map(({ path }) => path)
+   .filter((path) => /^(src|tests|stories|\.storybook|\.github)\//.test(path));
+diff --git a/scripts/generate-icon-exports.mjs b/scripts/generate-icon-exports.mjs
+index 1f8f2e4..66221a9 100644
+--- a/scripts/generate-icon-exports.mjs
++++ b/scripts/generate-icon-exports.mjs
+@@ -13,21 +13,36 @@ if (iconFiles.length === 0) throw new Error('No Lucide icon modules found.');
+ const manifestPath = resolve(root, 'package.json');
+ const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+ manifest.exports ??= {};
+-manifest.exports['./icons'] = {
+-  types: './dist/icons/index.d.ts',
+-  import: './dist/icons/index.js',
+-};
+-for (const key of Object.keys(manifest.exports)) {
+-  if (key.startsWith('./icons/lucide/')) delete manifest.exports[key];
++const compactExports = {};
++for (const [key, value] of Object.entries(manifest.exports)) {
++  if (key.startsWith('./icons/lucide/')) continue;
++  compactExports[key] = key === './icons'
++    ? { types: './dist/icons/index.d.ts', import: './dist/icons/index.js' }
++    : value;
++  if (key === './icons') {
++    compactExports['./icons/lucide/*'] = {
++      types: './dist/icons/lucide/*.d.ts',
++      import: './dist/icons/lucide/*.js',
++    };
++  }
+ }
++if (!Object.hasOwn(compactExports, './icons')) {
++  compactExports['./icons'] = {
++    types: './dist/icons/index.d.ts',
++    import: './dist/icons/index.js',
++  };
++  compactExports['./icons/lucide/*'] = {
++    types: './dist/icons/lucide/*.d.ts',
++    import: './dist/icons/lucide/*.js',
++  };
++}
++manifest.exports = compactExports;
++
+ for (const name of iconFiles) {
+   const jsPath = resolve(root, `dist/icons/lucide/${name}.js`);
+   const typesPath = resolve(root, `dist/icons/lucide/${name}.d.ts`);
+   await Promise.all([access(jsPath), access(typesPath)]);
+-  manifest.exports[`./icons/lucide/${name}`] = {
+-    types: `./dist/icons/lucide/${name}.d.ts`,
+-    import: `./dist/icons/lucide/${name}.js`,
+-  };
+ }
++
+ await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+-console.log(`Generated ${iconFiles.length} granular Lucide icon exports.`);
++console.log(`Generated one wildcard Lucide export for ${iconFiles.length} icon modules.`);
+diff --git a/scripts/generate-icon-loader.mjs b/scripts/generate-icon-loader.mjs
+new file mode 100644
+index 0000000..6501872
+--- /dev/null
++++ b/scripts/generate-icon-loader.mjs
+@@ -0,0 +1,65 @@
++import { readFile, readdir, writeFile } from 'node:fs/promises';
++import { resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
++const iconSource = resolve(root, 'src/foundations/icons/lucide');
++const componentSource = resolve(root, 'src/components/primitives/au-icon');
++const outputPath = resolve(componentSource, 'built-in-icon-loader.generated.ts');
++const constantsPath = resolve(root, 'src/foundations/icons/icon.constants.ts');
++const checkOnly = process.argv.includes('--check');
++
++const iconFiles = (await readdir(iconSource, { withFileTypes: true }))
++  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts') && entry.name !== 'index.ts')
++  .map((entry) => entry.name.slice(0, -3))
++  .sort();
++
++if (iconFiles.length === 0) throw new Error('No Lucide icon modules found for the built-in icon loader.');
++
++const constants = await readFile(constantsPath, 'utf8');
++const entries = [];
++for (const name of iconFiles) {
++  const source = await readFile(resolve(iconSource, `${name}.ts`), 'utf8');
++  const exportMatch = source.match(/export\s+const\s+([A-Za-z_$][\w$]*)\s*=/);
++  if (!exportMatch) throw new Error(`Lucide icon module '${name}.ts' must expose one named registration constant.`);
++
++  const registrationName = exportMatch[1];
++  if (!constants.includes(`'outline:${name}'`) && !constants.includes(`"outline:${name}"`)) {
++    throw new Error(`Lucide icon '${name}' is not declared in ICONS.outline.`);
++  }
++  entries.push(`  'outline:${name}': () => import('../../../foundations/icons/lucide/${name}').then(({ ${registrationName} }) => ${registrationName}),`);
++}
++
++const declaredNames = [...constants.matchAll(/['"](outline:[a-z][a-z0-9-]*)['"]/g)].map((match) => match[1]);
++const uniqueDeclaredNames = [...new Set(declaredNames)].sort();
++const expectedNames = iconFiles.map((name) => `outline:${name}`).sort();
++if (uniqueDeclaredNames.length !== expectedNames.length || uniqueDeclaredNames.some((name, index) => name !== expectedNames[index])) {
++  throw new Error('ICONS.outline identifiers and Lucide source modules must have a one-to-one mapping.');
++}
++
++const content = [
++  "import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';",
++  "import type { IconRegistration } from '../../../foundations/icons/icon.types';",
++  '',
++  'type BuiltInIconLoader = () => Promise<IconRegistration>;',
++  '',
++  '/** Generated static import map. Each icon remains in its own async chunk. */',
++  'export const builtInIconLoaders: Readonly<Record<BuiltInIconName, BuiltInIconLoader>> = {',
++  ...entries,
++  '};',
++  '',
++].join('\n');
++
++if (checkOnly) {
++  let existing = '';
++  try {
++    existing = await readFile(outputPath, 'utf8');
++  } catch {
++    throw new Error('Generated built-in icon loader is missing. Run npm run icons:loader:generate.');
++  }
++  if (existing !== content) throw new Error('Built-in icon loader is out of date. Run npm run icons:loader:generate.');
++  console.log(`Built-in icon loader verified (${iconFiles.length} lazy icon imports).`);
++} else {
++  await writeFile(outputPath, content, 'utf8');
++  console.log(`Generated built-in icon loader (${iconFiles.length} lazy icon imports).`);
++}
+diff --git a/src/components/primitives/au-icon/README.md b/src/components/primitives/au-icon/README.md
+index f17d8af..d1ac372 100644
+--- a/src/components/primitives/au-icon/README.md
++++ b/src/components/primitives/au-icon/README.md
+@@ -1,35 +1,51 @@
+ # au-icon
+ 
+-`au-icon` renders a registered SVG icon inside Shadow DOM. Aurora ships a small, opt-in Lucide outline set. Icon data is imported individually and registered explicitly, so applications do not pull in icons they never use.
++`au-icon` renders an inline SVG icon inside Shadow DOM. Aurora's curated Lucide outline icons are loaded on demand: requesting a built-in `name` starts a non-blocking import of only that icon's async module; the result is cached and shared by all `au-icon` instances in the same JavaScript realm.
+ 
+-## Install and register icons
++## Install and use built-in icons
+ 
+ ```ts
+ import '@re-code/aurora/primitives/au-icon';
+-import { ICONS, registerIcons } from '@re-code/aurora/icons';
+-import { search } from '@re-code/aurora/icons/lucide/search';
++import { ICONS } from '@re-code/aurora/icons';
++```
+ 
+-registerIcons(search);
++```html
++<au-icon name="outline:search" size="medium" decorative></au-icon>
+ ```
+ 
+-Register only icons the application uses. Registration is idempotent and shared across independently bundled Aurora entrypoints in the same JavaScript realm.
++No individual icon import or registration call is needed. Prefer `ICONS.outline.*` constants in typed framework bindings rather than duplicating identifier strings.
+ 
+-## Usage
++## Register custom icons
+ 
+-```html
+-<au-icon name="outline:search" size="medium" decorative></au-icon>
++Applications can still provide their own SVG data through the `custom:` namespace:
++
++```ts
++import { registerIcons, type IconRegistration } from '@re-code/aurora/icons';
++
++const companyMark = {
++  name: 'custom:company-mark',
++  data: {
++    size: 24,
++    node: [['path', { d: 'M4 4h16v16H4z' }]],
++  },
++} satisfies IconRegistration;
++
++registerIcons(companyMark);
+ ```
+ 
+-TypeScript consumers should prefer `ICONS.outline.search` over string literals:
++For advanced use cases, individual built-in definitions also remain available through tree-shakeable subpaths:
+ 
+ ```ts
+-import { ICONS, ICON_SIZES } from '@re-code/aurora/icons';
++import { search } from '@re-code/aurora/icons/lucide/search';
++import { registerIcons } from '@re-code/aurora/icons';
+ 
+-const iconElement = document.querySelector('au-icon');
+-iconElement?.setAttribute('name', ICONS.outline.search);
+-iconElement?.setAttribute('size', ICON_SIZES.medium);
++registerIcons(search);
+ ```
+ 
++The package exposes these subpaths through one wildcard export rather than maintaining a separate `package.json` entry for every icon.
++
++## Accessibility
++
+ A meaningful standalone icon needs an accessible name. Aurora exposes `role="img"` and `aria-label` on the `<au-icon>` host, while the internal SVG stays hidden from the accessibility tree:
+ 
+ ```html
+@@ -42,10 +58,10 @@ Icons inside interactive controls should normally remain decorative; `aria-hidde
+ 
+ | Property | Default | Description |
+ |---|---|---|
+-| `name` | — | Registered icon identifier, preferably from `ICONS`. |
++| `name` | — | Built-in identifier from `ICONS` or a registered `custom:` identifier. |
+ | `size` | `medium` | `small`, `medium`, or `large`. |
+ | `stroke-width` | `2` | Positive SVG stroke width. |
+-| `aria-label` | — | Accessible name for a meaningful icon. |
++| `aria-label` | — | Accessible name for a meaningful standalone icon. |
+ | `decorative` | inferred | Defaults to decorative unless an accessible name is supplied. |
+ 
+-Unknown names render the component's default slot, allowing a caller-provided SVG fallback. Icon data may contain nested SVG groups; Aurora validates and renders their child nodes recursively. The icon color inherits `currentColor`; customize dimensions with `--aurora-icon-size*` and color with `--aurora-icon-color`.
++Unknown names and failed lazy imports keep the component's default slot available as a fallback. Icon data may contain nested SVG groups; Aurora validates and renders their child nodes recursively. The icon color inherits `currentColor`; customize dimensions with `--aurora-icon-size*` and color with `--aurora-icon-color`.
+diff --git a/src/components/primitives/au-icon/au-icon.tsx b/src/components/primitives/au-icon/au-icon.tsx
+index 0b60a54..db5bb2c 100644
+--- a/src/components/primitives/au-icon/au-icon.tsx
++++ b/src/components/primitives/au-icon/au-icon.tsx
+@@ -1,6 +1,7 @@
+-import { Component, Host, Prop, State, h } from '@stencil/core';
++import { Component, Host, Prop, State, Watch, h } from '@stencil/core';
+ import type { IconName } from '../../../foundations/icons/icon.constants';
+ import { getRegisteredIcon, subscribeToIconRegistry } from '../../../foundations/icons/icon-registry';
++import { loadBuiltInIcon } from './icon-loader';
+ import type { IconDefinition, IconNode } from '../../../foundations/icons/icon.types';
+ import { ICON_SIZES, isAuIconSize } from './au-icon.constants';
+ import type { AuIconSize } from './au-icon.constants';
+@@ -47,6 +48,16 @@ export class AuIcon {
+ 
+   private unsubscribeFromRegistry: (() => void) | undefined;
+ 
++  componentWillLoad(): void {
++    // Start the import without delaying the component's first render/hydration.
++    void this.loadIcon(this.name);
++  }
++
++  @Watch('name')
++  protected nameChanged(newName?: IconName): void {
++    void this.loadIcon(newName);
++  }
++
+   connectedCallback(): void {
+     this.unsubscribeFromRegistry?.();
+     this.unsubscribeFromRegistry = subscribeToIconRegistry(() => {
+@@ -59,6 +70,16 @@ export class AuIcon {
+     this.unsubscribeFromRegistry = undefined;
+   }
+ 
++  private async loadIcon(name?: IconName): Promise<void> {
++    if (!name || getRegisteredIcon(name)) return;
++
++    try {
++      await loadBuiltInIcon(name);
++    } catch {
++      // Keep the default slot available when a lazy icon chunk cannot be loaded.
++    }
++  }
++
+   private get safeSize(): AuIconSize {
+     return isAuIconSize(this.size) ? this.size : ICON_SIZES.medium;
+   }
+diff --git a/src/components/primitives/au-icon/built-in-icon-loader.generated.ts b/src/components/primitives/au-icon/built-in-icon-loader.generated.ts
+new file mode 100644
+index 0000000..f579d43
+--- /dev/null
++++ b/src/components/primitives/au-icon/built-in-icon-loader.generated.ts
+@@ -0,0 +1,71 @@
++import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
++import type { IconRegistration } from '../../../foundations/icons/icon.types';
++
++type BuiltInIconLoader = () => Promise<IconRegistration>;
++
++/** Generated static import map. Each icon remains in its own async chunk. */
++export const builtInIconLoaders: Readonly<Record<BuiltInIconName, BuiltInIconLoader>> = {
++  'outline:activity': () => import('../../../foundations/icons/lucide/activity').then(({ activity }) => activity),
++  'outline:arrow-down': () => import('../../../foundations/icons/lucide/arrow-down').then(({ arrowDown }) => arrowDown),
++  'outline:arrow-left': () => import('../../../foundations/icons/lucide/arrow-left').then(({ arrowLeft }) => arrowLeft),
++  'outline:arrow-right': () => import('../../../foundations/icons/lucide/arrow-right').then(({ arrowRight }) => arrowRight),
++  'outline:arrow-up': () => import('../../../foundations/icons/lucide/arrow-up').then(({ arrowUp }) => arrowUp),
++  'outline:arrow-up-right': () => import('../../../foundations/icons/lucide/arrow-up-right').then(({ arrowUpRight }) => arrowUpRight),
++  'outline:bell': () => import('../../../foundations/icons/lucide/bell').then(({ bell }) => bell),
++  'outline:bookmark': () => import('../../../foundations/icons/lucide/bookmark').then(({ bookmark }) => bookmark),
++  'outline:calendar': () => import('../../../foundations/icons/lucide/calendar').then(({ calendar }) => calendar),
++  'outline:calendar-days': () => import('../../../foundations/icons/lucide/calendar-days').then(({ calendarDays }) => calendarDays),
++  'outline:chart-no-axes-combined': () => import('../../../foundations/icons/lucide/chart-no-axes-combined').then(({ chartNoAxesCombined }) => chartNoAxesCombined),
++  'outline:check': () => import('../../../foundations/icons/lucide/check').then(({ check }) => check),
++  'outline:chevron-down': () => import('../../../foundations/icons/lucide/chevron-down').then(({ chevronDown }) => chevronDown),
++  'outline:chevron-left': () => import('../../../foundations/icons/lucide/chevron-left').then(({ chevronLeft }) => chevronLeft),
++  'outline:chevron-right': () => import('../../../foundations/icons/lucide/chevron-right').then(({ chevronRight }) => chevronRight),
++  'outline:chevron-up': () => import('../../../foundations/icons/lucide/chevron-up').then(({ chevronUp }) => chevronUp),
++  'outline:circle-alert': () => import('../../../foundations/icons/lucide/circle-alert').then(({ circleAlert }) => circleAlert),
++  'outline:circle-check': () => import('../../../foundations/icons/lucide/circle-check').then(({ circleCheck }) => circleCheck),
++  'outline:circle-question-mark': () => import('../../../foundations/icons/lucide/circle-question-mark').then(({ circleQuestionMark }) => circleQuestionMark),
++  'outline:circle-x': () => import('../../../foundations/icons/lucide/circle-x').then(({ circleX }) => circleX),
++  'outline:clock': () => import('../../../foundations/icons/lucide/clock').then(({ clock }) => clock),
++  'outline:close': () => import('../../../foundations/icons/lucide/close').then(({ close }) => close),
++  'outline:copy': () => import('../../../foundations/icons/lucide/copy').then(({ copy }) => copy),
++  'outline:credit-card': () => import('../../../foundations/icons/lucide/credit-card').then(({ creditCard }) => creditCard),
++  'outline:download': () => import('../../../foundations/icons/lucide/download').then(({ download }) => download),
++  'outline:edit': () => import('../../../foundations/icons/lucide/edit').then(({ edit }) => edit),
++  'outline:ellipsis': () => import('../../../foundations/icons/lucide/ellipsis').then(({ ellipsis }) => ellipsis),
++  'outline:ellipsis-vertical': () => import('../../../foundations/icons/lucide/ellipsis-vertical').then(({ ellipsisVertical }) => ellipsisVertical),
++  'outline:external-link': () => import('../../../foundations/icons/lucide/external-link').then(({ externalLink }) => externalLink),
++  'outline:eye': () => import('../../../foundations/icons/lucide/eye').then(({ eye }) => eye),
++  'outline:eye-off': () => import('../../../foundations/icons/lucide/eye-off').then(({ eyeOff }) => eyeOff),
++  'outline:file-text': () => import('../../../foundations/icons/lucide/file-text').then(({ fileText }) => fileText),
++  'outline:filter': () => import('../../../foundations/icons/lucide/filter').then(({ filter }) => filter),
++  'outline:globe': () => import('../../../foundations/icons/lucide/globe').then(({ globe }) => globe),
++  'outline:heart': () => import('../../../foundations/icons/lucide/heart').then(({ heart }) => heart),
++  'outline:home': () => import('../../../foundations/icons/lucide/home').then(({ home }) => home),
++  'outline:info': () => import('../../../foundations/icons/lucide/info').then(({ info }) => info),
++  'outline:loader-circle': () => import('../../../foundations/icons/lucide/loader-circle').then(({ loaderCircle }) => loaderCircle),
++  'outline:lock': () => import('../../../foundations/icons/lucide/lock').then(({ lock }) => lock),
++  'outline:lock-open': () => import('../../../foundations/icons/lucide/lock-open').then(({ lockOpen }) => lockOpen),
++  'outline:log-out': () => import('../../../foundations/icons/lucide/log-out').then(({ logOut }) => logOut),
++  'outline:mail': () => import('../../../foundations/icons/lucide/mail').then(({ mail }) => mail),
++  'outline:map-pin': () => import('../../../foundations/icons/lucide/map-pin').then(({ mapPin }) => mapPin),
++  'outline:menu': () => import('../../../foundations/icons/lucide/menu').then(({ menu }) => menu),
++  'outline:minus': () => import('../../../foundations/icons/lucide/minus').then(({ minus }) => minus),
++  'outline:moon': () => import('../../../foundations/icons/lucide/moon').then(({ moon }) => moon),
++  'outline:package': () => import('../../../foundations/icons/lucide/package').then(({ packageIcon }) => packageIcon),
++  'outline:phone': () => import('../../../foundations/icons/lucide/phone').then(({ phone }) => phone),
++  'outline:plus': () => import('../../../foundations/icons/lucide/plus').then(({ plus }) => plus),
++  'outline:refresh-cw': () => import('../../../foundations/icons/lucide/refresh-cw').then(({ refreshCw }) => refreshCw),
++  'outline:search': () => import('../../../foundations/icons/lucide/search').then(({ search }) => search),
++  'outline:send': () => import('../../../foundations/icons/lucide/send').then(({ send }) => send),
++  'outline:settings': () => import('../../../foundations/icons/lucide/settings').then(({ settings }) => settings),
++  'outline:shield-check': () => import('../../../foundations/icons/lucide/shield-check').then(({ shieldCheck }) => shieldCheck),
++  'outline:star': () => import('../../../foundations/icons/lucide/star').then(({ star }) => star),
++  'outline:sun': () => import('../../../foundations/icons/lucide/sun').then(({ sun }) => sun),
++  'outline:trash': () => import('../../../foundations/icons/lucide/trash').then(({ trash }) => trash),
++  'outline:upload': () => import('../../../foundations/icons/lucide/upload').then(({ upload }) => upload),
++  'outline:user': () => import('../../../foundations/icons/lucide/user').then(({ user }) => user),
++  'outline:user-round': () => import('../../../foundations/icons/lucide/user-round').then(({ userRound }) => userRound),
++  'outline:users': () => import('../../../foundations/icons/lucide/users').then(({ users }) => users),
++  'outline:warning': () => import('../../../foundations/icons/lucide/warning').then(({ warning }) => warning),
++  'outline:zap': () => import('../../../foundations/icons/lucide/zap').then(({ zap }) => zap),
++};
+diff --git a/src/components/primitives/au-icon/icon-loader.ts b/src/components/primitives/au-icon/icon-loader.ts
+new file mode 100644
+index 0000000..42858b7
+--- /dev/null
++++ b/src/components/primitives/au-icon/icon-loader.ts
+@@ -0,0 +1,33 @@
++import { getRegisteredIcon, registerIcons } from '../../../foundations/icons/icon-registry';
++import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
++import type { IconDefinition, IconRegistration } from '../../../foundations/icons/icon.types';
++import { builtInIconLoaders } from './built-in-icon-loader.generated';
++
++const iconLoadPromises = new Map<BuiltInIconName, Promise<IconRegistration>>();
++
++/**
++ * Load a built-in icon on demand and register it once resolved.
++ * Explicit consumer registrations always take precedence over an in-flight lazy load.
++ */
++export async function loadBuiltInIcon(name: string): Promise<IconDefinition | undefined> {
++  const registered = getRegisteredIcon(name);
++  if (registered) return registered;
++
++  if (!Object.prototype.hasOwnProperty.call(builtInIconLoaders, name)) return undefined;
++
++  const builtInName = name as BuiltInIconName;
++  let loadPromise = iconLoadPromises.get(builtInName);
++
++  if (!loadPromise) {
++    loadPromise = builtInIconLoaders[builtInName]().catch((error: unknown) => {
++      iconLoadPromises.delete(builtInName);
++      throw error;
++    });
++    iconLoadPromises.set(builtInName, loadPromise);
++  }
++
++  const registration = await loadPromise;
++  if (!getRegisteredIcon(name)) registerIcons(registration);
++
++  return getRegisteredIcon(name);
++}
+diff --git a/src/components/primitives/au-icon/stories/au-icon.stories.ts b/src/components/primitives/au-icon/stories/au-icon.stories.ts
+index be83166..12370c6 100644
+--- a/src/components/primitives/au-icon/stories/au-icon.stories.ts
++++ b/src/components/primitives/au-icon/stories/au-icon.stories.ts
+@@ -1,73 +1,8 @@
+ import { html } from 'lit';
+ import type { Meta, StoryObj } from '@storybook/web-components-vite';
+-import { ICONS, ICON_SIZES, registerIcons } from '../../../../foundations/icons/index';
++import { ICONS, ICON_SIZES } from '../../../../foundations/icons/index';
+ import type { BuiltInIconName, IconSize } from '../../../../foundations/icons/icon.constants';
+-import { activity } from '../../../../foundations/icons/lucide/activity';
+-import { arrowDown } from '../../../../foundations/icons/lucide/arrow-down';
+-import { arrowLeft } from '../../../../foundations/icons/lucide/arrow-left';
+-import { arrowRight } from '../../../../foundations/icons/lucide/arrow-right';
+-import { arrowUpRight } from '../../../../foundations/icons/lucide/arrow-up-right';
+-import { arrowUp } from '../../../../foundations/icons/lucide/arrow-up';
+-import { bell } from '../../../../foundations/icons/lucide/bell';
+-import { bookmark } from '../../../../foundations/icons/lucide/bookmark';
+-import { calendarDays } from '../../../../foundations/icons/lucide/calendar-days';
+-import { calendar } from '../../../../foundations/icons/lucide/calendar';
+-import { chartNoAxesCombined } from '../../../../foundations/icons/lucide/chart-no-axes-combined';
+-import { check } from '../../../../foundations/icons/lucide/check';
+-import { chevronDown } from '../../../../foundations/icons/lucide/chevron-down';
+-import { chevronLeft } from '../../../../foundations/icons/lucide/chevron-left';
+-import { chevronRight } from '../../../../foundations/icons/lucide/chevron-right';
+-import { chevronUp } from '../../../../foundations/icons/lucide/chevron-up';
+-import { circleAlert } from '../../../../foundations/icons/lucide/circle-alert';
+-import { circleCheck } from '../../../../foundations/icons/lucide/circle-check';
+-import { circleQuestionMark } from '../../../../foundations/icons/lucide/circle-question-mark';
+-import { circleX } from '../../../../foundations/icons/lucide/circle-x';
+-import { clock } from '../../../../foundations/icons/lucide/clock';
+-import { close } from '../../../../foundations/icons/lucide/close';
+-import { copy } from '../../../../foundations/icons/lucide/copy';
+-import { creditCard } from '../../../../foundations/icons/lucide/credit-card';
+-import { download } from '../../../../foundations/icons/lucide/download';
+-import { edit } from '../../../../foundations/icons/lucide/edit';
+-import { ellipsisVertical } from '../../../../foundations/icons/lucide/ellipsis-vertical';
+-import { ellipsis } from '../../../../foundations/icons/lucide/ellipsis';
+-import { externalLink } from '../../../../foundations/icons/lucide/external-link';
+-import { eyeOff } from '../../../../foundations/icons/lucide/eye-off';
+-import { eye } from '../../../../foundations/icons/lucide/eye';
+-import { fileText } from '../../../../foundations/icons/lucide/file-text';
+-import { filter } from '../../../../foundations/icons/lucide/filter';
+-import { globe } from '../../../../foundations/icons/lucide/globe';
+-import { heart } from '../../../../foundations/icons/lucide/heart';
+-import { home } from '../../../../foundations/icons/lucide/home';
+-import { info } from '../../../../foundations/icons/lucide/info';
+-import { loaderCircle } from '../../../../foundations/icons/lucide/loader-circle';
+-import { lockOpen } from '../../../../foundations/icons/lucide/lock-open';
+-import { lock } from '../../../../foundations/icons/lucide/lock';
+-import { logOut } from '../../../../foundations/icons/lucide/log-out';
+-import { mail } from '../../../../foundations/icons/lucide/mail';
+-import { mapPin } from '../../../../foundations/icons/lucide/map-pin';
+-import { menu } from '../../../../foundations/icons/lucide/menu';
+-import { minus } from '../../../../foundations/icons/lucide/minus';
+-import { moon } from '../../../../foundations/icons/lucide/moon';
+-import { packageIcon } from '../../../../foundations/icons/lucide/package';
+-import { phone } from '../../../../foundations/icons/lucide/phone';
+-import { plus } from '../../../../foundations/icons/lucide/plus';
+-import { refreshCw } from '../../../../foundations/icons/lucide/refresh-cw';
+-import { search } from '../../../../foundations/icons/lucide/search';
+-import { send } from '../../../../foundations/icons/lucide/send';
+-import { settings } from '../../../../foundations/icons/lucide/settings';
+-import { shieldCheck } from '../../../../foundations/icons/lucide/shield-check';
+-import { star } from '../../../../foundations/icons/lucide/star';
+-import { sun } from '../../../../foundations/icons/lucide/sun';
+-import { trash } from '../../../../foundations/icons/lucide/trash';
+-import { upload } from '../../../../foundations/icons/lucide/upload';
+-import { userRound } from '../../../../foundations/icons/lucide/user-round';
+-import { user } from '../../../../foundations/icons/lucide/user';
+-import { users } from '../../../../foundations/icons/lucide/users';
+-import { warning } from '../../../../foundations/icons/lucide/warning';
+-import { zap } from '../../../../foundations/icons/lucide/zap';
+ 
+-const iconRegistrations = [activity, arrowDown, arrowLeft, arrowRight, arrowUpRight, arrowUp, bell, bookmark, calendarDays, calendar, chartNoAxesCombined, check, chevronDown, chevronLeft, chevronRight, chevronUp, circleAlert, circleCheck, circleQuestionMark, circleX, clock, close, copy, creditCard, download, edit, ellipsisVertical, ellipsis, externalLink, eyeOff, eye, fileText, filter, globe, heart, home, info, loaderCircle, lockOpen, lock, logOut, mail, mapPin, menu, minus, moon, packageIcon, phone, plus, refreshCw, search, send, settings, shieldCheck, star, sun, trash, upload, userRound, user, users, warning, zap];
+-registerIcons(...iconRegistrations);
+ 
+ interface IconStoryArgs {
+   name: BuiltInIconName;
+@@ -105,7 +40,7 @@ const meta = {
+     docs: {
+       description: {
+         component:
+-          'A themeable inline SVG primitive. Import and register only the Lucide icon data an application uses. Decorative icons are hidden from assistive technology by default; meaningful standalone icons require an accessible name.',
++          'A themeable inline SVG primitive. Built-in Lucide icons load on demand; custom icon data can still be registered explicitly. Decorative icons are hidden from assistive technology by default; meaningful standalone icons require an accessible name.',
+       },
+     },
+   },
+diff --git a/src/components/primitives/au-icon/tests/au-icon.spec.tsx b/src/components/primitives/au-icon/tests/au-icon.spec.tsx
+index c233658..977819e 100644
+--- a/src/components/primitives/au-icon/tests/au-icon.spec.tsx
++++ b/src/components/primitives/au-icon/tests/au-icon.spec.tsx
+@@ -1,5 +1,7 @@
+ import { afterEach, describe, expect, h, it, render } from '@stencil/vitest';
+-import { registerIcons, unregisterIcons } from '../../../../foundations/icons/icon-registry';
++import { ICONS } from '../../../../foundations/icons/icon.constants';
++import { getRegisteredIcon, registerIcons, subscribeToIconRegistry, unregisterIcons } from '../../../../foundations/icons/icon-registry';
++import { loadBuiltInIcon } from '../icon-loader';
+ import type { IconRegistration } from '../../../../foundations/icons/icon.types';
+ 
+ const searchRegistration = {
+@@ -47,11 +49,66 @@ async function waitForScheduledUpdate(): Promise<void> {
+   });
+ }
+ 
++async function waitForRegisteredIcon(name: string): Promise<void> {
++  if (getRegisteredIcon(name)) return;
++
++  await new Promise<void>((resolve) => {
++    let unsubscribe = (): void => undefined;
++    unsubscribe = subscribeToIconRegistry(() => {
++      if (!getRegisteredIcon(name)) return;
++      unsubscribe();
++      resolve();
++    });
++  });
++}
++
+ afterEach(() => {
+-  unregisterIcons(searchRegistration.name, infoRegistration.name, nestedRegistration.name);
++  unregisterIcons(searchRegistration.name, infoRegistration.name, nestedRegistration.name, ICONS.outline.search);
+ });
+ 
+ describe('Given au-icon', () => {
++  it('When a built-in icon is requested, Then its definition is lazy-loaded and registered automatically', async () => {
++    expect(getRegisteredIcon(ICONS.outline.search)).toBeUndefined();
++
++    const { root } = await render(h('au-icon', { name: ICONS.outline.search }));
++    await waitForRegisteredIcon(ICONS.outline.search);
++    await waitForScheduledUpdate();
++
++    expect(getRegisteredIcon(ICONS.outline.search)).toBeDefined();
++    expect(root.shadowRoot?.querySelector('svg')).not.toBeNull();
++    expect(root.shadowRoot?.querySelector('svg')).toHaveAttribute('viewBox', '0 0 24 24');
++  });
++
++  it('When the name changes after connection, Then the new built-in icon is loaded', async () => {
++    unregisterIcons(ICONS.outline.plus);
++    const { root, setProps } = await render(h('au-icon', { name: 'custom:not-registered' }));
++    expect(root.shadowRoot?.querySelector('svg')).toBeNull();
++
++    const iconLoaded = waitForRegisteredIcon(ICONS.outline.plus);
++
++    await setProps({ name: ICONS.outline.plus });
++    await iconLoaded;
++    await waitForScheduledUpdate();
++
++    expect(root.shadowRoot?.querySelector('svg')).not.toBeNull();
++  });
++
++  it('When a manual registration races with a built-in lazy load, Then the explicit registration takes precedence', async () => {
++    const explicitRegistration = {
++      name: ICONS.outline.search,
++      data: {
++        size: 24,
++        node: [['path', { d: 'M2 2h20v20H2z' }]],
++      },
++    } satisfies IconRegistration;
++
++    const loading = loadBuiltInIcon(ICONS.outline.search);
++    registerIcons(explicitRegistration);
++
++    await expect(loading).resolves.toBe(explicitRegistration.data);
++    expect(getRegisteredIcon(ICONS.outline.search)).toBe(explicitRegistration.data);
++  });
++
+   it('When a registered icon is rendered, Then it exposes inline SVG with the expected viewBox and nodes', async () => {
+     registerIcons(searchRegistration);
+     const { root } = await render(h('au-icon', { name: searchRegistration.name }));

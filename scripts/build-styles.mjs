@@ -35,14 +35,15 @@ for (const [input, output] of builds) {
 
 const names = {
   spacing: 'SPACING', widths: 'WIDTHS', radii: 'RADII', fontSizes: 'FONT_SIZES',
-  fontWeights: 'FONT_WEIGHTS', lineHeights: 'LINE_HEIGHTS', shadows: 'SHADOWS',
+  fontWeights: 'FONT_WEIGHTS', lineHeights: 'LINE_HEIGHTS',
+  fontFamilies: 'FONT_FAMILIES', letterSpacings: 'LETTER_SPACINGS', shadows: 'SHADOWS',
   motionDurations: 'MOTION_DURATIONS', motionEasings: 'MOTION_EASINGS',
   breakpoints: 'BREAKPOINTS', zIndex: 'Z_INDEX',
 };
 const typeNames = {
   spacing: 'SpacingToken', widths: 'WidthToken', radii: 'RadiusToken',
   fontSizes: 'FontSizeToken', fontWeights: 'FontWeightToken', lineHeights: 'LineHeightToken',
-  shadows: 'ShadowToken', motionDurations: 'MotionDurationToken',
+  fontFamilies: 'FontFamilyToken', letterSpacings: 'LetterSpacingToken', shadows: 'ShadowToken', motionDurations: 'MotionDurationToken',
   motionEasings: 'MotionEasingToken', breakpoints: 'BreakpointToken', zIndex: 'ZIndexToken',
 };
 const jsLines = [];

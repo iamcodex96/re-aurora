@@ -4,7 +4,13 @@
 
 Edit `src/foundations/tokens/tokens.json`, then run `npm run tokens:generate`. Do not hand-edit `_config.scss`, `tokens.generated.mjs + tokens.generated.d.mts`. CI runs `npm run check:tokens` to verify generated files are current.
 
-Runtime token constants are available from the package root. Import token types from the dedicated `@re-code/aurora/tokens` subpath, which exposes both the constants and their TypeScript token types. Both entrypoints include `SIZES`, `SPACING`, `WIDTHS`, `RADII` and `MOTION_DURATIONS`. `SIZES.medium` is `1rem` (16px at the default root font size), and the generated `.p-m` utility consumes `--aurora-spacing-medium`. Durations are numeric milliseconds for JavaScript APIs.
+Runtime token constants are available from the package root. Import token types from the dedicated `@re-code/aurora/tokens` subpath, which exposes both the constants and their TypeScript token types. Both entrypoints include `SIZES`, `SPACING`, `WIDTHS`, `RADII`, `MOTION_DURATIONS`, `FONT_FAMILIES`, `FONT_SIZES`, `FONT_WEIGHTS`, `LINE_HEIGHTS` and `LETTER_SPACINGS`. `SIZES.medium` is `1rem` (16px at the default root font size), and the generated `.p-m` utility consumes `--aurora-spacing-medium`. Durations are numeric milliseconds for JavaScript APIs.
+
+## Centralized typography
+
+Typography is defined once in `src/foundations/tokens/tokens.json`. The generated Sass `$typography` map groups font families, sizes, weights, line heights and letter spacing; the existing `$font-sizes`, `$font-weights` and `$line-heights` maps remain available as compatibility aliases for existing Sass consumers. Runtime properties such as `--aurora-font-size-md`, `--aurora-font-family-sans` and `--aurora-letter-spacing-tight` are emitted from the same source.
+
+The opt-in typography utilities include `text-*`, `font-*`, `leading-*` and `tracking-*` classes. For example, `font-sans text-lg leading-relaxed tracking-normal`. Import `@re-code/aurora/utilities.css` to use them; they are intentionally separate from the default component stylesheet.
 
 ## CSS runtime overrides
 

@@ -37,6 +37,9 @@ if (preview && !preview.includes("import './register-components.mjs'")) {
 if (preview && !preview.includes("../dist/styles.css")) {
   errors.push('.storybook/preview.ts must load the public consumer stylesheet from dist/styles.css.');
 }
+if (preview && !preview.includes("../dist/utilities.css")) {
+  errors.push('.storybook/preview.ts must load dist/utilities.css so foundation utility stories render as documented.');
+}
 if (preview && !preview.includes("../dist/themes/glass.css")) {
   errors.push('.storybook/preview.ts must load the built glass theme stylesheet.');
 }
@@ -59,6 +62,7 @@ for (const expectedImport of expectedImports) {
 
 for (const stylesheet of [
   'dist/styles.css',
+  'dist/utilities.css',
   'dist/themes/glass.css',
   'dist/themes/minimal.css',
 ]) {

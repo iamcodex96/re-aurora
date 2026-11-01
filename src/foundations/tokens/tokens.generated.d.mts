@@ -27,6 +27,8 @@ export declare const FONT_SIZES: Readonly<{
   readonly "lg": "1.125rem";
   readonly "xl": "1.25rem";
   readonly "2xl": "1.5rem";
+  readonly "3xl": "1.875rem";
+  readonly "4xl": "2.25rem";
 }>;
 export type FontSizeToken = keyof typeof FONT_SIZES;
 
@@ -44,6 +46,19 @@ export declare const LINE_HEIGHTS: Readonly<{
   readonly "relaxed": 1.75;
 }>;
 export type LineHeightToken = keyof typeof LINE_HEIGHTS;
+
+export declare const FONT_FAMILIES: Readonly<{
+  readonly "sans": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  readonly "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+}>;
+export type FontFamilyToken = keyof typeof FONT_FAMILIES;
+
+export declare const LETTER_SPACINGS: Readonly<{
+  readonly "tight": "-0.025em";
+  readonly "normal": "0";
+  readonly "wide": "0.025em";
+}>;
+export type LetterSpacingToken = keyof typeof LETTER_SPACINGS;
 
 export declare const SHADOWS: Readonly<{
   readonly "none": "none";

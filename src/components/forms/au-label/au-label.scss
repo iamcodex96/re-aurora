@@ -34,5 +34,5 @@
 
 .label__required-indicator {
   color: var(--aurora-label-required-color, var(--aurora-color-danger, #a32635));
-  font-weight: var(--aurora-label-required-font-weight, 700);
+  font-weight: var(--aurora-label-required-font-weight, var(--aurora-font-weight-bold, 700));
 }

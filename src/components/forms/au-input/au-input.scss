@@ -38,7 +38,7 @@
 
 .input__required {
   color: var(--aurora-input-required-color, var(--aurora-color-danger, #a32635));
-  font-weight: 700;
+  font-weight: var(--aurora-font-weight-bold, 700);
 }
 
 .input__control-wrap {

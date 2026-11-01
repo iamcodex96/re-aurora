@@ -1,10 +1,17 @@
+@use 'sass:map';
 @use '../tokens/config' as tokens;
 
 @mixin generate-typography-utilities(
-  $font-sizes: tokens.$font-sizes,
-  $font-weights: tokens.$font-weights,
-  $line-heights: tokens.$line-heights
+  $font-sizes: map.get(tokens.$typography, sizes),
+  $font-weights: map.get(tokens.$typography, weights),
+  $line-heights: map.get(tokens.$typography, line-heights),
+  $font-families: map.get(tokens.$typography, families),
+  $letter-spacings: map.get(tokens.$typography, letter-spacings)
 ) {
+  @each $name, $value in $font-families {
+    .font-#{$name} { font-family: var(--aurora-font-family-#{$name}, #{$value}); }
+  }
+
   @each $name, $value in $font-sizes {
     .text-#{$name} { font-size: var(--aurora-font-size-#{$name}, #{$value}); }
   }
@@ -15,6 +22,10 @@
 
   @each $name, $value in $line-heights {
     .leading-#{$name} { line-height: var(--aurora-line-height-#{$name}, #{$value}); }
+  }
+
+  @each $name, $value in $letter-spacings {
+    .tracking-#{$name} { letter-spacing: var(--aurora-letter-spacing-#{$name}, #{$value}); }
   }
 
   .text-left { text-align: left; }

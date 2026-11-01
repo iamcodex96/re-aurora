@@ -26,6 +26,7 @@ export default config;
 const preview = `// Generated custom-element registrations are refreshed after every Stencil build.
 import './register-components.mjs';
 import '../dist/styles.css';
+import '../dist/utilities.css';
 import '../dist/themes/glass.css';
 import '../dist/themes/minimal.css';
 import './preview.scss';

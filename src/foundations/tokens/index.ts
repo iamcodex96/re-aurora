@@ -1,7 +1,9 @@
 export {
   BREAKPOINTS,
+  FONT_FAMILIES,
   FONT_SIZES,
   FONT_WEIGHTS,
+  LETTER_SPACINGS,
   LINE_HEIGHTS,
   MOTION_DURATIONS,
   MOTION_EASINGS,
@@ -15,8 +17,10 @@ export {
 
 export type {
   BreakpointToken,
+  FontFamilyToken,
   FontSizeToken,
   FontWeightToken,
+  LetterSpacingToken,
   LineHeightToken,
   MotionDurationToken,
   MotionEasingToken,

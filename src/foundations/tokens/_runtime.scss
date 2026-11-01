@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use 'config' as tokens;
 @use 'functions' as token-functions;
 
@@ -15,16 +16,30 @@
       --aurora-radius-#{$name}: #{$value};
     }
 
-    @each $name, $value in tokens.$font-sizes {
+    $typography-families: map.get(tokens.$typography, families);
+    $typography-sizes: map.get(tokens.$typography, sizes);
+    $typography-weights: map.get(tokens.$typography, weights);
+    $typography-line-heights: map.get(tokens.$typography, line-heights);
+    $typography-letter-spacings: map.get(tokens.$typography, letter-spacings);
+
+    @each $name, $value in $typography-families {
+      --aurora-font-family-#{$name}: #{$value};
+    }
+
+    @each $name, $value in $typography-sizes {
       --aurora-font-size-#{$name}: #{$value};
     }
 
-    @each $name, $value in tokens.$font-weights {
+    @each $name, $value in $typography-weights {
       --aurora-font-weight-#{$name}: #{$value};
     }
 
-    @each $name, $value in tokens.$line-heights {
+    @each $name, $value in $typography-line-heights {
       --aurora-line-height-#{$name}: #{$value};
+    }
+
+    @each $name, $value in $typography-letter-spacings {
+      --aurora-letter-spacing-#{$name}: #{$value};
     }
 
     @each $name, $value in tokens.$shadows {

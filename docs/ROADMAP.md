@@ -24,7 +24,26 @@
 - [ ] Run installation, typecheck, unit tests, Stencil builds, Storybook build, Playwright, and package validation after dependency installation.
 - [ ] Confirm license and repository metadata before public release.
 
-## Phase 2 — Foundations hardening
+## Phase 2 — Foundations hardening & developer experience (current)
+
+Implement this phase incrementally. Validate each utility family and its Storybook examples before expanding to the next one. Do not start large composite components until this phase is green.
+
+### Typography increment (implementation added; dependency-backed validation pending)
+
+- [ ] Validate the centralized `$typography` Sass map, font-family/size/weight/line-height/letter-spacing tokens, and generated TypeScript exports.
+- [ ] Validate the typography utilities (`text-*`, `font-*`, `leading-*`, `tracking-*`) and the new Storybook typography scale story.
+- [ ] Confirm existing component typography still renders correctly with the shared runtime tokens and compatibility fallbacks.
+
+### Next foundations increments
+
+- [ ] Add a Storybook spacing scale story showing every existing padding, margin, gap, and directional utility before adding new classes.
+- [ ] Review and complete logical spacing utilities (inline/block start/end) without duplicating existing aliases.
+- [ ] Add breakpoint Sass mixins first; test their generated media queries before introducing responsive utility variants.
+- [ ] Add responsive spacing and display utilities one family at a time, then grid/flex variants.
+- [ ] Document each utility's exact class name, token source, responsive behavior, and copyable example in Storybook.
+- [ ] Add utility CSS size and token-synchronization checks once the public utility catalogue stabilizes.
+
+### Platform and packaging hardening
 
 - [ ] Validate Sass package imports from a clean consumer project.
 - [ ] Verify theme inheritance through Shadow DOM with the first real custom element.

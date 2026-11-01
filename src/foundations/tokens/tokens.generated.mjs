@@ -24,7 +24,9 @@ export const FONT_SIZES = Object.freeze({
   "md": "1rem",
   "lg": "1.125rem",
   "xl": "1.25rem",
-  "2xl": "1.5rem"
+  "2xl": "1.5rem",
+  "3xl": "1.875rem",
+  "4xl": "2.25rem"
 });
 
 export const FONT_WEIGHTS = Object.freeze({
@@ -38,6 +40,17 @@ export const LINE_HEIGHTS = Object.freeze({
   "tight": 1.25,
   "normal": 1.5,
   "relaxed": 1.75
+});
+
+export const FONT_FAMILIES = Object.freeze({
+  "sans": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+});
+
+export const LETTER_SPACINGS = Object.freeze({
+  "tight": "-0.025em",
+  "normal": "0",
+  "wide": "0.025em"
 });
 
 export const SHADOWS = Object.freeze({

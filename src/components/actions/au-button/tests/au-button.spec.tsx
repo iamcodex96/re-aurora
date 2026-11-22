@@ -85,3 +85,22 @@ describe('Given au-button', () => {
     expect(root).toHaveLightTextContent('Save');
   });
 });
+
+describe('Given au-button form association', () => {
+  it('AC-1.1 When rendered, Then the host is form-associated and the inner button keeps type="button"', async () => {
+    const { root } = await render(h('au-button', {}, 'Save'));
+    const definition = customElements.get('au-button') as
+      (CustomElementConstructor & { formAssociated?: boolean }) | undefined;
+
+    expect(definition?.formAssociated).toBe(true);
+    expect(getNativeButton(root)).toHaveAttribute('type', 'button');
+  });
+
+  it('AC-1.2 When form is set, Then the host reflects the form attribute', async () => {
+    const { root, setProps, waitForChanges } = await render(h('au-button', {}, 'Save'));
+    await setProps({ form: 'external' });
+    await waitForChanges();
+
+    expect(root).toHaveAttribute('form', 'external');
+  });
+});

@@ -1,4 +1,4 @@
-import { Component, Prop, h } from '@stencil/core';
+import { AttachInternals, Component, Prop, State, h } from '@stencil/core';
 import { resolveSize } from '../../../foundations/constants';
 import {
   BUTTON_SIZES,
@@ -16,8 +16,11 @@ type ButtonType = (typeof BUTTON_TYPES)[keyof typeof BUTTON_TYPES];
   tag: 'au-button',
   styleUrl: 'au-button.scss',
   shadow: true,
+  formAssociated: true,
 })
 export class AuButton {
+  @AttachInternals() internals!: ElementInternals;
+
   /** Visual intent of the button. Unknown values fall back to `primary`. */
   @Prop({ reflect: true }) variant: ButtonVariant = BUTTON_VARIANTS.primary;
 
@@ -36,6 +39,35 @@ export class AuButton {
   /** Accessible name for icon-only or otherwise non-textual button content. */
   @Prop({ attribute: 'aria-label' }) ariaLabel?: string;
 
+  /**
+   * Id of the form this button belongs to, for buttons outside that form. The browser resolves
+   * the form owner natively from this attribute.
+   */
+  @Prop({ reflect: true }) form?: string;
+
+  /** True while a disabled ancestor fieldset or the host's own `disabled` attribute disables the host. */
+  @State() private formDisabled = false;
+
+  /** Native form-associated custom element callback. */
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+  }
+
+  private readonly handleClick = (event: MouseEvent): void => {
+    const type = this.safeType;
+    const form = this.internals?.form;
+    if (type === BUTTON_TYPES.button || !form) return;
+
+    // Let every ancestor click listener run first so that preventDefault() is honored and
+    // state changes made by listeners (such as setting `loading`) do not cancel the action.
+    setTimeout(() => {
+      if (event.defaultPrevented) return;
+      // requestSubmit() takes no submitter: a custom element is not a submit button.
+      if (type === BUTTON_TYPES.submit) form.requestSubmit();
+      else form.reset();
+    }, 0);
+  };
+
   private get safeVariant(): ButtonVariant {
     return isButtonVariant(this.variant) ? this.variant : BUTTON_VARIANTS.primary;
   }
@@ -49,7 +81,7 @@ export class AuButton {
   }
 
   render() {
-    const isUnavailable = this.disabled || this.loading;
+    const isUnavailable = this.disabled || this.loading || this.formDisabled;
 
     return (
       <button
@@ -62,6 +94,7 @@ export class AuButton {
         part="control"
         type={this.safeType}
         disabled={isUnavailable}
+        onClick={this.handleClick}
         aria-busy={this.loading ? 'true' : undefined}
         aria-label={this.ariaLabel?.trim() || undefined}
       >

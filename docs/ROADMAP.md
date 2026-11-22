@@ -99,7 +99,7 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Validate default and optional themes without changing component behavior.
 - [ ] Verify the single `./icons` entrypoint and on-demand Lucide loading in real consumer builds, including emitted chunk boundaries and npm tarball contents.
 - [x] Keep `au-input`'s native label/control association within its own Shadow DOM instead of depending on an external label in a different tree scope.
-- [ ] Implement and browser-test form-associated `au-button` submit/reset behavior before documenting those types as supported in ancestor forms.
+- [x] Implement and browser-test form-associated `au-button` submit/reset behavior before documenting those types as supported in ancestor forms.
 
 ## Phase 5 — Domain expansion
 
@@ -135,7 +135,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 ### Step 1 — Form foundation
 
-- [ ] Make `au-button` `type="submit"` and `type="reset"` work inside ancestor forms (form-associated), with browser tests, then document them as supported.
+- [x] Make `au-button` `type="submit"` and `type="reset"` work inside ancestor forms (form-associated), with browser tests, then document them as supported.
 - [ ] Extract the form-control logic from `au-input` (ElementInternals value/validity, reset, state restore, described-by wiring, ID generation) into a shared helper under `src/shared/`, keeping `au-input` behavior unchanged.
 - [ ] Make the validation fallback message overridable so it can be localized.
 - [ ] `au-textarea`: reuse the shared helper; adds rows and resize behavior. Validates the extraction.

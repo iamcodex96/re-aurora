@@ -51,6 +51,10 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
+          * Id of the form this button belongs to, for buttons outside that form. The browser resolves the form owner natively from this attribute.
+         */
+        "form"?: string;
+        /**
           * Shows an inline progress indicator while preserving the button's content and dimensions.
           * @default false
          */
@@ -358,10 +362,18 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
+          * Id of the form this button belongs to, for buttons outside that form. The browser resolves the form owner natively from this attribute.
+         */
+        "form"?: string;
+        /**
           * Shows an inline progress indicator while preserving the button's content and dimensions.
           * @default false
          */
         "loading"?: boolean;
+        /**
+          * The name of the element, used when submitting an HTML form.
+         */
+        "name"?: string;
         /**
           * Density of the button. Unknown values fall back to `medium`.
           * @default BUTTON_SIZES.medium
@@ -587,6 +599,7 @@ declare namespace LocalJSX {
         "disabled": boolean;
         "loading": boolean;
         "ariaLabel": string;
+        "form": string;
     }
     interface AuCardAttributes {
         "variant": CardVariant;

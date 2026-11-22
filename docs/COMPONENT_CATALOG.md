@@ -64,6 +64,12 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-alert` is an inline message with `info`, `success`, `warning` and `danger` variants and an optional dismiss button. The live region is `part="body"` inside the shadow root (`role="status"`, or `role="alert"` for `danger`; the `live` property overrides it, and `live="off"` makes it static), so the dismiss button's name is never read as part of the message. It renders a decorative `au-icon` per variant as the non-color cue, is not form-associated, and never moves focus. Dismissal fires the cancelable `au-before-dismiss` event and then sets the reflected `dismissed` property. Announcement queueing, auto-dismiss and stacking belong to the future `au-toast`. `au-spinner` and `au-progress` were evaluated in the same step and deferred; the verdict and revisit triggers are in `docs/specs/phase5-step3-feedback.md`.
 
+## Implemented overlays components
+
+### `au-dialog` — implemented
+
+`au-dialog` is a themed dialog on the native `<dialog>` element in Shadow DOM. It is modal by default (`showModal()`: top layer, inert background, native Escape and focus restore) and non-modal with the `non-modal` property. It has a reflected `open` property, `show()` and `hide(returnValue?)` methods, `title`, default and `actions` slots, and an optional built-in close button (a native `<button>`, not `au-button`). The cancelable `au-before-close` event fires only for closes the dialog starts (Escape, the close button, a backdrop click with `light-dismiss`); `au-open` and `au-close` fire on every real transition, including programmatic ones. It adds a deterministic initial focus (`autofocus` descendant, then the close button, then the dialog itself) and leaves containment and focus restore to the platform. Its surface is opaque in every theme. Page scroll lock, drawer or sheet placement, an alert-dialog variant, a declarative close attribute and a slotted `<form method="dialog">` are deliberately out of scope. The spec is `docs/specs/phase5-step4-overlays.md` (Part B).
+
 ## Implemented layout components
 
 ### `au-container` — implemented

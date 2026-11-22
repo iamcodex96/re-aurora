@@ -92,3 +92,7 @@ E2E tests should wait for their story content before reading computed styles or 
 Slotted component content remains in the light DOM of its owning custom-element host.
 For example, an `au-icon` slotted into `au-button` must be queried as a child of the
 `au-button` host, not as a descendant of the native button inside its Shadow Root.
+
+### User activation in Playwright
+
+Playwright's own page calls (`page.evaluate`, `locator.isVisible()`, `boundingBox()`, `expect(...).toBeVisible()`) run with a user gesture, so each one grants user activation. A test that depends on activation **not** being present, such as a second Escape on a modal `<dialog>` that Chromium must treat as non-cancelable (CloseWatcher rules), must not touch the page between the two key presses: press twice in a row, then read the recorded events afterwards. A real click or key press is what the criterion means by "activation".

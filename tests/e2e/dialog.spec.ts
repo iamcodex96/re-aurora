@@ -1,0 +1,886 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { openModuleFixture } from './helpers/module-fixture';
+import { expectStoryIndexed, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+
+const TITLE = 'Overlays/Dialog';
+const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
+const STORIES = [
+  'Playground',
+  'Modal',
+  'Autofocus',
+  'Without Close Button',
+  'Label',
+  'Non Modal',
+  'Light Dismiss',
+  'Long Content',
+  'Nested',
+  'Sizes',
+] as const;
+
+interface RecordedEvent {
+  type: string;
+  bubbles: boolean;
+  composed: boolean;
+  cancelable: boolean;
+  detail: unknown;
+  /** Tag and id of the event target as seen at the document, for example `au-dialog#dialog`. */
+  target: string;
+}
+
+interface ActiveInfo {
+  /** The focus path through shadow roots, outermost first, for example `au-button#trigger > button`. */
+  chain: string[];
+  deepTag: string | undefined;
+  part: string | null | undefined;
+  hostTag: string | null;
+  hostId: string | null;
+}
+
+declare global {
+  interface Window {
+    __dialogEvents?: RecordedEvent[];
+    __clicks?: Record<string, number>;
+    __focusAtInnerClose?: string[];
+  }
+}
+
+type DialogElement = HTMLElement & {
+  open: boolean;
+  nonModal: boolean;
+  show(): Promise<void>;
+  hide(returnValue?: string): Promise<void>;
+};
+
+async function openStory(
+  page: Page,
+  request: APIRequestContext,
+  name: string,
+  readySelector: string,
+): Promise<void> {
+  await page.goto(await resolveStoryUrl(request, TITLE, name));
+  await waitForStoryContent(page, readySelector);
+}
+
+/** Record the public events at the document, with the properties the contract documents. */
+async function recordEvents(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.__dialogEvents = [];
+    for (const type of ['au-open', 'au-close', 'au-before-close']) {
+      document.addEventListener(type, (event) => {
+        const target = event.target as HTMLElement;
+        window.__dialogEvents?.push({
+          type: event.type,
+          bubbles: event.bubbles,
+          composed: event.composed,
+          cancelable: event.cancelable,
+          detail: (event as CustomEvent).detail,
+          target: `${target.tagName.toLowerCase()}${target.id ? `#${target.id}` : ''}`,
+        });
+      });
+    }
+  });
+}
+
+const recorded = (page: Page, type?: string): Promise<RecordedEvent[]> =>
+  page.evaluate(
+    (wanted) => (window.__dialogEvents ?? []).filter((event) => !wanted || event.type === wanted),
+    type,
+  );
+
+/** Read focus through shadow roots (`document.activeElement`, then `.shadowRoot.activeElement`). */
+const activeInfo = (page: Page): Promise<ActiveInfo> =>
+  page.evaluate(() => {
+    const chain: string[] = [];
+    let element: Element | null = document.activeElement;
+    let last: Element | null = element;
+    while (element) {
+      chain.push(`${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}`);
+      last = element;
+      element = element.shadowRoot?.activeElement ?? null;
+    }
+    const root = last?.getRootNode();
+    const host = root instanceof ShadowRoot ? root.host : null;
+    return {
+      chain,
+      deepTag: last?.tagName.toLowerCase(),
+      part: last?.getAttribute('part'),
+      hostTag: host?.tagName.toLowerCase() ?? null,
+      hostId: host?.id ?? null,
+    };
+  });
+
+/** Count `click` events that reach an element, for "did not receive a click" checks. */
+async function countClicks(page: Page, selector: string): Promise<void> {
+  await page.evaluate((target) => {
+    window.__clicks = { ...(window.__clicks ?? {}), [target]: 0 };
+    document.querySelector(target)?.addEventListener('click', () => {
+      const clicks = window.__clicks as Record<string, number>;
+      clicks[target] = (clicks[target] ?? 0) + 1;
+    });
+  }, selector);
+}
+
+const clicksOn = (page: Page, selector: string): Promise<number> =>
+  page.evaluate((target) => window.__clicks?.[target] ?? 0, selector);
+
+/** One macrotask plus two frames, so that queued native events (such as `close`) have arrived. */
+const settle = (page: Page): Promise<void> =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())), 0),
+      ),
+  );
+
+const isOpen = (page: Page, id = 'dialog'): Promise<boolean> =>
+  page.evaluate((target) => (document.getElementById(target) as DialogElement).open, id);
+
+test.describe('au-dialog behavior', () => {
+  test('Given the Overlays/Dialog stories, Then every story named in the spec is indexed', async ({
+    request,
+  }) => {
+    await expectStoryIndexed(
+      request,
+      STORIES.map((name) => ({ title: TITLE, name })),
+    );
+  });
+
+  test('AC-4.D18 When #trigger is clicked in the Modal story, Then the named dialog is visible, one au-open fires and the close button is focused', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await recordEvents(page);
+
+    await page.locator('#trigger').click();
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    expect(await recorded(page, 'au-open')).toHaveLength(1);
+    const active = await activeInfo(page);
+    expect(active.part).toBe('close-button');
+    expect(active.hostTag).toBe('au-dialog');
+  });
+
+  test('AC-4.D19 When the Autofocus dialog opens, Then the slotted native input is focused, and an au-input autofocus falls through to the close button', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Autofocus', '#dialog-autofocus');
+
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    expect((await activeInfo(page)).chain).toEqual(['input#name']);
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+
+    await page.locator('#trigger-aurora').click();
+    await expect(page.getByRole('dialog', { name: 'Aurora Autofocus' })).toBeVisible();
+    const active = await activeInfo(page);
+    expect(active.part).toBe('close-button');
+    expect(active.hostId).toBe('dialog-aurora');
+  });
+
+  test('AC-4.D19 When the Without Close Button dialog opens, Then the inner dialog element itself is focused', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Without Close Button', '#dialog-without-close-button');
+
+    await page.locator('#trigger').click();
+
+    await expect(page.getByRole('dialog', { name: 'Confirm deletion' })).toBeVisible();
+    const active = await activeInfo(page);
+    expect(active.deepTag).toBe('dialog');
+    expect(active.part).toBe('dialog');
+    expect(active.hostTag).toBe('au-dialog');
+  });
+
+  test('AC-4.D20 When the Modal dialog is open, Then the background is inert, Tab never reaches it and a corner click does not reach it', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    expect((await activeInfo(page)).chain).not.toContain('button#before');
+
+    for (let press = 0; press < 12; press += 1) {
+      await page.keyboard.press('Tab');
+      const { chain } = await activeInfo(page);
+      for (const outside of ['button#before', 'button#after', 'au-button#trigger']) {
+        expect(chain, `Tab press ${press + 1} must not reach ${outside}`).not.toContain(outside);
+      }
+    }
+
+    await countClicks(page, '#before');
+    await page.mouse.click(1, 1);
+    expect(await clicksOn(page, '#before')).toBe(0);
+  });
+
+  test('AC-4.D21 When Escape closes the Modal dialog, Then before-close and one after-close are recorded and focus returns to #trigger', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await recordEvents(page);
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await expect(page.locator('#dialog')).not.toHaveAttribute('open', /.*/);
+    await expect
+      .poll(async () => (await recorded(page)).map((event) => event.type))
+      .toEqual(['au-open', 'au-before-close', 'au-close']);
+    const [, before, close] = await recorded(page);
+    expect(before).toMatchObject({
+      detail: { reason: 'escape' },
+      cancelable: true,
+      bubbles: true,
+      composed: true,
+      target: 'au-dialog#dialog',
+    });
+    expect(close).toMatchObject({
+      detail: { reason: 'escape', returnValue: '' },
+      cancelable: false,
+      target: 'au-dialog#dialog',
+    });
+    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+  });
+
+  test('AC-4.D22 When au-before-close is canceled once, Then the dialog stays open, and a second Escape without a click is not cancelable and closes it', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await recordEvents(page);
+    await page.evaluate(() => {
+      let canceled = false;
+      document.addEventListener('au-before-close', (event) => {
+        if (canceled) return;
+        canceled = true;
+        event.preventDefault();
+      });
+    });
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    // Nothing may touch the page between the two presses: Playwright's own page calls (evaluate,
+    // isVisible, expect) run with a user gesture, which would make the second Escape cancelable.
+    // That the first press left the dialog open is read from the event order afterwards.
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await expect(page.locator('#dialog')).not.toHaveAttribute('open', /.*/);
+    await expect
+      .poll(async () => (await recorded(page)).map((event) => event.type))
+      .toEqual(['au-open', 'au-before-close', 'au-before-close', 'au-close']);
+    const events = await recorded(page);
+    expect(events.map((event) => event.cancelable)).toEqual([false, true, false, false]);
+    expect(events[3]?.detail).toEqual({ reason: 'escape', returnValue: '' });
+  });
+
+  test('AC-4.D23 When the Modal dialog is used from the keyboard, Then the close button closes it, focus returns to #trigger and Delete reports its value', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await recordEvents(page);
+
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    for (
+      let press = 0;
+      press < 12 && (await activeInfo(page)).part !== 'close-button';
+      press += 1
+    ) {
+      await page.keyboard.press('Tab');
+    }
+    expect((await activeInfo(page)).part).toBe('close-button');
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(1);
+    expect((await recorded(page, 'au-close'))[0]?.detail).toEqual({
+      reason: 'close-button',
+      returnValue: '',
+    });
+    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(2);
+    expect((await recorded(page, 'au-close'))[1]?.detail).toEqual({
+      reason: 'api',
+      returnValue: 'delete',
+    });
+  });
+
+  test('AC-4.D24 When #trigger is removed while the Modal dialog is open, Then closing with Escape leaves focus on the body', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    await page.evaluate(() => document.querySelector('#trigger')?.remove());
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await settle(page);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  });
+
+  test('AC-4.D25 When an au-close handler focuses #after, Then #after keeps focus after Escape', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.evaluate(() => {
+      document.addEventListener('au-close', () =>
+        document.querySelector<HTMLElement>('#after')?.focus(),
+      );
+    });
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await settle(page);
+    expect((await activeInfo(page)).chain).toEqual(['button#after']);
+  });
+
+  test('AC-4.D26 When the Non Modal dialog is open, Then the page stays interactive and Escape closes it only from inside', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Non Modal', '#dialog-non-modal');
+    await recordEvents(page);
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Notes' })).toBeVisible();
+
+    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    expect((await activeInfo(page)).chain).toEqual(['button#before']);
+    await countClicks(page, '#after');
+    await page.locator('#after').click();
+    expect(await clicksOn(page, '#after')).toBe(1);
+
+    await page.locator('#dialog').getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Notes' })).toBeHidden();
+    await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(1);
+    expect((await recorded(page, 'au-close'))[0]?.detail).toMatchObject({ reason: 'escape' });
+
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Notes' })).toBeVisible();
+    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    await page.keyboard.press('Escape');
+    await settle(page);
+    await expect(page.getByRole('dialog', { name: 'Notes' })).toBeVisible();
+    expect(await recorded(page, 'au-close')).toHaveLength(1);
+  });
+
+  test('AC-4.D27 When the backdrop of the Light Dismiss dialog is clicked, Then it closes with reason backdrop, but a click on its padding does not', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Light Dismiss', '#dialog-light-dismiss');
+    await recordEvents(page);
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+
+    await page.mouse.click(2, 2);
+
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeHidden();
+    const befores = await recorded(page, 'au-before-close');
+    expect(befores).toHaveLength(1);
+    expect(befores[0]?.detail).toEqual({ reason: 'backdrop' });
+    await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(1);
+    expect((await recorded(page, 'au-close'))[0]?.detail).toMatchObject({ reason: 'backdrop' });
+
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+    const box = await page.locator('#dialog [part="dialog"]').boundingBox();
+    expect(box).not.toBeNull();
+    // Inside the border box, in the padding, away from any content.
+    await page.mouse.click((box?.x ?? 0) + 3, (box?.y ?? 0) + 3);
+    await settle(page);
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+    expect(await recorded(page, 'au-before-close')).toHaveLength(1);
+  });
+
+  test('AC-4.D27 When the corner of the Modal story is clicked, Then the dialog stays open and nothing is recorded', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await recordEvents(page);
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+
+    await page.mouse.click(2, 2);
+    await settle(page);
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    expect(await recorded(page, 'au-before-close')).toHaveLength(0);
+  });
+
+  test('AC-4.D28 When dialogs are nested, Then Escape closes only the topmost, and the outer close is still cancelable', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Nested', '#dialog-nested');
+    await recordEvents(page);
+    // Record where focus is the moment the inner dialog reports its close (after the native restore).
+    await page.evaluate(() => {
+      document.addEventListener('au-close', (event) => {
+        if ((event.target as HTMLElement).id !== 'inner') return;
+        const chain: string[] = [];
+        let element: Element | null = document.activeElement;
+        while (element) {
+          chain.push(`${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}`);
+          element = element.shadowRoot?.activeElement ?? null;
+        }
+        window.__focusAtInnerClose = chain;
+      });
+    });
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Outer' })).toBeVisible();
+    await page.locator('#inner-trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Inner' })).toBeVisible();
+    const active = await activeInfo(page);
+    expect(active.part).toBe('close-button');
+    expect(active.hostId).toBe('inner');
+
+    // Nothing may touch the page between the two presses: Playwright's own page calls grant user
+    // activation, which would make the outer cancel cancelable whatever the inner close did (see
+    // AC-4.D22). Focus at the inner close is read from the page-side listener above.
+    await page.keyboard.press('Escape');
+    // A Node-side pause touches nothing in the page, so it keeps the activation state intact. It lets
+    // the queued native `close` event of the inner dialog arrive before the second press.
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog', { name: 'Outer' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Inner' })).toBeHidden();
+    const befores = await recorded(page, 'au-before-close');
+    expect(befores.map((event) => event.target)).toEqual(['au-dialog#inner', 'au-dialog#outer']);
+    expect(befores.map((event) => event.cancelable)).toEqual([true, true]);
+    const closes = await recorded(page, 'au-close');
+    expect(closes.map((event) => event.target)).toEqual(['au-dialog#inner', 'au-dialog#outer']);
+    expect(await page.evaluate(() => window.__focusAtInnerClose)).toEqual([
+      'au-button#inner-trigger',
+      'button',
+    ]);
+    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+  });
+
+  test('AC-4.D29 When the open Modal dialog is moved in the DOM, Then it stays open and modal and fires nothing', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    await recordEvents(page);
+
+    await page.evaluate(() => document.body.appendChild(document.querySelector('#dialog') as Node));
+    await settle(page);
+
+    await expect(page.locator('#dialog')).toHaveAttribute('open', '');
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    expect((await activeInfo(page)).chain).not.toContain('button#before');
+    expect(await recorded(page)).toEqual([]);
+  });
+
+  test('AC-4.D30 When a created au-dialog is shown before it is appended, Then it opens modally with exactly one au-open', async ({
+    page,
+  }) => {
+    await openModuleFixture(page, 'au-dialog', '<button id="before">Before</button>');
+    await recordEvents(page);
+
+    await page.evaluate(() => {
+      const dialog = document.createElement('au-dialog') as DialogElement;
+      dialog.id = 'created';
+      dialog.setAttribute('label', 'Created');
+      dialog.textContent = 'Hello';
+      void dialog.show();
+      document.body.appendChild(dialog);
+    });
+
+    await expect(page.getByRole('dialog', { name: 'Created' })).toBeVisible();
+    await expect(page.locator('#created')).toHaveAttribute('open', '');
+    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    expect((await activeInfo(page)).chain).not.toContain('button#before');
+    await settle(page);
+    expect(await recorded(page, 'au-open')).toHaveLength(1);
+  });
+
+  test('AC-4.D31 When only the au-dialog module is imported, Then an open dialog is visible and modal and au-icon renders', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      'au-dialog',
+      '<button id="before">Before</button><au-dialog open label="Welcome">Hello</au-dialog>',
+    );
+
+    await expect(page.getByRole('dialog', { name: 'Welcome' })).toBeVisible();
+    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    expect((await activeInfo(page)).chain).not.toContain('button#before');
+    expect(await page.evaluate(() => customElements.get('au-icon') !== undefined)).toBe(true);
+    await expect(page.locator('au-dialog au-icon svg')).toHaveCount(1);
+  });
+
+  test('AC-4.D41 When a press starts on body text and ends on the backdrop, Then the Light Dismiss dialog stays open', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Light Dismiss', '#dialog-light-dismiss');
+    await recordEvents(page);
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+
+    const text = await page.locator('#light-dismiss-text').boundingBox();
+    expect(text).not.toBeNull();
+    await page.mouse.move((text?.x ?? 0) + 10, (text?.y ?? 0) + 5);
+    await page.mouse.down();
+    await page.mouse.move(2, 2, { steps: 5 });
+    await page.mouse.up();
+    await settle(page);
+
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+    expect(await recorded(page, 'au-before-close')).toHaveLength(0);
+  });
+
+  test('AC-4.D41 When non-modal is set before the Light Dismiss dialog opens, Then a click outside leaves it open', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Light Dismiss', '#dialog-light-dismiss');
+    await recordEvents(page);
+    await page.evaluate(() => {
+      (document.querySelector('#dialog') as DialogElement).nonModal = true;
+    });
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+
+    await page.mouse.click(2, 2);
+    await settle(page);
+
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
+    expect(await isOpen(page)).toBe(true);
+    expect(await recorded(page, 'au-before-close')).toHaveLength(0);
+  });
+});
+
+/** Resolve a CSS color (including `var()` and system colors) to its computed `rgb()` form. */
+const probeColor = (page: Page, property: 'color' | 'border', value: string): Promise<string> =>
+  page.evaluate(
+    ([prop, color]) => {
+      const probe = document.createElement('div');
+      probe.style.cssText = prop === 'border' ? `border: 1px solid ${color}` : `color: ${color}`;
+      document.body.append(probe);
+      const style = getComputedStyle(probe);
+      const computed = prop === 'border' ? style.borderTopColor : style.color;
+      probe.remove();
+      return computed;
+    },
+    [property, value] as const,
+  );
+
+/** Computed style of the inner `[part="dialog"]` of the dialog with the given id. */
+const surfaceStyle = (page: Page, property: string, id = 'dialog'): Promise<string> =>
+  page.evaluate(
+    ([target, prop]) => {
+      const surface = document
+        .getElementById(target as string)
+        ?.shadowRoot?.querySelector('[part="dialog"]') as HTMLElement;
+      return getComputedStyle(surface).getPropertyValue(prop as string);
+    },
+    [id, property] as const,
+  );
+
+/** Bounding box of a part inside the dialog with the given id. */
+const partBox = async (page: Page, part: string, id = 'dialog') => {
+  const box = await page.locator(`#${id} [part="${part}"]`).boundingBox();
+  expect(box, `#${id} [part="${part}"] must have a box`).not.toBeNull();
+  return box as { x: number; y: number; width: number; height: number };
+};
+
+const openDialog = async (page: Page, trigger = '#trigger', name = 'Delete file') => {
+  await page.locator(trigger).click();
+  await expect(page.getByRole('dialog', { name })).toBeVisible();
+};
+
+test.describe('au-dialog layout and theming', () => {
+  test('AC-4.D32 When the Long Content dialog opens at 800x600, Then it fits the viewport, the body scrolls and the header and footer stay visible', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 600 });
+    await openStory(page, request, 'Long Content', '#dialog-long-content');
+    await openDialog(page, '#trigger', 'Terms');
+
+    const fits = (box: { x: number; y: number; width: number; height: number }) => {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(800);
+      expect(box.y + box.height).toBeLessThanOrEqual(600);
+    };
+    fits(await partBox(page, 'dialog'));
+    const scrolls = await page.evaluate(() => {
+      const body = document
+        .querySelector('#dialog')
+        ?.shadowRoot?.querySelector('[part="body"]') as HTMLElement;
+      return body.scrollHeight > body.clientHeight;
+    });
+    expect(scrolls).toBe(true);
+    fits(await partBox(page, 'header'));
+    fits(await partBox(page, 'footer'));
+
+    await page.setViewportSize({ width: 320, height: 600 });
+    await expect.poll(async () => (await partBox(page, 'dialog')).width).toBeLessThanOrEqual(320);
+  });
+
+  // Supports AC-4.D40 (axe: scrollable-region-focusable). Not a spec criterion: it records a design
+  // decision (a scrolling body is a keyboard-focusable region) that awaits designer confirmation.
+  test('Given au-dialog, Then a scrolling body is keyboard focusable and a short body is not a tab stop', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 600 });
+    await openStory(page, request, 'Long Content', '#dialog-long-content');
+    await openDialog(page, '#trigger', 'Terms');
+    await expect(page.locator('#dialog [part="body"]')).toHaveAttribute('tabindex', '0');
+
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await openDialog(page);
+    await expect(page.locator('#dialog [part="body"]')).not.toHaveAttribute('tabindex', /.*/);
+  });
+
+  test('AC-4.D33 When each Sizes dialog opens at 1440px, Then small, medium and large are strictly increasing in width', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openStory(page, request, 'Sizes', '#dialog-sizes');
+
+    const widths: number[] = [];
+    for (const size of ['small', 'medium', 'large']) {
+      await openDialog(page, `#trigger-${size}`, `${size} dialog`);
+      widths.push((await partBox(page, 'dialog', `dialog-${size}`)).width);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog', { name: `${size} dialog` })).toBeHidden();
+    }
+
+    expect(widths[0]).toBeLessThan(widths[1] ?? 0);
+    expect(widths[1]).toBeLessThan(widths[2] ?? 0);
+  });
+
+  test('AC-4.D34 When the Modal dialog opens in an RTL story, Then the close button is left of the title', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.evaluate(() => document.querySelector('#dialog-modal')?.setAttribute('dir', 'rtl'));
+    await openDialog(page);
+
+    const close = await partBox(page, 'close-button');
+    const title = await partBox(page, 'title');
+    expect(close.x + close.width).toBeLessThanOrEqual(title.x + 1);
+  });
+
+  test('AC-4.D35 When the close button is focused by keyboard, Then it has a visible outline in the resolved focus color', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    expect((await activeInfo(page)).part).toBe('close-button');
+
+    const outline = await page.evaluate(() => {
+      const button = document
+        .querySelector('#dialog')
+        ?.shadowRoot?.querySelector('[part="close-button"]') as HTMLElement;
+      const style = getComputedStyle(button);
+      return { style: style.outlineStyle, color: style.outlineColor };
+    });
+    expect(outline.style).not.toBe('none');
+    expect(outline.color).toBe(await probeColor(page, 'color', 'var(--aurora-color-focus)'));
+  });
+
+  for (const theme of THEMES) {
+    test(`AC-4.D36 When the ${theme} theme is active, Then the dialog uses the text color token on an opaque background`, async ({
+      page,
+      request,
+    }) => {
+      await openStory(page, request, 'Modal', '#dialog-modal');
+      await page.evaluate((value) => {
+        document.documentElement.setAttribute('data-aurora-theme', value);
+      }, theme);
+      await openDialog(page);
+
+      // Poll: colors transition after a theme switch.
+      await expect
+        .poll(() => surfaceStyle(page, 'color'))
+        .toBe(await probeColor(page, 'color', 'var(--aurora-color-text)'));
+      await expect
+        .poll(async () => {
+          const background = await surfaceStyle(page, 'background-color');
+          const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(background)?.[1];
+          return alpha === undefined ? 1 : Number(alpha);
+        })
+        .toBe(1);
+    });
+  }
+
+  test('AC-4.D37 When a consumer sets the backdrop and border custom properties, Then ::backdrop and the surface use them', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await page.evaluate(() => {
+      const host = document.querySelector('#dialog') as HTMLElement;
+      host.style.setProperty('--aurora-dialog-backdrop', 'rgb(1, 2, 3)');
+      host.style.setProperty('--aurora-dialog-border-color', 'rgb(4, 5, 6)');
+    });
+    await openDialog(page);
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const inner = document
+            .querySelector('#dialog')
+            ?.shadowRoot?.querySelector('dialog') as HTMLElement;
+          return getComputedStyle(inner, '::backdrop').backgroundColor;
+        }),
+      )
+      .toBe('rgb(1, 2, 3)');
+    await expect.poll(() => surfaceStyle(page, 'border-top-color')).toBe('rgb(4, 5, 6)');
+  });
+
+  test('AC-4.D38 When forced colors are active, Then the dialog has a CanvasText border and CanvasText text', async ({
+    page,
+    request,
+  }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await openDialog(page);
+
+    const canvasText = await probeColor(page, 'border', 'CanvasText');
+    await expect.poll(() => surfaceStyle(page, 'border-top-color')).toBe(canvasText);
+    expect(await surfaceStyle(page, 'border-top-width')).not.toBe('0px');
+    await expect.poll(() => surfaceStyle(page, 'color')).toBe(canvasText);
+  });
+
+  test('AC-4.D39 When reduced motion is requested, Then every transition duration is 0s and the events are unchanged', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Modal', '#dialog-modal');
+    await recordEvents(page);
+    const durations = (target: 'surface' | 'backdrop' | 'close') =>
+      page.evaluate((which) => {
+        const root = document.querySelector('#dialog')?.shadowRoot as ShadowRoot;
+        const inner = root.querySelector('dialog') as HTMLElement;
+        const element =
+          which === 'close' ? (root.querySelector('[part="close-button"]') as HTMLElement) : inner;
+        return getComputedStyle(element, which === 'backdrop' ? '::backdrop' : null)
+          .transitionDuration;
+      }, target);
+    const isAllZero = (value: string) =>
+      value.split(',').every((duration) => duration.trim() === '0s');
+
+    expect(isAllZero(await durations('surface'))).toBe(false);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openDialog(page);
+    for (const target of ['surface', 'backdrop', 'close'] as const) {
+      const value = await durations(target);
+      expect(isAllZero(value), `${target}: ${value}`).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
+    await expect
+      .poll(async () => (await recorded(page)).map((event) => event.type))
+      .toEqual(['au-open', 'au-before-close', 'au-close']);
+  });
+});
+
+test.describe('au-dialog accessibility', () => {
+  const seriousOrCritical = async (page: Page) => {
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    return results.violations.filter((violation) =>
+      ['critical', 'serious'].includes(violation.impact ?? ''),
+    );
+  };
+
+  for (const theme of THEMES) {
+    test(`AC-4.D40 When axe runs on the open Modal dialog in the ${theme} theme, Then it reports no serious or critical violations`, async ({
+      page,
+      request,
+    }) => {
+      // Stabilize colors: they otherwise transition after the theme switch and skew contrast.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openStory(page, request, 'Modal', '#dialog-modal');
+      await page.evaluate((value) => {
+        document.documentElement.setAttribute('data-aurora-theme', value);
+      }, theme);
+      await openDialog(page);
+
+      expect(await seriousOrCritical(page)).toEqual([]);
+    });
+  }
+
+  for (const [story, ready, trigger, name] of [
+    ['Autofocus', '#dialog-autofocus', '#trigger', 'Delete file'],
+    ['Without Close Button', '#dialog-without-close-button', '#trigger', 'Confirm deletion'],
+    ['Label', '#dialog-label', '#trigger', 'Session settings'],
+    ['Non Modal', '#dialog-non-modal', '#trigger', 'Notes'],
+    ['Long Content', '#dialog-long-content', '#trigger', 'Terms'],
+  ] as const) {
+    test(`AC-4.D40 When axe runs on ${story} with the dialog open, Then it reports no serious or critical violations`, async ({
+      page,
+      request,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openStory(page, request, story, ready);
+      await openDialog(page, trigger, name);
+
+      expect(await seriousOrCritical(page)).toEqual([]);
+    });
+  }
+
+  test('AC-4.D40 When axe runs on Nested with the outer dialog open, Then it reports no serious or critical violations', async ({
+    page,
+    request,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openStory(page, request, 'Nested', '#dialog-nested');
+    await openDialog(page, '#trigger', 'Outer');
+
+    expect(await seriousOrCritical(page)).toEqual([]);
+  });
+});

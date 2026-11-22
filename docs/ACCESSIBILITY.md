@@ -30,3 +30,15 @@ For each interactive component, test keyboard-only use, focus visibility, access
 Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expose `role="img"` and
 `aria-label` on the host while the internal SVG is hidden. This is important when an icon is slotted into
 `au-button` or another composite component: the icon must not contribute an unintended accessible name.
+
+### `au-dialog` focus behavior
+
+- **Role and name.** The native `<dialog>` gives `role="dialog"`, and a modal dialog is exposed as modal without `aria-modal`. A non-empty `label` is the `aria-label`; otherwise the `title` slot names it through `aria-labelledby` (inside the same shadow root). With neither, the component warns once.
+- **Initial focus.** Applied right after the dialog opens and before `au-open`: the first light-DOM `autofocus` descendant (native focusable elements only; Aurora hosts do not delegate focus yet), else the built-in close button, else the dialog element itself (`tabindex="-1"`, with no ring unless focused from the keyboard).
+- **Containment.** In modal mode, the inert background and containment are native (`showModal()`). There is no custom Tab trap; Tab can leave to the browser UI and come back.
+- **Escape.** Modal: the native `cancel` event drives it, and the page's `au-before-close` handler may cancel it (a second Escape without user activation cannot be canceled in Chromium). Non-modal: Escape closes only while focus is inside the dialog.
+- **Restoration.** The platform restores focus to the element focused before opening, including a button inside another shadow root such as `au-button`. If that element is gone, focus ends on `<body>`. `au-close` fires after the restore, so a focus move in its handler wins.
+- **Nesting.** Dialogs stack in the top layer. Escape closes only the topmost, and focus returns to the control inside the outer dialog that opened it.
+- **Teardown.** Removing the host while open removes the native dialog from the top layer. `open` stays `true`, and no event fires. When the host reconnects, the dialog is re-shown without events. Focus is lost on removal, so consumers that move an open dialog should focus the trigger in `au-close`.
+- **Scrolling body.** The body is the scroll container. While it overflows it becomes a keyboard-focusable region (`tabindex="0"`) so keyboard users can scroll it; it is not a tab stop otherwise.
+- **Screen readers.** Name on open, Escape, return focus and nested behavior are checked manually in Phase 6 (NVDA with Firefox and Chrome, VoiceOver with Safari).

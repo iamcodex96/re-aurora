@@ -49,8 +49,16 @@ Custom event conventions:
 - Use kebab-case names prefixed with `au-`, for example `au-value-change` or `au-selection-change`.
 - Define and export a TypeScript detail interface for non-empty payloads.
 - Set `bubbles: true` and `composed: true` when consumers must observe the event outside the component's Shadow DOM.
-- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` will reuse it and `au-dialog` may use `au-before-close`. Setting the equivalent property from code dispatches nothing.
+- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` will reuse it, and `au-dialog` uses `au-before-close`. Setting the equivalent property from code dispatches nothing (this binds before-events only; see the after-event rule below).
 - Document when it fires, its payload, propagation flags, and whether `preventDefault()` changes component behavior.
+
+### Overlay events: `au-before-close`, `au-open`, `au-close`
+
+Overlays (`au-dialog` now, `au-popover` later) follow two rules.
+
+- **After-event rule.** Post-state notifications (`au-open`, `au-close`) fire on **every real transition**, including programmatic ones (`open`, `show()`, `hide()`), the same way the native dialog `close` event and the popover `toggle` event do. Only `au-before-*` events skip programmatic changes. An internal re-sync, such as re-showing an open dialog after the host was moved in the DOM, is not a transition and fires nothing. `au-open` and `au-close` bubble, are composed and are not cancelable. `au-open` has `detail` `null`. `au-close` has `detail: { reason, returnValue? }`, where `reason` is `'api'` for programmatic closes.
+- **`au-before-close`** is cancelable, bubbles and is composed. It fires synchronously before a close that **the component starts** (Escape, the built-in close button, light dismiss), with `detail: { reason }` and never with `'api'`. It never fires for `open = false` or `hide()`.
+- **Platform-forced closes.** When the platform does not let a close be canceled, `au-before-close` is still dispatched, with `cancelable: false`, and the close goes ahead. Check `event.cancelable` before relying on cancel. In Chromium this happens for an Escape pressed with no user activation since the last close request (CloseWatcher rules): after one Escape is canceled, a second Escape without a click or key activation in between cannot be canceled. Because the flag varies per event, `au-before-close` is dispatched by hand with the document-derived `CustomEvent` constructor instead of a Stencil `EventEmitter`.
 
 Example for a future input-like component:
 

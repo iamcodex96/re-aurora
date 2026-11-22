@@ -9,6 +9,7 @@ import { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert
 import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
+import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
@@ -19,6 +20,7 @@ export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
+export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
@@ -206,6 +208,50 @@ export namespace Components {
           * @default 'wide'
          */
         "size": ContainerSize;
+    }
+    interface AuDialog {
+        /**
+          * Accessible name of the close button. Trimmed; empty or whitespace falls back to `Close`.
+          * @default 'Close'
+         */
+        "closeLabel": string;
+        /**
+          * Sets `open = false` and closes with `returnValue`. Does nothing when the dialog is already closed.
+         */
+        "hide": (returnValue?: string) => Promise<void>;
+        /**
+          * Accessible name. Trimmed. When non-empty it overrides the title slot.
+         */
+        "label"?: string;
+        /**
+          * A click on the backdrop closes a modal dialog. Ignored when `non-modal` is set.
+          * @default false
+         */
+        "lightDismiss": boolean;
+        /**
+          * Hides the built-in close button. Escape still closes.
+          * @default false
+         */
+        "noCloseButton": boolean;
+        /**
+          * Opens with `show()` instead of `showModal()`. Read when the dialog opens.
+          * @default false
+         */
+        "nonModal": boolean;
+        /**
+          * Open state and its single source of truth. The component sets it to `false` when it closes itself.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Sets `open = true`. Does nothing when the dialog is already open.
+         */
+        "show": () => Promise<void>;
+        /**
+          * Maximum inline size. Unsupported values render as `medium`.
+          * @default 'medium'
+         */
+        "size": DialogSize;
     }
     interface AuIcon {
         /**
@@ -681,6 +727,10 @@ export interface AuAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuAlertElement;
 }
+export interface AuDialogCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuDialogElement;
+}
 declare global {
     interface HTMLAuAlertElementEventMap {
         "au-before-dismiss": void;
@@ -728,6 +778,24 @@ declare global {
     var HTMLAuContainerElement: {
         prototype: HTMLAuContainerElement;
         new (): HTMLAuContainerElement;
+    };
+    interface HTMLAuDialogElementEventMap {
+        "au-open": void;
+        "au-close": AuDialogCloseDetail;
+    }
+    interface HTMLAuDialogElement extends Components.AuDialog, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuDialogElementEventMap>(type: K, listener: (this: HTMLAuDialogElement, ev: AuDialogCustomEvent<HTMLAuDialogElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuDialogElementEventMap>(type: K, listener: (this: HTMLAuDialogElement, ev: AuDialogCustomEvent<HTMLAuDialogElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuDialogElement: {
+        prototype: HTMLAuDialogElement;
+        new (): HTMLAuDialogElement;
     };
     interface HTMLAuIconElement extends Components.AuIcon, HTMLStencilElement {
     }
@@ -784,6 +852,7 @@ declare global {
         "au-card": HTMLAuCardElement;
         "au-checkbox": HTMLAuCheckboxElement;
         "au-container": HTMLAuContainerElement;
+        "au-dialog": HTMLAuDialogElement;
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
@@ -979,6 +1048,50 @@ declare namespace LocalJSX {
           * @default 'wide'
          */
         "size"?: ContainerSize;
+    }
+    interface AuDialog {
+        /**
+          * Accessible name of the close button. Trimmed; empty or whitespace falls back to `Close`.
+          * @default 'Close'
+         */
+        "closeLabel"?: string;
+        /**
+          * Accessible name. Trimmed. When non-empty it overrides the title slot.
+         */
+        "label"?: string;
+        /**
+          * A click on the backdrop closes a modal dialog. Ignored when `non-modal` is set.
+          * @default false
+         */
+        "lightDismiss"?: boolean;
+        /**
+          * Hides the built-in close button. Escape still closes.
+          * @default false
+         */
+        "noCloseButton"?: boolean;
+        /**
+          * Opens with `show()` instead of `showModal()`. Read when the dialog opens.
+          * @default false
+         */
+        "nonModal"?: boolean;
+        /**
+          * Fires after every real close, when the native `close` event arrives.
+         */
+        "onAu-close"?: (event: AuDialogCustomEvent<AuDialogCloseDetail>) => void;
+        /**
+          * Fires after every real open, once initial focus is placed.
+         */
+        "onAu-open"?: (event: AuDialogCustomEvent<void>) => void;
+        /**
+          * Open state and its single source of truth. The component sets it to `false` when it closes itself.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Maximum inline size. Unsupported values render as `medium`.
+          * @default 'medium'
+         */
+        "size"?: DialogSize;
     }
     interface AuIcon {
         /**
@@ -1477,6 +1590,15 @@ declare namespace LocalJSX {
         "margin": ContainerMargin;
         "centered": boolean;
     }
+    interface AuDialogAttributes {
+        "open": boolean;
+        "nonModal": boolean;
+        "label": string;
+        "closeLabel": string;
+        "noCloseButton": boolean;
+        "lightDismiss": boolean;
+        "size": DialogSize;
+    }
     interface AuIconAttributes {
         "icon": IconName;
         "name": IconName;
@@ -1600,6 +1722,7 @@ declare namespace LocalJSX {
         "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
         "au-checkbox": Omit<AuCheckbox, keyof AuCheckboxAttributes> & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes]?: AuCheckbox[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `attr:${K}`]?: AuCheckboxAttributes[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `prop:${K}`]?: AuCheckbox[K] };
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
+        "au-dialog": Omit<AuDialog, keyof AuDialogAttributes> & { [K in keyof AuDialog & keyof AuDialogAttributes]?: AuDialog[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `attr:${K}`]?: AuDialogAttributes[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `prop:${K}`]?: AuDialog[K] };
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
@@ -1620,6 +1743,7 @@ declare module "@stencil/core" {
             "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;
             "au-checkbox": LocalJSX.IntrinsicElements["au-checkbox"] & JSXBase.HTMLAttributes<HTMLAuCheckboxElement>;
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
+            "au-dialog": LocalJSX.IntrinsicElements["au-dialog"] & JSXBase.HTMLAttributes<HTMLAuDialogElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;

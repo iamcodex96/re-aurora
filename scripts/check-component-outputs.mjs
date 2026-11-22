@@ -185,6 +185,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './overlays/au-dialog/constants',
+    {
+      import: ['DIALOG_SIZE', 'DIALOG_SIZES', 'DIALOG_CLOSE_REASON', 'DIALOG_DEFAULT_CLOSE_LABEL'],
+      types: ['DialogSize', 'DialogCloseReason'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],

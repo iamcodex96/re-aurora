@@ -89,6 +89,70 @@ export namespace Components {
          */
         "variant": CardVariant;
     }
+    interface AuCheckbox {
+        /**
+          * Accessible name used when there is neither a label nor slotted label content.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Whether the checkbox is checked. Updated when the user toggles the control.
+          * @default false
+         */
+        "checked": boolean;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Mixed state: a visual dash plus the native mixed state. It never changes `checked`.
+          * @default false
+         */
+        "indeterminate": boolean;
+        /**
+          * Exposes an invalid state even when the native checkbox has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Makes an unchecked checkbox invalid through native constraint validation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the native checkbox without exposing its Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Form value submitted while checked. An empty string is submitted as `''`.
+          * @default 'on'
+         */
+        "value": string;
+    }
     interface AuContainer {
         /**
           * Center the maximum-width container within its containing block.
@@ -398,6 +462,12 @@ declare global {
         prototype: HTMLAuCardElement;
         new (): HTMLAuCardElement;
     };
+    interface HTMLAuCheckboxElement extends Components.AuCheckbox, HTMLStencilElement {
+    }
+    var HTMLAuCheckboxElement: {
+        prototype: HTMLAuCheckboxElement;
+        new (): HTMLAuCheckboxElement;
+    };
     interface HTMLAuContainerElement extends Components.AuContainer, HTMLStencilElement {
     }
     var HTMLAuContainerElement: {
@@ -432,6 +502,7 @@ declare global {
         "au-badge": HTMLAuBadgeElement;
         "au-button": HTMLAuButtonElement;
         "au-card": HTMLAuCardElement;
+        "au-checkbox": HTMLAuCheckboxElement;
         "au-container": HTMLAuContainerElement;
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
@@ -512,6 +583,66 @@ declare namespace LocalJSX {
           * @default 'surface'
          */
         "variant"?: CardVariant;
+    }
+    interface AuCheckbox {
+        /**
+          * Accessible name used when there is neither a label nor slotted label content.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Whether the checkbox is checked. Updated when the user toggles the control.
+          * @default false
+         */
+        "checked"?: boolean;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Mixed state: a visual dash plus the native mixed state. It never changes `checked`.
+          * @default false
+         */
+        "indeterminate"?: boolean;
+        /**
+          * Exposes an invalid state even when the native checkbox has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Makes an unchecked checkbox invalid through native constraint validation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Form value submitted while checked. An empty string is submitted as `''`.
+          * @default 'on'
+         */
+        "value"?: string;
     }
     interface AuContainer {
         /**
@@ -814,6 +945,21 @@ declare namespace LocalJSX {
         "variant": CardVariant;
         "padding": CardPadding;
     }
+    interface AuCheckboxAttributes {
+        "checked": boolean;
+        "indeterminate": boolean;
+        "value": string;
+        "name": string;
+        "form": string;
+        "label": string;
+        "required": boolean;
+        "disabled": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "ariaLabel": string;
+    }
     interface AuContainerAttributes {
         "size": ContainerSize;
         "gutter": ContainerGutter;
@@ -891,6 +1037,7 @@ declare namespace LocalJSX {
         "au-badge": Omit<AuBadge, keyof AuBadgeAttributes> & { [K in keyof AuBadge & keyof AuBadgeAttributes]?: AuBadge[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `attr:${K}`]?: AuBadgeAttributes[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `prop:${K}`]?: AuBadge[K] };
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
         "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
+        "au-checkbox": Omit<AuCheckbox, keyof AuCheckboxAttributes> & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes]?: AuCheckbox[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `attr:${K}`]?: AuCheckboxAttributes[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `prop:${K}`]?: AuCheckbox[K] };
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
@@ -905,6 +1052,7 @@ declare module "@stencil/core" {
             "au-badge": LocalJSX.IntrinsicElements["au-badge"] & JSXBase.HTMLAttributes<HTMLAuBadgeElement>;
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
             "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;
+            "au-checkbox": LocalJSX.IntrinsicElements["au-checkbox"] & JSXBase.HTMLAttributes<HTMLAuCheckboxElement>;
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;

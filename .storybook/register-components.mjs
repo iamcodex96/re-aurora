@@ -2,6 +2,7 @@
 import '../dist/components/au-badge.js';
 import '../dist/components/au-button.js';
 import '../dist/components/au-card.js';
+import '../dist/components/au-checkbox.js';
 import '../dist/components/au-container.js';
 import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';

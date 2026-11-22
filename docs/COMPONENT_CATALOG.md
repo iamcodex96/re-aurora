@@ -42,6 +42,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-textarea` is a form-associated multi-line text control that wraps a native `<textarea>` in Shadow DOM. It reuses the internal form-control helper (`src/shared/form-control/`) shared with `au-input` for form value, constraint validity, reset, state restore and described-by wiring. It adds `rows` (default 3) and `resize` (`none`, `vertical`, `horizontal`, `both`), keeps native `input` events and forwards one composed `change` from the host, and has no slots. Auto-grow and character counters are deliberately out of scope.
 
+### `au-checkbox` — implemented
+
+`au-checkbox` is a form-associated checkbox that wraps a native `<input type="checkbox">` in Shadow DOM, so keyboard, label clicks and the accessibility-tree `checkbox` role (including `mixed`) come from the platform. It supports checked and indeterminate states, submits its `value` (default `on`) only while checked, resets to its initial checked state and restores browser form state. It shares the form-control helper with `au-input` and `au-textarea`. Group semantics and a `readonly` state are deliberately out of scope.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

@@ -4,8 +4,8 @@ Shared logic for form-associated Aurora components. It is **internal**: it has n
 
 ## Consumers
 
-- `au-input` and `au-textarea` (today).
-- `au-checkbox` and `au-switch` (Phase 5, Step 1).
+- `au-input`, `au-textarea` and `au-checkbox` (today).
+- `au-switch` (Phase 5, Step 1).
 
 ## Modules
 
@@ -15,7 +15,8 @@ Shared logic for form-associated Aurora components. It is **internal**: it has n
 | `described-by.ts`            | `joinIdRefs(...ids)` joins defined IDs for `aria-describedby`, or returns `undefined`.                     |
 | `attributes.ts`              | `omitUndefinedAttributes`, `syncSpellcheckAttribute(el, value)`.                                           |
 | `initial-value.ts`           | `resolveInitialValue(host, value, defaultValue)`.                                                          |
-| `restore.ts`                 | `restoredText(state)`.                                                                                     |
+| `restore.ts`                 | `restoredText(state)`; `restoredChecked(state)` maps `'checked'` / `'unchecked'` to a boolean.             |
+| `checkable.ts`               | `checkableFormValue(checked, value)` returns `{ value, state }`; unchecked submits nothing.                |
 | `host-events.ts`             | `dispatchHostChange(host)` dispatches a composed, bubbling `change` from the host.                         |
 | `validation-message.ts`      | `DEFAULT_VALIDATION_MESSAGE`, `resolveValidationMessage({ error, nativeMessage, invalidMessage })`.        |
 | `form-control-controller.ts` | `FormControlController`, `FormControlSnapshot`, `FormControlSyncResult`, `ConstraintTarget`.               |

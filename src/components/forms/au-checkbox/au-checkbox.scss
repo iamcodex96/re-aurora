@@ -1,0 +1,231 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_checkbox-size: var(--aurora-checkbox-size, 1.25rem);
+  --_checkbox-gap: var(--aurora-checkbox-gap, 0.625rem);
+  --_checkbox-radius: var(--aurora-checkbox-radius, var(--aurora-radius-sm, 0.25rem));
+  --_checkbox-border: var(--aurora-checkbox-border, var(--aurora-color-border, #cbd2dc));
+  --_checkbox-border-hover: var(
+    --aurora-checkbox-border-hover,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_checkbox-border-invalid: var(
+    --aurora-checkbox-border-invalid,
+    var(--aurora-color-danger, #a32635)
+  );
+  --_checkbox-background: var(--aurora-checkbox-background, var(--aurora-color-surface, #fff));
+  --_checkbox-checked-background: var(
+    --aurora-checkbox-checked-background,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_checkbox-checked-color: var(
+    --aurora-checkbox-checked-color,
+    var(--aurora-color-primary-contrast, #fff)
+  );
+  --_checkbox-focus-ring: var(--aurora-checkbox-focus-ring, var(--aurora-color-focus, Highlight));
+  --_checkbox-transition-duration: var(
+    --aurora-checkbox-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: block;
+  max-width: 100%;
+}
+
+.checkbox {
+  color: var(--aurora-checkbox-label-color, var(--aurora-color-text, #202733));
+  display: flex;
+  flex-direction: column;
+  font-family: var(--aurora-font-family, inherit);
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.checkbox__label {
+  align-items: flex-start;
+  align-self: flex-start;
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--_checkbox-gap);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  position: relative;
+}
+
+// The native input stays the focusable, hit-testable element; the indicator only draws the state.
+.checkbox__control {
+  block-size: var(--_checkbox-size);
+  cursor: inherit;
+  inline-size: var(--_checkbox-size);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+}
+
+.checkbox__indicator {
+  background: var(--_checkbox-background);
+  border: 1px solid var(--_checkbox-border);
+  border-radius: var(--_checkbox-radius);
+  block-size: var(--_checkbox-size);
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  inline-size: var(--_checkbox-size);
+  place-items: center;
+  pointer-events: none;
+  transition:
+    background-color var(--_checkbox-transition-duration) var(--aurora-motion-easing-standard, ease),
+    border-color var(--_checkbox-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+// The glyph is a tick (rotated corner border) when checked and a dash when indeterminate.
+.checkbox__indicator::after {
+  block-size: calc(var(--_checkbox-size) * 0.5);
+  border: solid var(--_checkbox-checked-color);
+  border-width: 0 2px 2px 0;
+  box-sizing: border-box;
+  content: '';
+  inline-size: calc(var(--_checkbox-size) * 0.28);
+  margin-block-end: calc(var(--_checkbox-size) * 0.08);
+  opacity: 0;
+  transform: rotate(45deg);
+  transition:
+    opacity var(--_checkbox-transition-duration) var(--aurora-motion-easing-standard, ease),
+    transform var(--_checkbox-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+.checkbox__text {
+  color: var(--aurora-checkbox-label-color, var(--aurora-color-text, #202733));
+  font-size: var(--aurora-font-size-md, 1rem);
+  min-width: 0;
+}
+
+.checkbox__required {
+  color: var(--aurora-checkbox-error-color, var(--aurora-color-danger, #a32635));
+  font-weight: var(--aurora-font-weight-bold, 700);
+  margin-inline-start: calc(var(--_checkbox-gap) * -0.5);
+}
+
+.checkbox__hint,
+.checkbox__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+  padding-inline-start: calc(var(--_checkbox-size) + var(--_checkbox-gap));
+}
+
+.checkbox__hint {
+  color: var(--aurora-checkbox-hint-color, var(--aurora-color-text-muted, #707987));
+}
+
+.checkbox__error {
+  color: var(--aurora-checkbox-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.checkbox__control:hover + .checkbox__indicator {
+  border-color: var(--_checkbox-border-hover);
+}
+
+.checkbox__control:checked + .checkbox__indicator,
+.checkbox__control:indeterminate + .checkbox__indicator {
+  background: var(--_checkbox-checked-background);
+  border-color: var(--_checkbox-checked-background);
+}
+
+.checkbox__control:checked + .checkbox__indicator::after,
+.checkbox__control:indeterminate + .checkbox__indicator::after {
+  opacity: 1;
+}
+
+// Declared after :checked so the mixed state wins when both apply.
+.checkbox__control:indeterminate + .checkbox__indicator::after {
+  block-size: 0;
+  border-width: 0 0 2px;
+  inline-size: calc(var(--_checkbox-size) * 0.55);
+  margin-block-end: 0;
+  transform: none;
+}
+
+.checkbox__control:focus-visible + .checkbox__indicator {
+  @include interactions.focus-ring;
+  outline-color: var(--_checkbox-focus-ring);
+}
+
+.checkbox--invalid .checkbox__indicator,
+.checkbox--invalid .checkbox__control:hover + .checkbox__indicator {
+  border-color: var(--_checkbox-border-invalid);
+}
+
+.checkbox--invalid .checkbox__control:checked + .checkbox__indicator,
+.checkbox--invalid .checkbox__control:indeterminate + .checkbox__indicator {
+  background: var(--_checkbox-border-invalid);
+}
+
+.checkbox--disabled .checkbox__label {
+  @include interactions.disabled-state;
+  opacity: var(--aurora-checkbox-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkbox__indicator,
+  .checkbox__indicator::after {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .checkbox__indicator {
+    background: Field;
+    border-color: FieldText;
+    forced-color-adjust: none;
+  }
+
+  .checkbox__indicator::after {
+    border-color: HighlightText;
+  }
+
+  .checkbox__control:hover + .checkbox__indicator {
+    border-color: Highlight;
+  }
+
+  .checkbox__control:checked + .checkbox__indicator,
+  .checkbox__control:indeterminate + .checkbox__indicator {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .checkbox__control:focus-visible + .checkbox__indicator {
+    @include interactions.focus-ring;
+  }
+
+  // A thicker border keeps the invalid state distinguishable without relying on color alone.
+  .checkbox--invalid .checkbox__indicator,
+  .checkbox--invalid .checkbox__control:hover + .checkbox__indicator {
+    border-color: Mark;
+    border-width: 3px;
+  }
+
+  .checkbox--invalid .checkbox__control:checked + .checkbox__indicator,
+  .checkbox--invalid .checkbox__control:indeterminate + .checkbox__indicator {
+    background: Highlight;
+  }
+
+  .checkbox--disabled .checkbox__label {
+    opacity: 1;
+  }
+
+  .checkbox--disabled .checkbox__indicator {
+    border-color: GrayText;
+  }
+
+  .checkbox--disabled .checkbox__control:checked + .checkbox__indicator,
+  .checkbox--disabled .checkbox__control:indeterminate + .checkbox__indicator {
+    background: GrayText;
+  }
+
+  .checkbox--disabled .checkbox__text {
+    color: GrayText;
+  }
+}

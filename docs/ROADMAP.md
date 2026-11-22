@@ -139,7 +139,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [x] Extract the form-control logic from `au-input` (ElementInternals value/validity, reset, state restore, described-by wiring, ID generation) into a shared helper under `src/shared/`, keeping `au-input` behavior unchanged.
 - [x] Make the validation fallback message overridable so it can be localized.
 - [x] `au-textarea`: reuse the shared helper; adds rows and resize behavior. Validates the extraction.
-- [ ] `au-checkbox`: checked and indeterminate states; value submitted only when checked.
+- [x] `au-checkbox`: checked and indeterminate states; value submitted only when checked.
 - [ ] `au-switch`: same model as the checkbox with `role="switch"`.
 
 ### Step 2 — Grouped form controls

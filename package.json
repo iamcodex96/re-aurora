@@ -111,6 +111,10 @@
       "types": "./dist/types/components/forms/au-input/au-input.d.ts",
       "import": "./dist/components/au-input.js"
     },
+    "./forms/au-checkbox": {
+      "types": "./dist/types/components/forms/au-checkbox/au-checkbox.d.ts",
+      "import": "./dist/components/au-checkbox.js"
+    },
     "./forms/au-textarea": {
       "types": "./dist/types/components/forms/au-textarea/au-textarea.d.ts",
       "import": "./dist/components/au-textarea.js"

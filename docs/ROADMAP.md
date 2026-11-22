@@ -162,8 +162,9 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
   - [ ] Decide `autofocus` / `delegatesFocus` for Aurora controls (spec Q6; `au-button` and `au-input` do not honor `autofocus`).
   - [ ] Pre-existing bug: `au-button variant="danger"` has 1.68:1 contrast in the dark theme (axe serious).
   - [ ] Phase 6: Firefox/WebKit and screen-reader checks of `au-dialog` focus, and relative-color support for its opaque surface.
-- [ ] Before box 2: cross-scope anchoring spike with support matrix, and the trigger-ARIA contract through `au-button` (spec Q1).
-- [ ] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback.
+- [x] Before box 2: cross-scope anchoring spike with support matrix, and the trigger-ARIA contract through `au-button` (spec Q1). Spec addendum: `docs/specs/phase5-step4-popover-tooltip.md` (Part C). Only Chromium was measured. The Firefox and WebKit matrix is a Phase 6 item.
+- [ ] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback. Spec: Part C.
+  - Note: Part C supersedes Part A's A.3 item 2. The Popover API becomes a hard minimum with a degraded in-flow mode instead of an in-place fallback (C4). It also adds `popovertarget` and `aria-describedby` forwarding to `au-button` (C8), a change in `actions`.
 - [ ] Before box 3: spike that toast announcements and actions work while a modal `au-dialog` is open (spec Q3).
 - [ ] `au-toast` last, after a global queue contract is specified.
 - [ ] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.

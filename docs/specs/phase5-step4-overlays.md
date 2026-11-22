@@ -3,7 +3,7 @@
 Status: specified, not implemented. Scope: the four boxes of "Step 4 — Overlays" in `docs/ROADMAP.md`:
 
 1. `au-dialog` on the native `<dialog>` element. **Fully specified here** (Part B).
-2. `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback. **Contract level only** (Part A). A spec addendum refines it before box 2 starts.
+2. `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback. **Contract level** in Part A, **fully specified in the Part C addendum: [`phase5-step4-popover-tooltip.md`](phase5-step4-popover-tooltip.md)**. Part C supersedes A.3 items 1 (detection expression) and 2 (in-place fallback), and refines O1 and O10 for the popover, each with a decision row.
 3. and 4. `au-toast` and its global queue, reusing `au-before-dismiss`, with an always-connected live region. **Contract level only** (Part A). A spec addendum refines it before box 3 starts.
 
 Each box is built, tested and kept green (`npm run check`) before the next one starts. Part A sets the decisions that are hard to reverse. The addenda may add detail, but they may not contradict Part A without a new decision row and a note in the roadmap.
@@ -424,10 +424,10 @@ Every story except `Playground` renders, in DOM order:
 
 ## Open questions
 
-- **Q1.** How do trigger ARIA states and tooltip descriptions reach a native control inside `au-button`'s shadow root? Options: (a) `au-button` forwards `aria-expanded`, `aria-haspopup` and a description; (b) ARIA element reflection set by the overlay; (c) only native triggers in v1. Box 2 is blocked on this.
+- **Q1.** How do trigger ARIA states and tooltip descriptions reach a native control inside `au-button`'s shadow root? Options: (a) `au-button` forwards `aria-expanded`, `aria-haspopup` and a description; (b) ARIA element reflection set by the overlay; (c) only native triggers in v1. **Answered in Part C (C6 to C8):** the overlay host is the `[popover]`, and `au-button` forwards `popovertarget` and `aria-describedby` to its inner button as element references. Expanded state is implied natively.
 - **Q2.** Should `au-dialog` (and `au-alert`, its Q1) get an opt-in return-focus target for the case where the trigger is gone? The current answer is no: consumers focus in `au-close`.
 - **Q3.** Which mechanism keeps the toast live region and actions usable while a native modal is open (A.4 item 10)? The spike decides, and a `feedback -> overlays` edge needs a decision row.
 - **Q4.** Is a declarative close control (for example a `data-au-dialog-close="value"` attribute on slotted elements) worth the public API, given that `<form method="dialog">` cannot work across the slot? The current answer is no for v1.
 - **Q5.** Is a close button shown by default (`no-close-button` opt-out) right for confirmation dialogs, where APG suggests focusing the least destructive action? The current answer is yes, with `autofocus` on the safe action as the recipe. Revisit after the Phase 6 review.
 - **Q6.** Should Aurora controls be valid `autofocus` targets inside `au-dialog`? Today `au-button` has no focus delegation and `au-input` only has an async `setFocus()`, so D6 cannot focus them. Options: (a) `delegatesFocus: true` on their shadow roots; (b) D6 calls a documented focus method when the target has one; (c) native targets only. This is a cross-component change in `actions` and `forms`. Until it is decided, the safe-action recipe needs a native `<button>`.
-- **Q7.** Is the in-place fallback for browsers without the Popover API (A.3 item 2) worth its cost, or should Aurora declare the Popover API a hard minimum and warn? The roadmap asks for a "documented fallback". This spec proposes the minimal fallback, and the box 2 addendum confirms it once the support matrix is verified.
+- **Q7.** Is the in-place fallback for browsers without the Popover API (A.3 item 2) worth its cost, or should Aurora declare the Popover API a hard minimum and warn? The roadmap asks for a "documented fallback". This spec proposes the minimal fallback, and the box 2 addendum confirms it once the support matrix is verified. **Answered in Part C (C4):** the Popover API is a hard minimum, with a documented degraded mode (content in flow and visible, one warning).

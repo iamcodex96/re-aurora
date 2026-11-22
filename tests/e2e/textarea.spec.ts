@@ -1,11 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import {
+  BACKFORWARD_CACHE_DISABLED,
+  leaveAndReturnThroughHistory,
+  openRestoreFixture,
+} from './helpers/form-restore';
 import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Forms/Textarea';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
 
-// AC-4.17 (form-state restore) is intentionally absent: see open question Q8 in the spec.
+// AC-4.17 needs real history navigation, so keep the back/forward cache out of the picture.
+test.use({ launchOptions: BACKFORWARD_CACHE_DISABLED });
 
 type TextareaHost = HTMLElement & { value: string; setFocus: () => Promise<void> };
 
@@ -215,6 +221,24 @@ test.describe('Given au-textarea', () => {
     expect(await controlStyle(page, 'Resize vertical (default)', 'resize')).toBe('vertical');
     expect(await controlStyle(page, 'Resize horizontal', 'resize')).toBe('horizontal');
     expect(await controlStyle(page, 'Resize both', 'resize')).toBe('both');
+  });
+
+  test('AC-4.17 When the page is left and revisited through history, Then the edited value is restored', async ({
+    page,
+  }) => {
+    // A static fixture is used because Chromium does not restore script-rendered controls (Q8).
+    await openRestoreFixture(
+      page,
+      'au-textarea',
+      '<au-textarea name="message" label="Message" default-value="Hello"></au-textarea>',
+    );
+    const textarea = control(page, 'Message');
+    await expect(textarea).toHaveValue('Hello');
+    await textarea.fill('restore me\nsecond line');
+
+    await leaveAndReturnThroughHistory(page, 'au-textarea');
+
+    await expect(control(page, 'Message')).toHaveValue('restore me\nsecond line');
   });
 });
 

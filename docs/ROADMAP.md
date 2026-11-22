@@ -169,7 +169,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
   - [ ] Phase 6: measure the C.1 support matrix in Firefox and WebKit (`PLAYWRIGHT_CROSS_BROWSER=true`) and screen-reader check the forwarded description and expanded state on `au-button`.
   - [ ] Later: `interestfor` for `au-tooltip` once cross-engine; `aria-describedby` forwarding on other controls (Q8); late-bind retry for a tooltip trigger added after the tooltip.
   - [ ] Pre-existing: 4 failures in `tests/e2e/components.spec.ts` (typography story, au-badge variants, au-badge non-interactive/axe, au-card composition) fail on a pristine HEAD too.
-- [ ] Before box 3: spike that toast announcements and actions work while a modal `au-dialog` is open (spec Q3).
+- [x] Before box 3: spike that toast announcements and actions work while a modal `au-dialog` is open (spec Q3). Spec: `docs/specs/phase5-step4-toast.md` (Part D); result: the region must move into the topmost modal dialog.
 - [ ] `au-toast` last, after a global queue contract is specified.
 - [ ] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
 

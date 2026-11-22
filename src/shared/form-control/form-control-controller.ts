@@ -1,3 +1,5 @@
+import { resolveValidationMessage } from './validation-message';
+
 export type ConstraintTarget = HTMLElement & {
   readonly validity: ValidityState;
   readonly validationMessage: string;
@@ -15,6 +17,7 @@ export interface FormControlSnapshot {
   /** invalid || error present */
   customInvalid: boolean;
   error?: string;
+  invalidMessage?: string;
   target?: ConstraintTarget;
 }
 
@@ -66,7 +69,13 @@ export class FormControlController {
           typeMismatch: validity.typeMismatch,
           valueMissing: validity.valueMissing,
         },
-        snapshot.error || target.validationMessage || 'Please check this field.',
+        resolveValidationMessage({
+          ...(snapshot.error !== undefined && { error: snapshot.error }),
+          nativeMessage: target.validationMessage,
+          ...(snapshot.invalidMessage !== undefined && {
+            invalidMessage: snapshot.invalidMessage,
+          }),
+        }),
         target,
       );
       return { nativeInvalid: false };

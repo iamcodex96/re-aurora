@@ -17,6 +17,7 @@ Shared logic for form-associated Aurora components. It is **internal**: it has n
 | `initial-value.ts`           | `resolveInitialValue(host, value, defaultValue)`.                                                          |
 | `restore.ts`                 | `restoredText(state)`.                                                                                     |
 | `host-events.ts`             | `dispatchHostChange(host)` dispatches a composed, bubbling `change` from the host.                         |
+| `validation-message.ts`      | `DEFAULT_VALIDATION_MESSAGE`, `resolveValidationMessage({ error, nativeMessage, invalidMessage })`.        |
 | `form-control-controller.ts` | `FormControlController`, `FormControlSnapshot`, `FormControlSyncResult`, `ConstraintTarget`.               |
 
 ## Invariants

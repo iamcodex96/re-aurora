@@ -80,6 +80,12 @@ export class AuInput {
   /** Error text displayed below the control and exposed to assistive technology. */
   @Prop() error?: string;
 
+  /**
+   * Fallback message for the custom invalid state, exposed through constraint validation only.
+   * It is not rendered; use `error` for visible text. Use it to localize the default message.
+   */
+  @Prop({ attribute: 'invalid-message' }) invalidMessage?: string;
+
   /** Native autocomplete token or token list. */
   @Prop({ attribute: 'autocomplete' }) autocomplete?: string;
 
@@ -284,6 +290,7 @@ export class AuInput {
       barred: this.readOnly,
       customInvalid: this.hasCustomInvalidState,
       ...(errorText !== undefined && { error: errorText }),
+      ...(this.invalidMessage !== undefined && { invalidMessage: this.invalidMessage }),
       ...(input && { target: input }),
     });
     if (nativeInvalid !== undefined) this.nativeInvalid = nativeInvalid;

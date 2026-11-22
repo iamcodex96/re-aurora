@@ -189,6 +189,10 @@ export namespace Components {
          */
         "invalid": boolean;
         /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
           * Visible label associated with the native input inside this component's Shadow DOM.
          */
         "label"?: string;
@@ -504,6 +508,10 @@ declare namespace LocalJSX {
          */
         "invalid"?: boolean;
         /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
           * Visible label associated with the native input inside this component's Shadow DOM.
          */
         "label"?: string;
@@ -635,6 +643,7 @@ declare namespace LocalJSX {
         "invalid": boolean;
         "hint": string;
         "error": string;
+        "invalidMessage": string;
         "autocomplete": string;
         "autocapitalize": string;
         "inputMode": InputMode;

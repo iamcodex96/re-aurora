@@ -10,3 +10,4 @@ export type {
 export { dispatchHostChange } from './host-events';
 export { resolveInitialValue } from './initial-value';
 export { restoredText } from './restore';
+export { DEFAULT_VALIDATION_MESSAGE, resolveValidationMessage } from './validation-message';

@@ -10,6 +10,21 @@ export declare const SPACING: Readonly<{
 }>;
 export type SpacingToken = keyof typeof SPACING;
 
+export declare const SPACING_SCALE: Readonly<{
+  readonly "0": "0";
+  readonly "1": "0.25rem";
+  readonly "2": "0.5rem";
+  readonly "3": "1rem";
+  readonly "4": "1.5rem";
+  readonly "5": "3rem";
+  readonly "6": "3.5rem";
+  readonly "7": "4rem";
+  readonly "8": "4.5rem";
+  readonly "9": "5rem";
+  readonly "10": "5.5rem";
+}>;
+export type SpacingScaleToken = keyof typeof SPACING_SCALE;
+
 export declare const RADII: Readonly<{
   readonly "none": "0";
   readonly "sm": "0.25rem";
@@ -19,6 +34,25 @@ export declare const RADII: Readonly<{
   readonly "pill": "999px";
 }>;
 export type RadiusToken = keyof typeof RADII;
+
+export declare const BORDER_WIDTHS: Readonly<{
+  readonly "0": "0";
+  readonly "1": "1px";
+  readonly "2": "2px";
+  readonly "3": "3px";
+  readonly "4": "4px";
+  readonly "5": "5px";
+}>;
+export type BorderWidthToken = keyof typeof BORDER_WIDTHS;
+
+export declare const BORDER_STYLES: Readonly<{
+  readonly "solid": "solid";
+  readonly "dashed": "dashed";
+  readonly "dotted": "dotted";
+  readonly "double": "double";
+  readonly "none": "none";
+}>;
+export type BorderStyleToken = keyof typeof BORDER_STYLES;
 
 export declare const FONT_SIZES: Readonly<{
   readonly "xs": "0.75rem";
@@ -48,8 +82,12 @@ export declare const LINE_HEIGHTS: Readonly<{
 export type LineHeightToken = keyof typeof LINE_HEIGHTS;
 
 export declare const FONT_FAMILIES: Readonly<{
-  readonly "sans": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-  readonly "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+  readonly "sans": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif";
+  readonly "body": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif";
+  readonly "heading": "Montserrat, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif";
+  readonly "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace";
+  readonly "description": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif";
+  readonly "small": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif";
 }>;
 export type FontFamilyToken = keyof typeof FONT_FAMILIES;
 
@@ -84,10 +122,12 @@ export declare const MOTION_EASINGS: Readonly<{
 export type MotionEasingToken = keyof typeof MOTION_EASINGS;
 
 export declare const BREAKPOINTS: Readonly<{
-  readonly "sm": "40rem";
-  readonly "md": "48rem";
-  readonly "lg": "64rem";
-  readonly "xl": "80rem";
+  readonly "xs": 0;
+  readonly "sm": "576px";
+  readonly "md": "768px";
+  readonly "lg": "992px";
+  readonly "xl": "1200px";
+  readonly "xxl": "1400px";
 }>;
 export type BreakpointToken = keyof typeof BREAKPOINTS;
 
@@ -103,16 +143,24 @@ export declare const Z_INDEX: Readonly<{
 export type ZIndexToken = keyof typeof Z_INDEX;
 
 export declare const WIDTHS: Readonly<{
+  readonly "25": "25%";
+  readonly "50": "50%";
+  readonly "75": "75%";
+  readonly "100": "100%";
   readonly "xs": "20rem";
   readonly "sm": "24rem";
   readonly "md": "32rem";
   readonly "lg": "48rem";
   readonly "xl": "64rem";
+  readonly "2xl": "72rem";
+  readonly "3xl": "76rem";
+  readonly "wide": "78rem";
   readonly "full": "100%";
   readonly "auto": "auto";
 }>;
 export type WidthToken = keyof typeof WIDTHS;
 
+/** @deprecated Use SIZE for semantic component sizes, or SPACING for CSS dimensions. */
 export declare const SIZES: Readonly<{
   readonly extraSmall: typeof SPACING.extraSmall;
   readonly small: typeof SPACING.small;

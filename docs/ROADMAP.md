@@ -64,12 +64,13 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [x] Implement the first behavior and themeable styles for `au-label` and `au-button`.
 - [x] Keep component-owned states (loading, disabled, pressed, invalid, etc.) within the component unless an independently reusable component is justified.
 - [x] Add initial Storybook stories and Playwright consumer checks for `au-label` and `au-button`; extend coverage for each new public component.
-- [x] Add `au-icon` as the first shared primitive with Lucide data modules, typed `ICONS` identifiers, explicit registration, inline SVG rendering, theming, and accessibility tests.
-- [x] Expand the curated Lucide outline set to 63 individually importable icons without changing existing identifiers.
+- [x] Add `au-icon` as the first shared primitive with typed identifiers, explicit custom registration, inline SVG rendering, theming, automatic built-in lazy loading, and accessibility tests.
+- [x] Replace per-icon generated source modules and the Tabler outline/filled catalogues with a Lucide names-only constants map and on-demand icon imports.
+- [x] Keep the previous `au-icon` `name` property and `outline:` identifiers as compatibility aliases while introducing the preferred `icon` property.
 - [x] Define native-vs-custom event conventions and verify `au-button` click propagation through Shadow DOM, including disabled/loading suppression.
 - [ ] Run the dependency-backed RED/GREEN/REFACTOR cycle and correct any test/build failures.
 - [ ] Validate default and optional themes without changing component behavior.
-- [ ] Verify per-component imports and tree-shaking (including individual Lucide icon subpaths) using real consumer builds.
+- [ ] Verify the single `./icons` entrypoint and on-demand Lucide loading in real consumer builds, including emitted chunk boundaries and npm tarball contents.
 - [x] Keep `au-input`'s native label/control association within its own Shadow DOM instead of depending on an external label in a different tree scope.
 - [ ] Implement and browser-test form-associated `au-button` submit/reset behavior before documenting those types as supported in ancestor forms.
 

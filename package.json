@@ -35,7 +35,7 @@
     "./loader": {
       "types": "./loader/index.d.ts",
       "import": "./loader/index.js",
-      "require": "./loader/index.cjs"
+      "require": "./loader/index.cjs.js"
     },
     "./styles.css": "./dist/styles.css",
     "./utilities.css": "./dist/utilities.css",
@@ -67,8 +67,17 @@
     "./scss/utilities/grid.scss": {
       "sass": "./dist/scss/utilities/grid.scss"
     },
+    "./scss/utilities/colors.scss": {
+      "sass": "./dist/scss/utilities/colors.scss"
+    },
+    "./scss/utilities/positioning.scss": {
+      "sass": "./dist/scss/utilities/positioning.scss"
+    },
     "./scss/utilities/borders.scss": {
       "sass": "./dist/scss/utilities/borders.scss"
+    },
+    "./scss/responsive.scss": {
+      "sass": "./dist/scss/responsive.scss"
     },
     "./scss/themes/default.scss": {
       "sass": "./dist/scss/themes/default.scss"
@@ -90,6 +99,10 @@
       "types": "./dist/types/components/actions/au-button/au-button.d.ts",
       "import": "./dist/components/au-button.js"
     },
+    "./data-display/au-card": {
+      "types": "./dist/types/components/data-display/au-card/au-card.d.ts",
+      "import": "./dist/components/au-card.js"
+    },
     "./forms/au-label": {
       "types": "./dist/types/components/forms/au-label/au-label.d.ts",
       "import": "./dist/components/au-label.js"
@@ -102,9 +115,41 @@
       "types": "./dist/types/components/primitives/au-icon/au-icon.d.ts",
       "import": "./dist/components/au-icon.js"
     },
+    "./data-display/au-badge": {
+      "types": "./dist/types/components/data-display/au-badge/au-badge.d.ts",
+      "import": "./dist/components/au-badge.js"
+    },
+    "./layout/au-container": {
+      "types": "./dist/types/components/layout/au-container/au-container.d.ts",
+      "import": "./dist/components/au-container.js"
+    },
+    "./data-display/au-badge/constants": {
+      "types": "./dist/types/components/data-display/au-badge/au-badge.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-badge/au-badge.constants.js"
+    },
+    "./data-display/au-card/constants": {
+      "types": "./dist/types/components/data-display/au-card/au-card.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-card/au-card.constants.js"
+    },
+    "./layout/au-container/constants": {
+      "types": "./dist/types/components/layout/au-container/au-container.constants.d.ts",
+      "import": "./dist/collection/components/layout/au-container/au-container.constants.js"
+    },
+    "./au-badge": {
+      "import": "./dist/components/au-badge.js",
+      "types": "./dist/components/au-badge.d.ts"
+    },
     "./au-button": {
       "import": "./dist/components/au-button.js",
       "types": "./dist/components/au-button.d.ts"
+    },
+    "./au-card": {
+      "import": "./dist/components/au-card.js",
+      "types": "./dist/components/au-card.d.ts"
+    },
+    "./au-container": {
+      "import": "./dist/components/au-container.js",
+      "types": "./dist/components/au-container.d.ts"
     },
     "./au-icon": {
       "import": "./dist/components/au-icon.js",
@@ -118,277 +163,28 @@
       "import": "./dist/components/au-label.js",
       "types": "./dist/components/au-label.d.ts"
     },
-    "./icons/lucide/activity": {
-      "types": "./dist/icons/lucide/activity.d.ts",
-      "import": "./dist/icons/lucide/activity.js"
-    },
-    "./icons/lucide/arrow-down": {
-      "types": "./dist/icons/lucide/arrow-down.d.ts",
-      "import": "./dist/icons/lucide/arrow-down.js"
-    },
-    "./icons/lucide/arrow-left": {
-      "types": "./dist/icons/lucide/arrow-left.d.ts",
-      "import": "./dist/icons/lucide/arrow-left.js"
-    },
-    "./icons/lucide/arrow-right": {
-      "types": "./dist/icons/lucide/arrow-right.d.ts",
-      "import": "./dist/icons/lucide/arrow-right.js"
-    },
-    "./icons/lucide/arrow-up": {
-      "types": "./dist/icons/lucide/arrow-up.d.ts",
-      "import": "./dist/icons/lucide/arrow-up.js"
-    },
-    "./icons/lucide/arrow-up-right": {
-      "types": "./dist/icons/lucide/arrow-up-right.d.ts",
-      "import": "./dist/icons/lucide/arrow-up-right.js"
-    },
-    "./icons/lucide/bell": {
-      "types": "./dist/icons/lucide/bell.d.ts",
-      "import": "./dist/icons/lucide/bell.js"
-    },
-    "./icons/lucide/bookmark": {
-      "types": "./dist/icons/lucide/bookmark.d.ts",
-      "import": "./dist/icons/lucide/bookmark.js"
-    },
-    "./icons/lucide/calendar": {
-      "types": "./dist/icons/lucide/calendar.d.ts",
-      "import": "./dist/icons/lucide/calendar.js"
-    },
-    "./icons/lucide/calendar-days": {
-      "types": "./dist/icons/lucide/calendar-days.d.ts",
-      "import": "./dist/icons/lucide/calendar-days.js"
-    },
-    "./icons/lucide/chart-no-axes-combined": {
-      "types": "./dist/icons/lucide/chart-no-axes-combined.d.ts",
-      "import": "./dist/icons/lucide/chart-no-axes-combined.js"
-    },
-    "./icons/lucide/check": {
-      "types": "./dist/icons/lucide/check.d.ts",
-      "import": "./dist/icons/lucide/check.js"
-    },
-    "./icons/lucide/chevron-down": {
-      "types": "./dist/icons/lucide/chevron-down.d.ts",
-      "import": "./dist/icons/lucide/chevron-down.js"
-    },
-    "./icons/lucide/chevron-left": {
-      "types": "./dist/icons/lucide/chevron-left.d.ts",
-      "import": "./dist/icons/lucide/chevron-left.js"
-    },
-    "./icons/lucide/chevron-right": {
-      "types": "./dist/icons/lucide/chevron-right.d.ts",
-      "import": "./dist/icons/lucide/chevron-right.js"
-    },
-    "./icons/lucide/chevron-up": {
-      "types": "./dist/icons/lucide/chevron-up.d.ts",
-      "import": "./dist/icons/lucide/chevron-up.js"
-    },
-    "./icons/lucide/circle-alert": {
-      "types": "./dist/icons/lucide/circle-alert.d.ts",
-      "import": "./dist/icons/lucide/circle-alert.js"
-    },
-    "./icons/lucide/circle-check": {
-      "types": "./dist/icons/lucide/circle-check.d.ts",
-      "import": "./dist/icons/lucide/circle-check.js"
-    },
-    "./icons/lucide/circle-question-mark": {
-      "types": "./dist/icons/lucide/circle-question-mark.d.ts",
-      "import": "./dist/icons/lucide/circle-question-mark.js"
-    },
-    "./icons/lucide/circle-x": {
-      "types": "./dist/icons/lucide/circle-x.d.ts",
-      "import": "./dist/icons/lucide/circle-x.js"
-    },
-    "./icons/lucide/clock": {
-      "types": "./dist/icons/lucide/clock.d.ts",
-      "import": "./dist/icons/lucide/clock.js"
-    },
-    "./icons/lucide/close": {
-      "types": "./dist/icons/lucide/close.d.ts",
-      "import": "./dist/icons/lucide/close.js"
-    },
-    "./icons/lucide/copy": {
-      "types": "./dist/icons/lucide/copy.d.ts",
-      "import": "./dist/icons/lucide/copy.js"
-    },
-    "./icons/lucide/credit-card": {
-      "types": "./dist/icons/lucide/credit-card.d.ts",
-      "import": "./dist/icons/lucide/credit-card.js"
-    },
-    "./icons/lucide/download": {
-      "types": "./dist/icons/lucide/download.d.ts",
-      "import": "./dist/icons/lucide/download.js"
-    },
-    "./icons/lucide/edit": {
-      "types": "./dist/icons/lucide/edit.d.ts",
-      "import": "./dist/icons/lucide/edit.js"
-    },
-    "./icons/lucide/ellipsis": {
-      "types": "./dist/icons/lucide/ellipsis.d.ts",
-      "import": "./dist/icons/lucide/ellipsis.js"
-    },
-    "./icons/lucide/ellipsis-vertical": {
-      "types": "./dist/icons/lucide/ellipsis-vertical.d.ts",
-      "import": "./dist/icons/lucide/ellipsis-vertical.js"
-    },
-    "./icons/lucide/external-link": {
-      "types": "./dist/icons/lucide/external-link.d.ts",
-      "import": "./dist/icons/lucide/external-link.js"
-    },
-    "./icons/lucide/eye": {
-      "types": "./dist/icons/lucide/eye.d.ts",
-      "import": "./dist/icons/lucide/eye.js"
-    },
-    "./icons/lucide/eye-off": {
-      "types": "./dist/icons/lucide/eye-off.d.ts",
-      "import": "./dist/icons/lucide/eye-off.js"
-    },
-    "./icons/lucide/file-text": {
-      "types": "./dist/icons/lucide/file-text.d.ts",
-      "import": "./dist/icons/lucide/file-text.js"
-    },
-    "./icons/lucide/filter": {
-      "types": "./dist/icons/lucide/filter.d.ts",
-      "import": "./dist/icons/lucide/filter.js"
-    },
-    "./icons/lucide/globe": {
-      "types": "./dist/icons/lucide/globe.d.ts",
-      "import": "./dist/icons/lucide/globe.js"
-    },
-    "./icons/lucide/heart": {
-      "types": "./dist/icons/lucide/heart.d.ts",
-      "import": "./dist/icons/lucide/heart.js"
-    },
-    "./icons/lucide/home": {
-      "types": "./dist/icons/lucide/home.d.ts",
-      "import": "./dist/icons/lucide/home.js"
-    },
-    "./icons/lucide/info": {
-      "types": "./dist/icons/lucide/info.d.ts",
-      "import": "./dist/icons/lucide/info.js"
-    },
-    "./icons/lucide/loader-circle": {
-      "types": "./dist/icons/lucide/loader-circle.d.ts",
-      "import": "./dist/icons/lucide/loader-circle.js"
-    },
-    "./icons/lucide/lock": {
-      "types": "./dist/icons/lucide/lock.d.ts",
-      "import": "./dist/icons/lucide/lock.js"
-    },
-    "./icons/lucide/lock-open": {
-      "types": "./dist/icons/lucide/lock-open.d.ts",
-      "import": "./dist/icons/lucide/lock-open.js"
-    },
-    "./icons/lucide/log-out": {
-      "types": "./dist/icons/lucide/log-out.d.ts",
-      "import": "./dist/icons/lucide/log-out.js"
-    },
-    "./icons/lucide/mail": {
-      "types": "./dist/icons/lucide/mail.d.ts",
-      "import": "./dist/icons/lucide/mail.js"
-    },
-    "./icons/lucide/map-pin": {
-      "types": "./dist/icons/lucide/map-pin.d.ts",
-      "import": "./dist/icons/lucide/map-pin.js"
-    },
-    "./icons/lucide/menu": {
-      "types": "./dist/icons/lucide/menu.d.ts",
-      "import": "./dist/icons/lucide/menu.js"
-    },
-    "./icons/lucide/minus": {
-      "types": "./dist/icons/lucide/minus.d.ts",
-      "import": "./dist/icons/lucide/minus.js"
-    },
-    "./icons/lucide/moon": {
-      "types": "./dist/icons/lucide/moon.d.ts",
-      "import": "./dist/icons/lucide/moon.js"
-    },
-    "./icons/lucide/package": {
-      "types": "./dist/icons/lucide/package.d.ts",
-      "import": "./dist/icons/lucide/package.js"
-    },
-    "./icons/lucide/phone": {
-      "types": "./dist/icons/lucide/phone.d.ts",
-      "import": "./dist/icons/lucide/phone.js"
-    },
-    "./icons/lucide/plus": {
-      "types": "./dist/icons/lucide/plus.d.ts",
-      "import": "./dist/icons/lucide/plus.js"
-    },
-    "./icons/lucide/refresh-cw": {
-      "types": "./dist/icons/lucide/refresh-cw.d.ts",
-      "import": "./dist/icons/lucide/refresh-cw.js"
-    },
-    "./icons/lucide/search": {
-      "types": "./dist/icons/lucide/search.d.ts",
-      "import": "./dist/icons/lucide/search.js"
-    },
-    "./icons/lucide/send": {
-      "types": "./dist/icons/lucide/send.d.ts",
-      "import": "./dist/icons/lucide/send.js"
-    },
-    "./icons/lucide/settings": {
-      "types": "./dist/icons/lucide/settings.d.ts",
-      "import": "./dist/icons/lucide/settings.js"
-    },
-    "./icons/lucide/shield-check": {
-      "types": "./dist/icons/lucide/shield-check.d.ts",
-      "import": "./dist/icons/lucide/shield-check.js"
-    },
-    "./icons/lucide/star": {
-      "types": "./dist/icons/lucide/star.d.ts",
-      "import": "./dist/icons/lucide/star.js"
-    },
-    "./icons/lucide/sun": {
-      "types": "./dist/icons/lucide/sun.d.ts",
-      "import": "./dist/icons/lucide/sun.js"
-    },
-    "./icons/lucide/trash": {
-      "types": "./dist/icons/lucide/trash.d.ts",
-      "import": "./dist/icons/lucide/trash.js"
-    },
-    "./icons/lucide/upload": {
-      "types": "./dist/icons/lucide/upload.d.ts",
-      "import": "./dist/icons/lucide/upload.js"
-    },
-    "./icons/lucide/user": {
-      "types": "./dist/icons/lucide/user.d.ts",
-      "import": "./dist/icons/lucide/user.js"
-    },
-    "./icons/lucide/user-round": {
-      "types": "./dist/icons/lucide/user-round.d.ts",
-      "import": "./dist/icons/lucide/user-round.js"
-    },
-    "./icons/lucide/users": {
-      "types": "./dist/icons/lucide/users.d.ts",
-      "import": "./dist/icons/lucide/users.js"
-    },
-    "./icons/lucide/warning": {
-      "types": "./dist/icons/lucide/warning.d.ts",
-      "import": "./dist/icons/lucide/warning.js"
-    },
-    "./icons/lucide/zap": {
-      "types": "./dist/icons/lucide/zap.d.ts",
-      "import": "./dist/icons/lucide/zap.js"
+    "./scss/interactions.scss": {
+      "sass": "./dist/scss/interactions.scss"
     }
   },
   "scripts": {
-    "tokens:generate": "node scripts/generate-tokens.mjs",
-    "check:tokens": "node scripts/generate-tokens.mjs --check && node --check src/foundations/tokens/tokens.generated.mjs",
+    "tokens:generate": "node scripts/generate-tokens.mjs && node scripts/generate-constants.mjs",
+    "check:tokens": "node scripts/generate-tokens.mjs --check && node --check src/foundations/tokens/tokens.generated.mjs && node scripts/generate-constants.mjs --check && node --check src/foundations/constants/constants.generated.mjs",
     "build:styles": "node scripts/build-styles.mjs",
-    "build:lib": "npm run check:architecture && npm run tokens:generate && stencil build && npm run build:styles && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
-    "storybook:serve": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6006",
+    "build:lib": "npm run icons:legacy:clean && npm run icons:names:generate && npm run check:architecture && npm run tokens:generate && stencil build && npm run build:styles && npm run package:tokens:generate && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
+    "storybook:serve": "npm run repair:storybook-config && npm run check:storybook:config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6006",
     "storybook": "npm run storybook:serve",
-    "build-storybook": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook build",
-    "typecheck": "npm run repair:storybook-config && npm run repair:vitest-config && npm run check:vitest-config && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.stencil.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.storybook.json && tsc --noEmit -p tsconfig.e2e.json && tsc --noEmit -p tsconfig.icons.json",
+    "build-storybook": "npm run repair:storybook-config && npm run check:storybook:config && npm run build:lib && npm run check:storybook && storybook build",
+    "typecheck": "npm run tokens:generate && npm run icons:legacy:clean && npm run icons:names:generate && npm run repair:storybook-config && npm run repair:vitest-config && npm run check:vitest-config && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.stencil.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.storybook.json && tsc --noEmit -p tsconfig.e2e.json && tsc --noEmit -p tsconfig.icons.json",
     "lint": "eslint \"src/**/*.{ts,tsx,mts,mjs}\" \"tests/**/*.{ts,tsx}\" \"stories/**/*.ts\" \".storybook/**/*.ts\" \"scripts/**/*.mjs\" stencil.config.ts vitest.config.mts playwright.config.ts eslint.config.mjs --max-warnings=0",
     "test": "npm run repair:vitest-config && npm run check:vitest-config && npm run build:lib && vitest run",
-    "test:watch": "npm run repair:vitest-config && npm run check:vitest-config && vitest",
+    "test:watch": "npm run icons:legacy:clean && npm run icons:names:generate && npm run repair:vitest-config && npm run check:vitest-config && vitest",
     "test:e2e": "playwright test",
     "test:e2e:cross-browser": "node scripts/test-cross-browser.mjs",
     "test:e2e:ui": "playwright test --ui",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:package": "npm run build:lib && node scripts/check-package.mjs",
-    "check": "npm run repair:vitest-config && npm run check:vitest-config && npm run lint && npm run typecheck && npm run check:tokens && npm run check:architecture && npm test && npm run check:package",
+    "check": "npm run repair:vitest-config && npm run check:vitest-config && npm run lint && npm run format:check && npm run typecheck && npm run check:tokens && npm run check:architecture && npm test && npm run check:package",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean:stencil": "node scripts/clean-stencil-cache.mjs",
@@ -400,11 +196,15 @@
     "components:exports:generate": "node scripts/generate-component-exports.mjs",
     "check:storybook:config": "node scripts/check-storybook-config.mjs",
     "icons:build": "tsc -p tsconfig.icons.json && node scripts/finalize-icons-build.mjs && node scripts/generate-icon-exports.mjs",
-    "check:icons": "node scripts/check-icon-outputs.mjs",
+    "check:icons": "npm run icons:names:check && node scripts/check-icon-outputs.mjs",
     "repair:vitest-config": "node scripts/repair-vitest-config.mjs",
     "check:vitest-config": "node scripts/check-vitest-config.mjs",
-    "storybook:e2e": "npm run repair:storybook-config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6106",
-    "check:styles": "node scripts/check-styles.mjs"
+    "storybook:e2e": "npm run repair:storybook-config && npm run check:storybook:config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6106",
+    "check:styles": "node scripts/check-styles.mjs",
+    "icons:legacy:clean": "node scripts/clean-legacy-icon-catalogues.mjs",
+    "icons:names:generate": "node scripts/generate-lucide-icon-names.mjs",
+    "icons:names:check": "node scripts/generate-lucide-icon-names.mjs --check",
+    "package:tokens:generate": "node scripts/generate-package-tokens.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -430,6 +230,9 @@
   },
   "sass": "./dist/scss/index.scss",
   "dependencies": {
-    "@lucide/icons": "1.65.0"
+    "@lucide/icons": "1.65.0",
+    "@re-code/basics": "^0.1.0",
+    "@re-code/flux": "0.5.0-beta.0",
+    "rxjs": "^7.8.0"
   }
 }

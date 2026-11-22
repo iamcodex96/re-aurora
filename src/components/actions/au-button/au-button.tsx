@@ -1,9 +1,9 @@
 import { Component, Prop, h } from '@stencil/core';
+import { resolveSize } from '../../../foundations/constants';
 import {
   BUTTON_SIZES,
   BUTTON_TYPES,
   BUTTON_VARIANTS,
-  isButtonSize,
   isButtonType,
   isButtonVariant,
 } from './au-button.constants';
@@ -41,7 +41,7 @@ export class AuButton {
   }
 
   private get safeSize(): ButtonSize {
-    return isButtonSize(this.size) ? this.size : BUTTON_SIZES.medium;
+    return resolveSize(this.size, Object.values(BUTTON_SIZES), BUTTON_SIZES.medium);
   }
 
   private get safeType(): ButtonType {

@@ -9,14 +9,18 @@ const canonicalConfig = path.join(projectRoot, 'vitest.config.mts');
 
 if (existsSync(legacyConfig) && existsSync(canonicalConfig)) {
   await unlink(legacyConfig);
-  console.log('Removed stale vitest.config.ts; vitest.config.mts is the canonical ESM configuration.');
+  console.log(
+    'Removed stale vitest.config.ts; vitest.config.mts is the canonical ESM configuration.',
+  );
 } else if (existsSync(legacyConfig) && !existsSync(canonicalConfig)) {
   await rename(legacyConfig, canonicalConfig);
   console.log('Migrated vitest.config.ts to vitest.config.mts.');
 }
 
 if (!existsSync(canonicalConfig)) {
-  throw new Error('Missing vitest.config.mts. Restore the canonical Vitest configuration before running tests.');
+  throw new Error(
+    'Missing vitest.config.mts. Restore the canonical Vitest configuration before running tests.',
+  );
 }
 
 const configSource = await readFile(canonicalConfig, 'utf8');

@@ -1,14 +1,116 @@
+@use 'sass:map';
 @use '../tokens/config' as tokens;
 
-@mixin generate-border-utilities($radii: tokens.$radii, $shadows: tokens.$shadows) {
-  .border { border: 1px solid var(--aurora-color-border, currentColor); }
-  .border-0 { border: 0; }
+/// Generates Bootstrap-compatible border, radius and shadow utilities.
+/// Breakpoint variants use the same mobile-first infix as every other utility family.
+@mixin generate-border-utilities(
+  $widths: tokens.$border-widths,
+  $styles: tokens.$border-styles,
+  $radii: tokens.$radii,
+  $shadows: tokens.$shadows,
+  $breakpoint: null
+) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+  $default-width: map.get($widths, '1');
+  $default-style: map.get($styles, solid);
+
+  @if $breakpoint == null {
+    .border {
+      border: var(--aurora-border-width-1, #{$default-width})
+        var(--aurora-border-style-solid, #{$default-style})
+        var(--aurora-color-border, currentColor) !important;
+    }
+  } @else {
+    .border-#{$breakpoint} {
+      border: var(--aurora-border-width-1, #{$default-width})
+        var(--aurora-border-style-solid, #{$default-style})
+        var(--aurora-color-border, currentColor) !important;
+    }
+  }
+
+  @each $step, $value in $widths {
+    @if $step != '0' {
+      .border-#{$infix}#{$step} {
+        border-width: var(--aurora-border-width-#{$step}, #{$value}) !important;
+      }
+    }
+  }
+
+  @each $style, $value in $styles {
+    .border-#{$infix}#{$style} {
+      border-style: var(--aurora-border-style-#{$style}, #{$value}) !important;
+    }
+  }
+
+  .border-#{$infix}0 {
+    border: 0 !important;
+  }
+  .border-#{$infix}top {
+    border-top: var(--aurora-border-width-1, #{$default-width})
+      var(--aurora-border-style-solid, #{$default-style}) var(--aurora-color-border, currentColor) !important;
+  }
+  .border-#{$infix}end {
+    border-inline-end: var(--aurora-border-width-1, #{$default-width})
+      var(--aurora-border-style-solid, #{$default-style}) var(--aurora-color-border, currentColor) !important;
+  }
+  .border-#{$infix}bottom {
+    border-bottom: var(--aurora-border-width-1, #{$default-width})
+      var(--aurora-border-style-solid, #{$default-style}) var(--aurora-color-border, currentColor) !important;
+  }
+  .border-#{$infix}start {
+    border-inline-start: var(--aurora-border-width-1, #{$default-width})
+      var(--aurora-border-style-solid, #{$default-style}) var(--aurora-color-border, currentColor) !important;
+  }
+
+  .border-#{$infix}top-0 {
+    border-top: 0 !important;
+  }
+  .border-#{$infix}end-0 {
+    border-inline-end: 0 !important;
+  }
+  .border-#{$infix}bottom-0 {
+    border-bottom: 0 !important;
+  }
+  .border-#{$infix}start-0 {
+    border-inline-start: 0 !important;
+  }
 
   @each $name, $value in $radii {
-    .rounded-#{$name} { border-radius: var(--aurora-radius-#{$name}, #{$value}); }
+    .rounded-#{$infix}#{$name} {
+      border-radius: var(--aurora-radius-#{$name}, #{$value});
+    }
+  }
+
+  $radius-steps: (
+    0: none,
+    1: sm,
+    2: md,
+    3: lg,
+    4: xl,
+  );
+  @each $step, $name in $radius-steps {
+    $value: map.get($radii, $name);
+    .rounded-#{$infix}#{$step} {
+      border-radius: var(--aurora-radius-#{$name}, #{$value}) !important;
+    }
+  }
+
+  .rounded-#{$infix}circle {
+    border-radius: 50% !important;
   }
 
   @each $name, $value in $shadows {
-    .shadow-#{$name} { box-shadow: var(--aurora-shadow-#{$name}, #{$value}); }
+    .shadow-#{$infix}#{$name} {
+      box-shadow: var(--aurora-shadow-#{$name}, #{$value}) !important;
+    }
+  }
+
+  @if $breakpoint == null {
+    .rounded {
+      border-radius: var(--aurora-radius-md, #{map.get($radii, md)});
+    }
+    .shadow {
+      box-shadow: var(--aurora-shadow-md, #{map.get($shadows, md)}) !important;
+    }
   }
 }

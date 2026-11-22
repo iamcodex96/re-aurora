@@ -12,19 +12,35 @@ The goal is not to match another library's component count. The goal is to cover
 
 The following domains are responsibility boundaries. Examples are illustrative coverage areas, not approved components or a delivery commitment.
 
-| Domain | Problem space | Illustrative examples |
-|---|---|---|
-| `actions` | Triggering commands and actions | Button, action group |
-| `forms` | Entering, selecting, and validating values | Input, checkbox, radio, select, switch, slider, form |
-| `layout` | Reusable structural composition | Container, stack, grid, divider, spacer |
-| `navigation` | Moving between destinations or sections | Breadcrumb, tabs, pagination, menu |
-| `data-display` | Presenting structured or descriptive information | Card, badge, avatar, list, table, statistic |
-| `feedback` | Communicating status, progress, and outcomes | Alert, message, toast, progress, loader, skeleton |
-| `overlays` | Layered, transient, or focus-managed interaction | Dialog, popover, tooltip, drawer, context menu |
+| Domain         | Problem space                                    | Illustrative examples                                |
+| -------------- | ------------------------------------------------ | ---------------------------------------------------- |
+| `actions`      | Triggering commands and actions                  | Button, action group                                 |
+| `forms`        | Entering, selecting, and validating values       | Input, checkbox, radio, select, switch, slider, form |
+| `layout`       | Reusable structural composition                  | Container, stack, grid, divider, spacer              |
+| `navigation`   | Moving between destinations or sections          | Breadcrumb, tabs, pagination, menu                   |
+| `data-display` | Presenting structured or descriptive information | Card, badge, avatar, list, table, statistic          |
+| `feedback`     | Communicating status, progress, and outcomes     | Alert, message, toast, progress, loader, skeleton    |
+| `overlays`     | Layered, transient, or focus-managed interaction | Dialog, popover, tooltip, drawer, context menu       |
 
 Some interface patterns can belong to different domains depending on their actual contract. For example, a dropdown that selects a value is a form control; a menu that triggers commands is an action/navigation composition. Choose the domain from responsibility, not from its visual appearance or the name used by another library.
 
 Cross-cutting behaviors such as focus management, visibility observation, or form-value utilities are not automatically separate component domains. Extract them into foundations/shared only when multiple real consumers justify a stable shared contract.
+
+## Implemented data-display components
+
+### `au-card` — implemented
+
+`au-card` is a reusable content surface, not a clickable interaction. It provides `surface`, `outlined`, `elevated`, and `glass` treatments; `none` and all shared spacing presets for padding; and optional `header` and `footer` slots around a default content slot. It deliberately does not impose an ARIA role or heading level: consumers retain control of semantic headings and content. The component is used by the Typography foundation story as its first production showcase. Its padding values reuse the foundations `PADDING` presets.
+
+### `au-badge` — implemented
+
+`au-badge` provides compact `soft`, `solid`, and `outline` labels with neutral, primary, info, success, warning, and danger intents. It is non-interactive and does not add an ARIA role or live-region behavior.
+
+## Implemented layout components
+
+### `au-container` — implemented
+
+`au-container` provides a token-backed maximum-width wrapper, inline gutters, optional horizontal centering, and block-axis spacing. Its `gutter` and `margin` properties consume the shared `PADDING` and `MARGIN` presets. It does not impose a page landmark; consumers retain semantic ownership of slotted content.
 
 ## Component admission criteria
 
@@ -35,7 +51,7 @@ Before adding a public component, answer these questions:
 3. **Distinct contract:** Does it need its own public API, state model, events, slots, keyboard behavior, or form semantics?
 4. **Accessibility:** Can its accessible name, role, state, focus, keyboard interaction, and assistive-technology behavior be specified and tested?
 5. **Theming:** Can its appearance be expressed through semantic/component tokens and CSS parts without imposing a visual theme?
-6. **Modularity:** Can it be imported without pulling unrelated domains or optional integrations into the consumer bundle?
+6. **Modularity:** Can it be imported without pulling unrelated domains or integrations that the component does not use into the consumer bundle?
 7. **Maintenance value:** Is the value of a shared implementation greater than the API, testing, documentation, and long-term maintenance cost?
 
 A component should be proposed when the answers establish a real reusable abstraction. A visual wrapper around one native element, an application-specific workflow, or a pattern that composes cleanly from existing primitives should generally remain outside the public catalogue.

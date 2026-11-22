@@ -1,21 +1,144 @@
-@mixin generate-flex-utilities() {
-  .flex { display: flex; }
-  .inline-flex { display: inline-flex; }
-  .flex-row { flex-direction: row; }
-  .flex-col { flex-direction: column; }
-  .flex-wrap { flex-wrap: wrap; }
-  .flex-nowrap { flex-wrap: nowrap; }
-  .flex-1 { flex: 1 1 0%; }
-  .flex-auto { flex: 1 1 auto; }
-  .flex-none { flex: none; }
-  .items-start { align-items: flex-start; }
-  .items-center { align-items: center; }
-  .items-end { align-items: flex-end; }
-  .items-stretch { align-items: stretch; }
-  .justify-start { justify-content: flex-start; }
-  .justify-center { justify-content: center; }
-  .justify-end { justify-content: flex-end; }
-  .justify-between { justify-content: space-between; }
-  .justify-around { justify-content: space-around; }
-  .justify-evenly { justify-content: space-evenly; }
+@use '../constants/config' as constants;
+
+@mixin generate-flex-utilities($breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
+  .d-#{$infix}none {
+    display: none !important;
+  }
+  .d-#{$infix}inline {
+    display: inline !important;
+  }
+  .d-#{$infix}inline-block {
+    display: inline-block !important;
+  }
+  .d-#{$infix}block {
+    display: block !important;
+  }
+  .d-#{$infix}grid {
+    display: grid !important;
+  }
+  .d-#{$infix}flex {
+    display: flex !important;
+  }
+  .d-#{$infix}inline-flex {
+    display: inline-flex !important;
+  }
+
+  // Retain the original concise aliases while exposing Bootstrap's d-* API.
+  @if $breakpoint == null {
+    .flex {
+      display: flex;
+    }
+    .inline-flex {
+      display: inline-flex;
+    }
+  }
+
+  @each $name, $value in constants.$orientation {
+    $direction: if($name == horizontal, row, column);
+    .flex-#{$infix}#{$direction} {
+      flex-direction: $direction;
+    }
+  }
+
+  .flex-#{$infix}row-reverse {
+    flex-direction: row-reverse;
+  }
+  .flex-#{$infix}column-reverse {
+    flex-direction: column-reverse;
+  }
+  .flex-#{$infix}col {
+    flex-direction: column;
+  }
+  .flex-#{$infix}wrap {
+    flex-wrap: wrap;
+  }
+  .flex-#{$infix}nowrap {
+    flex-wrap: nowrap;
+  }
+  .flex-#{$infix}wrap-reverse {
+    flex-wrap: wrap-reverse;
+  }
+  .flex-#{$infix}fill {
+    flex: 1 1 auto;
+  }
+  .flex-#{$infix}1 {
+    flex: 1 1 0%;
+  }
+  .flex-#{$infix}auto {
+    flex: 1 1 auto;
+  }
+  .flex-#{$infix}none {
+    flex: none;
+  }
+  .flex-#{$infix}grow-0 {
+    flex-grow: 0 !important;
+  }
+  .flex-#{$infix}grow-1 {
+    flex-grow: 1 !important;
+  }
+  .flex-#{$infix}shrink-0 {
+    flex-shrink: 0 !important;
+  }
+  .flex-#{$infix}shrink-1 {
+    flex-shrink: 1 !important;
+  }
+
+  @each $name, $value in constants.$alignment {
+    $css-value: if($name == start, flex-start, if($name == end, flex-end, $value));
+    .align-items-#{$infix}#{$name} {
+      align-items: $css-value !important;
+    }
+    .align-self-#{$infix}#{$name} {
+      align-self: $css-value !important;
+    }
+    @if $breakpoint == null {
+      .items-#{$name} {
+        align-items: $css-value;
+      }
+    }
+  }
+
+  @each $name, $value in constants.$justification {
+    .justify-content-#{$infix}#{$name} {
+      justify-content: $value !important;
+    }
+    @if $breakpoint == null {
+      .justify-#{$name} {
+        justify-content: $value;
+      }
+    }
+  }
+
+  .align-content-#{$infix}start {
+    align-content: flex-start !important;
+  }
+  .align-content-#{$infix}end {
+    align-content: flex-end !important;
+  }
+  .align-content-#{$infix}center {
+    align-content: center !important;
+  }
+  .align-content-#{$infix}between {
+    align-content: space-between !important;
+  }
+  .align-content-#{$infix}around {
+    align-content: space-around !important;
+  }
+  .align-content-#{$infix}stretch {
+    align-content: stretch !important;
+  }
+
+  .order-#{$infix}first {
+    order: -1 !important;
+  }
+  .order-#{$infix}last {
+    order: 6 !important;
+  }
+  @for $order from 0 through 5 {
+    .order-#{$infix}#{$order} {
+      order: $order !important;
+    }
+  }
 }

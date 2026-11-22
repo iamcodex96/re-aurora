@@ -1,6 +1,6 @@
 # `@re-code/aurora`
 
-**Status: component implementation phase. Not published. Initial components: `au-button`, `au-label`, `au-input`, and `au-icon`.**
+**Status: component implementation phase. Not published. Current components: `au-button`, `au-label`, `au-input`, `au-card`, `au-badge`, `au-container`, and `au-icon`.**
 
 Aurora is a themeable, framework-agnostic Web Components library and design-system foundation. It offers reusable UI capabilities without imposing a visual identity or a framework runtime.
 
@@ -12,11 +12,11 @@ Aurora is a themeable, framework-agnostic Web Components library and design-syst
 - Stencil + strict TypeScript/TSX and native Web APIs; no jQuery.
 - Semantic CSS Custom Properties as the runtime theming contract.
 - Canonical design-token JSON generating Sass maps and TypeScript constants.
-- Optional Sass utility mixins for spacing, sizing, typography, flexbox, grid, and borders.
+- Optional Sass utility mixins for Bootstrap-compatible spacing, sizing, typography, flexbox, grid, colors, positioning, borders, and responsive breakpoints.
 - Component-owned states: loading/disabled/etc. stay in the component; no parallel view implementation by default.
 - Composition first; do not create components just to increase catalogue size.
 - Accessibility, keyboard behavior, and reduced-motion support treated as requirements.
-- Optional integrations with `@re-code/basics` and `@re-code/flux`; neither is required by Aurora core.
+- Ecosystem integration: `@re-code/basics` provides generic utilities and `@re-code/flux` is Aurora’s primary programmatic animation engine. Flux is lazy-loaded when motion is requested; CSS remains suitable for simple transitions.
 
 ## Source domains
 
@@ -38,18 +38,18 @@ The first networked install must generate `package-lock.json`; CI currently uses
 
 ## Design tokens and theming
 
-Import `@re-code/aurora/styles.css` once to enable default semantic tokens, reduced-motion and forced-colors foundations. Optional themes remain separate imports. See [Theming](docs/THEMING.md) for CSS Custom Property overrides, Sass map configuration, and opt-in utility generation.
+Import `@re-code/aurora/styles.css` once to enable default semantic tokens, reduced-motion and forced-colors foundations. Optional themes remain separate imports. Shared component spacing presets are available as `PADDING.small` and `MARGIN.medium` from the package root; the opt-in utility catalogue follows Bootstrap 5 naming and responsive breakpoints (`p-6`, `px-lg-10`, `d-md-flex`, `col-md-6`). Component-specific choices use constants such as `CARD_VARIANT.surface`. See [Theming](docs/THEMING.md) for responsive utilities, CSS Custom Property overrides, Sass map configuration, and utility generation.
 
 ## Component development
 
-The initial product components are `au-button`, `au-label`, and `au-input`; `au-icon` is the first shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
+Current product components include `au-button`, `au-label`, `au-input`, `au-card`, `au-badge`, and `au-container`; `au-icon` is the shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
 
 - [Component catalogue direction](docs/COMPONENT_CATALOG.md): when a public component is justified.
 - [Component conventions](docs/COMPONENT_CONVENTIONS.md): directory structure, state ownership, API conventions, and tests.
 
 ## Icons
 
-See [Icon system](docs/ICONS.md) for the Lucide-based, tree-shakeable icon API and registration contract.
+See [Icon system](docs/ICONS.md) for the Lucide names-only constants, on-demand SVG loading, color API and custom icon registration.
 
 ## Testing
 
@@ -81,7 +81,6 @@ npm run build:lib
 The canonical decorated-component source tree is `src/components/<domain>/<component>/`. `src/domains/` is reserved for architecture metadata and documentation.
 
 Storybook documents the components using Lit-based Web Component stories. Its preview registers only the documented Stencil component modules, keeping the development catalogue aligned with Aurora's granular exports. Run `npm run storybook` to open the catalogue.
-
 
 ### Repair Storybook configuration
 

@@ -1,15 +1,38 @@
 @use '../tokens/config' as tokens;
 
-@mixin generate-sizing-utilities($scale: tokens.$widths) {
+@mixin generate-sizing-utilities($scale: tokens.$widths, $breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
   @each $name, $value in $scale {
-    .w-#{$name} { width: var(--aurora-size-#{$name}, #{$value}); }
-    .h-#{$name} { height: var(--aurora-size-#{$name}, #{$value}); }
-    .min-w-#{$name} { min-width: var(--aurora-size-#{$name}, #{$value}); }
-    .min-h-#{$name} { min-height: var(--aurora-size-#{$name}, #{$value}); }
+    .w-#{$infix}#{$name} {
+      width: var(--aurora-size-#{$name}, #{$value}) !important;
+    }
+    .h-#{$infix}#{$name} {
+      height: var(--aurora-size-#{$name}, #{$value}) !important;
+    }
+    .min-w-#{$infix}#{$name} {
+      min-width: var(--aurora-size-#{$name}, #{$value}) !important;
+    }
+    .min-h-#{$infix}#{$name} {
+      min-height: var(--aurora-size-#{$name}, #{$value}) !important;
+    }
 
     @if $name != 'auto' {
-      .max-w-#{$name} { max-width: var(--aurora-size-#{$name}, #{$value}); }
-      .max-h-#{$name} { max-height: var(--aurora-size-#{$name}, #{$value}); }
+      .max-w-#{$infix}#{$name} {
+        max-width: var(--aurora-size-#{$name}, #{$value}) !important;
+      }
+      .max-h-#{$infix}#{$name} {
+        max-height: var(--aurora-size-#{$name}, #{$value}) !important;
+      }
+    }
+
+    @if $name == '100' {
+      .mw-#{$infix}100 {
+        max-width: 100% !important;
+      }
+      .mh-#{$infix}100 {
+        max-height: 100% !important;
+      }
     }
   }
 }

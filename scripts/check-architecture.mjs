@@ -21,11 +21,23 @@ const componentRequiredEntries = ['tests', 'stories', 'README.md', 'index.ts'];
 const violations = [];
 let componentCount = 0;
 
+const generatedSourcePaths = new Set([
+  'foundations/icons/icon.constants.generated.ts',
+  'foundations/constants/constants.generated.mjs',
+  'foundations/constants/constants.generated.d.mts',
+]);
+
+function isGeneratedSource(path) {
+  const normalized = relative(sourceRoot, path).replaceAll('\\', '/');
+  return generatedSourcePaths.has(normalized);
+}
+
 async function collect(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
     const path = join(directory, entry.name);
+    if (isGeneratedSource(path)) continue;
     if (entry.isDirectory()) files.push(...(await collect(path)));
     else if (sourceExtensions.has(path.slice(path.lastIndexOf('.')))) files.push(path);
   }
@@ -117,13 +129,13 @@ for (const domain of componentLayers) {
     componentCount += 1;
     const componentPath = join(domainPath, entry.name);
     if (!/^au-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.name)) {
-      violations.push(`Invalid public component directory name: ${relative(sourceRoot, componentPath)}.`);
+      violations.push(
+        `Invalid public component directory name: ${relative(sourceRoot, componentPath)}.`,
+      );
     }
 
     for (const requiredEntry of componentRequiredEntries) {
-      const expectedKind = ['tests', 'stories'].includes(requiredEntry)
-        ? 'directory'
-        : 'file';
+      const expectedKind = ['tests', 'stories'].includes(requiredEntry) ? 'directory' : 'file';
       if (!(await hasExpectedKind(join(componentPath, requiredEntry), expectedKind))) {
         violations.push(
           `Component ${relative(sourceRoot, componentPath)} requires ${expectedKind} '${requiredEntry}'.`,
@@ -139,7 +151,9 @@ for (const domain of componentLayers) {
     } else {
       const implementation = await readFile(implementationPath, 'utf8');
       if (!implementation.includes('@Component(')) {
-        violations.push(`${relative(root, implementationPath)} must declare a Stencil @Component().`);
+        violations.push(
+          `${relative(root, implementationPath)} must declare a Stencil @Component().`,
+        );
       }
       if (!implementation.includes(`tag: '${entry.name}'`)) {
         violations.push(`${relative(root, implementationPath)} must declare tag '${entry.name}'.`);
@@ -151,8 +165,13 @@ for (const domain of componentLayers) {
 const files = await collect(sourceRoot);
 for (const file of files.filter((candidate) => candidate.endsWith('.tsx'))) {
   const content = await readFile(file, 'utf8');
-  if (content.includes('@Component(') && !relative(sourceRoot, file).replaceAll('\\', '/').startsWith('components/')) {
-    violations.push(`Decorated Stencil components must live under src/components/: ${relative(root, file)}.`);
+  if (
+    content.includes('@Component(') &&
+    !relative(sourceRoot, file).replaceAll('\\', '/').startsWith('components/')
+  ) {
+    violations.push(
+      `Decorated Stencil components must live under src/components/: ${relative(root, file)}.`,
+    );
   }
 }
 const tsconfig = JSON.parse(await readFile(join(root, 'tsconfig.json'), 'utf8'));
@@ -160,10 +179,14 @@ if (!Array.isArray(tsconfig.include) || !tsconfig.include.includes('src')) {
   violations.push("tsconfig.json must include the 'src' directory.");
 }
 if (tsconfig.compilerOptions?.noEmit === true) {
-  violations.push("tsconfig.json must not set compilerOptions.noEmit=true; Stencil needs to transpile component sources. Keep 'tsc --noEmit' in the typecheck scripts instead.");
+  violations.push(
+    "tsconfig.json must not set compilerOptions.noEmit=true; Stencil needs to transpile component sources. Keep 'tsc --noEmit' in the typecheck scripts instead.",
+  );
 }
 if (Array.isArray(tsconfig.include) && tsconfig.include.includes('stencil.config.ts')) {
-  violations.push('stencil.config.ts must be typechecked separately through tsconfig.stencil.json.');
+  violations.push(
+    'stencil.config.ts must be typechecked separately through tsconfig.stencil.json.',
+  );
 }
 const stencilConfig = await readFile(join(root, 'stencil.config.ts'), 'utf8');
 if (!/srcDir\s*:\s*['\"]src['\"]/.test(stencilConfig)) {
@@ -174,8 +197,13 @@ if (!/srcDir\s*:\s*['\"]src['\"]/.test(stencilConfig)) {
 // decorated components. Stencil's dist-custom-elements target creates
 // independent, tree-shakeable component entrypoints from src/components.
 const rootEntrypoint = await readFile(join(sourceRoot, 'index.ts'), 'utf8');
-if (/from\s+['"][^'"]*components\//.test(rootEntrypoint) || /export\s+\*\s+from\s+['"][^'"]*domains\//.test(rootEntrypoint)) {
-  violations.push('src/index.ts must not export Stencil components; use generated dist-custom-elements component entrypoints.');
+if (
+  /from\s+['"][^'"]*components\//.test(rootEntrypoint) ||
+  /export\s+\*\s+from\s+['"][^'"]*domains\//.test(rootEntrypoint)
+) {
+  violations.push(
+    'src/index.ts must not export Stencil components; use generated dist-custom-elements component entrypoints.',
+  );
 }
 
 const obsoleteRuntimeSources = [
@@ -185,16 +213,21 @@ const obsoleteRuntimeSources = [
 ];
 for (const obsoleteSource of obsoleteRuntimeSources) {
   if (await hasExpectedKind(obsoleteSource, 'file')) {
-    violations.push(`Unexpected legacy/generated runtime module remains: ${relative(root, obsoleteSource)}.`);
+    violations.push(
+      `Unexpected legacy/generated runtime module remains: ${relative(root, obsoleteSource)}.`,
+    );
   }
 }
 
 const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const runtimeDependencies = Object.keys(packageJson.dependencies ?? {});
-for (const packageName of ['@re-code/basics', '@re-code/flux', 'jquery']) {
-  if (runtimeDependencies.includes(packageName)) {
-    violations.push(`${packageName} must not be a required Aurora core runtime dependency.`);
+for (const packageName of ['@re-code/basics', '@re-code/flux', 'rxjs']) {
+  if (!runtimeDependencies.includes(packageName)) {
+    violations.push(`${packageName} must be declared as an Aurora production dependency.`);
   }
+}
+if (runtimeDependencies.includes('jquery')) {
+  violations.push('jquery must not be an Aurora runtime dependency; use native browser APIs.');
 }
 
 const importPattern = /(?:from\s*|@use\s+|@forward\s+|import\s*\()\s*["']([^"']+)["']/g;
@@ -208,6 +241,22 @@ for (const file of files) {
 
   for (const match of content.matchAll(importPattern)) {
     const specifier = match[1];
+    if (
+      specifier.startsWith('@re-code/basics/') &&
+      !currentRelative.startsWith('integrations/basics/')
+    ) {
+      violations.push(
+        `${currentRelative} must access @re-code/basics through src/integrations/basics/.`,
+      );
+    }
+    if (
+      specifier.startsWith('@re-code/flux/') &&
+      !currentRelative.startsWith('integrations/flux/')
+    ) {
+      violations.push(
+        `${currentRelative} must access @re-code/flux through src/integrations/flux/.`,
+      );
+    }
     if (!specifier.startsWith('.')) continue;
 
     const resolved = resolve(dirname(file), specifier).replaceAll('\\', '/');
@@ -218,7 +267,10 @@ for (const file of files) {
     const targetLayer = targetRelative.split('/')[0];
 
     if (currentDomain && targetDomain && currentDomain !== targetDomain) {
-      if (targetDomain !== 'primitives' && !(domainDependencies[currentDomain] ?? []).includes(targetDomain)) {
+      if (
+        targetDomain !== 'primitives' &&
+        !(domainDependencies[currentDomain] ?? []).includes(targetDomain)
+      ) {
         violations.push(
           `${currentRelative} imports undeclared domain '${targetDomain}'. Declare ${currentDomain} -> ${targetDomain} in src/domains/dependencies.json.`,
         );
@@ -231,7 +283,9 @@ for (const file of files) {
     }
 
     if (
-      currentDomain && targetDomain && targetComponent &&
+      currentDomain &&
+      targetDomain &&
+      targetComponent &&
       (currentDomain !== targetDomain || currentComponent !== targetComponent) &&
       !isPublicComponentEntry(targetRelative)
     ) {
@@ -240,28 +294,63 @@ for (const file of files) {
       );
     }
 
-    if (['foundations', 'shared'].includes(currentLayer) && ['components', 'integrations'].includes(targetLayer)) {
-      violations.push(`${currentRelative} crosses inward into ${targetLayer} (${targetRelative}).`);
+    const isBasicsBridge =
+      targetRelative === 'integrations/basics' || targetRelative.startsWith('integrations/basics/');
+    const isFluxBridge =
+      targetRelative === 'integrations/flux' || targetRelative.startsWith('integrations/flux/');
+    const isSameIntegration =
+      currentLayer === 'integrations' &&
+      targetLayer === 'integrations' &&
+      currentRelative.split('/')[1] === targetRelative.split('/')[1];
+
+    if (['foundations', 'shared'].includes(currentLayer) && targetLayer === 'components') {
+      violations.push(`${currentRelative} crosses inward into components (${targetRelative}).`);
+    }
+    // Foundations may consume only the narrow Basics bridge for generic value
+    // validation. They must never depend on Flux or component-level behavior.
+    if (['foundations', 'shared'].includes(currentLayer) && targetLayer === 'integrations') {
+      if (!(currentLayer === 'foundations' && isBasicsBridge)) {
+        violations.push(
+          `${currentRelative} may only consume the Basics bridge from foundations (${targetRelative}).`,
+        );
+      }
     }
     if (currentLayer === 'integrations' && targetDomain) {
-      violations.push(`${currentRelative} integration imports a component implementation (${targetRelative}).`);
+      violations.push(
+        `${currentRelative} integration imports a component implementation (${targetRelative}).`,
+      );
     }
-    if (currentLayer === 'integrations' && targetLayer === 'integrations') {
-      violations.push(`${currentRelative} integration depends on another integration (${targetRelative}).`);
+    if (currentLayer === 'integrations' && targetLayer === 'integrations' && !isSameIntegration) {
+      violations.push(
+        `${currentRelative} integration depends on another integration (${targetRelative}).`,
+      );
     }
-    if (currentDomain && targetLayer === 'integrations') {
-      violations.push(`${currentRelative} component domain depends on an optional integration (${targetRelative}).`);
+    if (currentDomain && targetLayer === 'integrations' && !isBasicsBridge && !isFluxBridge) {
+      violations.push(
+        `${currentRelative} component domain depends on an undeclared integration boundary (${targetRelative}).`,
+      );
     }
     if (currentLayerName === 'primitives' && targetDomain && targetDomain !== 'primitives') {
-      violations.push(`${currentRelative} primitive cannot depend on product domain '${targetDomain}' (${targetRelative}).`);
+      violations.push(
+        `${currentRelative} primitive cannot depend on product domain '${targetDomain}' (${targetRelative}).`,
+      );
     }
-    if (currentDomain && currentDomain !== 'primitives' && targetComponentLayer === 'primitives' && targetComponent && !isPublicComponentEntry(targetRelative)) {
-      violations.push(`${currentRelative} must consume primitive ${targetComponent} through its public entrypoint (${targetRelative}).`);
+    if (
+      currentDomain &&
+      currentDomain !== 'primitives' &&
+      targetComponentLayer === 'primitives' &&
+      targetComponent &&
+      !isPublicComponentEntry(targetRelative)
+    ) {
+      violations.push(
+        `${currentRelative} must consume primitive ${targetComponent} through its public entrypoint (${targetRelative}).`,
+      );
     }
   }
 }
 
-if (componentCount === 0) violations.push('At least one Stencil component must be declared under src/components/<domain>.');
+if (componentCount === 0)
+  violations.push('At least one Stencil component must be declared under src/components/<domain>.');
 
 if (violations.length) {
   console.error('Architecture boundary violations:\n- ' + violations.join('\n- '));

@@ -2,6 +2,8 @@
 
 Reusable structural composition and spacing primitives. Potential examples include container, stack, grid, divider, and spacer.
 
+Current component: `au-container`, a token-backed maximum-width wrapper with responsive gutters, centering and block-axis margin.
+
 These examples are not a required component backlog. Some layout needs are better served by CSS utilities or native layout rather than additional Web Components. Page-specific shells and application navigation should remain with consuming applications unless a reusable, well-defined contract emerges.
 
 ## Boundary rules

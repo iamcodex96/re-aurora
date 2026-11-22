@@ -1,6 +1,10 @@
-import { Component, Host, Prop, State, h } from '@stencil/core';
+import { Component, Host, Prop, State, Watch, h } from '@stencil/core';
 import type { IconName } from '../../../foundations/icons/icon.constants';
-import { getRegisteredIcon, subscribeToIconRegistry } from '../../../foundations/icons/icon-registry';
+import { normalizeIconName } from '../../../foundations/icons/icon.constants';
+import {
+  getRegisteredIcon,
+  subscribeToIconRegistry,
+} from '../../../foundations/icons/icon-registry';
 import type { IconDefinition, IconNode } from '../../../foundations/icons/icon.types';
 import { ICON_SIZES, isAuIconSize } from './au-icon.constants';
 import type { AuIconSize } from './au-icon.constants';
@@ -15,11 +19,39 @@ const svgAttributeAliases: Readonly<Record<string, string>> = {
   strokeDashoffset: 'stroke-dashoffset',
 };
 
+let iconLoaderModulePromise: Promise<typeof import('./icon-loader')> | undefined;
+
 const allowedSvgAttributes = new Set([
-  'd', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'x1', 'x2', 'y1', 'y2',
-  'rx', 'ry', 'points', 'fill', 'fill-rule', 'clip-rule', 'stroke', 'stroke-width',
-  'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset',
-  'opacity', 'transform', 'vector-effect',
+  'd',
+  'cx',
+  'cy',
+  'r',
+  'x',
+  'y',
+  'width',
+  'height',
+  'x1',
+  'x2',
+  'y1',
+  'y2',
+  'rx',
+  'ry',
+  'points',
+  'fill',
+  'fill-rule',
+  'clip-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'opacity',
+  'transform',
+  'vector-effect',
+  'fill-opacity',
+  'stroke-opacity',
+  'stroke-miterlimit',
 ]);
 
 @Component({
@@ -28,8 +60,17 @@ const allowedSvgAttributes = new Set([
   shadow: true,
 })
 export class AuIcon {
-  /** Stable identifier from ICONS or a registered `custom:` identifier. */
+  /** Preferred Lucide icon slug, normally supplied through ICONS.outline.*. */
+  @Prop({ reflect: true }) icon?: IconName;
+
+  /** @deprecated Use the `icon` property instead. Namespaced `outline:` values remain supported. */
   @Prop({ reflect: true }) name?: IconName;
+
+  /** Optional CSS color value. Defaults to currentColor. */
+  @Prop({ reflect: true }) color?: string;
+
+  /** Optional SVG fill override. Lucide does not provide a separate filled icon catalogue. */
+  @Prop({ reflect: true }) fill?: string;
 
   /** Rendered icon size. Defaults to `medium`. */
   @Prop({ reflect: true }) size: AuIconSize = ICON_SIZES.medium;
@@ -47,6 +88,25 @@ export class AuIcon {
 
   private unsubscribeFromRegistry: (() => void) | undefined;
 
+  private get requestedIcon(): IconName | undefined {
+    return this.icon ?? this.name;
+  }
+
+  componentWillLoad(): void {
+    // Start the import without delaying the component's first render/hydration.
+    void this.loadIcon(this.requestedIcon);
+  }
+
+  @Watch('icon')
+  protected iconChanged(newIcon?: IconName): void {
+    void this.loadIcon(newIcon ?? this.name);
+  }
+
+  @Watch('name')
+  protected nameChanged(newName?: IconName): void {
+    if (!this.icon) void this.loadIcon(newName);
+  }
+
   connectedCallback(): void {
     this.unsubscribeFromRegistry?.();
     this.unsubscribeFromRegistry = subscribeToIconRegistry(() => {
@@ -57,6 +117,20 @@ export class AuIcon {
   disconnectedCallback(): void {
     this.unsubscribeFromRegistry?.();
     this.unsubscribeFromRegistry = undefined;
+  }
+
+  private async loadIcon(identifier?: IconName): Promise<void> {
+    const name = normalizeIconName(identifier);
+    if (!name || getRegisteredIcon(name)) return;
+
+    const pendingModule = (iconLoaderModulePromise ??= import('./icon-loader'));
+    try {
+      const { loadBuiltInIcon } = await pendingModule;
+      await loadBuiltInIcon(name);
+    } catch {
+      if (iconLoaderModulePromise === pendingModule) iconLoaderModulePromise = undefined;
+      // Keep the default slot available when the loader or an icon chunk cannot be loaded.
+    }
   }
 
   private get safeSize(): AuIconSize {
@@ -77,18 +151,22 @@ export class AuIcon {
     return this.decorative === true || !this.accessibleLabel;
   }
 
-  private renderNode([tagName, rawAttributes, children]: IconNode, index: number): ReturnType<typeof h> {
+  private renderNode(
+    [tagName, rawAttributes, children]: IconNode,
+    index: number,
+  ): ReturnType<typeof h> {
     const safeAttributes: Record<string, string | number | boolean> = {};
 
     for (const [attribute, value] of Object.entries(rawAttributes)) {
       const normalizedAttribute = svgAttributeAliases[attribute] ?? attribute.toLowerCase();
       if (!allowedSvgAttributes.has(normalizedAttribute)) continue;
-      if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') continue;
+      if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean')
+        continue;
       safeAttributes[normalizedAttribute] = value;
     }
 
-    // The registry recursively validates element names and attributes before registration.
-    const renderedChildren: ReturnType<typeof h>[] = children?.map((child, childIndex) => this.renderNode(child, childIndex)) ?? [];
+    const renderedChildren: ReturnType<typeof h>[] =
+      children?.map((child, childIndex) => this.renderNode(child, childIndex)) ?? [];
     return h(tagName, { key: index, ...safeAttributes }, renderedChildren);
   }
 
@@ -96,21 +174,24 @@ export class AuIcon {
     const width = definition.width ?? definition.size ?? 24;
     const height = definition.height ?? definition.size ?? 24;
     const decorative = this.isDecorative;
+    const variant = definition.variant ?? 'outline';
+    const filled = variant === 'filled';
     const hostAccessibilityAttributes = decorative
       ? { 'aria-hidden': 'true' as const }
       : { role: 'img' as const, 'aria-label': this.accessibleLabel as string };
+    const hostStyle = this.color !== undefined ? { style: { color: this.color } } : {};
 
     return (
-      <Host {...hostAccessibilityAttributes}>
+      <Host {...hostAccessibilityAttributes} {...hostStyle}>
         <svg
-          class={`icon__graphic icon__graphic--${this.safeSize}`}
+          class={`icon__graphic icon__graphic--${this.safeSize} icon__graphic--${variant}`}
           part="graphic"
           xmlns="http://www.w3.org/2000/svg"
           viewBox={`0 0 ${width} ${height}`}
           width={width}
           height={height}
-          fill="none"
-          stroke="currentColor"
+          fill={this.fill ?? (filled ? 'currentColor' : 'none')}
+          stroke={filled && this.fill === undefined ? 'none' : 'currentColor'}
           stroke-width={this.safeStrokeWidth}
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -127,7 +208,7 @@ export class AuIcon {
     // Reading this state makes late icon registration trigger a Stencil rerender.
     void this.registryRevision;
 
-    const definition = this.name ? getRegisteredIcon(this.name) : undefined;
+    const definition = this.requestedIcon ? getRegisteredIcon(this.requestedIcon) : undefined;
     if (!definition) return <slot />;
 
     return this.renderDefinition(definition);

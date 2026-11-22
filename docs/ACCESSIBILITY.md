@@ -22,7 +22,6 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - A composite control with an internal Shadow DOM input must own the `<label>` and input relationship inside that same shadow root. Do not rely on a sibling light-DOM `label[for]` to reach into a shadow root.
 - `au-button` uses a native `<button>`, defaults to `type="button"`, forwards an optional `aria-label`, and marks its native control busy while loading. The loading indicator is hidden from the accessibility tree while the original slotted label remains available.
 
-
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

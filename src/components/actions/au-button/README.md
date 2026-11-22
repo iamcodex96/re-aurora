@@ -13,22 +13,22 @@ The default native button type is `button` to prevent accidental submission. Ico
 
 ## Public API
 
-| Property / attribute | Type | Default | Description |
-|---|---|---|---|
-| `variant` | `primary \| secondary \| outline \| ghost \| danger` | `primary` | Visual intent. Invalid runtime values fall back to `primary`. |
-| `size` | `small \| medium \| large` | `medium` | Button density. Invalid runtime values fall back to `medium`. |
-| `type` | `button \| submit \| reset` | `button` | Native button type. Invalid runtime values fall back to `button`. |
-| `disabled` | `boolean` | `false` | Applies native disabled behavior. |
-| `loading` | `boolean` | `false` | Shows an inline indicator, sets `aria-busy`, and disables activation while preserving the slotted label. |
-| `aria-label` (`ariaLabel`) | `string` | — | Accessible name for icon-only or non-textual content. |
+| Property / attribute       | Type                                                 | Default   | Description                                                                                              |
+| -------------------------- | ---------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
+| `variant`                  | `primary \| secondary \| outline \| ghost \| danger` | `primary` | Visual intent. Invalid runtime values fall back to `primary`.                                            |
+| `size`                     | `small \| medium \| large`                           | `medium`  | Button density. Invalid runtime values fall back to `medium`.                                            |
+| `type`                     | `button \| submit \| reset`                          | `button`  | Native button type. Invalid runtime values fall back to `button`.                                        |
+| `disabled`                 | `boolean`                                            | `false`   | Applies native disabled behavior.                                                                        |
+| `loading`                  | `boolean`                                            | `false`   | Shows an inline indicator, sets `aria-busy`, and disables activation while preserving the slotted label. |
+| `aria-label` (`ariaLabel`) | `string`                                             | —         | Accessible name for icon-only or non-textual content.                                                    |
 
 ## Events
 
 `au-button` exposes the native DOM `click` event from its internal HTML button. It does not re-emit a second custom click event: the browser's click event already bubbles and is composed across the Shadow DOM boundary. Outside listeners receive the `<au-button>` host as the retargeted `event.target`.
 
-| Event | Type | Bubbles | Composed | When |
-|---|---|---:|---:|---|
-| `click` | `MouseEvent` (native DOM event) | Yes | Yes | The enabled button is activated by pointer, keyboard, or assistive technology. |
+| Event   | Type                            | Bubbles | Composed | When                                                                           |
+| ------- | ------------------------------- | ------: | -------: | ------------------------------------------------------------------------------ |
+| `click` | `MouseEvent` (native DOM event) |     Yes |      Yes | The enabled button is activated by pointer, keyboard, or assistive technology. |
 
 Disabled and loading buttons use the native `disabled` state, so they do not activate and do not dispatch `click`.
 
@@ -59,9 +59,7 @@ html`<au-button @click=${saveChanges}>Save changes</au-button>`;
 ### Stencil JSX
 
 ```tsx
-<au-button onClick={(event: MouseEvent) => this.saveChanges(event)}>
-  Save changes
-</au-button>
+<au-button onClick={(event: MouseEvent) => this.saveChanges(event)}>Save changes</au-button>
 ```
 
 The native event's `target` is retargeted to the `<au-button>` host when observed outside its Shadow DOM. Use `currentTarget` when you need the listener host.
@@ -85,9 +83,7 @@ The native button is exposed through `::part(control)`. The loading indicator an
 
 Reduced motion disables the spinner rotation and transitions. Forced-colors mode uses system colors for boundaries and focus indication.
 
-
 The component's public properties are represented in Stencil-generated component declarations. Internal TypeScript contracts are kept separate from the runtime export barrel.
-
 
 ### Testing native disabled behavior
 

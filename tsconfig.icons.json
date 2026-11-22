@@ -8,7 +8,7 @@
     "moduleResolution": "Bundler",
     "noEmit": false,
     "outDir": "./dist/icons",
-    "rootDir": "./src/foundations/icons",
+    "rootDir": "./src",
     "sourceMap": false,
     "types": []
   },

@@ -3,9 +3,7 @@
   "compilerOptions": {
     "jsx": "preserve",
     "moduleResolution": "Bundler",
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
   "include": [
     ".storybook/**/*.ts",
@@ -15,11 +13,5 @@
     "src/components/**/stories/**/*.tsx",
     "types/**/*.d.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "loader",
-    "storybook-static",
-    "src/components/**/tests"
-  ]
+  "exclude": ["node_modules", "dist", "loader", "storybook-static", "src/components/**/tests"]
 }

@@ -1,3 +1,5 @@
+@use '../../../foundations/interactions' as interactions;
+
 :host {
   display: inline-flex;
   max-width: 100%;
@@ -6,7 +8,10 @@
   --_button-font-family: var(--aurora-button-font-family, var(--aurora-font-family, inherit));
   --_button-font-weight: var(--aurora-button-font-weight, var(--aurora-font-weight-semibold, 600));
   --_button-radius: var(--aurora-button-radius, var(--aurora-radius-md, 0.5rem));
-  --_button-transition-duration: var(--aurora-button-transition-duration, var(--aurora-motion-duration-fast, 120ms));
+  --_button-transition-duration: var(
+    --aurora-button-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
   --_button-focus-color: var(--aurora-button-focus-color, var(--aurora-color-focus, Highlight));
 }
 
@@ -38,13 +43,11 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--_button-focus-color);
-  outline-offset: 2px;
+  @include interactions.focus-ring;
 }
 
 .button:disabled {
-  cursor: not-allowed;
-  opacity: 0.58;
+  @include interactions.disabled-state;
 }
 
 .button--primary {
@@ -54,8 +57,14 @@
 }
 
 .button--primary:not(:disabled):hover {
-  background: var(--aurora-button-primary-hover-background, color-mix(in srgb, var(--aurora-color-primary, #3157a4), black 10%));
-  border-color: var(--aurora-button-primary-hover-border, color-mix(in srgb, var(--aurora-color-primary, #3157a4), black 10%));
+  background: var(
+    --aurora-button-primary-hover-background,
+    color-mix(in srgb, var(--aurora-color-primary, #3157a4), black 10%)
+  );
+  border-color: var(
+    --aurora-button-primary-hover-border,
+    color-mix(in srgb, var(--aurora-color-primary, #3157a4), black 10%)
+  );
 }
 
 .button--secondary {
@@ -75,7 +84,10 @@
 }
 
 .button--outline:not(:disabled):hover {
-  background: var(--aurora-button-outline-hover-background, color-mix(in srgb, var(--aurora-color-primary, #3157a4), transparent 92%));
+  background: var(
+    --aurora-button-outline-hover-background,
+    color-mix(in srgb, var(--aurora-color-primary, #3157a4), transparent 92%)
+  );
 }
 
 .button--ghost {
@@ -95,7 +107,10 @@
 }
 
 .button--danger:not(:disabled):hover {
-  background: var(--aurora-button-danger-hover-background, color-mix(in srgb, var(--aurora-color-danger, #a32635), black 10%));
+  background: var(
+    --aurora-button-danger-hover-background,
+    color-mix(in srgb, var(--aurora-color-danger, #a32635), black 10%)
+  );
 }
 
 .button--small {

@@ -13,22 +13,22 @@ The paths below were supplied in the bootstrap brief and are reference leads onl
 
 Every classification below remains **needs investigation** until the implementation, usage sites, styles, and dependencies can be inspected. Do not port or delete anything from `re;Flux` as part of this pending audit.
 
-| Candidate group | Classification now | Evidence required to classify |
-| --- | --- | --- |
-| Layout wrappers and app-shell patterns | Needs investigation | Separate reusable layout behavior from docs navigation, page width, and routing assumptions. |
-| Cards and sheets | Needs investigation | Identify surface behavior, composition/slots, elevation, responsive rules, and app-specific variants. |
-| Buttons and button toggles | Needs investigation | Record variants, sizes, disabled/loading behavior, router integration, event contracts, and consumers. |
-| Icons | Needs investigation | Identify source, licenses, naming/size API, decorative vs named usage, and packaging strategy. |
-| Chips and badges | Needs investigation | Distinguish labels from interactive filters and status semantics. |
-| Dividers | Needs investigation | Check orientation, spacing, semantic role, and token dependencies. |
-| Alerts | Needs investigation | Identify status/live-region behavior, dismiss controls, and use-case-specific messaging. |
-| Avatars | Needs investigation | Record image/fallback behavior, accessible names, and sizing conventions. |
-| Expansion panels | Needs investigation | Inspect keyboard pattern, heading semantics, single/multiple expansion rules, and state persistence. |
-| Tables and lists | Needs investigation | Separate semantic primitives from data presentation, sorting, selection, and application-specific structure. |
-| Form controls | Needs investigation | Record label/help/error relationships, validation contracts, native form participation, and control types. |
-| Progress indicators | Needs investigation | Identify determinate/indeterminate states, value semantics, labeling, and reduced-motion behavior. |
-| Design tokens | Needs investigation | Classify reusable semantic tokens separately from `re;Flux` branding, animation visualization, and docs-only tokens. |
-| Primitive SCSS/layout styles | Needs investigation | Map selectors to their consumers and distinguish framework-neutral rules from documentation layout assumptions. |
+| Candidate group                        | Classification now  | Evidence required to classify                                                                                        |
+| -------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Layout wrappers and app-shell patterns | Needs investigation | Separate reusable layout behavior from docs navigation, page width, and routing assumptions.                         |
+| Cards and sheets                       | Needs investigation | Identify surface behavior, composition/slots, elevation, responsive rules, and app-specific variants.                |
+| Buttons and button toggles             | Needs investigation | Record variants, sizes, disabled/loading behavior, router integration, event contracts, and consumers.               |
+| Icons                                  | Needs investigation | Identify source, licenses, naming/size API, decorative vs named usage, and packaging strategy.                       |
+| Chips and badges                       | Needs investigation | Distinguish labels from interactive filters and status semantics.                                                    |
+| Dividers                               | Needs investigation | Check orientation, spacing, semantic role, and token dependencies.                                                   |
+| Alerts                                 | Needs investigation | Identify status/live-region behavior, dismiss controls, and use-case-specific messaging.                             |
+| Avatars                                | Needs investigation | Record image/fallback behavior, accessible names, and sizing conventions.                                            |
+| Expansion panels                       | Needs investigation | Inspect keyboard pattern, heading semantics, single/multiple expansion rules, and state persistence.                 |
+| Tables and lists                       | Needs investigation | Separate semantic primitives from data presentation, sorting, selection, and application-specific structure.         |
+| Form controls                          | Needs investigation | Record label/help/error relationships, validation contracts, native form participation, and control types.           |
+| Progress indicators                    | Needs investigation | Identify determinate/indeterminate states, value semantics, labeling, and reduced-motion behavior.                   |
+| Design tokens                          | Needs investigation | Classify reusable semantic tokens separately from `re;Flux` branding, animation visualization, and docs-only tokens. |
+| Primitive SCSS/layout styles           | Needs investigation | Map selectors to their consumers and distinguish framework-neutral rules from documentation layout assumptions.      |
 
 ## Required per-candidate audit fields
 

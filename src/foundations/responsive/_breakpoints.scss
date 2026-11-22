@@ -1,0 +1,104 @@
+@use 'sass:list';
+@use 'sass:map';
+@use '../tokens/config' as tokens;
+
+@function _value($name, $breakpoints) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Unknown Aurora breakpoint `#{$name}`. Available breakpoints: #{map.keys($breakpoints)}.';
+  }
+
+  @return map.get($breakpoints, $name);
+}
+
+@function _next-name($name, $breakpoints) {
+  $keys: map.keys($breakpoints);
+  $index: list.index($keys, $name);
+
+  @if $index == null {
+    @error 'Unknown Aurora breakpoint `#{$name}`. Available breakpoints: #{$keys}.';
+  }
+
+  @if $index < list.length($keys) {
+    @return list.nth($keys, $index + 1);
+  }
+
+  @return null;
+}
+
+@function _maximum($name, $breakpoints) {
+  $next-name: _next-name($name, $breakpoints);
+
+  @if $next-name == null {
+    @return null;
+  }
+
+  @return _value($next-name, $breakpoints) - 0.02px;
+}
+
+/// Applies content at the selected breakpoint and every wider viewport.
+@mixin media-breakpoint-up($name, $breakpoints: tokens.$breakpoints) {
+  $minimum: _value($name, $breakpoints);
+
+  @if $minimum == 0 {
+    @content;
+  } @else {
+    @media (min-width: $minimum) {
+      @content;
+    }
+  }
+}
+
+/// Applies content below the next breakpoint after the selected breakpoint.
+@mixin media-breakpoint-down($name, $breakpoints: tokens.$breakpoints) {
+  $maximum: _maximum($name, $breakpoints);
+
+  @if $maximum == null {
+    @content;
+  } @else {
+    @media (max-width: $maximum) {
+      @content;
+    }
+  }
+}
+
+/// Applies content from the lower breakpoint through the upper breakpoint.
+@mixin media-breakpoint-between($lower, $upper, $breakpoints: tokens.$breakpoints) {
+  $minimum: _value($lower, $breakpoints);
+  $maximum: _maximum($upper, $breakpoints);
+
+  @if $maximum == null and $minimum == 0 {
+    @content;
+  } @else if $maximum == null {
+    @include media-breakpoint-up($lower, $breakpoints) {
+      @content;
+    }
+  } @else if $minimum == 0 {
+    @media (max-width: $maximum) {
+      @content;
+    }
+  } @else {
+    @media (min-width: $minimum) and (max-width: $maximum) {
+      @content;
+    }
+  }
+}
+
+/// Applies content only inside one breakpoint range.
+@mixin media-breakpoint-only($name, $breakpoints: tokens.$breakpoints) {
+  $minimum: _value($name, $breakpoints);
+  $maximum: _maximum($name, $breakpoints);
+
+  @if $maximum == null {
+    @include media-breakpoint-up($name, $breakpoints) {
+      @content;
+    }
+  } @else if $minimum == 0 {
+    @media (max-width: $maximum) {
+      @content;
+    }
+  } @else {
+    @media (min-width: $minimum) and (max-width: $maximum) {
+      @content;
+    }
+  }
+}

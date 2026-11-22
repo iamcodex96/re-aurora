@@ -5,13 +5,41 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
+import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
+import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
+export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
+export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 export namespace Components {
+    interface AuBadge {
+        /**
+          * Semantic color intent. Unsupported values fall back to `neutral`.
+          * @default BADGE_COLOR.neutral
+         */
+        "color": BadgeColor;
+        /**
+          * Use a fully rounded shape for compact labels.
+          * @default false
+         */
+        "pill": boolean;
+        /**
+          * Compact or regular badge sizing. Unsupported values fall back to `small`.
+          * @default BADGE_SIZE.small
+         */
+        "size": BadgeSize;
+        /**
+          * Visual treatment. Unsupported values fall back to `soft`.
+          * @default 'soft'
+         */
+        "variant": BadgeVariant;
+    }
     interface AuButton {
         /**
           * Accessible name for icon-only or otherwise non-textual button content.
@@ -29,7 +57,7 @@ export namespace Components {
         "loading": boolean;
         /**
           * Density of the button. Unknown values fall back to `medium`.
-          * @default 'medium'
+          * @default BUTTON_SIZES.medium
          */
         "size": ButtonSize;
         /**
@@ -43,17 +71,63 @@ export namespace Components {
          */
         "variant": ButtonVariant;
     }
+    interface AuCard {
+        /**
+          * Internal spacing for the default, header, and footer slots. Unknown values fall back to `medium`.
+          * @default PADDING.medium
+         */
+        "padding": CardPadding;
+        /**
+          * Visual treatment of the card surface. Unknown values fall back to `surface`.
+          * @default 'surface'
+         */
+        "variant": CardVariant;
+    }
+    interface AuContainer {
+        /**
+          * Center the maximum-width container within its containing block.
+          * @default true
+         */
+        "centered": boolean;
+        /**
+          * Inline padding around the content. Defaults to the shared medium padding preset.
+          * @default PADDING.medium
+         */
+        "gutter": ContainerGutter;
+        /**
+          * Block-axis outer spacing. Defaults to no additional margin.
+          * @default MARGIN.none
+         */
+        "margin": ContainerMargin;
+        /**
+          * Maximum content width. Unsupported values fall back to `wide`.
+          * @default 'wide'
+         */
+        "size": ContainerSize;
+    }
     interface AuIcon {
         /**
           * Accessible name for a meaningful standalone icon.
          */
         "ariaLabel"?: string;
         /**
+          * Optional CSS color value. Defaults to currentColor.
+         */
+        "color"?: string;
+        /**
           * Explicitly hides or exposes the icon. Without this prop, a labelled icon is meaningful.
          */
         "decorative"?: boolean;
         /**
-          * Stable identifier from ICONS or a registered `custom:` identifier.
+          * Optional SVG fill override. Lucide does not provide a separate filled icon catalogue.
+         */
+        "fill"?: string;
+        /**
+          * Preferred Lucide icon slug, normally supplied through ICONS.outline.*.
+         */
+        "icon"?: IconName;
+        /**
+          * @deprecated Use the `icon` property instead. Namespaced `outline:` values remain supported.
          */
         "name"?: IconName;
         /**
@@ -198,11 +272,29 @@ export namespace Components {
     }
 }
 declare global {
+    interface HTMLAuBadgeElement extends Components.AuBadge, HTMLStencilElement {
+    }
+    var HTMLAuBadgeElement: {
+        prototype: HTMLAuBadgeElement;
+        new (): HTMLAuBadgeElement;
+    };
     interface HTMLAuButtonElement extends Components.AuButton, HTMLStencilElement {
     }
     var HTMLAuButtonElement: {
         prototype: HTMLAuButtonElement;
         new (): HTMLAuButtonElement;
+    };
+    interface HTMLAuCardElement extends Components.AuCard, HTMLStencilElement {
+    }
+    var HTMLAuCardElement: {
+        prototype: HTMLAuCardElement;
+        new (): HTMLAuCardElement;
+    };
+    interface HTMLAuContainerElement extends Components.AuContainer, HTMLStencilElement {
+    }
+    var HTMLAuContainerElement: {
+        prototype: HTMLAuContainerElement;
+        new (): HTMLAuContainerElement;
     };
     interface HTMLAuIconElement extends Components.AuIcon, HTMLStencilElement {
     }
@@ -223,13 +315,38 @@ declare global {
         new (): HTMLAuLabelElement;
     };
     interface HTMLElementTagNameMap {
+        "au-badge": HTMLAuBadgeElement;
         "au-button": HTMLAuButtonElement;
+        "au-card": HTMLAuCardElement;
+        "au-container": HTMLAuContainerElement;
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
     }
 }
 declare namespace LocalJSX {
+    interface AuBadge {
+        /**
+          * Semantic color intent. Unsupported values fall back to `neutral`.
+          * @default BADGE_COLOR.neutral
+         */
+        "color"?: BadgeColor;
+        /**
+          * Use a fully rounded shape for compact labels.
+          * @default false
+         */
+        "pill"?: boolean;
+        /**
+          * Compact or regular badge sizing. Unsupported values fall back to `small`.
+          * @default BADGE_SIZE.small
+         */
+        "size"?: BadgeSize;
+        /**
+          * Visual treatment. Unsupported values fall back to `soft`.
+          * @default 'soft'
+         */
+        "variant"?: BadgeVariant;
+    }
     interface AuButton {
         /**
           * Accessible name for icon-only or otherwise non-textual button content.
@@ -247,7 +364,7 @@ declare namespace LocalJSX {
         "loading"?: boolean;
         /**
           * Density of the button. Unknown values fall back to `medium`.
-          * @default 'medium'
+          * @default BUTTON_SIZES.medium
          */
         "size"?: ButtonSize;
         /**
@@ -261,17 +378,63 @@ declare namespace LocalJSX {
          */
         "variant"?: ButtonVariant;
     }
+    interface AuCard {
+        /**
+          * Internal spacing for the default, header, and footer slots. Unknown values fall back to `medium`.
+          * @default PADDING.medium
+         */
+        "padding"?: CardPadding;
+        /**
+          * Visual treatment of the card surface. Unknown values fall back to `surface`.
+          * @default 'surface'
+         */
+        "variant"?: CardVariant;
+    }
+    interface AuContainer {
+        /**
+          * Center the maximum-width container within its containing block.
+          * @default true
+         */
+        "centered"?: boolean;
+        /**
+          * Inline padding around the content. Defaults to the shared medium padding preset.
+          * @default PADDING.medium
+         */
+        "gutter"?: ContainerGutter;
+        /**
+          * Block-axis outer spacing. Defaults to no additional margin.
+          * @default MARGIN.none
+         */
+        "margin"?: ContainerMargin;
+        /**
+          * Maximum content width. Unsupported values fall back to `wide`.
+          * @default 'wide'
+         */
+        "size"?: ContainerSize;
+    }
     interface AuIcon {
         /**
           * Accessible name for a meaningful standalone icon.
          */
         "ariaLabel"?: string;
         /**
+          * Optional CSS color value. Defaults to currentColor.
+         */
+        "color"?: string;
+        /**
           * Explicitly hides or exposes the icon. Without this prop, a labelled icon is meaningful.
          */
         "decorative"?: boolean;
         /**
-          * Stable identifier from ICONS or a registered `custom:` identifier.
+          * Optional SVG fill override. Lucide does not provide a separate filled icon catalogue.
+         */
+        "fill"?: string;
+        /**
+          * Preferred Lucide icon slug, normally supplied through ICONS.outline.*.
+         */
+        "icon"?: IconName;
+        /**
+          * @deprecated Use the `icon` property instead. Namespaced `outline:` values remain supported.
          */
         "name"?: IconName;
         /**
@@ -411,6 +574,12 @@ declare namespace LocalJSX {
         "size"?: LabelSize;
     }
 
+    interface AuBadgeAttributes {
+        "variant": BadgeVariant;
+        "color": BadgeColor;
+        "size": BadgeSize;
+        "pill": boolean;
+    }
     interface AuButtonAttributes {
         "variant": ButtonVariant;
         "size": ButtonSize;
@@ -419,8 +588,21 @@ declare namespace LocalJSX {
         "loading": boolean;
         "ariaLabel": string;
     }
+    interface AuCardAttributes {
+        "variant": CardVariant;
+        "padding": CardPadding;
+    }
+    interface AuContainerAttributes {
+        "size": ContainerSize;
+        "gutter": ContainerGutter;
+        "margin": ContainerMargin;
+        "centered": boolean;
+    }
     interface AuIconAttributes {
+        "icon": IconName;
         "name": IconName;
+        "color": string;
+        "fill": string;
         "size": AuIconSize;
         "strokeWidth": number;
         "ariaLabel": string;
@@ -460,7 +642,10 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
+        "au-badge": Omit<AuBadge, keyof AuBadgeAttributes> & { [K in keyof AuBadge & keyof AuBadgeAttributes]?: AuBadge[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `attr:${K}`]?: AuBadgeAttributes[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `prop:${K}`]?: AuBadge[K] };
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
+        "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
+        "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
@@ -470,7 +655,10 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
+            "au-badge": LocalJSX.IntrinsicElements["au-badge"] & JSXBase.HTMLAttributes<HTMLAuBadgeElement>;
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
+            "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;
+            "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;

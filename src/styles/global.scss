@@ -1,3 +1,18 @@
 @use '../foundations/themes/default';
 @use '../foundations/themes/dark';
 @use '../foundations/accessibility';
+
+body {
+  font-family: var(--aurora-font-family-body, var(--aurora-font-family-sans, sans-serif));
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--aurora-font-family-heading, var(--aurora-font-family-body, sans-serif));
+}
+
+:where(small, figcaption) {
+  font-family: var(
+    --aurora-font-family-small,
+    var(--aurora-font-family-description, var(--aurora-font-family-body, sans-serif))
+  );
+}

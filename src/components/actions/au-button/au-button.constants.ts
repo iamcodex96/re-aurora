@@ -1,3 +1,5 @@
+import { SIZE } from '../../../foundations/constants';
+
 export const BUTTON_VARIANTS = {
   primary: 'primary',
   secondary: 'secondary',
@@ -7,9 +9,9 @@ export const BUTTON_VARIANTS = {
 } as const;
 
 export const BUTTON_SIZES = {
-  small: 'small',
-  medium: 'medium',
-  large: 'large',
+  small: SIZE.small,
+  medium: SIZE.medium,
+  large: SIZE.large,
 } as const;
 
 export const BUTTON_TYPES = {

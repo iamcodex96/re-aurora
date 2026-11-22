@@ -1,41 +1,121 @@
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const failures = [];
+const iconExport = manifest.exports?.['./icons'];
+if (
+  iconExport?.types !== './dist/icons/index.d.ts' ||
+  iconExport?.import !== './dist/icons/index.js'
+) {
+  failures.push("The './icons' export must expose dist/icons/index.js and its declarations.");
+}
+const extraIconExports = Object.keys(manifest.exports ?? {}).filter((key) =>
+  key.startsWith('./icons/'),
+);
+if (extraIconExports.length)
+  failures.push(
+    `Individual icon export subpaths must not be generated: ${extraIconExports.join(', ')}`,
+  );
 if (typeof manifest.dependencies?.['@lucide/icons'] !== 'string') {
   failures.push('The runtime dependency @lucide/icons must be declared in package.json.');
 }
-const iconExports = Object.entries(manifest.exports ?? {}).filter(([key]) => key.startsWith('./icons/lucide/'));
-if (iconExports.length === 0) failures.push('No granular Lucide icon exports are declared.');
-for (const [subpath, entry] of iconExports) {
-  for (const field of ['import', 'types']) {
-    const target = entry?.[field];
-    if (typeof target !== 'string') {
-      failures.push(`${subpath} is missing its ${field} export.`);
-      continue;
-    }
-    try { await access(resolve(root, target.slice(2))); }
-    catch { failures.push(`${subpath} ${field} output is missing: ${target}`); }
+if (manifest.devDependencies?.['@tabler/icons'])
+  failures.push('The legacy @tabler/icons dependency must be removed.');
+
+for (const target of [
+  'dist/icons/index.js',
+  'dist/icons/index.d.ts',
+  'dist/icons/package.json',
+  'dist/icons/foundations/icons/index.js',
+  'dist/icons/foundations/icons/index.d.ts',
+  'dist/icons/foundations/icons/icon-registry.js',
+  'dist/icons/integrations/basics/index.js',
+  'dist/icons/integrations/basics/index.d.ts',
+  'dist/icons/integrations/basics/is-plain-object.js',
+  'dist/icons/integrations/basics/is-plain-object.d.ts',
+]) {
+  try {
+    await access(resolve(root, target));
+  } catch {
+    failures.push(`Required icon package output is missing: ${target}`);
   }
 }
-for (const target of ['./dist/icons/index.js', './dist/icons/index.d.ts', './dist/icons/icon.constants.d.ts', './dist/icons/package.json']) {
-  try { await access(resolve(root, target.slice(2))); }
-  catch { failures.push(`Icon package output is missing: ${target}`); }
-}
+
+const generatedNamesPath = resolve(root, 'src/foundations/icons/icon.constants.generated.ts');
 try {
-  const rootTypes = await readFile(resolve(root, 'dist/icons/index.d.ts'), 'utf8');
-  if (!rootTypes.includes('ICONS') || !rootTypes.includes('ICON_SIZES')) {
-    failures.push('The public icon declarations must expose both ICONS and ICON_SIZES.');
-  }
+  const generatedNames = await readFile(generatedNamesPath, 'utf8');
+  if (!generatedNames.includes('export const ICONS'))
+    failures.push('Generated Lucide constants must export ICONS.');
+  if (!/(?:\"home\"|home)\s*:\s*(?:\"house\"|'house')/.test(generatedNames))
+    failures.push('Generated Lucide constants must preserve ICONS.outline.home.');
+  if (!/(?:\"close\"|close)\s*:\s*(?:\"x\"|'x')/.test(generatedNames))
+    failures.push('Generated Lucide constants must preserve ICONS.outline.close.');
+  if (!/(?:\"warning\"|warning)\s*:\s*(?:\"triangle-alert\"|'triangle-alert')/.test(generatedNames))
+    failures.push('Generated Lucide constants must preserve ICONS.outline.warning.');
 } catch {
-  // Missing output is already reported by the required-file checks above.
+  failures.push('Generated Lucide icon constants are missing.');
 }
+
+try {
+  const component = await readFile(
+    resolve(root, 'src/components/primitives/au-icon/au-icon.tsx'),
+    'utf8',
+  );
+  if (!component.includes("import('./icon-loader')"))
+    failures.push(
+      'au-icon must lazy-load its Lucide adapter so the dynamic map is absent from the initial component chunk.',
+    );
+  if (!component.includes('@Prop({ reflect: true }) icon?: IconName;'))
+    failures.push('au-icon must expose the preferred icon property.');
+  if (!component.includes('@Prop({ reflect: true }) name?: IconName;'))
+    failures.push('au-icon must retain the deprecated name compatibility property.');
+  if (!component.includes('@Prop({ reflect: true }) color?: string;'))
+    failures.push('au-icon must expose the color property.');
+} catch {
+  failures.push('The au-icon component source is missing.');
+}
+
+try {
+  const story = await readFile(
+    resolve(root, 'src/components/primitives/au-icon/stories/au-icon.stories.ts'),
+    'utf8',
+  );
+  if (story.includes('ICONS.filled') || story.includes('Tabler'))
+    failures.push('The icon stories must use the Lucide catalogue only.');
+  if (story.includes('foundations/icons/lucide/'))
+    failures.push('The icon catalogue story must not import per-icon source modules.');
+} catch {
+  failures.push('The au-icon Storybook story is missing.');
+}
+
+for (const legacyPath of [
+  'src/foundations/icons/tabler-outline',
+  'src/foundations/icons/tabler-filled',
+  'src/foundations/icons/lucide',
+  'src/components/primitives/au-icon/built-in-icon-loader.generated.ts',
+  'dist/icons/tabler-outline',
+  'dist/icons/tabler-filled',
+  'dist/icons/lucide',
+]) {
+  try {
+    const details = await stat(resolve(root, legacyPath));
+    if (details.isDirectory() || details.isFile())
+      failures.push(
+        `Legacy generated icon source/output remains: ${legacyPath}. Run npm run icons:legacy:clean.`,
+      );
+  } catch {
+    // A missing legacy path is the desired state.
+  }
+}
+
 if (failures.length) {
   console.error('Aurora icon package validation failed:\n- ' + failures.join('\n- '));
   process.exitCode = 1;
 } else {
-  console.log(`Aurora icon package verified (${iconExports.length} granular icon modules).`);
+  console.log(
+    'Aurora icon package verified (Lucide names-only constants, one public entrypoint, lazy dynamic loading).',
+  );
 }

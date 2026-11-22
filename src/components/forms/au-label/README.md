@@ -21,11 +21,11 @@ In that composition, omit `for`: the parent control must render the native `<lab
 
 ## Public API
 
-| Property / attribute | Type | Default | Description |
-|---|---|---|---|
-| `for` (`htmlFor`) | `string` | — | Associates the native label with a labelable element in the same DOM tree scope. |
-| `required` | `boolean` | `false` | Adds a decorative asterisk. The control must separately expose its actual required state. |
-| `size` | `small \| medium \| large` | `medium` | Typography size. Invalid runtime values fall back to `medium`. |
+| Property / attribute | Type                       | Default  | Description                                                                               |
+| -------------------- | -------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `for` (`htmlFor`)    | `string`                   | —        | Associates the native label with a labelable element in the same DOM tree scope.          |
+| `required`           | `boolean`                  | `false`  | Adds a decorative asterisk. The control must separately expose its actual required state. |
+| `size`               | `small \| medium \| large` | `medium` | Typography size. Invalid runtime values fall back to `medium`.                            |
 
 The component has no custom events or keyboard behavior. It preserves native label behavior when `for` is supplied.
 
@@ -43,6 +43,5 @@ The component has no custom events or keyboard behavior. It preserves native lab
 - `--aurora-label-required-font-weight`
 
 The component uses scoped light-DOM rendering intentionally so a native `label[for]` can associate with native controls in the same tree scope. It does not expose Shadow DOM CSS parts.
-
 
 The component's public properties are represented in Stencil-generated component declarations. Internal TypeScript contracts are kept separate from the runtime export barrel.

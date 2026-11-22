@@ -51,7 +51,6 @@ Storybook imports the generated `dist/components/<tag>.js` custom-element module
 
 Component JavaScript is emitted to `dist/components/<tag>.js`; component declarations are emitted separately to `dist/types/components/<tag>/<tag>.d.ts`. Keep package export maps aligned with these distinct output directories.
 
-
 ## Component test DOM
 
 Component specs use `@stencil/vitest`'s Stencil renderer for deterministic component output, reflected attributes, props, slots and Shadow DOM structure. The renderer's test nodes are not a substitute for native browser elements: do not rely on properties such as `HTMLButtonElement.disabled` being implemented on queried test nodes. Assert the rendered `disabled` attribute in component specs. Use Playwright for native browser semantics, including the actual `HTMLButtonElement.disabled` property, keyboard activation and click suppression.
@@ -72,11 +71,9 @@ Component tests use Stencil's test environment backed by `happy-dom`. Unit/compo
 
 `happy-dom` does not currently provide `HTMLElement.attachInternals()`. The component-test setup installs a minimal test-only shim before Stencil registers components decorated with `@AttachInternals`. The shim only supplies the `setFormValue()` and `setValidity()` methods needed for component initialization and render-time synchronization; it does not simulate browser form behaviour. Keep form submission (`FormData`), constraint validation, reset callbacks, disabled-fieldset propagation, and state restoration in Playwright tests running in a real browser. The shim is not included in the published package and must never be imported by component runtime code.
 
-
 ### Resolving Storybook stories in browser tests
 
 Playwright tests resolve stories through Storybook's `/index.json` using the public pair of story title and exported story name. The resolver normalizes case, whitespace, punctuation and Unicode accents because Storybook's display name (for example, `Color Tokens`) can differ in capitalization from the authored export (`ColorTokens`). It also supports a normalized generated-ID fallback when index metadata is incomplete, while keeping generated IDs out of test fixtures. Missing-story errors list available entries to make catalogue mismatches diagnosable. Accessibility tests must assert that their expected component or story content is present before running axe, so an empty Storybook error page cannot pass an accessibility check.
-
 
 ### Playwright Storybook runtime
 

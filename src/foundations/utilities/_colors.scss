@@ -1,0 +1,17 @@
+@use '../constants/config' as constants;
+
+@mixin generate-color-utilities($colors: constants.$colors, $breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
+  @each $name, $value in $colors {
+    .text-#{$infix}#{$name} {
+      color: #{$value} !important;
+    }
+    .bg-#{$infix}#{$name} {
+      background-color: #{$value} !important;
+    }
+    .border-#{$infix}#{$name} {
+      border-color: #{$value} !important;
+    }
+  }
+}

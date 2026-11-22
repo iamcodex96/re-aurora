@@ -4,6 +4,10 @@
 @use 'flex' as flex;
 @use 'grid' as grid;
 @use 'borders' as borders;
+@use 'colors' as colors;
+@use 'positioning' as positioning;
+@use '../tokens/config' as tokens;
+@use '../responsive/breakpoints' as responsive;
 
 @forward 'spacing' show generate-spacing-utilities;
 @forward 'sizing' show generate-sizing-utilities;
@@ -11,12 +15,29 @@
 @forward 'flex' show generate-flex-utilities;
 @forward 'grid' show generate-grid-utilities;
 @forward 'borders' show generate-border-utilities;
+@forward 'colors' show generate-color-utilities;
+@forward 'positioning' show generate-positioning-utilities;
 
-@mixin generate-all-utilities() {
-  @include spacing.generate-spacing-utilities();
-  @include sizing.generate-sizing-utilities();
-  @include typography.generate-typography-utilities();
-  @include flex.generate-flex-utilities();
-  @include grid.generate-grid-utilities();
-  @include borders.generate-border-utilities();
+@mixin _generate-utility-set($breakpoint: null) {
+  @include spacing.generate-spacing-utilities($breakpoint: $breakpoint);
+  @include sizing.generate-sizing-utilities($breakpoint: $breakpoint);
+  @include typography.generate-typography-utilities($breakpoint: $breakpoint);
+  @include flex.generate-flex-utilities($breakpoint: $breakpoint);
+  @include grid.generate-grid-utilities($breakpoint: $breakpoint);
+  @include borders.generate-border-utilities($breakpoint: $breakpoint);
+  @include colors.generate-color-utilities($breakpoint: $breakpoint);
+  @include positioning.generate-positioning-utilities($breakpoint: $breakpoint);
+}
+
+/// Emits base utilities and mobile-first variants for every non-zero breakpoint.
+@mixin generate-all-utilities($breakpoints: tokens.$breakpoints) {
+  @include _generate-utility-set();
+
+  @each $name, $minimum in $breakpoints {
+    @if $minimum > 0 {
+      @include responsive.media-breakpoint-up($name, $breakpoints) {
+        @include _generate-utility-set($name);
+      }
+    }
+  }
 }

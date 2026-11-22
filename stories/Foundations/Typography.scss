@@ -1,0 +1,444 @@
+@use 'sass:map';
+@use '../../src/foundations/tokens/config' as tokens;
+
+.storybook-typography {
+  --type-ink: var(--aurora-color-text, #192332);
+  --type-muted: var(--aurora-color-text-muted, #5d6877);
+  --type-line: var(--aurora-color-border, #dce3eb);
+  --type-surface: var(--aurora-color-surface, #ffffff);
+  --type-soft: var(--aurora-color-surface-raised, #f7f9fc);
+
+  box-sizing: border-box;
+  display: block;
+  min-height: 100vh;
+  background: var(--aurora-color-canvas, #f7f8fa);
+  color: var(--type-ink);
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+.storybook-typography__content {
+  color: var(--type-ink);
+  display: grid;
+  font-family: var(--aurora-font-family-description, Lato, sans-serif);
+  gap: clamp(2.75rem, 5vw, 4.5rem);
+  min-height: 100vh;
+  width: 100%;
+
+  code {
+    color: var(--type-muted);
+    font-family: var(--aurora-font-family-mono, monospace);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.type-hero {
+  --aurora-card-background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      color-mix(in srgb, var(--aurora-color-primary, #6479a5) 12%, transparent),
+      transparent 55%
+    ),
+    var(--type-soft);
+  --aurora-card-border-color: var(--type-line);
+}
+
+.type-hero__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.type-hero__copy {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.storybook-typography__intro h1,
+.type-hero__copy h1 {
+  max-width: 13ch;
+  margin: 0;
+  font-family: var(--aurora-font-family-heading, Montserrat, sans-serif);
+  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.type-hero__copy h1 span {
+  color: var(--aurora-color-primary, #6479a5);
+}
+
+.type-hero__copy > p {
+  max-width: 42rem;
+  color: var(--type-muted);
+  font-family: var(--aurora-font-family-description, Lato, sans-serif);
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  line-height: 1.75;
+}
+
+.type-hero__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.type-hero__token {
+  flex: 0 1 auto;
+  width: auto;
+  --aurora-card-border-color: var(--type-line);
+  --aurora-card-background: var(--type-surface);
+}
+
+.type-hero__token strong {
+  display: block;
+  font-family: var(--aurora-font-family-heading, Montserrat, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.type-hero__token small {
+  display: block;
+  color: var(--type-muted);
+  font-family: var(--aurora-font-family-small, Lato, sans-serif);
+  font-size: 0.68rem;
+}
+
+.type-hero__specimen {
+  --aurora-card-outlined-background: var(--type-surface);
+  --aurora-card-border-color: var(--type-line);
+  min-width: 0;
+  min-height: 17rem;
+}
+
+.type-hero__specimen-content {
+  display: grid;
+  gap: 1rem;
+  min-height: 14rem;
+}
+
+.type-hero__specimen-top,
+.type-hero__specimen-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.type-hero__specimen-top {
+  color: var(--type-muted);
+  font-family: var(--aurora-font-family-small, Lato, sans-serif);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.type-hero__big-a {
+  align-self: center;
+  color: var(--aurora-color-primary, #6479a5);
+  font-size: clamp(6rem, 12vw, 10rem);
+  font-weight: 700;
+  letter-spacing: -0.09em;
+  line-height: 0.9;
+}
+
+.type-hero__specimen-rule {
+  height: 1px;
+  background: var(--type-line);
+}
+
+.type-hero__specimen-bottom {
+  align-items: baseline;
+}
+
+.type-hero__specimen-bottom .font-heading {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.type-hero__specimen-bottom .font-description {
+  color: var(--type-muted);
+  font-size: 0.75rem;
+}
+
+.type-section {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.type-section__heading {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+}
+
+.type-section__heading > div {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.type-section__heading h2 {
+  margin: 0;
+  font-family: var(--aurora-font-family-heading, Montserrat, sans-serif);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.type-section__heading p {
+  max-width: 48rem;
+  margin: 0;
+  color: var(--type-muted);
+  font-family: var(--aurora-font-family-description, Lato, sans-serif);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.type-role-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.type-role-card {
+  height: 100%;
+  --aurora-card-border-color: var(--type-line);
+  --aurora-card-outlined-background: var(--type-surface);
+}
+
+.type-role-card__content,
+.type-property-card__content {
+  display: grid;
+  min-width: 0;
+  min-height: 100%;
+  gap: 1rem;
+}
+
+.type-role-card__top,
+.type-property-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.type-role-card__sample {
+  display: flex;
+  min-height: 7.5rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+  color: var(--aurora-color-primary, #6479a5);
+}
+
+.type-role-card__sample.font-heading {
+  font-size: 5.5rem;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+  line-height: 1;
+}
+
+.type-role-card__sample.font-description {
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.type-role-card__sample.font-small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.type-role-card__sample.font-mono {
+  font-size: 0.9rem;
+}
+
+.type-role-card__description {
+  display: grid;
+  gap: 0.3rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--type-line);
+}
+
+.type-role-card__description h3 {
+  margin: 0;
+  font-family: var(--aurora-font-family-heading, Montserrat, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.type-role-card__description p {
+  color: var(--type-muted);
+  font-size: 0.75rem;
+}
+
+.type-size-list {
+  --aurora-card-border-color: var(--type-line);
+  --aurora-card-background: var(--type-surface);
+}
+
+.type-size-list__content {
+  display: grid;
+  min-width: 0;
+}
+
+.type-size-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.28fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.95rem 1.15rem;
+}
+
+.type-size-row + .type-size-row {
+  border-top: 1px solid var(--type-line);
+}
+
+.type-size-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.type-size-row__meta small,
+.type-property-card__meta small {
+  color: var(--type-muted);
+  font-family: var(--aurora-font-family-mono, monospace);
+  font-size: 0.7rem;
+}
+
+.type-size-row__sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.type-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.type-property-card {
+  height: 100%;
+  min-height: 10.5rem;
+  --aurora-card-border-color: var(--type-line);
+  --aurora-card-outlined-background: var(--type-surface);
+}
+
+.type-weight-sample {
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.65rem);
+  letter-spacing: -0.035em;
+}
+
+.type-line-sample {
+  max-width: 34ch;
+  min-height: 7.2rem;
+  font-size: 0.875rem;
+}
+
+.type-property-card--tracking {
+  min-height: 9rem;
+}
+
+.type-tracking-sample {
+  align-self: center;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+  font-weight: 700;
+}
+
+.type-footer {
+  --aurora-card-border-color: var(--type-line);
+  --aurora-card-background: var(--type-soft);
+}
+
+.type-footer__content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+  align-items: center;
+}
+
+.type-footer__content p {
+  color: var(--type-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+@media (max-width: map.get(tokens.$breakpoints, lg)) {
+  .type-hero__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.7fr);
+  }
+
+  .type-role-grid,
+  .type-compact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: map.get(tokens.$breakpoints, md)) {
+  .storybook-typography__content {
+    gap: 2.5rem;
+  }
+
+  .type-hero__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .type-hero__specimen {
+    min-height: 13rem;
+  }
+
+  .type-role-grid,
+  .type-compact-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .type-role-card__sample {
+    min-height: 5.5rem;
+  }
+
+  .type-role-card__sample.font-heading {
+    font-size: 4.5rem;
+  }
+
+  .type-size-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.85rem;
+  }
+
+  .type-size-row__sample {
+    padding-left: 1.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storybook-typography *,
+  .storybook-typography *::before,
+  .storybook-typography *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

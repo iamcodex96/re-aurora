@@ -1,4 +1,28 @@
-export { ICONS, ICON_SIZES } from './icon.constants.js';
-export type { BuiltInIconName, CustomIconName, IconName, IconSize } from './icon.constants.js';
-export { registerIcons, unregisterIcons } from './icon-registry.js';
-export type { IconAttributeValue, IconDefinition, IconNode, IconRegistration } from './icon.types.js';
+export {
+  ICONS,
+  ICON_SIZES,
+  normalizeIconName,
+  isBuiltInIconName,
+  isIconSize,
+} from './icon.constants.js';
+export type {
+  BuiltInIconName,
+  CustomIconName,
+  IconName,
+  IconSize,
+  LegacyIconName,
+} from './icon.constants.js';
+export {
+  registerIcons,
+  unregisterIcons,
+  getRegisteredIcon,
+  subscribeToIconRegistry,
+  isValidIconIdentifier,
+} from './icon-registry.js';
+export type {
+  IconAttributeValue,
+  IconDefinition,
+  IconNode,
+  IconRegistration,
+  IconVariant,
+} from './icon.types.js';

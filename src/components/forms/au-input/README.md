@@ -24,30 +24,30 @@ import '@re-code/aurora/forms/au-input';
 
 ## Properties
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `type` | `InputType` | `text` | Native text-like input type. |
-| `size` | `small \| medium \| large` | `medium` | Control density. |
-| `name` | `string` | — | Form field name. |
-| `label` | `string` | — | Visible, programmatically associated label. |
-| `value` | `string` | `''` | Mutable current value. |
-| `defaultValue` | `string` | — | Initial value when `value` is absent and reset target. |
-| `placeholder` | `string` | — | Empty-value hint. |
-| `required` | `boolean` | `false` | Enables native required validation. |
-| `disabled` | `boolean` | `false` | Disables and excludes the field from submission. |
-| `readOnly` | `boolean` | `false` | Prevents editing while retaining submission. |
-| `invalid` | `boolean` | `false` | Forces the invalid visual and validation state. |
-| `hint` | `string` | — | Supporting text referenced by `aria-describedby`. |
-| `error` | `string` | — | Error text, referenced by `aria-describedby`. |
-| `autocomplete` | `string` | — | Native autocomplete tokens. |
-| `autocapitalize` | `string` | — | Native autocapitalize hint. |
-| `inputMode` | `InputMode` | — | Native virtual-keyboard hint. |
-| `spellcheck` | `boolean` | browser default | Native spell-check setting; omitted unless explicitly supplied. |
-| `min`, `max`, `step` | `number \| string` | — | Native numeric/date constraints. |
-| `minLength`, `maxLength` | `number` | — | Native text-length constraints. |
-| `pattern` | `string` | — | Native regular-expression constraint. |
-| `form` | `string` | — | ID of an externally associated form. |
-| `aria-label` | `string` | — | Accessible name when no visible label is supplied. |
+| Property                 | Type                       | Default         | Description                                                     |
+| ------------------------ | -------------------------- | --------------- | --------------------------------------------------------------- |
+| `type`                   | `InputType`                | `text`          | Native text-like input type.                                    |
+| `size`                   | `small \| medium \| large` | `medium`        | Control density.                                                |
+| `name`                   | `string`                   | —               | Form field name.                                                |
+| `label`                  | `string`                   | —               | Visible, programmatically associated label.                     |
+| `value`                  | `string`                   | `''`            | Mutable current value.                                          |
+| `defaultValue`           | `string`                   | —               | Initial value when `value` is absent and reset target.          |
+| `placeholder`            | `string`                   | —               | Empty-value hint.                                               |
+| `required`               | `boolean`                  | `false`         | Enables native required validation.                             |
+| `disabled`               | `boolean`                  | `false`         | Disables and excludes the field from submission.                |
+| `readOnly`               | `boolean`                  | `false`         | Prevents editing while retaining submission.                    |
+| `invalid`                | `boolean`                  | `false`         | Forces the invalid visual and validation state.                 |
+| `hint`                   | `string`                   | —               | Supporting text referenced by `aria-describedby`.               |
+| `error`                  | `string`                   | —               | Error text, referenced by `aria-describedby`.                   |
+| `autocomplete`           | `string`                   | —               | Native autocomplete tokens.                                     |
+| `autocapitalize`         | `string`                   | —               | Native autocapitalize hint.                                     |
+| `inputMode`              | `InputMode`                | —               | Native virtual-keyboard hint.                                   |
+| `spellcheck`             | `boolean`                  | browser default | Native spell-check setting; omitted unless explicitly supplied. |
+| `min`, `max`, `step`     | `number \| string`         | —               | Native numeric/date constraints.                                |
+| `minLength`, `maxLength` | `number`                   | —               | Native text-length constraints.                                 |
+| `pattern`                | `string`                   | —               | Native regular-expression constraint.                           |
+| `form`                   | `string`                   | —               | ID of an externally associated form.                            |
+| `aria-label`             | `string`                   | —               | Accessible name when no visible label is supplied.              |
 
 Unsupported `type`, `size`, and `inputmode` values are rejected at runtime and safely fall back to `text`, `medium`, or no input mode respectively.
 

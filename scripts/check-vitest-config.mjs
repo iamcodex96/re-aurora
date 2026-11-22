@@ -8,7 +8,9 @@ const legacyConfig = path.join(projectRoot, 'vitest.config.ts');
 const canonicalConfig = path.join(projectRoot, 'vitest.config.mts');
 
 if (existsSync(legacyConfig)) {
-  throw new Error('Legacy vitest.config.ts is present and may override vitest.config.mts. Run npm run repair:vitest-config.');
+  throw new Error(
+    'Legacy vitest.config.ts is present and may override vitest.config.mts. Run npm run repair:vitest-config.',
+  );
 }
 if (!existsSync(canonicalConfig)) {
   throw new Error('Missing canonical vitest.config.mts.');

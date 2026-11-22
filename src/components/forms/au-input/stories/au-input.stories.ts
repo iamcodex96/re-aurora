@@ -13,7 +13,10 @@ interface InputStoryArgs {
 const meta = {
   title: 'Forms/Input',
   argTypes: {
-    type: { control: 'select', options: ['text', 'email', 'password', 'number', 'search', 'tel', 'url'] },
+    type: {
+      control: 'select',
+      options: ['text', 'email', 'password', 'number', 'search', 'tel', 'url'],
+    },
     size: { control: 'inline-radio', options: ['small', 'medium', 'large'] },
     required: { control: 'boolean' },
     label: { control: 'text' },
@@ -67,7 +70,12 @@ export const States: Story = {
       <au-input label="Disabled" value="Not editable" disabled></au-input>
       <au-input label="Read only" value="Read-only value" readonly></au-input>
       <au-input label="With hint" hint="Use at least 8 characters." type="password"></au-input>
-      <au-input label="Invalid" value="not-an-email" type="email" error="Enter a valid email address."></au-input>
+      <au-input
+        label="Invalid"
+        value="not-an-email"
+        type="email"
+        error="Enter a valid email address."
+      ></au-input>
       <au-input label="Small" size="small" placeholder="Small control"></au-input>
       <au-input label="Large" size="large" placeholder="Large control"></au-input>
     </div>
@@ -85,7 +93,10 @@ export const FormAssociated: Story = {
     };
 
     return html`
-      <form @submit=${handleSubmit} style="display: grid; gap: 1rem; max-width: 28rem; padding: 2rem;">
+      <form
+        @submit=${handleSubmit}
+        style="display: grid; gap: 1rem; max-width: 28rem; padding: 2rem;"
+      >
         <au-input
           name="email"
           type="email"
@@ -96,10 +107,22 @@ export const FormAssociated: Story = {
           hint="Try editing the value, then reset the form."
         ></au-input>
         <au-input name="readonly-note" label="Read-only value" value="Keep me" readonly></au-input>
-        <au-input name="disabled-note" label="Disabled value" value="Exclude me" disabled></au-input>
-        <fieldset disabled style="display: grid; gap: 0.5rem; border: 1px solid var(--aurora-color-border); padding: 0.75rem;">
+        <au-input
+          name="disabled-note"
+          label="Disabled value"
+          value="Exclude me"
+          disabled
+        ></au-input>
+        <fieldset
+          disabled
+          style="display: grid; gap: 0.5rem; border: 1px solid var(--aurora-color-border); padding: 0.75rem;"
+        >
           <legend>Disabled fieldset</legend>
-          <au-input name="fieldset-note" label="Fieldset-disabled value" value="Exclude me too"></au-input>
+          <au-input
+            name="fieldset-note"
+            label="Fieldset-disabled value"
+            value="Exclude me too"
+          ></au-input>
         </fieldset>
         <div style="display: flex; gap: 0.75rem;">
           <button type="submit">Submit</button>

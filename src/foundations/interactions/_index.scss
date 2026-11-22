@@ -1,0 +1,19 @@
+/// Applies Aurora's shared keyboard-focus indicator to the current selector.
+@mixin focus-ring {
+  outline: var(--aurora-focus-ring-width, 2px) solid
+    var(--aurora-focus-ring-color, var(--aurora-color-focus, Highlight));
+  outline-offset: var(--aurora-focus-ring-offset, 2px);
+}
+
+/// Adds the shared focus-ring treatment only for keyboard-visible focus.
+@mixin focus-visible {
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+/// Applies the shared visual and cursor treatment to disabled controls.
+@mixin disabled-state {
+  cursor: var(--aurora-disabled-cursor, not-allowed);
+  opacity: var(--aurora-disabled-opacity, 0.58);
+}

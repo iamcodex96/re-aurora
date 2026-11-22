@@ -1,3 +1,7 @@
 # @re-code/basics integration
 
-Optional integration point only. Keep `@re-code/basics` out of Aurora's required runtime dependency graph. Add adapters only when a real Aurora use case benefits from a Basics utility; do not wrap or re-export the whole Basics API.
+Aurora consumes `@re-code/basics` for generic reusable operations instead of maintaining duplicate implementations.
+
+The first production use is `isPlainObject`, used at the icon-registration and Lucide-loading boundaries to reject arrays, class instances, dates, and other objects with custom prototypes.
+
+Keep imports from the external package inside this integration layer. Component and foundation code should import through the local bridge so the dependency remains explicit, testable, and replaceable.

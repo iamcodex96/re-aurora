@@ -9,19 +9,25 @@
   --aurora-color-text: #202733;
   --aurora-color-text-muted: #566273;
   --aurora-color-primary: #3157a4;
+  --aurora-color-secondary: #667085;
   --aurora-color-primary-contrast: #ffffff;
   --aurora-color-border: #d4d9e1;
   --aurora-color-focus: #2458c6;
+
+  --aurora-focus-ring-width: 2px;
+  --aurora-focus-ring-offset: 2px;
+  --aurora-focus-ring-color: var(--aurora-color-focus);
+  --aurora-disabled-opacity: 0.58;
+  --aurora-disabled-cursor: not-allowed;
   --aurora-color-danger: #a32635;
   --aurora-color-success: #176b48;
   --aurora-color-warning: #795300;
 
-  --aurora-font-family: var(--aurora-font-family-sans, sans-serif);
+  --aurora-font-family: var(--aurora-font-family-body, var(--aurora-font-family-sans, sans-serif));
   --aurora-motion-easing-default: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --aurora-effect-surface-backdrop: none;
   --aurora-effect-surface-border: var(--aurora-color-border);
-
 }
 
 @include tokens.emit-runtime-properties();

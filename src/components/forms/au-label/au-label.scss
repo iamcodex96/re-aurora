@@ -21,6 +21,7 @@
 }
 
 .label--small {
+  font-family: var(--aurora-font-family-small, var(--_label-font-family));
   font-size: var(--aurora-label-small-font-size, var(--aurora-font-size-sm, 0.875rem));
 }
 

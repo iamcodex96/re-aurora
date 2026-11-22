@@ -24,9 +24,7 @@ const required = [
   'dist/tokens.d.ts',
 ]
   .filter(Boolean)
-  .map((path) =>
-  path.replace(/^\.\//, ''),
-);
+  .map((path) => path.replace(/^\.\//, ''));
 
 function collectExportTargets(value, targets = []) {
   if (typeof value === 'string' && value.startsWith('./')) {
@@ -41,15 +39,33 @@ for (const value of Object.values(manifest.exports ?? {})) {
   required.push(...collectExportTargets(value));
 }
 
-const missing = [...new Set(required)].filter((path) => !included.has(path));
+const expandedRequired = [];
+const missing = [];
+for (const target of [...new Set(required)]) {
+  if (!target.includes('*')) {
+    expandedRequired.push(target);
+    continue;
+  }
+
+  const [prefix, suffix = ''] = target.split('*');
+  const matches = [...included].filter((path) => path.startsWith(prefix) && path.endsWith(suffix));
+  if (matches.length === 0) missing.push(target);
+  else expandedRequired.push(...matches);
+}
+for (const path of expandedRequired) {
+  if (!included.has(path)) missing.push(path);
+}
 const forbidden = pack.files
   .map(({ path }) => path)
   .filter((path) => /^(src|tests|stories|\.storybook|\.github)\//.test(path));
 
 if (missing.length > 0 || forbidden.length > 0) {
   if (missing.length > 0) console.error(`Missing package targets:\n- ${missing.join('\n- ')}`);
-  if (forbidden.length > 0) console.error(`Unexpected development files in package:\n- ${forbidden.join('\n- ')}`);
+  if (forbidden.length > 0)
+    console.error(`Unexpected development files in package:\n- ${forbidden.join('\n- ')}`);
   process.exitCode = 1;
 } else {
-  console.log(`Package content check passed (${pack.files.length} files, ${required.length} entrypoint targets).`);
+  console.log(
+    `Package content check passed (${pack.files.length} files, ${required.length} entrypoint targets).`,
+  );
 }

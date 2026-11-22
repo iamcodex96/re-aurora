@@ -18,7 +18,9 @@ describe('Given au-button', () => {
   });
 
   it('When a supported variant and size are provided, Then the matching visual variants are rendered', async () => {
-    const { root } = await render(h('au-button', { variant: 'outline', size: 'large' }, 'Continue'));
+    const { root } = await render(
+      h('au-button', { variant: 'outline', size: 'large' }, 'Continue'),
+    );
     const button = getNativeButton(root);
 
     expect(button).toHaveClass('button--outline');
@@ -26,7 +28,9 @@ describe('Given au-button', () => {
   });
 
   it('When an unsupported public attribute is provided, Then safe defaults are used', async () => {
-    const { root } = await render(h('au-button', { variant: 'unknown', size: 'huge', type: 'link' }, 'Save'));
+    const { root } = await render(
+      h('au-button', { variant: 'unknown', size: 'huge', type: 'link' }, 'Save'),
+    );
     const button = getNativeButton(root);
 
     expect(button).toHaveClass('button--primary');

@@ -28,8 +28,9 @@ const meta = {
       <header class="storybook-foundation__intro">
         <h1>Design tokens</h1>
         <p>
-          Aurora exposes CSS custom properties for runtime theming. The default theme is intentionally
-          neutral; glass and minimal are optional themes that can be selected per application.
+          Aurora exposes CSS custom properties for runtime theming. The default theme is
+          intentionally neutral; glass and minimal are optional themes that can be selected per
+          application.
         </p>
       </header>
       <div class="storybook-foundation__grid">

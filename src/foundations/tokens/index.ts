@@ -1,4 +1,6 @@
 export {
+  BORDER_STYLES,
+  BORDER_WIDTHS,
   BREAKPOINTS,
   FONT_FAMILIES,
   FONT_SIZES,
@@ -11,11 +13,14 @@ export {
   SHADOWS,
   SIZES,
   SPACING,
+  SPACING_SCALE,
   WIDTHS,
   Z_INDEX,
 } from './tokens.generated.mjs';
 
 export type {
+  BorderStyleToken,
+  BorderWidthToken,
   BreakpointToken,
   FontFamilyToken,
   FontSizeToken,
@@ -28,6 +33,41 @@ export type {
   ShadowToken,
   SizeToken,
   SpacingToken,
+  SpacingScaleToken,
   WidthToken,
   ZIndexToken,
 } from './tokens.generated.mjs';
+
+export {
+  ALIGNMENT,
+  COLOR,
+  COLORS,
+  ELEVATION,
+  GAP,
+  JUSTIFICATION,
+  MARGIN,
+  ORIENTATION,
+  PADDING,
+  PLACEMENT,
+  POSITION,
+  RADIUS,
+  SIZE,
+} from '../constants/constants.generated.mjs';
+export type {
+  Alignment,
+  Color,
+  Colors,
+  Elevation,
+  Gap,
+  Justification,
+  Margin,
+  Orientation,
+  Padding,
+  PaddingToken,
+  MarginToken,
+  GapToken,
+  Placement,
+  Position,
+  Radius,
+  Size,
+} from '../constants/constants.generated.mjs';

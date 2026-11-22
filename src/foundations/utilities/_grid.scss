@@ -1,9 +1,105 @@
-@mixin generate-grid-utilities($max-columns: 6) {
-  .grid { display: grid; }
-  .inline-grid { display: inline-grid; }
-  @for $columns from 1 through $max-columns {
-    .grid-cols-#{$columns} { grid-template-columns: repeat(#{$columns}, minmax(0, 1fr)); }
-    .col-span-#{$columns} { grid-column: span #{$columns} / span #{$columns}; }
+@use 'sass:math';
+@use 'sass:map';
+@use '../tokens/config' as tokens;
+
+@mixin _generate-grid-system($breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+  $column-class: if($breakpoint == null, 'col', 'col-#{$breakpoint}');
+  $sized-column-class: if($breakpoint == null, 'col-', 'col-#{$breakpoint}-');
+  .#{$column-class} {
+    flex: 1 0 0%;
   }
-  .col-span-full { grid-column: 1 / -1; }
+  .#{$column-class}-auto {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  @for $columns from 1 through 12 {
+    .#{$sized-column-class}#{$columns} {
+      flex: 0 0 auto;
+      width: math.percentage(math.div($columns, 12));
+    }
+    .row-cols-#{$infix}#{$columns} > * {
+      flex: 0 0 auto;
+      width: math.percentage(math.div(1, $columns));
+    }
+  }
+}
+
+@mixin _generate-gutters($breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
+  @each $step, $value in tokens.$spacing-scale {
+    $gutter: var(--aurora-spacing-scale-#{$step}, #{$value});
+    .g-#{$infix}#{$step} {
+      --aurora-gutter-x: #{$gutter};
+      --aurora-gutter-y: #{$gutter};
+    }
+    .gx-#{$infix}#{$step} {
+      --aurora-gutter-x: #{$gutter};
+    }
+    .gy-#{$infix}#{$step} {
+      --aurora-gutter-y: #{$gutter};
+    }
+  }
+}
+
+/// Generates CSS Grid helpers and Bootstrap-compatible 12-column flex grid utilities.
+@mixin generate-grid-utilities($max-columns: 6, $breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
+  @if $breakpoint == null {
+    .row {
+      --aurora-gutter-x: var(--aurora-spacing-scale-4, #{map.get(tokens.$spacing-scale, '4')});
+      --aurora-gutter-y: 0;
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: calc(var(--aurora-gutter-y) * -1);
+      margin-right: calc(var(--aurora-gutter-x) * -0.5);
+      margin-left: calc(var(--aurora-gutter-x) * -0.5);
+    }
+
+    .row > * {
+      box-sizing: border-box;
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 100%;
+      padding-right: calc(var(--aurora-gutter-x) * 0.5);
+      padding-left: calc(var(--aurora-gutter-x) * 0.5);
+      margin-top: var(--aurora-gutter-y);
+    }
+
+    .grid {
+      display: grid;
+    }
+    .inline-grid {
+      display: inline-grid;
+    }
+    @for $columns from 1 through $max-columns {
+      .grid-cols-#{$columns} {
+        grid-template-columns: repeat(#{$columns}, minmax(0, 1fr));
+      }
+      .col-span-#{$columns} {
+        grid-column: span #{$columns} / span #{$columns};
+      }
+    }
+    .col-span-full {
+      grid-column: 1 / -1;
+    }
+  } @else {
+    @for $columns from 1 through $max-columns {
+      .grid-cols-#{$infix}#{$columns} {
+        grid-template-columns: repeat(#{$columns}, minmax(0, 1fr));
+      }
+      .col-span-#{$infix}#{$columns} {
+        grid-column: span #{$columns} / span #{$columns};
+      }
+    }
+    .col-span-#{$infix}full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @include _generate-grid-system($breakpoint);
+  @include _generate-gutters($breakpoint);
 }

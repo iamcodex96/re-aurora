@@ -8,12 +8,24 @@
       --aurora-spacing-#{token-functions.kebab-case($name)}: #{$value};
     }
 
+    @each $name, $value in tokens.$spacing-scale {
+      --aurora-spacing-scale-#{$name}: #{$value};
+    }
+
     @each $name, $value in tokens.$widths {
       --aurora-size-#{$name}: #{$value};
     }
 
     @each $name, $value in tokens.$radii {
       --aurora-radius-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$border-widths {
+      --aurora-border-width-#{$name}: #{$value};
+    }
+
+    @each $name, $value in tokens.$border-styles {
+      --aurora-border-style-#{$name}: #{$value};
     }
 
     $typography-families: map.get(tokens.$typography, families);

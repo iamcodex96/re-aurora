@@ -6,11 +6,7 @@ function getNativeInput(root: HTMLElement): HTMLInputElement {
   return input as HTMLInputElement;
 }
 
-function dispatchTargetEvent(
-  target: HTMLElement,
-  type: string,
-  init: EventInit = {},
-): void {
+function dispatchTargetEvent(target: HTMLElement, type: string, init: EventInit = {}): void {
   // In the Stencil/happy-dom renderer, defaultView.Event can be a constructor
   // from a different window wrapper. Document.createEvent() resolves through
   // the document's internal window, which is the realm used by dispatchEvent.
@@ -32,11 +28,13 @@ describe('Given au-input', () => {
   });
 
   it('When a label and supporting text are provided, Then they are associated with the native control', async () => {
-    const { root } = await render(h('au-input', {
-      label: 'Email address',
-      hint: 'We will only use this to contact you.',
-      required: true,
-    }));
+    const { root } = await render(
+      h('au-input', {
+        label: 'Email address',
+        hint: 'We will only use this to contact you.',
+        required: true,
+      }),
+    );
     const input = getNativeInput(root);
     const label = root.shadowRoot?.querySelector('label');
     const hint = root.shadowRoot?.querySelector('[part="hint"]');
@@ -57,12 +55,14 @@ describe('Given au-input', () => {
   });
 
   it('When optional native attributes are unset, Then undefined values are omitted without losing explicit falsy values', async () => {
-    const { root, setProps } = await render(h('au-input', {
-      placeholder: '',
-      spellcheck: false,
-      min: 0,
-      step: 0,
-    }));
+    const { root, setProps } = await render(
+      h('au-input', {
+        placeholder: '',
+        spellcheck: false,
+        min: 0,
+        step: 0,
+      }),
+    );
     const input = getNativeInput(root);
 
     expect(input).not.toHaveAttribute('autocomplete');
@@ -79,14 +79,16 @@ describe('Given au-input', () => {
   });
 
   it('When optional native attributes are supplied, Then they are forwarded to the native input', async () => {
-    const { root } = await render(h('au-input', {
-      autocomplete: 'email',
-      autocapitalize: 'off',
-      inputmode: 'email',
-      minlength: 2,
-      maxlength: 120,
-      pattern: '.+@.+',
-    }));
+    const { root } = await render(
+      h('au-input', {
+        autocomplete: 'email',
+        autocapitalize: 'off',
+        inputmode: 'email',
+        minlength: 2,
+        maxlength: 120,
+        pattern: '.+@.+',
+      }),
+    );
     const input = getNativeInput(root);
 
     expect(input).toHaveAttribute('autocomplete', 'email');
@@ -98,11 +100,13 @@ describe('Given au-input', () => {
   });
 
   it('When unsupported public type, size, or input mode values are provided, Then safe values are rendered', async () => {
-    const { root } = await render(h('au-input', {
-      type: 'unsupported',
-      size: 'extra-large',
-      inputmode: 'unsupported',
-    }));
+    const { root } = await render(
+      h('au-input', {
+        type: 'unsupported',
+        size: 'extra-large',
+        inputmode: 'unsupported',
+      }),
+    );
     const input = getNativeInput(root);
 
     expect(input).toHaveAttribute('type', 'text');
@@ -141,10 +145,12 @@ describe('Given au-input', () => {
   });
 
   it('When an error is supplied, Then the input exposes invalid state and references the error text', async () => {
-    const { root } = await render(h('au-input', {
-      label: 'Email address',
-      error: 'Enter a valid email address.',
-    }));
+    const { root } = await render(
+      h('au-input', {
+        label: 'Email address',
+        error: 'Enter a valid email address.',
+      }),
+    );
     const input = getNativeInput(root);
     const error = root.shadowRoot?.querySelector('[part="error"]');
 
@@ -169,7 +175,9 @@ describe('Given au-input', () => {
   });
 
   it('When both value and defaultValue are provided, Then the explicit current value takes precedence', async () => {
-    const { root } = await render(h('au-input', { value: 'current@example.com', 'default-value': 'default@example.com' }));
+    const { root } = await render(
+      h('au-input', { value: 'current@example.com', 'default-value': 'default@example.com' }),
+    );
 
     expect(getNativeInput(root).value).toBe('current@example.com');
   });

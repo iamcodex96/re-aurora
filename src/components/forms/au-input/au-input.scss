@@ -1,3 +1,5 @@
+@use '../../../foundations/interactions' as interactions;
+
 :host {
   --_input-background: var(--aurora-input-background, var(--aurora-color-surface, #fff));
   --_input-border: var(--aurora-input-border, var(--aurora-color-border, #cbd2dc));
@@ -5,10 +7,16 @@
   --_input-border-focus: var(--aurora-input-border-focus, var(--aurora-color-focus, Highlight));
   --_input-border-invalid: var(--aurora-input-border-invalid, var(--aurora-color-danger, #a32635));
   --_input-color: var(--aurora-input-color, var(--aurora-color-text, #202733));
-  --_input-placeholder: var(--aurora-input-placeholder-color, var(--aurora-color-text-muted, #707987));
+  --_input-placeholder: var(
+    --aurora-input-placeholder-color,
+    var(--aurora-color-text-muted, #707987)
+  );
   --_input-radius: var(--aurora-input-radius, var(--aurora-radius-md, 0.5rem));
   --_input-font-family: var(--aurora-input-font-family, var(--aurora-font-family, inherit));
-  --_input-transition-duration: var(--aurora-input-transition-duration, var(--aurora-motion-duration-fast, 120ms));
+  --_input-transition-duration: var(
+    --aurora-input-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
 
   display: block;
   max-width: 100%;
@@ -63,7 +71,7 @@
 
 .input--focused .input__control-wrap {
   border-color: var(--_input-border-focus);
-  box-shadow: 0 0 0 3px var(--aurora-input-focus-ring, color-mix(in srgb, var(--_input-border-focus), transparent 82%));
+  @include interactions.focus-ring;
 }
 
 .input__control {
@@ -126,6 +134,7 @@
 
 .input__hint,
 .input__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
   font-size: var(--aurora-input-description-font-size, var(--aurora-font-size-sm, 0.875rem));
   line-height: var(--aurora-line-height-normal, 1.5);
   margin: 0;
@@ -145,14 +154,18 @@
 }
 
 .input--invalid.input--focused .input__control-wrap {
-  box-shadow: 0 0 0 3px var(--aurora-input-invalid-focus-ring, color-mix(in srgb, var(--_input-border-invalid), transparent 82%));
+  box-shadow: 0 0 0 3px
+    var(
+      --aurora-input-invalid-focus-ring,
+      color-mix(in srgb, var(--_input-border-invalid), transparent 82%)
+    );
 }
 
 .input--disabled .input__control-wrap {
   background: var(--aurora-input-disabled-background, var(--aurora-color-surface-muted, #f0f2f5));
   border-color: var(--aurora-input-disabled-border, var(--aurora-color-border, #cbd2dc));
-  cursor: not-allowed;
-  opacity: var(--aurora-input-disabled-opacity, 0.65);
+  @include interactions.disabled-state;
+  opacity: var(--aurora-input-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
 }
 
 .input--disabled .input__control {
@@ -180,8 +193,7 @@
   }
 
   .input--focused .input__control-wrap {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
+    @include interactions.focus-ring;
   }
 
   .input--invalid .input__control-wrap {

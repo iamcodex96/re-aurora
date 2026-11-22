@@ -22,10 +22,16 @@ Aurora is still in its foundations and catalogue-planning phase. Do not implemen
 - Utility CSS is opt-in and generated from Sass mixins, not handwritten duplicate classes.
 - Define acceptance criteria and tests before implementing behavior. Use Given/When/Then test names.
 - Add keyboard, semantic, and automated accessibility coverage with every interactive component.
-- Keep `@re-code/basics` and `@re-code/flux` optional; integrate them only for demonstrated use cases.
+- Use `@re-code/basics` for generic utilities already provided by the ecosystem; import it only through `src/integrations/basics/`.
+- Use `@re-code/flux` as the primary programmatic animation engine; import it only through `src/integrations/flux/`. Keep simple transitions in CSS and lazy-load Flux for animated behavior.
+- Do not duplicate a Basics utility or build a competing animation lifecycle inside Aurora.
 - Do not port, delete, or edit anything in `re;Flux` without a separately approved migration task.
 - Do not publish, create a remote repository, push, or commit unless explicitly requested.
 
 ## Before first release
 
 Generate and commit the npm lockfile; validate the package tarball and clean consumer imports; confirm license and repository metadata; approve public component APIs; run Chromium/Firefox/WebKit and accessibility checks appropriate to the components being released.
+
+## Shared semantic constants
+
+Before adding a component-specific size, color, spacing or layout enum, check `src/foundations/constants/constants.json`. Reuse a global semantic constant when the concept is shared, but let each component declare its supported subset and fallback. `SIZE` expresses a semantic component size; `SPACING` expresses physical CSS dimensions. `PADDING`, `MARGIN` and `GAP` are semantic presets derived from the same spacing tokens. Keep visual treatments such as `CARD_VARIANT` component-specific. Edit canonical JSON sources only; run `npm run tokens:generate` and commit generated outputs. TypeScript exports come from the package root, and matching Sass maps are forwarded from `@re-code/aurora/scss`. Every global constant family must be represented in `Foundations/Constants` Storybook stories and covered by generated-source tests.

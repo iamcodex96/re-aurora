@@ -1,0 +1,42 @@
+.badge-story-stage {
+  align-items: center;
+  display: flex;
+  min-height: 8rem;
+  padding: 2rem;
+}
+
+.badge-story-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 2rem;
+}
+
+.badge-story-item {
+  align-items: start;
+  border: 1px solid var(--aurora-color-border, #d8dee8);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.badge-story-item strong {
+  color: var(--aurora-color-text, inherit);
+  font-family: var(--aurora-font-family-heading, sans-serif);
+}
+
+.badge-story-item > div {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  .badge-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}

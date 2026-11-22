@@ -1,4 +1,15 @@
-import { AttachInternals, Component, Element, Host, Listen, Method, Prop, State, Watch, h } from '@stencil/core';
+import {
+  AttachInternals,
+  Component,
+  Element,
+  Host,
+  Listen,
+  Method,
+  Prop,
+  State,
+  Watch,
+  h,
+} from '@stencil/core';
 import {
   INPUT_SIZES,
   INPUT_TYPES,
@@ -166,7 +177,10 @@ export class AuInput {
   }
 
   /** Restores a value supplied by browser form-state restoration or autofill. */
-  formStateRestoreCallback(state: string | File | FormData | null, _mode: 'restore' | 'autocomplete'): void {
+  formStateRestoreCallback(
+    state: string | File | FormData | null,
+    _mode: 'restore' | 'autocomplete',
+  ): void {
     if (typeof state !== 'string') return;
     this.hasInteracted = false;
     this.value = state;
@@ -208,7 +222,11 @@ export class AuInput {
   }
 
   private get isInvalid(): boolean {
-    return !this.isDisabled && !this.readOnly && (this.hasCustomInvalidState || (this.nativeInvalid && this.hasInteracted));
+    return (
+      !this.isDisabled &&
+      !this.readOnly &&
+      (this.hasCustomInvalidState || (this.nativeInvalid && this.hasInteracted))
+    );
   }
 
   private get descriptionIds(): string | undefined {
@@ -269,9 +287,9 @@ export class AuInput {
 
   private hasAssignedContent(slot: HTMLSlotElement): boolean {
     if (slot.assignedElements({ flatten: true }).length > 0) return true;
-    return slot.assignedNodes({ flatten: true }).some(
-      (node) => node.nodeType === 3 && Boolean(node.textContent?.trim()),
-    );
+    return slot
+      .assignedNodes({ flatten: true })
+      .some((node) => node.nodeType === 3 && Boolean(node.textContent?.trim()));
   }
 
   private refreshSlotPresence(): void {
@@ -384,14 +402,18 @@ export class AuInput {
           {labelText ? (
             <label class="input__label" part="label" htmlFor={this.inputId}>
               <span>{labelText}</span>
-              {this.required ? <span class="input__required" aria-hidden="true">*</span> : null}
+              {this.required ? (
+                <span class="input__required" aria-hidden="true">
+                  *
+                </span>
+              ) : null}
             </label>
           ) : null}
 
           <div class="input__control-wrap" part="control-wrap">
             <span
               class={{
-                'input__adornment': true,
+                input__adornment: true,
                 'input__adornment--prefix': true,
                 'input__adornment--empty': !this.hasPrefix,
               }}
@@ -420,7 +442,7 @@ export class AuInput {
             />
             <span
               class={{
-                'input__adornment': true,
+                input__adornment: true,
                 'input__adornment--suffix': true,
                 'input__adornment--empty': !this.hasSuffix,
               }}
@@ -430,8 +452,16 @@ export class AuInput {
             </span>
           </div>
 
-          {hintText ? <p class="input__hint" id={this.hintId} part="hint">{hintText}</p> : null}
-          {errorText ? <p class="input__error" id={this.errorId} part="error" aria-live="polite">{errorText}</p> : null}
+          {hintText ? (
+            <p class="input__hint" id={this.hintId} part="hint">
+              {hintText}
+            </p>
+          ) : null}
+          {errorText ? (
+            <p class="input__error" id={this.errorId} part="error" aria-live="polite">
+              {errorText}
+            </p>
+          ) : null}
         </div>
       </Host>
     );

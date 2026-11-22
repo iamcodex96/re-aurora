@@ -1,38 +1,247 @@
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+import ts from 'typescript';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const failures = [];
 
+const componentSourceRoot = resolve(root, 'src/components');
+for (const layer of await readdir(componentSourceRoot, { withFileTypes: true })) {
+  if (!layer.isDirectory()) continue;
+  const layerPath = resolve(componentSourceRoot, layer.name);
+  for (const component of await readdir(layerPath, { withFileTypes: true })) {
+    if (!component.isDirectory() || !component.name.startsWith('au-')) continue;
+
+    const className = component.name
+      .split('-')
+      .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+      .join('');
+    const sourcePath = `src/components/${layer.name}/${component.name}/${component.name}.tsx`;
+    let source;
+    try {
+      source = await readFile(resolve(root, sourcePath), 'utf8');
+    } catch {
+      failures.push(`${sourcePath} is missing.`);
+      continue;
+    }
+
+    const exportedDeclarations = [...source.matchAll(/^export\s+/gm)];
+    if (
+      exportedDeclarations.length !== 1 ||
+      !new RegExp(`^export\\s+class\\s+${className}\\b`, 'm').test(source)
+    ) {
+      failures.push(
+        `${sourcePath} must export only its decorated ${className} class. Move constants and types to sibling modules.`,
+      );
+    }
+  }
+}
+
 for (const [subpath, entry] of Object.entries(manifest.exports ?? {})) {
-  if (!/^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays|primitives)\/[a-z0-9-]+$/.test(subpath)) continue;
+  if (
+    !/^\.\/(actions|forms|layout|navigation|data-display|feedback|overlays|primitives)\/[a-z0-9-]+$/.test(
+      subpath,
+    )
+  )
+    continue;
+
   for (const field of ['import', 'types']) {
     const target = entry?.[field];
     if (typeof target !== 'string' || !target.startsWith('./')) {
       failures.push(`package.json ${field} target missing for ${subpath}`);
       continue;
     }
-    try { await access(resolve(root, target.slice(2))); }
-    catch { failures.push(`${subpath} ${field} target does not exist: ${target}`); }
+    try {
+      await access(resolve(root, target.slice(2)));
+    } catch {
+      failures.push(`${subpath} ${field} target does not exist: ${target}`);
+    }
+  }
+}
+
+const tokenEntry = manifest.exports?.['./tokens'];
+if (
+  !tokenEntry ||
+  typeof tokenEntry.import !== 'string' ||
+  typeof tokenEntry.require !== 'string' ||
+  typeof tokenEntry.types !== 'string'
+) {
+  failures.push('The ./tokens export must expose ESM, CommonJS and TypeScript declarations.');
+} else {
+  const requiredRuntimeNames = [
+    'SIZE',
+    'PADDING',
+    'MARGIN',
+    'GAP',
+    'ALIGNMENT',
+    'JUSTIFICATION',
+    'ORIENTATION',
+    'POSITION',
+    'PLACEMENT',
+    'COLOR',
+    'COLORS',
+    'RADIUS',
+    'ELEVATION',
+    'SPACING_SCALE',
+    'BORDER_WIDTHS',
+    'BORDER_STYLES',
+  ];
+  const requiredTypeNames = [
+    'Size',
+    'Padding',
+    'Margin',
+    'Gap',
+    'Alignment',
+    'Justification',
+    'Orientation',
+    'Position',
+    'Placement',
+    'Color',
+    'Colors',
+    'Radius',
+    'Elevation',
+    'SpacingScaleToken',
+    'BorderWidthToken',
+    'BorderStyleToken',
+  ];
+
+  // Validate the actual ESM namespace rather than searching source text. This
+  // also supports re-exports and other valid JavaScript export syntax.
+  try {
+    const esmPath = resolve(root, tokenEntry.import.slice(2));
+    const esmModule = await import(`${pathToFileURL(esmPath).href}?check=${Date.now()}`);
+    const esmNames = new Set(Object.keys(esmModule));
+    for (const name of requiredRuntimeNames) {
+      if (!esmNames.has(name))
+        failures.push(`./tokens ESM output is missing shared constant ${name}.`);
+    }
+  } catch (error) {
+    failures.push(
+      `./tokens ESM output could not be imported: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+
+  // Validate the CommonJS entry independently so package consumers using
+  // require() receive the same public token constants.
+  try {
+    const require = createRequire(import.meta.url);
+    const cjsPath = resolve(root, tokenEntry.require.slice(2));
+    const cjsModule = require(cjsPath);
+    for (const name of requiredRuntimeNames) {
+      if (!Object.hasOwn(cjsModule, name))
+        failures.push(`./tokens CommonJS output is missing shared constant ${name}.`);
+    }
+  } catch (error) {
+    failures.push(
+      `./tokens CommonJS output could not be loaded: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+
+  // Ask the TypeScript compiler for the module's exported symbols. Text
+  // matching misses legal `export { Type }` and `export type *` declarations.
+  try {
+    const declarationPath = resolve(root, tokenEntry.types.slice(2));
+    const program = ts.createProgram([declarationPath], {
+      noEmit: true,
+      skipLibCheck: true,
+      strict: true,
+      target: ts.ScriptTarget.ESNext,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+    });
+    const declarationFile = program.getSourceFile(declarationPath);
+    const moduleSymbol =
+      declarationFile && program.getTypeChecker().getSymbolAtLocation(declarationFile);
+    if (!moduleSymbol) {
+      failures.push('./tokens TypeScript declarations do not resolve to an exported module.');
+    } else {
+      const exportedNames = new Set(
+        program
+          .getTypeChecker()
+          .getExportsOfModule(moduleSymbol)
+          .map((symbol) => symbol.getName()),
+      );
+      for (const name of requiredTypeNames) {
+        if (!exportedNames.has(name))
+          failures.push(`./tokens types output is missing shared type ${name}.`);
+      }
+    }
+  } catch (error) {
+    failures.push(
+      `./tokens TypeScript declarations could not be checked: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+const publicConstantExports = [
+  [
+    './data-display/au-badge/constants',
+    {
+      import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],
+      types: ['BadgeColor', 'BadgeVariant', 'BadgeSize'],
+    },
+  ],
+  [
+    './data-display/au-card/constants',
+    {
+      import: ['CARD_VARIANT', 'CARD_VARIANTS', 'CARD_PADDINGS'],
+      types: ['CardVariant', 'CardPadding'],
+    },
+  ],
+  [
+    './layout/au-container/constants',
+    {
+      import: ['CONTAINER_SIZE', 'CONTAINER_SIZES'],
+      types: ['ContainerSize', 'ContainerGutter', 'ContainerMargin'],
+    },
+  ],
+];
+for (const [subpath, required] of publicConstantExports) {
+  const entry = manifest.exports?.[subpath];
+  if (!entry || typeof entry.import !== 'string' || typeof entry.types !== 'string') {
+    failures.push(`${subpath} must expose runtime and TypeScript sidecar modules.`);
+    continue;
+  }
+  for (const field of ['import', 'types']) {
+    try {
+      const content = await readFile(resolve(root, entry[field].slice(2)), 'utf8');
+      for (const name of required[field]) {
+        if (!new RegExp(`\\b${name}\\b`).test(content))
+          failures.push(`${subpath} ${field} output is missing ${name}.`);
+      }
+    } catch {
+      // The missing path is reported by the general package-entry check.
+    }
   }
 }
 
 for (const field of ['main', 'module', 'types', 'collection']) {
   const target = manifest[field];
-  if (typeof target !== 'string') { failures.push(`package.json ${field} field is missing`); continue; }
-  try { await access(resolve(root, target.replace(/^\.\//, ''))); }
-  catch { failures.push(`package.json ${field} target does not exist: ${target}`); }
+  if (typeof target !== 'string') {
+    failures.push(`package.json ${field} field is missing`);
+    continue;
+  }
+  try {
+    await access(resolve(root, target.replace(/^\.\//, '')));
+  } catch {
+    failures.push(`package.json ${field} target does not exist: ${target}`);
+  }
 }
 
 const rootTypesExport = manifest.exports?.['.']?.types;
-if (rootTypesExport !== manifest.types) failures.push('Root exports.types must match package.json types.');
-if (manifest.types !== './dist/types/index.d.ts') failures.push('Root types must target ./dist/types/index.d.ts.');
+if (rootTypesExport !== manifest.types)
+  failures.push('Root exports.types must match package.json types.');
+if (manifest.types !== './dist/types/index.d.ts')
+  failures.push('Root types must target ./dist/types/index.d.ts.');
 
 if (failures.length) {
   console.error('Stencil package outputs are missing or inconsistent:\n- ' + failures.join('\n- '));
   process.exitCode = 1;
 } else {
-  console.log('Stencil package outputs verified (runtime, declarations, collection and component subpaths).');
+  console.log(
+    'Stencil package outputs verified (runtime, declarations, collection and component subpaths).',
+  );
 }

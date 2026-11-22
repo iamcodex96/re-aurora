@@ -6,32 +6,80 @@
   $font-weights: map.get(tokens.$typography, weights),
   $line-heights: map.get(tokens.$typography, line-heights),
   $font-families: map.get(tokens.$typography, families),
-  $letter-spacings: map.get(tokens.$typography, letter-spacings)
+  $letter-spacings: map.get(tokens.$typography, letter-spacings),
+  $breakpoint: null
 ) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
   @each $name, $value in $font-families {
-    .font-#{$name} { font-family: var(--aurora-font-family-#{$name}, #{$value}); }
+    .font-#{$infix}#{$name} {
+      font-family: var(--aurora-font-family-#{$name}, #{$value});
+    }
   }
 
   @each $name, $value in $font-sizes {
-    .text-#{$name} { font-size: var(--aurora-font-size-#{$name}, #{$value}); }
+    .fs-#{$infix}#{$name},
+    .text-#{$infix}#{$name} {
+      font-size: var(--aurora-font-size-#{$name}, #{$value});
+    }
   }
 
   @each $name, $value in $font-weights {
-    .font-#{$name} { font-weight: var(--aurora-font-weight-#{$name}, #{$value}); }
+    .fw-#{$infix}#{$name} {
+      font-weight: var(--aurora-font-weight-#{$name}, #{$value});
+    }
+    .font-#{$infix}#{$name} {
+      font-weight: var(--aurora-font-weight-#{$name}, #{$value});
+    }
   }
 
   @each $name, $value in $line-heights {
-    .leading-#{$name} { line-height: var(--aurora-line-height-#{$name}, #{$value}); }
+    .leading-#{$infix}#{$name} {
+      line-height: var(--aurora-line-height-#{$name}, #{$value});
+    }
   }
 
   @each $name, $value in $letter-spacings {
-    .tracking-#{$name} { letter-spacing: var(--aurora-letter-spacing-#{$name}, #{$value}); }
+    .tracking-#{$infix}#{$name} {
+      letter-spacing: var(--aurora-letter-spacing-#{$name}, #{$value});
+    }
   }
 
-  .text-left { text-align: left; }
-  .text-center { text-align: center; }
-  .text-right { text-align: right; }
-  .text-start { text-align: start; }
-  .text-end { text-align: end; }
-  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .text-#{$infix}start {
+    text-align: start !important;
+  }
+  .text-#{$infix}center {
+    text-align: center !important;
+  }
+  .text-#{$infix}end {
+    text-align: end !important;
+  }
+  .text-#{$infix}left {
+    text-align: left;
+  }
+  .text-#{$infix}right {
+    text-align: right;
+  }
+  .text-#{$infix}justify {
+    text-align: justify !important;
+  }
+  .text-#{$infix}wrap {
+    white-space: normal !important;
+  }
+  .text-#{$infix}nowrap {
+    white-space: nowrap !important;
+  }
+
+  @if $breakpoint == null {
+    .text-truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
 }

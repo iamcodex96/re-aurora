@@ -4,3 +4,21 @@ loader/
 storybook-static/
 coverage/
 package-lock.json
+test-results/
+playwright-report/
+.stencil/
+.idea/
+*.patch
+# Generated sources: their generators own the formatting and --check compares byte-for-byte.
+src/components.d.ts
+src/foundations/tokens/tokens.generated.*
+src/foundations/constants/constants.generated.*
+src/foundations/icons/icon.constants.generated.ts
+src/components/primitives/au-icon/built-in-icon-loader.generated.ts
+# Compiled JS/d.ts kept beside the TypeScript bridge source.
+src/integrations/basics/*.js
+src/integrations/basics/*.d.ts
+src/foundations/tokens/_config.scss
+src/foundations/constants/_config.scss
+.storybook/preview-head.html
+.storybook/register-components.mjs

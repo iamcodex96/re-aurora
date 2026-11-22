@@ -3,19 +3,221 @@ import { expect, test } from '@playwright/test';
 import { expectStoryIndexed, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 test.describe('Given the Storybook catalogue', () => {
-  test('When Storybook starts, Then the foundational component stories are indexed', async ({ request }) => {
+  test('When Storybook starts, Then the foundational component stories are indexed', async ({
+    request,
+  }) => {
     await expectStoryIndexed(request, [
       { title: 'Actions/Button', name: 'Playground' },
       { title: 'Forms/Label', name: 'Associated Control' },
       { title: 'Forms/Input', name: 'Playground' },
+      { title: 'Data Display/Card', name: 'Playground' },
+      { title: 'Data Display/Badge', name: 'Playground' },
+      { title: 'Layout/Container', name: 'Playground' },
       { title: 'Primitives/Icon', name: 'Playground' },
+      { title: 'Primitives/Icon', name: 'Catalogue' },
       { title: 'Foundations/Design tokens', name: 'Color Tokens' },
+      { title: 'Foundations/Typography', name: 'Typography Scale' },
     ]);
+  });
+
+  test('When the typography foundation story is rendered, Then it presents the complete responsive scale with the intended font roles', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Foundations/Typography', 'Typography Scale'));
+
+    const title = page.locator('.type-hero__copy h1');
+    const description = page.locator('.type-hero__copy > p');
+    await expect(title).toBeVisible();
+    await expect(description).toBeVisible();
+    await expect
+      .poll(() => title.evaluate((element) => getComputedStyle(element).fontFamily))
+      .toContain('Montserrat');
+    await expect
+      .poll(() => description.evaluate((element) => getComputedStyle(element).fontFamily))
+      .toContain('Lato');
+    await expect(page.locator('au-card.type-role-card')).toHaveCount(4);
+    await expect(page.locator('au-card.type-size-list')).toHaveCount(1);
+    const propertyCardCount = await page.locator('au-card.type-property-card').count();
+    expect(propertyCardCount).toBeGreaterThan(0);
+    await expect(page.locator('.type-size-row')).toHaveCount(8);
+    await expect(page.getByRole('heading', { name: 'Weight creates hierarchy.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Vertical rhythm matters.' })).toBeVisible();
+
+    const roleGrid = page.locator('.type-role-grid');
+    await expect
+      .poll(() => roleGrid.evaluate((element) => getComputedStyle(element).display))
+      .toBe('grid');
+
+    const wideColumns = await roleGrid.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
+    );
+    expect(wideColumns).toBeGreaterThan(1);
+
+    const sampleSizes = await page
+      .locator('.type-size-row__sample')
+      .evaluateAll((elements) =>
+        elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+      );
+    expect(sampleSizes).toHaveLength(8);
+    expect(sampleSizes[0]!).toBeLessThan(sampleSizes[sampleSizes.length - 1]!);
+
+    const pagePadding = await page
+      .locator('au-container.storybook-typography [part=container]')
+      .evaluate((element) => getComputedStyle(element).paddingInline);
+    expect(pagePadding).not.toBe('0px');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect
+      .poll(() =>
+        roleGrid.evaluate(
+          (element) => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
+        ),
+      )
+      .toBe(1);
+    const hasHorizontalOverflow = await page
+      .locator('.storybook-typography')
+      .evaluate((element) => element.scrollWidth > element.clientWidth);
+    expect(hasHorizontalOverflow).toBe(false);
+  });
+});
+
+test.describe('Given au-badge', () => {
+  test('When the variants story is rendered, Then semantic colors and visual treatments are available', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Variants'));
+
+    await expect(page.locator('au-badge')).toHaveCount(18);
+    await expect(page.locator('au-badge[variant="soft"]')).toHaveCount(6);
+    await expect(page.locator('au-badge[variant="solid"]')).toHaveCount(6);
+    await expect(page.locator('au-badge[variant="outline"]')).toHaveCount(6);
+  });
+
+  test('When badges are rendered, Then they remain non-interactive and axe reports no serious violations', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Playground'));
+    const badge = page.locator('au-badge').first();
+    await expect(badge).toBeVisible();
+    await expect(badge.locator('[part="badge"]')).toContainText('Published');
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
+  });
+});
+
+test.describe('Given au-container', () => {
+  test('When the width story is rendered, Then each supported maximum-width preset is available', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Layout/Container', 'Widths'));
+
+    await expect(page.locator('au-container')).toHaveCount(6);
+    for (const size of ['small', 'medium', 'large', 'extraLarge', 'wide', 'fluid']) {
+      await expect(page.locator(`au-container[size="${size}"]`)).toHaveCount(1);
+    }
+  });
+
+  test('When a centered container is rendered, Then its width wrapper uses the shared spacing tokens', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Layout/Container', 'Playground'));
+    const wrapper = page.locator('au-container').locator('[part="container"]');
+    await expect(wrapper).toBeVisible();
+    await expect
+      .poll(() => wrapper.evaluate((element) => getComputedStyle(element).paddingInline))
+      .not.toBe('0px');
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
+  });
+});
+
+test.describe('Given au-card', () => {
+  test('When the composition story is rendered, Then header, body and footer slots are available', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Composition'));
+
+    const card = page.locator('au-card').first();
+    await expect(card).toBeVisible();
+    await expect(card.locator('[part="header"]')).toContainText('Account overview');
+    await expect(card.locator('[part="body"]')).toContainText('Main content slot');
+    await expect(card.locator('[part="footer"]')).toContainText('Footer slot');
+  });
+
+  test('When variants are displayed, Then each card uses its requested visual treatment', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Variants'));
+
+    await expect(page.locator('au-card')).toHaveCount(4);
+    for (const variant of ['surface', 'outlined', 'elevated', 'glass']) {
+      await expect(page.locator(`au-card[variant="${variant}"]`)).toHaveCount(1);
+    }
+  });
+
+  test('When a consumer overrides the card surface token, Then the shadow surface inherits it', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Playground'));
+
+    const container = page.locator('au-card').locator('[part="container"]');
+    await expect(container).toBeVisible();
+    await page.locator('html').evaluate((element) => {
+      element.style.setProperty('--aurora-card-background', 'rgb(1, 2, 3)');
+    });
+
+    await expect
+      .poll(() => container.evaluate((element) => getComputedStyle(element).backgroundColor))
+      .toBe('rgb(1, 2, 3)');
+  });
+
+  test('When the composition story is rendered, Then axe reports no serious accessibility violations', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Composition'));
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
   });
 });
 
 test.describe('Given au-button', () => {
-  test('When rendered, Then it exposes a native accessible button with a safe default type', async ({ page, request }) => {
+  test('When rendered, Then it exposes a native accessible button with a safe default type', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Playground'));
 
     const button = page.getByRole('button', { name: 'Save changes' });
@@ -25,7 +227,10 @@ test.describe('Given au-button', () => {
     expect(await button.evaluate((element) => (element as HTMLButtonElement).disabled)).toBe(false);
   });
 
-  test('When loading is active, Then the button is unavailable and keeps its accessible name', async ({ page, request }) => {
+  test('When loading is active, Then the button is unavailable and keeps its accessible name', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'States'));
 
     const button = page.getByRole('button', { name: 'Saving changes' });
@@ -33,7 +238,10 @@ test.describe('Given au-button', () => {
     await expect(button).toHaveAttribute('aria-busy', 'true');
   });
 
-  test('When a project overrides a component token, Then the native button consumes it inside Shadow DOM', async ({ page, request }) => {
+  test('When a project overrides a component token, Then the native button consumes it inside Shadow DOM', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Playground'));
     await waitForStoryContent(page, 'au-button');
     const button = page.getByRole('button', { name: 'Save changes' });
@@ -43,11 +251,15 @@ test.describe('Given au-button', () => {
       element.style.setProperty('--aurora-button-primary-background', 'rgb(1, 2, 3)');
     });
 
-    await expect.poll(() => button.evaluate((element) => getComputedStyle(element).backgroundColor))
+    await expect
+      .poll(() => button.evaluate((element) => getComputedStyle(element).backgroundColor))
       .toBe('rgb(1, 2, 3)');
   });
 
-  test('When the default story is rendered, Then axe reports no serious accessibility violations', async ({ page, request }) => {
+  test('When the default story is rendered, Then axe reports no serious accessibility violations', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Playground'));
     await expect(page.locator('au-button')).toHaveCount(1);
 
@@ -55,19 +267,28 @@ test.describe('Given au-button', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
-    expect(results.violations.filter((violation) => ['critical', 'serious'].includes(violation.impact ?? '')))
-      .toEqual([]);
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
   });
 });
 
 test.describe('Given au-label', () => {
-  test('When for references a native control in the same tree scope, Then the control receives its accessible name', async ({ page, request }) => {
+  test('When for references a native control in the same tree scope, Then the control receives its accessible name', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Associated Control'));
 
     await expect(page.getByLabel('Email address')).toBeVisible();
   });
 
-  test('When the associated-control story is rendered, Then axe reports no serious accessibility violations', async ({ page, request }) => {
+  test('When the associated-control story is rendered, Then axe reports no serious accessibility violations', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Associated Control'));
     await expect(page.locator('au-label')).toHaveCount(1);
     await expect(page.locator('input#storybook-email')).toHaveCount(1);
@@ -76,13 +297,19 @@ test.describe('Given au-label', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
-    expect(results.violations.filter((violation) => ['critical', 'serious'].includes(violation.impact ?? '')))
-      .toEqual([]);
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
   });
 });
 
 test.describe('Given au-button native events', () => {
-  test('When activated, Then the native click event bubbles across Shadow DOM to the host', async ({ page, request }) => {
+  test('When activated, Then the native click event bubbles across Shadow DOM to the host', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Playground'));
 
     const host = page.locator('au-button').filter({ hasText: 'Save changes' }).first();
@@ -114,7 +341,8 @@ test.describe('Given au-button native events', () => {
     await host.getByRole('button', { name: 'Save changes' }).click();
 
     const observations = await host.evaluate((element) => {
-      return (element as HTMLElement & { __auroraClickObservations?: unknown[] }).__auroraClickObservations;
+      return (element as HTMLElement & { __auroraClickObservations?: unknown[] })
+        .__auroraClickObservations;
     });
 
     expect(observations).toEqual([
@@ -127,7 +355,10 @@ test.describe('Given au-button native events', () => {
     ]);
   });
 
-  test('When activated with the keyboard, Then the native click event is dispatched once', async ({ page, request }) => {
+  test('When activated with the keyboard, Then the native click event is dispatched once', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Playground'));
 
     const host = page.locator('au-button').filter({ hasText: 'Save changes' }).first();
@@ -146,20 +377,26 @@ test.describe('Given au-button native events', () => {
     await button.press('Space');
 
     const clickCount = await host.evaluate((element) => {
-      return (element as HTMLElement & { __auroraKeyboardClickCount?: number }).__auroraKeyboardClickCount;
+      return (element as HTMLElement & { __auroraKeyboardClickCount?: number })
+        .__auroraKeyboardClickCount;
     });
 
     expect(clickCount).toBe(1);
   });
 
-  test('When disabled or loading, Then the native button does not dispatch click', async ({ page, request }) => {
+  test('When disabled or loading, Then the native button does not dispatch click', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'States'));
 
     for (const label of ['Disabled', 'Saving changes']) {
       const host = page.locator('au-button').filter({ hasText: label }).first();
       const nativeButton = host.getByRole('button');
       await expect(nativeButton).toBeDisabled();
-      expect(await nativeButton.evaluate((element) => (element as HTMLButtonElement).disabled)).toBe(true);
+      expect(
+        await nativeButton.evaluate((element) => (element as HTMLButtonElement).disabled),
+      ).toBe(true);
 
       await host.evaluate((element) => {
         const hostElement = element as HTMLElement & { __auroraClickCount?: number };

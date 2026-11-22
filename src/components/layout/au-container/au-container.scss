@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.container {
+  box-sizing: border-box;
+  margin-block: var(--_container-margin, 0);
+  margin-inline: var(--_container-inline-margin, auto);
+  max-width: var(--_container-max-width, 78rem);
+  min-width: 0;
+  padding-inline: var(--_container-gutter, var(--aurora-spacing-medium, 1rem));
+  width: 100%;
+}
+
+.container--size-small {
+  --_container-max-width: var(--aurora-container-width-small, var(--aurora-width-lg, 48rem));
+}
+
+.container--size-medium {
+  --_container-max-width: var(--aurora-container-width-medium, var(--aurora-width-xl, 64rem));
+}
+
+.container--size-large {
+  --_container-max-width: var(--aurora-container-width-large, var(--aurora-width-2xl, 72rem));
+}
+
+.container--size-extra-large {
+  --_container-max-width: var(--aurora-container-width-extra-large, var(--aurora-width-3xl, 76rem));
+}
+
+.container--size-wide {
+  --_container-max-width: var(--aurora-container-width-wide, var(--aurora-width-wide, 78rem));
+}
+
+.container--size-fluid {
+  --_container-max-width: none;
+}
+
+.container--gutter-none {
+  --_container-gutter: 0;
+}
+
+.container--gutter-extra-small {
+  --_container-gutter: var(--aurora-spacing-extra-small, 0.25rem);
+}
+
+.container--gutter-small {
+  --_container-gutter: var(--aurora-spacing-small, 0.5rem);
+}
+
+.container--gutter-medium {
+  --_container-gutter: var(--aurora-spacing-medium, 1rem);
+}
+
+.container--gutter-large {
+  --_container-gutter: var(--aurora-spacing-large, 1.5rem);
+}
+
+.container--gutter-extra-large {
+  --_container-gutter: var(--aurora-spacing-extra-large, 2rem);
+}
+
+.container--gutter-double-extra-large {
+  --_container-gutter: var(--aurora-spacing-double-extra-large, 3rem);
+}
+
+.container--margin-none {
+  --_container-margin: 0;
+}
+
+.container--margin-auto {
+  --_container-margin: auto;
+}
+
+.container--margin-extra-small {
+  --_container-margin: var(--aurora-spacing-extra-small, 0.25rem);
+}
+
+.container--margin-small {
+  --_container-margin: var(--aurora-spacing-small, 0.5rem);
+}
+
+.container--margin-medium {
+  --_container-margin: var(--aurora-spacing-medium, 1rem);
+}
+
+.container--margin-large {
+  --_container-margin: var(--aurora-spacing-large, 1.5rem);
+}
+
+.container--margin-extra-large {
+  --_container-margin: var(--aurora-spacing-extra-large, 2rem);
+}
+
+.container--margin-double-extra-large {
+  --_container-margin: var(--aurora-spacing-double-extra-large, 3rem);
+}
+
+.container--start {
+  --_container-inline-margin: 0;
+}
+
+@media (forced-colors: active) {
+  .container {
+    forced-color-adjust: auto;
+  }
+}

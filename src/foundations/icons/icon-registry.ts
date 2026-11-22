@@ -1,4 +1,11 @@
-import type { IconAttributeValue, IconDefinition, IconNode, IconRegistration } from './icon.types.js';
+import { isPlainObject } from '../../integrations/basics/index.js';
+import { normalizeIconName } from './icon.constants.js';
+import type {
+  IconAttributeValue,
+  IconDefinition,
+  IconNode,
+  IconRegistration,
+} from './icon.types.js';
 
 interface IconRegistryState {
   readonly icons: Map<string, IconDefinition>;
@@ -6,6 +13,7 @@ interface IconRegistryState {
 }
 
 const REGISTRY_KEY = Symbol.for('@re-code/aurora/icon-registry/v1');
+const customIconIdentifierPattern = /^custom:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 interface RegistryGlobal {
   [key: symbol]: IconRegistryState | undefined;
@@ -24,8 +32,6 @@ function getRegistryState(): IconRegistryState {
   return state;
 }
 
-const iconIdentifierPattern = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/;
-
 const allowedNodeTags = new Set([
   'path',
   'circle',
@@ -40,8 +46,19 @@ const allowedNodeTags = new Set([
 const MAX_ICON_NODE_DEPTH = 32;
 const MAX_ICON_NODE_COUNT = 512;
 
+function normalizeRegistryName(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (customIconIdentifierPattern.test(value)) return value;
+  return normalizeIconName(value);
+}
+
 function isIconAttributeValue(value: unknown): value is IconAttributeValue {
-  return value === undefined || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+  return (
+    value === undefined ||
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  );
 }
 
 function isIconNode(
@@ -55,42 +72,44 @@ function isIconNode(
 
   const [tagName, attributes, children] = value;
   if (typeof tagName !== 'string' || !allowedNodeTags.has(tagName)) return false;
-  if (typeof attributes !== 'object' || attributes === null || Array.isArray(attributes)) return false;
-
-  const hasOnlyPrimitiveAttributes = Object.values(attributes).every(isIconAttributeValue);
-  if (!hasOnlyPrimitiveAttributes) return false;
-
-  // Lucide supports both flat [tag, attributes] nodes and recursive
-  // [tag, attributes, children] nodes. Validate every nested level.
-  if (value.length === 3) {
-    return Array.isArray(children) && children.every((child) => isIconNode(child, depth + 1, counter));
-  }
-
-  return true;
+  if (!isPlainObject(attributes)) return false;
+  if (!Object.values(attributes).every(isIconAttributeValue)) return false;
+  return (
+    value.length !== 3 ||
+    (Array.isArray(children) && children.every((child) => isIconNode(child, depth + 1, counter)))
+  );
 }
 
 function isIconDefinition(value: unknown): value is IconDefinition {
-  if (typeof value !== 'object' || value === null) return false;
+  if (!isPlainObject(value)) return false;
   const candidate = value as {
     name?: unknown;
     node?: unknown;
     size?: unknown;
     width?: unknown;
     height?: unknown;
+    variant?: unknown;
   };
+
   if (
     (candidate.name !== undefined && typeof candidate.name !== 'string') ||
+    (candidate.variant !== undefined &&
+      candidate.variant !== 'outline' &&
+      candidate.variant !== 'filled') ||
     !Array.isArray(candidate.node) ||
     candidate.node.length === 0
-  ) {
+  )
     return false;
-  }
 
   const isPositiveDimension = (dimension: unknown): boolean =>
-    dimension === undefined || (typeof dimension === 'number' && Number.isFinite(dimension) && dimension > 0);
-  if (!isPositiveDimension(candidate.size) || !isPositiveDimension(candidate.width) || !isPositiveDimension(candidate.height)) {
+    dimension === undefined ||
+    (typeof dimension === 'number' && Number.isFinite(dimension) && dimension > 0);
+  if (
+    !isPositiveDimension(candidate.size) ||
+    !isPositiveDimension(candidate.width) ||
+    !isPositiveDimension(candidate.height)
+  )
     return false;
-  }
   if ((candidate.width === undefined) !== (candidate.height === undefined)) return false;
 
   const counter = { count: 0 };
@@ -101,15 +120,13 @@ function notifyRegistryChange(state: IconRegistryState): void {
   for (const listener of state.listeners) listener();
 }
 
-/** Register only the icon definitions explicitly imported by the consumer. */
 function isIconRegistration(value: unknown): value is IconRegistration {
-  if (typeof value !== 'object' || value === null) return false;
+  if (!isPlainObject(value)) return false;
   const candidate = value as { name?: unknown; data?: unknown };
-  return typeof candidate.name === 'string' &&
-    iconIdentifierPattern.test(candidate.name) &&
-    isIconDefinition(candidate.data);
+  return normalizeRegistryName(candidate.name) !== undefined && isIconDefinition(candidate.data);
 }
 
+/** Register definitions explicitly imported by the consumer or loaded by the Lucide adapter. */
 export function registerIcons(...registrations: IconRegistration[]): void {
   for (const registration of registrations) {
     if (!isIconRegistration(registration)) {
@@ -122,8 +139,9 @@ export function registerIcons(...registrations: IconRegistration[]): void {
   const state = getRegistryState();
   let changed = false;
   for (const registration of registrations) {
-    if (state.icons.get(registration.name) === registration.data) continue;
-    state.icons.set(registration.name, registration.data);
+    const normalizedName = normalizeRegistryName(registration.name);
+    if (!normalizedName || state.icons.get(normalizedName) === registration.data) continue;
+    state.icons.set(normalizedName, registration.data);
     changed = true;
   }
   if (changed) notifyRegistryChange(state);
@@ -133,13 +151,17 @@ export function registerIcons(...registrations: IconRegistration[]): void {
 export function unregisterIcons(...names: string[]): void {
   const state = getRegistryState();
   let changed = false;
-  for (const name of names) changed = state.icons.delete(name) || changed;
+  for (const name of names) {
+    const normalizedName = normalizeRegistryName(name);
+    if (normalizedName) changed = state.icons.delete(normalizedName) || changed;
+  }
   if (changed) notifyRegistryChange(state);
 }
 
 /** Internal lookup shared by every compiled copy of the icon component. */
 export function getRegisteredIcon(name: string): IconDefinition | undefined {
-  return getRegistryState().icons.get(name);
+  const normalizedName = normalizeRegistryName(name);
+  return normalizedName ? getRegistryState().icons.get(normalizedName) : undefined;
 }
 
 /** Subscribe to icon registration changes. Returns an idempotent disposer. */
@@ -152,4 +174,12 @@ export function subscribeToIconRegistry(listener: () => void): () => void {
     active = false;
     listeners.delete(listener);
   };
+}
+
+/** Public helper for consumers that need to validate an identifier before registration. */
+export function isValidIconIdentifier(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (normalizeIconName(value) !== undefined || customIconIdentifierPattern.test(value))
+  );
 }

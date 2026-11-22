@@ -5,11 +5,12 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const packageJson = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const componentExports = Object.entries(packageJson.exports ?? {})
-  .filter(([subpath, entry]) =>
-    /^\.\/[^/]+\/[^/]+$/.test(subpath) &&
-    typeof entry === 'object' &&
-    typeof entry.import === 'string' &&
-    entry.import.startsWith('./dist/components/'),
+  .filter(
+    ([subpath, entry]) =>
+      /^\.\/[^/]+\/[^/]+$/.test(subpath) &&
+      typeof entry === 'object' &&
+      typeof entry.import === 'string' &&
+      entry.import.startsWith('./dist/components/'),
   )
   .map(([, entry]) => `import '../${entry.import.slice(2)}';`)
   .sort();

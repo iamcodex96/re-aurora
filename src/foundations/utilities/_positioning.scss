@@ -1,0 +1,44 @@
+@use '../constants/config' as constants;
+
+@mixin generate-positioning-utilities($breakpoint: null) {
+  $infix: if($breakpoint == null, '', '#{$breakpoint}-');
+
+  @each $name, $value in constants.$position {
+    .position-#{$infix}#{$name} {
+      position: #{$value} !important;
+    }
+  }
+
+  @each $name, $value in constants.$placement {
+    $class-name: if($name == left, start, if($name == right, end, $name));
+    $property: if($name == left, inset-inline-start, if($name == right, inset-inline-end, $name));
+    .#{$class-name}-#{$infix}0 {
+      #{$property}: 0 !important;
+    }
+    .#{$class-name}-#{$infix}50 {
+      #{$property}: 50% !important;
+    }
+  }
+
+  @if $breakpoint == null {
+    .translate-middle {
+      transform: translate(-50%, -50%) !important;
+    }
+    .translate-middle-x {
+      transform: translateX(-50%) !important;
+    }
+    .translate-middle-y {
+      transform: translateY(-50%) !important;
+    }
+  } @else {
+    .translate-middle-#{$breakpoint} {
+      transform: translate(-50%, -50%) !important;
+    }
+    .translate-middle-x-#{$breakpoint} {
+      transform: translateX(-50%) !important;
+    }
+    .translate-middle-y-#{$breakpoint} {
+      transform: translateY(-50%) !important;
+    }
+  }
+}

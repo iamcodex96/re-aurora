@@ -1,0 +1,78 @@
+{
+  "size": {
+    "extraSmall": "extraSmall",
+    "small": "small",
+    "medium": "medium",
+    "large": "large",
+    "extraLarge": "extraLarge"
+  },
+  "alignment": {
+    "start": "start",
+    "center": "center",
+    "end": "end",
+    "stretch": "stretch",
+    "baseline": "baseline"
+  },
+  "justification": {
+    "start": "flex-start",
+    "center": "center",
+    "end": "flex-end",
+    "between": "space-between",
+    "around": "space-around",
+    "evenly": "space-evenly"
+  },
+  "orientation": {
+    "horizontal": "horizontal",
+    "vertical": "vertical"
+  },
+  "position": {
+    "static": "static",
+    "relative": "relative",
+    "absolute": "absolute",
+    "fixed": "fixed",
+    "sticky": "sticky"
+  },
+  "placement": {
+    "top": "top",
+    "right": "right",
+    "bottom": "bottom",
+    "left": "left"
+  },
+  "color": {
+    "neutral": "neutral",
+    "primary": "primary",
+    "secondary": "secondary",
+    "success": "success",
+    "warning": "warning",
+    "danger": "danger",
+    "info": "info"
+  },
+  "radius": {
+    "none": "none",
+    "small": "sm",
+    "medium": "md",
+    "large": "lg",
+    "extraLarge": "xl",
+    "full": "pill"
+  },
+  "elevation": {
+    "none": "none",
+    "low": "sm",
+    "medium": "md",
+    "high": "lg"
+  },
+  "colors": {
+    "accent": "var(--aurora-color-primary)",
+    "primary": "var(--aurora-color-primary)",
+    "secondary": "var(--aurora-color-secondary)",
+    "text": "var(--aurora-color-text)",
+    "muted": "var(--aurora-color-text-muted)",
+    "surface": "var(--aurora-color-surface)",
+    "border": "var(--aurora-color-border)",
+    "focus": "var(--aurora-color-primary)",
+    "success": "var(--aurora-color-success)",
+    "warning": "var(--aurora-color-warning)",
+    "danger": "var(--aurora-color-danger)",
+    "info": "var(--aurora-color-primary)"
+  }
+}

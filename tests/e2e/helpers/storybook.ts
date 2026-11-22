@@ -71,6 +71,9 @@ export async function expectStoryIndexed(
 export async function waitForStoryContent(page: Page, selector: string): Promise<void> {
   await expect(page.locator(selector)).toBeVisible();
   await page.evaluate(
-    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
   );
 }

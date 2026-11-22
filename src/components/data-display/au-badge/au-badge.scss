@@ -1,0 +1,152 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.badge {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--aurora-badge-radius, var(--aurora-radius-sm, 0.375rem));
+  box-sizing: border-box;
+  display: inline-flex;
+  font-family: var(--aurora-badge-font-family, var(--aurora-font-family-small, Lato, sans-serif));
+  font-weight: var(--aurora-badge-font-weight, var(--aurora-font-weight-medium, 500));
+  gap: 0.35em;
+  justify-content: center;
+  line-height: 1.35;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.badge--size-small {
+  font-size: var(--aurora-badge-font-size-small, var(--aurora-font-size-xs, 0.75rem));
+  min-height: 1.35rem;
+  padding: 0.12rem 0.45rem;
+}
+
+.badge--size-medium {
+  font-size: var(--aurora-badge-font-size-medium, var(--aurora-font-size-sm, 0.875rem));
+  min-height: 1.65rem;
+  padding: 0.2rem 0.6rem;
+}
+
+.badge--color-neutral {
+  --_badge-color: var(--aurora-badge-neutral-color, var(--aurora-color-text-muted, #596579));
+  --_badge-background: var(--aurora-badge-neutral-background, var(--aurora-color-canvas, #f1f3f6));
+  --_badge-border: var(--aurora-badge-neutral-border, var(--aurora-color-border, #d8dee8));
+}
+
+.badge--color-primary {
+  --_badge-color: var(--aurora-badge-primary-color, var(--aurora-color-primary, #506ea8));
+  --_badge-background: var(
+    --aurora-badge-primary-background,
+    color-mix(in srgb, var(--aurora-color-primary, #506ea8) 13%, transparent)
+  );
+  --_badge-border: var(
+    --aurora-badge-primary-border,
+    color-mix(in srgb, var(--aurora-color-primary, #506ea8) 35%, transparent)
+  );
+}
+
+.badge--color-secondary {
+  --_badge-color: var(
+    --aurora-badge-secondary-color,
+    var(--aurora-color-secondary, var(--aurora-color-text-muted, #667085))
+  );
+  --_badge-background: var(
+    --aurora-badge-secondary-background,
+    color-mix(in srgb, var(--aurora-color-secondary, #667085) 13%, transparent)
+  );
+  --_badge-border: var(
+    --aurora-badge-secondary-border,
+    color-mix(in srgb, var(--aurora-color-secondary, #667085) 35%, transparent)
+  );
+}
+
+.badge--color-info {
+  --_badge-color: var(--aurora-badge-info-color, #2563a6);
+  --_badge-background: var(
+    --aurora-badge-info-background,
+    color-mix(in srgb, #3b82c4 13%, transparent)
+  );
+  --_badge-border: var(--aurora-badge-info-border, color-mix(in srgb, #3b82c4 35%, transparent));
+}
+
+.badge--color-success {
+  --_badge-color: var(--aurora-badge-success-color, var(--aurora-color-success, #237a50));
+  --_badge-background: var(
+    --aurora-badge-success-background,
+    color-mix(in srgb, var(--aurora-color-success, #26945e) 13%, transparent)
+  );
+  --_badge-border: var(
+    --aurora-badge-success-border,
+    color-mix(in srgb, var(--aurora-color-success, #26945e) 35%, transparent)
+  );
+}
+
+.badge--color-warning {
+  --_badge-color: var(--aurora-badge-warning-color, #93620b);
+  --_badge-background: var(
+    --aurora-badge-warning-background,
+    color-mix(in srgb, var(--aurora-color-warning, #c48a18) 15%, transparent)
+  );
+  --_badge-border: var(
+    --aurora-badge-warning-border,
+    color-mix(in srgb, var(--aurora-color-warning, #c48a18) 38%, transparent)
+  );
+}
+
+.badge--color-danger {
+  --_badge-color: var(--aurora-badge-danger-color, #a63838);
+  --_badge-background: var(
+    --aurora-badge-danger-background,
+    color-mix(in srgb, var(--aurora-color-danger, #c44848) 13%, transparent)
+  );
+  --_badge-border: var(
+    --aurora-badge-danger-border,
+    color-mix(in srgb, var(--aurora-color-danger, #c44848) 35%, transparent)
+  );
+}
+
+.badge--soft {
+  background: var(--_badge-background);
+  border-color: transparent;
+  color: var(--_badge-color);
+}
+
+.badge--outline {
+  background: transparent;
+  border-color: var(--_badge-border);
+  color: var(--_badge-color);
+}
+
+.badge--solid {
+  background: var(--_badge-color);
+  border-color: var(--_badge-color);
+  color: var(--aurora-color-primary-contrast, #fff);
+}
+
+.badge--color-neutral.badge--solid {
+  background: var(--aurora-badge-neutral-solid-background, var(--aurora-color-text-muted, #596579));
+  border-color: var(
+    --aurora-badge-neutral-solid-background,
+    var(--aurora-color-text-muted, #596579)
+  );
+  color: var(--aurora-badge-neutral-solid-color, #fff);
+}
+
+.badge--pill {
+  border-radius: var(--aurora-badge-pill-radius, 999px);
+}
+
+@media (forced-colors: active) {
+  .badge {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+    forced-color-adjust: auto;
+  }
+}

@@ -1,6 +1,6 @@
 # Data Display domain
 
-Components that present structured or descriptive information. Potential examples include card, badge, avatar, list, table, and statistic.
+Components that present structured or descriptive information. Current components are `au-card` and `au-badge`. Potential future examples include avatar, list, table, and statistic.
 
 These examples are coverage prompts, not a required component list. Keep data fetching, application data models, and product-specific formatting outside this domain. Prefer composition when a presentation pattern does not need its own reusable behavior or contract.
 

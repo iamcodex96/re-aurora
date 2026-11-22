@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test';
 import { resolveStoryUrl } from './helpers/storybook';
 
 test.describe('Given au-input', () => {
-  test('When the playground story is rendered, Then its visible label names the native input', async ({ page, request }) => {
+  test('When the playground story is rendered, Then its visible label names the native input', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Playground'));
 
     const input = page.getByLabel('Email address');
@@ -13,7 +16,10 @@ test.describe('Given au-input', () => {
     await expect(input).toHaveAttribute('aria-describedby', /hint/);
   });
 
-  test('When native input receives text, Then value updates and the native input event crosses Shadow DOM', async ({ page, request }) => {
+  test('When native input receives text, Then value updates and the native input event crosses Shadow DOM', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Playground'));
     const input = page.getByLabel('Email address');
     const host = page.locator('au-input').first();
@@ -34,26 +40,35 @@ test.describe('Given au-input', () => {
     });
 
     await input.fill('person@example.com');
-    await expect.poll(() => host.evaluate((element) => (element as HTMLElement & { value: string }).value))
+    await expect
+      .poll(() => host.evaluate((element) => (element as HTMLElement & { value: string }).value))
       .toBe('person@example.com');
 
     const observations = await host.evaluate((element) => {
-      return (element as HTMLElement & { __auroraInputObservations?: unknown[] }).__auroraInputObservations;
+      return (element as HTMLElement & { __auroraInputObservations?: unknown[] })
+        .__auroraInputObservations;
     });
     expect(observations?.length).toBeGreaterThan(0);
-    expect(observations?.every((item) => {
-      const observation = item as { bubbles: boolean; composed: boolean; targetIsHost: boolean };
-      return observation.bubbles && observation.composed && observation.targetIsHost;
-    })).toBe(true);
+    expect(
+      observations?.every((item) => {
+        const observation = item as { bubbles: boolean; composed: boolean; targetIsHost: boolean };
+        return observation.bubbles && observation.composed && observation.targetIsHost;
+      }),
+    ).toBe(true);
   });
 
-  test('When the native input commits a value, Then one change event is forwarded from the host', async ({ page, request }) => {
+  test('When the native input commits a value, Then one change event is forwarded from the host', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Playground'));
     const input = page.getByLabel('Email address');
     const host = page.locator('au-input').first();
 
     await host.evaluate((element) => {
-      const hostElement = element as HTMLElement & { __changeEvents?: Array<{ bubbles: boolean; composed: boolean; targetIsHost: boolean }> };
+      const hostElement = element as HTMLElement & {
+        __changeEvents?: Array<{ bubbles: boolean; composed: boolean; targetIsHost: boolean }>;
+      };
       hostElement.__changeEvents = [];
       hostElement.addEventListener('change', (event) => {
         hostElement.__changeEvents?.push({
@@ -67,13 +82,24 @@ test.describe('Given au-input', () => {
     await input.fill('person@example.com');
     await input.blur();
 
-    await expect.poll(() => host.evaluate((element) => (element as HTMLElement & { __changeEvents?: unknown[] }).__changeEvents?.length ?? 0))
+    await expect
+      .poll(() =>
+        host.evaluate(
+          (element) =>
+            (element as HTMLElement & { __changeEvents?: unknown[] }).__changeEvents?.length ?? 0,
+        ),
+      )
       .toBe(1);
-    const observations = await host.evaluate((element) => (element as HTMLElement & { __changeEvents?: unknown[] }).__changeEvents);
+    const observations = await host.evaluate(
+      (element) => (element as HTMLElement & { __changeEvents?: unknown[] }).__changeEvents,
+    );
     expect(observations).toEqual([{ bubbles: true, composed: true, targetIsHost: true }]);
   });
 
-  test('When prefix and suffix content is slotted, Then both adornments remain visible', async ({ page, request }) => {
+  test('When prefix and suffix content is slotted, Then both adornments remain visible', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'States'));
     const inputHost = page.locator('au-input').filter({ has: page.getByLabel('Price') });
 
@@ -82,7 +108,10 @@ test.describe('Given au-input', () => {
     await expect(inputHost.locator('[part=suffix]')).toBeVisible();
   });
 
-  test('When the field is invalid, Then its error is visible and programmatically described', async ({ page, request }) => {
+  test('When the field is invalid, Then its error is visible and programmatically described', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'States'));
     const input = page.getByLabel('Invalid');
 
@@ -91,7 +120,10 @@ test.describe('Given au-input', () => {
     await expect(input).toHaveAttribute('aria-describedby', /error/);
   });
 
-  test('When an associated form is submitted, Then au-input contributes its named value to FormData', async ({ page, request }) => {
+  test('When an associated form is submitted, Then au-input contributes its named value to FormData', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
     const input = page.getByLabel('Email address');
     await expect(input).toHaveValue('person@example.com');
@@ -113,7 +145,10 @@ test.describe('Given au-input', () => {
     });
   });
 
-  test('When a disabled fieldset is enabled again, Then au-input restores its native enabled state', async ({ page, request }) => {
+  test('When a disabled fieldset is enabled again, Then au-input restores its native enabled state', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
     const input = page.getByLabel('Fieldset-disabled value');
 
@@ -124,7 +159,10 @@ test.describe('Given au-input', () => {
     await expect(input).toBeEnabled();
   });
 
-  test('When the associated form is reset, Then the input returns to its initial default value', async ({ page, request }) => {
+  test('When the associated form is reset, Then the input returns to its initial default value', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
     const input = page.getByLabel('Email address');
 
@@ -134,17 +172,25 @@ test.describe('Given au-input', () => {
     await expect(input).toHaveValue('person@example.com');
   });
 
-  test('When a required field is empty, Then the associated form participates in constraint validation', async ({ page, request }) => {
+  test('When a required field is empty, Then the associated form participates in constraint validation', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
     const input = page.getByLabel('Email address');
     await input.fill('');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
 
-    const isValid = await page.locator('form').evaluate((element) => (element as HTMLFormElement).checkValidity());
+    const isValid = await page
+      .locator('form')
+      .evaluate((element) => (element as HTMLFormElement).checkValidity());
     expect(isValid).toBe(false);
   });
 
-  test('When the input playground is rendered, Then axe reports no serious accessibility violations', async ({ page, request }) => {
+  test('When the input playground is rendered, Then axe reports no serious accessibility violations', async ({
+    page,
+    request,
+  }) => {
     await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Playground'));
     await expect(page.locator('au-input')).toHaveCount(1);
 
@@ -152,7 +198,10 @@ test.describe('Given au-input', () => {
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 
-    expect(results.violations.filter((violation) => ['critical', 'serious'].includes(violation.impact ?? '')))
-      .toEqual([]);
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
   });
 });

@@ -30,4 +30,3 @@ The `typecheck`, `storybook:serve`, and `build-storybook` scripts regenerate the
 ### Vitest still reports `vitest.config.ts`
 
 Aurora's canonical configuration is `vitest.config.mts`. If a project was updated by merging ZIP contents, an old `vitest.config.ts` may remain and take precedence. Run `npm run repair:vitest-config`; normal `typecheck`, `test`, and `test:watch` commands also run this migration automatically.
-

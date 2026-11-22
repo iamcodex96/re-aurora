@@ -1,0 +1,49 @@
+.container-story-stage {
+  background: var(--aurora-color-canvas, #f7f8fa);
+  min-height: 18rem;
+  padding-block: 2rem;
+}
+
+.container-story-content,
+.container-story-width-item {
+  background: var(--aurora-color-surface-raised, #fff);
+  border: 1px solid var(--aurora-color-border, #d8dee8);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  padding: 1.25rem;
+}
+
+.container-story-content > span,
+.container-story-width-item > span {
+  color: var(--aurora-color-text-muted, #596579);
+  font-family: var(--aurora-font-family-small, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.container-story-content h2 {
+  color: var(--aurora-color-text, inherit);
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.5rem;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.container-story-content p {
+  color: var(--aurora-color-text-muted, inherit);
+  font-family: var(--aurora-font-family-description, sans-serif);
+  margin: 0;
+}
+
+.container-story-widths {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1rem;
+}
+
+.container-story-width-item {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}

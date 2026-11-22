@@ -2,7 +2,94 @@
 @use '../tokens/config' as tokens;
 @use '../tokens/functions' as token-functions;
 
-@mixin generate-spacing-utilities($scale: tokens.$spacing) {
+@mixin _generate-spacing-properties($prefix, $class-name, $token) {
+  .p-#{$prefix}#{$class-name} {
+    padding: $token;
+  }
+  .px-#{$prefix}#{$class-name} {
+    padding-inline: $token;
+  }
+  .py-#{$prefix}#{$class-name} {
+    padding-block: $token;
+  }
+  .pt-#{$prefix}#{$class-name} {
+    padding-top: $token;
+  }
+  .pr-#{$prefix}#{$class-name} {
+    padding-right: $token;
+  }
+  .pb-#{$prefix}#{$class-name} {
+    padding-bottom: $token;
+  }
+  .pl-#{$prefix}#{$class-name} {
+    padding-left: $token;
+  }
+  .ps-#{$prefix}#{$class-name} {
+    padding-inline-start: $token;
+  }
+  .pe-#{$prefix}#{$class-name} {
+    padding-inline-end: $token;
+  }
+
+  .m-#{$prefix}#{$class-name} {
+    margin: $token;
+  }
+  .mx-#{$prefix}#{$class-name} {
+    margin-inline: $token;
+  }
+  .my-#{$prefix}#{$class-name} {
+    margin-block: $token;
+  }
+  .mt-#{$prefix}#{$class-name} {
+    margin-top: $token;
+  }
+  .mr-#{$prefix}#{$class-name} {
+    margin-right: $token;
+  }
+  .mb-#{$prefix}#{$class-name} {
+    margin-bottom: $token;
+  }
+  .ml-#{$prefix}#{$class-name} {
+    margin-left: $token;
+  }
+  .ms-#{$prefix}#{$class-name} {
+    margin-inline-start: $token;
+  }
+  .me-#{$prefix}#{$class-name} {
+    margin-inline-end: $token;
+  }
+
+  .gap-#{$prefix}#{$class-name} {
+    gap: $token;
+  }
+  .column-gap-#{$prefix}#{$class-name} {
+    column-gap: $token;
+  }
+  .row-gap-#{$prefix}#{$class-name} {
+    row-gap: $token;
+  }
+  .gap-x-#{$prefix}#{$class-name} {
+    column-gap: $token;
+  }
+  .gap-y-#{$prefix}#{$class-name} {
+    row-gap: $token;
+  }
+}
+
+/// Generates Bootstrap-style numeric utilities and semantic compatibility aliases.
+/// Pass a breakpoint name to generate classes such as `.p-md-3`.
+@mixin generate-spacing-utilities(
+  $scale: tokens.$spacing,
+  $breakpoint: null,
+  $numeric-scale: tokens.$spacing-scale
+) {
+  $prefix: if($breakpoint == null, '', '#{$breakpoint}-');
+
+  @each $step, $value in $numeric-scale {
+    $token: var(--aurora-spacing-scale-#{$step}, #{$value});
+    @include _generate-spacing-properties($prefix, $step, $token);
+  }
+
   @each $name, $value in $scale {
     $class-name: map.get(tokens.$spacing-utility-aliases, $name);
     @if $class-name == null {
@@ -10,33 +97,23 @@
     }
     $token-name: token-functions.kebab-case($name);
     $token: var(--aurora-spacing-#{$token-name}, #{$value});
-
-    .p-#{$class-name} { padding: $token; }
-    .px-#{$class-name} { padding-inline: $token; }
-    .py-#{$class-name} { padding-block: $token; }
-    .pt-#{$class-name} { padding-top: $token; }
-    .pr-#{$class-name} { padding-right: $token; }
-    .pb-#{$class-name} { padding-bottom: $token; }
-    .pl-#{$class-name} { padding-left: $token; }
-    .ps-#{$class-name} { padding-inline-start: $token; }
-    .pe-#{$class-name} { padding-inline-end: $token; }
-
-    .m-#{$class-name} { margin: $token; }
-    .mx-#{$class-name} { margin-inline: $token; }
-    .my-#{$class-name} { margin-block: $token; }
-    .mt-#{$class-name} { margin-top: $token; }
-    .mr-#{$class-name} { margin-right: $token; }
-    .mb-#{$class-name} { margin-bottom: $token; }
-    .ml-#{$class-name} { margin-left: $token; }
-    .ms-#{$class-name} { margin-inline-start: $token; }
-    .me-#{$class-name} { margin-inline-end: $token; }
-
-    .gap-#{$class-name} { gap: $token; }
-    .gap-x-#{$class-name} { column-gap: $token; }
-    .gap-y-#{$class-name} { row-gap: $token; }
+    @include _generate-spacing-properties($prefix, $class-name, $token);
   }
 
-  .m-auto { margin: auto; }
-  .mx-auto { margin-inline: auto; }
-  .my-auto { margin-block: auto; }
+  $auto-class: if($breakpoint == null, 'auto', '#{$breakpoint}-auto');
+  .m-#{$auto-class} {
+    margin: auto;
+  }
+  .mx-#{$auto-class} {
+    margin-inline: auto;
+  }
+  .my-#{$auto-class} {
+    margin-block: auto;
+  }
+  .ms-#{$auto-class} {
+    margin-inline-start: auto;
+  }
+  .me-#{$auto-class} {
+    margin-inline-end: auto;
+  }
 }

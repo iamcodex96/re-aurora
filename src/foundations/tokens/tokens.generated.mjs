@@ -9,6 +9,20 @@ export const SPACING = Object.freeze({
   "doubleExtraLarge": "3rem"
 });
 
+export const SPACING_SCALE = Object.freeze({
+  "0": "0",
+  "1": "0.25rem",
+  "2": "0.5rem",
+  "3": "1rem",
+  "4": "1.5rem",
+  "5": "3rem",
+  "6": "3.5rem",
+  "7": "4rem",
+  "8": "4.5rem",
+  "9": "5rem",
+  "10": "5.5rem"
+});
+
 export const RADII = Object.freeze({
   "none": "0",
   "sm": "0.25rem",
@@ -16,6 +30,23 @@ export const RADII = Object.freeze({
   "lg": "0.75rem",
   "xl": "1rem",
   "pill": "999px"
+});
+
+export const BORDER_WIDTHS = Object.freeze({
+  "0": "0",
+  "1": "1px",
+  "2": "2px",
+  "3": "3px",
+  "4": "4px",
+  "5": "5px"
+});
+
+export const BORDER_STYLES = Object.freeze({
+  "solid": "solid",
+  "dashed": "dashed",
+  "dotted": "dotted",
+  "double": "double",
+  "none": "none"
 });
 
 export const FONT_SIZES = Object.freeze({
@@ -43,8 +74,12 @@ export const LINE_HEIGHTS = Object.freeze({
 });
 
 export const FONT_FAMILIES = Object.freeze({
-  "sans": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+  "sans": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+  "body": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+  "heading": "Montserrat, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+  "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+  "description": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+  "small": "Lato, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
 });
 
 export const LETTER_SPACINGS = Object.freeze({
@@ -74,10 +109,12 @@ export const MOTION_EASINGS = Object.freeze({
 });
 
 export const BREAKPOINTS = Object.freeze({
-  "sm": "40rem",
-  "md": "48rem",
-  "lg": "64rem",
-  "xl": "80rem"
+  "xs": 0,
+  "sm": "576px",
+  "md": "768px",
+  "lg": "992px",
+  "xl": "1200px",
+  "xxl": "1400px"
 });
 
 export const Z_INDEX = Object.freeze({
@@ -91,15 +128,23 @@ export const Z_INDEX = Object.freeze({
 });
 
 export const WIDTHS = Object.freeze({
+  "25": "25%",
+  "50": "50%",
+  "75": "75%",
+  "100": "100%",
   "xs": "20rem",
   "sm": "24rem",
   "md": "32rem",
   "lg": "48rem",
   "xl": "64rem",
+  "2xl": "72rem",
+  "3xl": "76rem",
+  "wide": "78rem",
   "full": "100%",
   "auto": "auto"
 });
 
+/** @deprecated Use SIZE for semantic component sizes, or SPACING for CSS dimensions. */
 export const SIZES = Object.freeze({
   extraSmall: SPACING.extraSmall,
   small: SPACING.small,

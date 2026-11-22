@@ -1,5 +1,32 @@
 # Aurora roadmap
 
+## Working agreement
+
+These rules apply to every phase and step below.
+
+**1. TDD, always in this order**
+
+1. **Acceptance criteria** first: numbered (`AC-1`, `AC-2`…), observable, in Given / When / Then form, each naming its test level (unit, component spec, or Playwright e2e).
+2. **Tests** second: one per criterion, named after it, and seen failing (RED) for the right reason.
+3. **Code** last: the minimum that turns the tests green, then refactor with the tests green.
+
+No implementation is written before a failing test exists for it, and tests are never weakened or deleted to get green.
+
+**2. Agents (`.claude/agents/`)**
+
+| Agent      | Model                              | Role                                                                         |
+| ---------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `designer` | Opus 5.5, medium (advisor if hard) | Writes the spec and the acceptance criteria. Does not implement.             |
+| `explorer` | Haiku 5.5                          | Read-only search and reporting.                                              |
+| `executer` | Sonnet 5.5, high                   | Writes tests from the criteria (RED), then the code (GREEN), then refactors. |
+
+**3. One new session per phase**
+
+- Each phase, and each numbered step of the "Phase 5 rollout", is done in its own **new session**. Do not carry a session from one phase into the next.
+- A new session starts cold: it reads this file, `docs/COMPONENT_CONVENTIONS.md` and the previous step's spec, and does nothing outside its phase or step.
+- Before a session ends, `npm run check` passes, the completed boxes in this file are ticked, and the work is committed on a branch, so the next session starts from a clean, documented state.
+- Anything discovered that belongs to another phase is written down here as a new unchecked item, not fixed on the spot.
+
 ## Phase 0 — Bootstrap review
 
 - [x] Establish a separate Stencil package, Storybook, documentation, and CI scaffold.
@@ -82,6 +109,65 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Declare every cross-domain component dependency in `src/domains/dependencies.json` and keep the graph acyclic.
 - [ ] Review composition, form association, events, slots, and focus contracts before implementing complex components.
 - [ ] Reassess the catalogue as native platform capabilities evolve; defer, combine, or reject candidates when a custom component adds no sufficient value.
+
+## Phase 5 rollout — Component plan (the order we follow)
+
+Work top to bottom. Do not start a step until the previous one is green (`npm run check`). Every component ships as one unit: specification in its README, implementation, unit specs, Storybook states, Playwright acceptance test, and an entry in `src/domains/dependencies.json` when it crosses domains.
+
+**Definition of done for each component**
+
+- [ ] Public contract (props, events, slots, parts, CSS custom properties) documented in the component README before implementation.
+- [ ] Unit specs cover defaults, invalid values, disabled/readonly/invalid states, and events.
+- [ ] Storybook story per state, with the a11y addon clean.
+- [ ] Playwright check in Chromium (keyboard, focus, forms where relevant).
+- [ ] Works under every theme (default, dark, glass, minimal) and with forced colors and reduced motion.
+- [ ] `npm run check` passes, including `check:package`.
+
+### Step 0 — Housekeeping (before any new component)
+
+- [x] Fix lint, failing unit tests, Prettier, and the `./loader` CJS export; enforce `format:check` in `npm run check`.
+- [ ] Remove stray `*.patch` files and stop tracking `test-results/`.
+- [ ] Stop committing compiled `.js`/`.d.ts` beside `src/integrations/basics/*.ts` (generate or ignore them).
+- [ ] Drop `rxjs` from `dependencies` unless Aurora imports it; review the `@re-code/flux` beta pin.
+- [ ] Switch CI to `npm ci`, add npm caching, and run Playwright in a separate job.
+- [ ] Update `typescript-eslint` and `eslint` to clear the moderate `npm audit` findings.
+- [ ] Decide one public export convention for components (`./actions/au-button` or `./au-button`) and remove the duplicate.
+
+### Step 1 — Form foundation
+
+- [ ] Make `au-button` `type="submit"` and `type="reset"` work inside ancestor forms (form-associated), with browser tests, then document them as supported.
+- [ ] Extract the form-control logic from `au-input` (ElementInternals value/validity, reset, state restore, described-by wiring, ID generation) into a shared helper under `src/shared/`, keeping `au-input` behavior unchanged.
+- [ ] Make the validation fallback message overridable so it can be localized.
+- [ ] `au-textarea`: reuse the shared helper; adds rows and resize behavior. Validates the extraction.
+- [ ] `au-checkbox`: checked and indeterminate states; value submitted only when checked.
+- [ ] `au-switch`: same model as the checkbox with `role="switch"`.
+
+### Step 2 — Grouped form controls
+
+- [ ] Decide the parent/child communication and roving-focus convention (document it in `COMPONENT_CONVENTIONS.md`).
+- [ ] `au-radio-group` + `au-radio`: arrow-key navigation, group-level value, disabled handling.
+- [ ] `au-select`: wrap the native `select` first; defer a custom combobox.
+
+### Step 3 — Feedback
+
+- [ ] `au-alert`: info, success, warning, danger; `role="status"` or `role="alert"` as appropriate; optional dismiss.
+- [ ] `au-spinner` and `au-progress`: only if a standalone need appears beyond the button's own loading state.
+
+### Step 4 — Overlays
+
+- [ ] `au-dialog` on the native `dialog` element (focus trap, Escape, inert background, return focus).
+- [ ] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback.
+- [ ] `au-toast` last, after a global queue contract is specified.
+
+### Step 5 — Navigation
+
+- [ ] `au-tabs` (+ tab and panel parts), reusing the roving-focus convention from Step 2.
+- [ ] `au-link` only if visual variants justify a component over a utility class.
+
+### Not now
+
+- `au-stack`, `au-grid` and similar wrappers: covered by the flex/grid utilities, so they fail the admission criteria.
+- Combobox, date picker, data table: revisit only after forms and overlays are stable.
 
 ## Phase 6 — Release readiness
 

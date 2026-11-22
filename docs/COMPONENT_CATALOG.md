@@ -36,6 +36,12 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-badge` provides compact `soft`, `solid`, and `outline` labels with neutral, primary, info, success, warning, and danger intents. It is non-interactive and does not add an ARIA role or live-region behavior.
 
+## Implemented forms components
+
+### `au-textarea` — implemented
+
+`au-textarea` is a form-associated multi-line text control that wraps a native `<textarea>` in Shadow DOM. It reuses the internal form-control helper (`src/shared/form-control/`) shared with `au-input` for form value, constraint validity, reset, state restore and described-by wiring. It adds `rows` (default 3) and `resize` (`none`, `vertical`, `horizontal`, `both`), keeps native `input` events and forwards one composed `change` from the host, and has no slots. Auto-grow and character counters are deliberately out of scope.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

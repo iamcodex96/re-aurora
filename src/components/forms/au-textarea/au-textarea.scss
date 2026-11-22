@@ -1,0 +1,201 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_textarea-background: var(--aurora-textarea-background, var(--aurora-color-surface, #fff));
+  --_textarea-border: var(--aurora-textarea-border, var(--aurora-color-border, #cbd2dc));
+  --_textarea-border-hover: var(
+    --aurora-textarea-border-hover,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_textarea-border-focus: var(
+    --aurora-textarea-border-focus,
+    var(--aurora-color-focus, Highlight)
+  );
+  --_textarea-border-invalid: var(
+    --aurora-textarea-border-invalid,
+    var(--aurora-color-danger, #a32635)
+  );
+  --_textarea-color: var(--aurora-textarea-color, var(--aurora-color-text, #202733));
+  --_textarea-placeholder: var(
+    --aurora-textarea-placeholder-color,
+    var(--aurora-color-text-muted, #707987)
+  );
+  --_textarea-radius: var(--aurora-textarea-radius, var(--aurora-radius-md, 0.5rem));
+  --_textarea-font-family: var(--aurora-textarea-font-family, var(--aurora-font-family, inherit));
+  --_textarea-focus-ring: var(--aurora-textarea-focus-ring, var(--aurora-color-focus, Highlight));
+  --_textarea-transition-duration: var(
+    --aurora-textarea-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.textarea {
+  color: var(--_textarea-color);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--_textarea-font-family);
+  gap: 0.375rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.textarea__label {
+  align-items: baseline;
+  color: var(--aurora-textarea-label-color, var(--aurora-color-text, #202733));
+  display: inline-flex;
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  font-weight: var(--aurora-font-weight-medium, 500);
+  gap: 0.25rem;
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+.textarea__required {
+  color: var(--aurora-textarea-required-color, var(--aurora-color-danger, #a32635));
+  font-weight: var(--aurora-font-weight-bold, 700);
+}
+
+.textarea__control {
+  background: var(--_textarea-background);
+  border: 1px solid var(--_textarea-border);
+  border-radius: var(--_textarea-radius);
+  box-sizing: border-box;
+  color: inherit;
+  display: block;
+  font: inherit;
+  line-height: var(--aurora-line-height-normal, 1.5);
+  max-width: 100%;
+  min-height: var(--aurora-textarea-min-height, 2.5rem);
+  min-width: 0;
+  outline: 0;
+  padding: 0.625rem 0.75rem;
+  transition:
+    border-color var(--_textarea-transition-duration) var(--aurora-motion-easing-standard, ease),
+    box-shadow var(--_textarea-transition-duration) var(--aurora-motion-easing-standard, ease),
+    background-color var(--_textarea-transition-duration) var(--aurora-motion-easing-standard, ease);
+  width: 100%;
+}
+
+.textarea__control::placeholder {
+  color: var(--_textarea-placeholder);
+  opacity: 1;
+}
+
+.textarea__control:hover {
+  border-color: var(--_textarea-border-hover);
+}
+
+.textarea--focused .textarea__control {
+  border-color: var(--_textarea-border-focus);
+  @include interactions.focus-ring;
+  outline-color: var(--_textarea-focus-ring);
+}
+
+.textarea__control--resize-none {
+  resize: none;
+}
+
+.textarea__control--resize-vertical {
+  resize: vertical;
+}
+
+.textarea__control--resize-horizontal {
+  resize: horizontal;
+}
+
+.textarea__control--resize-both {
+  resize: both;
+}
+
+.textarea--small .textarea__control {
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  padding-block: 0.375rem;
+}
+
+.textarea--medium .textarea__control {
+  font-size: var(--aurora-font-size-md, 1rem);
+}
+
+.textarea--large .textarea__control {
+  font-size: var(--aurora-font-size-lg, 1.125rem);
+  padding-block: 0.75rem;
+}
+
+.textarea__hint,
+.textarea__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+}
+
+.textarea__hint {
+  color: var(--aurora-textarea-hint-color, var(--aurora-color-text-muted, #707987));
+}
+
+.textarea__error {
+  color: var(--aurora-textarea-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.textarea--invalid .textarea__control,
+.textarea--invalid .textarea__control:hover {
+  border-color: var(--_textarea-border-invalid);
+}
+
+.textarea--invalid.textarea--focused .textarea__control {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_textarea-border-invalid), transparent 82%);
+}
+
+.textarea--disabled .textarea__control {
+  background: var(
+    --aurora-textarea-disabled-background,
+    var(--aurora-color-surface-muted, #f0f2f5)
+  );
+  border-color: var(--aurora-color-border, #cbd2dc);
+  @include interactions.disabled-state;
+  opacity: var(--aurora-textarea-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+  resize: none;
+}
+
+.textarea--readonly .textarea__control {
+  background: var(
+    --aurora-textarea-readonly-background,
+    var(--aurora-color-surface-muted, #f7f8fa)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .textarea__control {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .textarea__control {
+    border-color: FieldText;
+    color: FieldText;
+    forced-color-adjust: auto;
+  }
+
+  .textarea--focused .textarea__control {
+    @include interactions.focus-ring;
+  }
+
+  // A thicker border keeps the invalid state distinguishable without relying on color alone.
+  .textarea--invalid .textarea__control,
+  .textarea--invalid .textarea__control:hover {
+    border-color: Mark;
+    border-width: 2px;
+    padding-block: calc(0.625rem - 1px);
+    padding-inline: calc(0.75rem - 1px);
+  }
+
+  .textarea--disabled .textarea__control {
+    border-color: GrayText;
+    opacity: 1;
+  }
+}

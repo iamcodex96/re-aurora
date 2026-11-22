@@ -1,6 +1,6 @@
 # `@re-code/aurora`
 
-**Status: component implementation phase. Not published. Current components: `au-button`, `au-label`, `au-input`, `au-card`, `au-badge`, `au-container`, and `au-icon`.**
+**Status: component implementation phase. Not published. Current components: `au-button`, `au-label`, `au-input`, `au-textarea`, `au-card`, `au-badge`, `au-container`, and `au-icon`.**
 
 Aurora is a themeable, framework-agnostic Web Components library and design-system foundation. It offers reusable UI capabilities without imposing a visual identity or a framework runtime.
 
@@ -42,7 +42,7 @@ Import `@re-code/aurora/styles.css` once to enable default semantic tokens, redu
 
 ## Component development
 
-Current product components include `au-button`, `au-label`, `au-input`, `au-card`, `au-badge`, and `au-container`; `au-icon` is the shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
+Current product components include `au-button`, `au-label`, `au-input`, `au-textarea`, `au-card`, `au-badge`, and `au-container`; `au-icon` is the shared primitive. Their public contracts, composition rules, and tests establish the conventions for later components.
 
 - [Component catalogue direction](docs/COMPONENT_CATALOG.md): when a public component is justified.
 - [Component conventions](docs/COMPONENT_CONVENTIONS.md): directory structure, state ownership, API conventions, and tests.

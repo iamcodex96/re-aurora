@@ -2,7 +2,7 @@
 
 Components for entering, selecting, and validating user-provided values. Potential examples include text fields, checkbox, radio, select, switch, slider, textarea, and form composition.
 
-These examples describe the domain's coverage, not a promise to implement every control. The initial public controls are `au-label` and `au-input`. Prefer native form controls when their behavior and styling hooks are sufficient.
+These examples describe the domain's coverage, not a promise to implement every control. The public controls so far are `au-label`, `au-input` and `au-textarea`. Prefer native form controls when their behavior and styling hooks are sufficient.
 
 ## Boundary rules
 

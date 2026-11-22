@@ -146,7 +146,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 - [x] Decide the parent/child communication and roving-focus convention (document it in `COMPONENT_CONVENTIONS.md`).
 - [x] `au-radio-group` + `au-radio`: arrow-key navigation, group-level value, disabled handling.
-- [ ] `au-select`: wrap the native `select` first; defer a custom combobox.
+- [x] `au-select`: wrap the native `select` first; defer a custom combobox.
 
 ### Step 3 — Feedback
 

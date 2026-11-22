@@ -12,6 +12,7 @@ import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
+import { SelectSize } from "./components/forms/au-select/au-select.constants";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
@@ -20,6 +21,7 @@ export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
+export { SelectSize } from "./components/forms/au-select/au-select.constants";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 export namespace Components {
     interface AuBadge {
@@ -426,6 +428,69 @@ export namespace Components {
          */
         "value": string | undefined;
     }
+    interface AuSelect {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Native autocomplete token or token list.
+         */
+        "autocomplete"?: string;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the native select has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label associated with the native select inside this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Marks the field as required and participates in native constraint validation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the native select without exposing its Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Control density (not the native `size` attribute). Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size": SelectSize;
+        /**
+          * Current value. Normalized to the value of one of the options, else `''`.
+          * @default ''
+         */
+        "value": string;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -645,6 +710,12 @@ declare global {
         prototype: HTMLAuRadioGroupElement;
         new (): HTMLAuRadioGroupElement;
     };
+    interface HTMLAuSelectElement extends Components.AuSelect, HTMLStencilElement {
+    }
+    var HTMLAuSelectElement: {
+        prototype: HTMLAuSelectElement;
+        new (): HTMLAuSelectElement;
+    };
     interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
     }
     var HTMLAuSwitchElement: {
@@ -668,6 +739,7 @@ declare global {
         "au-label": HTMLAuLabelElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
+        "au-select": HTMLAuSelectElement;
         "au-switch": HTMLAuSwitchElement;
         "au-textarea": HTMLAuTextareaElement;
     }
@@ -1069,6 +1141,65 @@ declare namespace LocalJSX {
          */
         "value"?: string | undefined;
     }
+    interface AuSelect {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Native autocomplete token or token list.
+         */
+        "autocomplete"?: string;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the native select has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label associated with the native select inside this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Marks the field as required and participates in native constraint validation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Control density (not the native `size` attribute). Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size"?: SelectSize;
+        /**
+          * Current value. Normalized to the value of one of the options, else `''`.
+          * @default ''
+         */
+        "value"?: string;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -1322,6 +1453,21 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "ariaLabel": string;
     }
+    interface AuSelectAttributes {
+        "name": string;
+        "form": string;
+        "label": string;
+        "value": string;
+        "size": SelectSize;
+        "required": boolean;
+        "disabled": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "autocomplete": string;
+        "ariaLabel": string;
+    }
     interface AuSwitchAttributes {
         "checked": boolean;
         "value": string;
@@ -1371,6 +1517,7 @@ declare namespace LocalJSX {
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
+        "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
     }
@@ -1389,6 +1536,7 @@ declare module "@stencil/core" {
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
+            "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
         }

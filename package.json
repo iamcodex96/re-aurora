@@ -131,6 +131,10 @@
       "types": "./dist/types/components/forms/au-radio/au-radio.d.ts",
       "import": "./dist/components/au-radio.js"
     },
+    "./forms/au-select": {
+      "types": "./dist/types/components/forms/au-select/au-select.d.ts",
+      "import": "./dist/components/au-select.js"
+    },
     "./primitives/au-icon": {
       "types": "./dist/types/components/primitives/au-icon/au-icon.d.ts",
       "import": "./dist/components/au-icon.js"

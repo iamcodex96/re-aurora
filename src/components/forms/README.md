@@ -8,5 +8,6 @@ Public Stencil components owned by the `forms` domain live in individual `au-*` 
 - `au-checkbox`: a form-associated checkbox with checked and indeterminate states that submits its value only while checked.
 - `au-switch`: a form-associated switch (a native checkbox with `role="switch"`) that shares the checkbox model.
 - `au-radio-group` and `au-radio`: a form-associated radio group with one tab stop and arrow-key selection. The group owns the value and the form value; `au-radio` is its item and is only supported inside a group. Import both entrypoints.
+- `au-select`: a form-associated select that wraps a native `<select>`. Options are declared as light-DOM `<option>` / `<optgroup>` children and read into the shadow select; it keeps the native `input` event and forwards one `change`.
 
 Add components only when they meet the admission criteria in `docs/COMPONENT_CATALOG.md`.

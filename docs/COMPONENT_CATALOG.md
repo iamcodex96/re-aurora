@@ -54,6 +54,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-radio-group` is a form-associated radio group and `au-radio` is its item. The group owns the value, one roving tab stop, arrow-key selection (all four arrows, wrapping, as native radios) and the form value; each `au-radio` host carries `role="radio"` and `aria-checked` and renders no native input, because native radio grouping cannot work across shadow roots. The group validates `required` itself through `ElementInternals` and dispatches its own `input` and `change` on user selection only. It reuses the form-control helper (with the new `computed` validity input) and the shared `roving-focus` helper, which `au-tabs` will reuse. Consumers import both entrypoints. `au-radio` outside a group, Home/End keys and a `default-value` property are deliberately out of scope.
 
+### `au-select` — implemented
+
+`au-select` is a form-associated select that wraps a native `<select>` in Shadow DOM, so the picker, keyboard behavior and option semantics stay the browser's. Options are declared as light-DOM `<option>` / `<optgroup>` children and read into descriptors (a `MutationObserver` re-reads them); the host renders no slot and has no `options` property. It reuses the form-control helper unchanged, keeps the native composed `input` event and forwards one `change`. `size` is Aurora density, not the native rows attribute. `multiple`, a `placeholder` property (write `<option value="">Choose…</option>`), a `default-value` property, customizable select and a custom combobox are deliberately out of scope.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

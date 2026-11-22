@@ -36,6 +36,8 @@ html`<au-button @click=${saveChanges}>Save</au-button>`;
 
 `au-radio-group` has no native control to forward from, so it dispatches its own composed, bubbling `input` and then `change` from the host, only when the user changes the selection (arrow keys, Space or a click). Programmatic `value` changes, form reset and state restore dispatch nothing. Its `au-radio` items send the internal `au-item-update` event to the group; it is not part of the public contract.
 
+`au-select` follows the `au-input` model: the native `input` event from its inner `<select>` is composed and reaches the host, and one equivalent bubbling, composed `change` is forwarded from the host. Programmatic `value` changes, reset and state restore dispatch nothing.
+
 Do not add a Stencil `@Event()` emitter for `click`, `focus`, or `blur` when the underlying native element already emits that event. Re-emitting it can create duplicate notifications and inconsistent event targets.
 
 ## 2. Use custom events for new semantic information

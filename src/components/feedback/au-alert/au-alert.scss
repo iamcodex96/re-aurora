@@ -1,0 +1,176 @@
+:host {
+  --_alert-transition-duration: var(
+    --aurora-alert-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: block;
+}
+
+/* Important on purpose: an important declaration in the shadow tree beats outer-document `display` rules on the host. */
+:host([dismissed]) {
+  display: none !important;
+}
+
+/*
+ * Variant accents. The success, warning and danger tints mix the semantic color toward the surface
+ * (not toward transparent) so page content never shows through. There is no global info token yet,
+ * so info uses a component-level fallback, as au-badge does.
+ */
+.alert--info {
+  --_alert-background: var(
+    --aurora-alert-info-background,
+    color-mix(in srgb, #3b82c4 12%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-border: var(
+    --aurora-alert-info-border,
+    color-mix(in srgb, #3b82c4 45%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-icon-color: var(--aurora-alert-info-icon-color, #2563a6);
+}
+
+.alert--success {
+  --_alert-background: var(
+    --aurora-alert-success-background,
+    color-mix(in srgb, var(--aurora-color-success, #26945e) 12%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-border: var(
+    --aurora-alert-success-border,
+    color-mix(in srgb, var(--aurora-color-success, #26945e) 45%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-icon-color: var(--aurora-alert-success-icon-color, var(--aurora-color-success, #237a50));
+}
+
+.alert--warning {
+  --_alert-background: var(
+    --aurora-alert-warning-background,
+    color-mix(in srgb, var(--aurora-color-warning, #c48a18) 14%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-border: var(
+    --aurora-alert-warning-border,
+    color-mix(in srgb, var(--aurora-color-warning, #c48a18) 45%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-icon-color: var(--aurora-alert-warning-icon-color, var(--aurora-color-warning, #93620b));
+}
+
+.alert--danger {
+  --_alert-background: var(
+    --aurora-alert-danger-background,
+    color-mix(in srgb, var(--aurora-color-danger, #c44848) 12%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-border: var(
+    --aurora-alert-danger-border,
+    color-mix(in srgb, var(--aurora-color-danger, #c44848) 45%, var(--aurora-color-surface, #fff))
+  );
+  --_alert-icon-color: var(--aurora-alert-danger-icon-color, var(--aurora-color-danger, #a63838));
+}
+
+.alert {
+  align-items: flex-start;
+  background: var(--_alert-background);
+  border: var(--aurora-alert-border-width, 1px) solid var(--_alert-border);
+  border-radius: var(--aurora-alert-radius, var(--aurora-radius-md, 0.5rem));
+  box-sizing: border-box;
+  color: var(--aurora-alert-color, var(--aurora-color-text, #1f2937));
+  display: flex;
+  font-family: var(--aurora-alert-font-family, var(--aurora-font-family-small, Lato, sans-serif));
+  font-size: var(--aurora-alert-font-size, var(--aurora-font-size-sm, 0.875rem));
+  gap: var(--aurora-alert-gap, 0.75rem);
+  line-height: 1.45;
+  padding: var(--aurora-alert-padding, 0.75rem 1rem);
+  transition-duration: var(--_alert-transition-duration);
+  transition-property: background-color, border-color, color;
+}
+
+/* Empty: paint nothing, but keep the live region (the body) rendered so later content is announced. */
+.alert--empty {
+  background: transparent;
+  border-width: 0;
+  padding: 0;
+}
+
+.alert--empty .alert__icon,
+.alert--empty .alert__dismiss {
+  display: none;
+}
+
+.alert__body {
+  align-items: flex-start;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--aurora-alert-gap, 0.75rem);
+  min-width: 0;
+}
+
+.alert__icon {
+  color: var(--_alert-icon-color);
+  display: inline-flex;
+  flex: none;
+}
+
+.alert__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alert--no-title .alert__title {
+  display: none;
+}
+
+.alert__title {
+  font-weight: var(--aurora-alert-title-font-weight, var(--aurora-font-weight-semibold, 600));
+}
+
+.alert__dismiss {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--aurora-radius-sm, 0.375rem);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  padding: 0.25rem;
+  transition-duration: var(--_alert-transition-duration);
+  transition-property: background-color, color;
+}
+
+.alert__dismiss:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.alert__dismiss:focus-visible {
+  outline: 2px solid var(--aurora-alert-focus-color, var(--aurora-color-focus, #2458c6));
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .alert {
+    background: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .alert__icon {
+    color: CanvasText;
+  }
+
+  .alert__dismiss {
+    color: ButtonText;
+  }
+
+  .alert__dismiss:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert,
+  .alert__body,
+  .alert__dismiss {
+    transition-duration: 0s;
+  }
+}

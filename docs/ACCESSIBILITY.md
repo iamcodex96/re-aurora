@@ -22,6 +22,8 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - A composite control with an internal Shadow DOM input must own the `<label>` and input relationship inside that same shadow root. Do not rely on a sibling light-DOM `label[for]` to reach into a shadow root.
 - `au-button` uses a native `<button>`, defaults to `type="button"`, forwards an optional `aria-label`, and marks its native control busy while loading. The loading indicator is hidden from the accessibility tree while the original slotted label remains available.
 
+- `au-alert` puts its live-region role (`status`, or `alert` for `danger`, with `aria-atomic="true"` and never `aria-live`) on an element inside its shadow root that wraps the icon, title and message; the dismiss button sits outside it. Live regions announce only changes made after they are in the accessibility tree, so an alert present at page load is read in document order and a newly inserted `status` alert is not reliably announced. Reliable announcement of transient messages is the job of the future `au-toast`. The component never moves focus: consumers move it in the `au-before-dismiss` handler. Screen-reader behavior, especially slotted light-DOM content inside a shadow live region under WebKit and VoiceOver, is checked manually in Phase 6.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

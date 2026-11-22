@@ -58,6 +58,12 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-select` is a form-associated select that wraps a native `<select>` in Shadow DOM, so the picker, keyboard behavior and option semantics stay the browser's. Options are declared as light-DOM `<option>` / `<optgroup>` children and read into descriptors (a `MutationObserver` re-reads them); the host renders no slot and has no `options` property. It reuses the form-control helper unchanged, keeps the native composed `input` event and forwards one `change`. `size` is Aurora density, not the native rows attribute. `multiple`, a `placeholder` property (write `<option value="">Choose…</option>`), a `default-value` property, customizable select and a custom combobox are deliberately out of scope.
 
+## Implemented feedback components
+
+### `au-alert` — implemented
+
+`au-alert` is an inline message with `info`, `success`, `warning` and `danger` variants and an optional dismiss button. The live region is `part="body"` inside the shadow root (`role="status"`, or `role="alert"` for `danger`; the `live` property overrides it, and `live="off"` makes it static), so the dismiss button's name is never read as part of the message. It renders a decorative `au-icon` per variant as the non-color cue, is not form-associated, and never moves focus. Dismissal fires the cancelable `au-before-dismiss` event and then sets the reflected `dismissed` property. Announcement queueing, auto-dismiss and stacking belong to the future `au-toast`. `au-spinner` and `au-progress` were evaluated in the same step and deferred; the verdict and revisit triggers are in `docs/specs/phase5-step3-feedback.md`.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

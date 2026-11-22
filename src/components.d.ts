@@ -5,6 +5,7 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
@@ -14,6 +15,7 @@ import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
+export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
@@ -24,6 +26,32 @@ export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radi
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 export namespace Components {
+    interface AuAlert {
+        /**
+          * Accessible name of the dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
+          * @default 'Dismiss'
+         */
+        "dismissLabel": string;
+        /**
+          * Hides the alert. Set by the dismiss button (unless canceled) or by the consumer.
+          * @default false
+         */
+        "dismissed": boolean;
+        /**
+          * Renders a dismiss button.
+          * @default false
+         */
+        "dismissible": boolean;
+        /**
+          * Overrides the live-region role. When unset or unsupported, the variant decides.
+         */
+        "live"?: AlertLive;
+        /**
+          * Intent: colors, default icon and default live-region role. Unsupported values render as `info`.
+          * @default ALERT_VARIANT.info
+         */
+        "variant": AlertVariant;
+    }
     interface AuBadge {
         /**
           * Semantic color intent. Unsupported values fall back to `neutral`.
@@ -649,7 +677,28 @@ export namespace Components {
         "value": string;
     }
 }
+export interface AuAlertCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuAlertElement;
+}
 declare global {
+    interface HTMLAuAlertElementEventMap {
+        "au-before-dismiss": void;
+    }
+    interface HTMLAuAlertElement extends Components.AuAlert, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuAlertElementEventMap>(type: K, listener: (this: HTMLAuAlertElement, ev: AuAlertCustomEvent<HTMLAuAlertElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuAlertElementEventMap>(type: K, listener: (this: HTMLAuAlertElement, ev: AuAlertCustomEvent<HTMLAuAlertElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuAlertElement: {
+        prototype: HTMLAuAlertElement;
+        new (): HTMLAuAlertElement;
+    };
     interface HTMLAuBadgeElement extends Components.AuBadge, HTMLStencilElement {
     }
     var HTMLAuBadgeElement: {
@@ -729,6 +778,7 @@ declare global {
         new (): HTMLAuTextareaElement;
     };
     interface HTMLElementTagNameMap {
+        "au-alert": HTMLAuAlertElement;
         "au-badge": HTMLAuBadgeElement;
         "au-button": HTMLAuButtonElement;
         "au-card": HTMLAuCardElement;
@@ -745,6 +795,36 @@ declare global {
     }
 }
 declare namespace LocalJSX {
+    interface AuAlert {
+        /**
+          * Accessible name of the dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
+          * @default 'Dismiss'
+         */
+        "dismissLabel"?: string;
+        /**
+          * Hides the alert. Set by the dismiss button (unless canceled) or by the consumer.
+          * @default false
+         */
+        "dismissed"?: boolean;
+        /**
+          * Renders a dismiss button.
+          * @default false
+         */
+        "dismissible"?: boolean;
+        /**
+          * Overrides the live-region role. When unset or unsupported, the variant decides.
+         */
+        "live"?: AlertLive;
+        /**
+          * Fires, before the alert hides, when the user activates the dismiss button. Cancel it to keep the alert visible. Setting `dismissed` from code does not fire it.
+         */
+        "onAu-before-dismiss"?: (event: AuAlertCustomEvent<void>) => void;
+        /**
+          * Intent: colors, default icon and default live-region role. Unsupported values render as `info`.
+          * @default ALERT_VARIANT.info
+         */
+        "variant"?: AlertVariant;
+    }
     interface AuBadge {
         /**
           * Semantic color intent. Unsupported values fall back to `neutral`.
@@ -1350,6 +1430,13 @@ declare namespace LocalJSX {
         "value"?: string;
     }
 
+    interface AuAlertAttributes {
+        "variant": AlertVariant;
+        "live": AlertLive;
+        "dismissible": boolean;
+        "dismissLabel": string;
+        "dismissed": boolean;
+    }
     interface AuBadgeAttributes {
         "variant": BadgeVariant;
         "color": BadgeColor;
@@ -1507,6 +1594,7 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
+        "au-alert": Omit<AuAlert, keyof AuAlertAttributes> & { [K in keyof AuAlert & keyof AuAlertAttributes]?: AuAlert[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `attr:${K}`]?: AuAlertAttributes[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `prop:${K}`]?: AuAlert[K] };
         "au-badge": Omit<AuBadge, keyof AuBadgeAttributes> & { [K in keyof AuBadge & keyof AuBadgeAttributes]?: AuBadge[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `attr:${K}`]?: AuBadgeAttributes[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `prop:${K}`]?: AuBadge[K] };
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
         "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
@@ -1526,6 +1614,7 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
+            "au-alert": LocalJSX.IntrinsicElements["au-alert"] & JSXBase.HTMLAttributes<HTMLAuAlertElement>;
             "au-badge": LocalJSX.IntrinsicElements["au-badge"] & JSXBase.HTMLAttributes<HTMLAuBadgeElement>;
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
             "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;

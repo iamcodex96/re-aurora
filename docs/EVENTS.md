@@ -49,7 +49,7 @@ Custom event conventions:
 - Use kebab-case names prefixed with `au-`, for example `au-value-change` or `au-selection-change`.
 - Define and export a TypeScript detail interface for non-empty payloads.
 - Set `bubbles: true` and `composed: true` when consumers must observe the event outside the component's Shadow DOM.
-- Set `cancelable: true` only for a deliberately cancellable, pre-action event (for example, a future `au-before-close`).
+- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` will reuse it and `au-dialog` may use `au-before-close`. Setting the equivalent property from code dispatches nothing.
 - Document when it fires, its payload, propagation flags, and whether `preventDefault()` changes component behavior.
 
 Example for a future input-like component:

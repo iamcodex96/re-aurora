@@ -178,6 +178,13 @@ if (
 
 const publicConstantExports = [
   [
+    './feedback/au-alert/constants',
+    {
+      import: ['ALERT_VARIANT', 'ALERT_LIVE', 'ALERT_DEFAULT_DISMISS_LABEL'],
+      types: ['AlertVariant', 'AlertLive'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],

@@ -57,6 +57,7 @@ for (const [subpath, value] of componentEntries) {
   value.types = `./${relative(root, typeMatches[0]).split(sep).join('/')}`;
 }
 const publicConstantEntries = [
+  ['feedback/au-alert/constants', 'au-alert.constants'],
   ['data-display/au-badge/constants', 'au-badge.constants'],
   ['data-display/au-card/constants', 'au-card.constants'],
   ['layout/au-container/constants', 'au-container.constants'],

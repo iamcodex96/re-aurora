@@ -69,6 +69,7 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Add responsive spacing and display utilities one family at a time, then grid/flex variants.
 - [ ] Document each utility's exact class name, token source, responsive behavior, and copyable example in Storybook.
 - [ ] Add utility CSS size and token-synchronization checks once the public utility catalogue stabilizes.
+- [ ] Add a semantic `--aurora-color-info` token (with default, dark, glass and minimal values), then point `au-badge` and `au-alert` at it instead of their component-level info fallbacks.
 
 ### Platform and packaging hardening
 
@@ -77,6 +78,7 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Verify generated package export maps and tree-shaking against actual components.
 - [ ] Add a Custom Elements Manifest and check it against public component metadata.
 - [ ] Complete keyboard, forced-colors, reduced-motion, and screen-reader test conventions.
+- [ ] Make component specs robust to new components: after a new component is added, specs time out with `Unknown variable dynamic import: ./p-<hash>.entry.js` until `node_modules/.vitest-cache` is cleared (the cached transform of the Stencil lazy loader keeps the old entry list).
 
 ## Phase 3 — Initial component selection
 
@@ -150,7 +152,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 ### Step 3 — Feedback
 
-- [ ] `au-alert`: info, success, warning, danger; `role="status"` or `role="alert"` as appropriate; optional dismiss.
+- [x] `au-alert`: info, success, warning, danger; `role="status"` or `role="alert"` as appropriate; optional dismiss.
 - [ ] `au-spinner` and `au-progress`: only if a standalone need appears beyond the button's own loading state.
 
 ### Step 4 — Overlays
@@ -158,6 +160,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] `au-dialog` on the native `dialog` element (focus trap, Escape, inert background, return focus).
 - [ ] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback.
 - [ ] `au-toast` last, after a global queue contract is specified.
+- [ ] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
 
 ### Step 5 — Navigation
 
@@ -174,6 +177,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] Verify npm tarball exports and clean consumer installations.
 - [ ] Verify Chromium, Firefox, and WebKit where component behavior warrants it.
 - [ ] Complete accessibility review including manual keyboard and screen-reader workflows.
+- [ ] Manually check `au-alert` announcements with the `Dynamic` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
 - [ ] Confirm the license, add repository metadata, changelog, and release policy.
 
 ## Phase 7 — Optional ecosystem integrations

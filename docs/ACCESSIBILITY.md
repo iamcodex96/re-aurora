@@ -24,6 +24,16 @@ For each interactive component, test keyboard-only use, focus visibility, access
 
 - `au-alert` puts its live-region role (`status`, or `alert` for `danger`, with `aria-atomic="true"` and never `aria-live`) on an element inside its shadow root that wraps the icon, title and message; the dismiss button sits outside it. Live regions announce only changes made after they are in the accessibility tree, so an alert present at page load is read in document order and a newly inserted `status` alert is not reliably announced. Reliable announcement of transient messages is the job of the future `au-toast`. The component never moves focus: consumers move it in the `au-before-dismiss` handler. Screen-reader behavior, especially slotted light-DOM content inside a shadow live region under WebKit and VoiceOver, is checked manually in Phase 6.
 
+### `au-popover` and `au-tooltip` focus and description behavior
+
+- **Popover role.** None on the host: the content supplies semantics (a heading, a form, a list). It is a disclosure, not a menu or a dialog. The invoker gets its `expanded` state and a `details` relation from the platform (`popovertarget`), also through `au-button`, which forwards the attribute to its inner button as an element reference.
+- **Popover focus.** `au-popover` adds no focus management. No focus move on open, except to a slotted descendant with `autofocus`. Tab from the invoker enters the popover and Tab past its end leaves to the element after the invoker. Escape and `hide()` with focus inside restore focus to the invoker. Light dismiss leaves focus on the clicked element. A focus move in an `au-close` handler wins.
+- **Tooltip and WCAG 1.4.13.** `au-tooltip` is dismissible (Escape), hoverable (a 150 ms grace period lets the pointer move onto it) and persistent (it stays until hover and focus are both gone, or it is dismissed). It shows on hover after 500 ms and on keyboard focus (`:focus-visible`) at once, never takes focus, and is not a Tab stop.
+- **Tooltip description.** The consumer writes `aria-describedby` on the trigger (a native element, or an `au-button`, which forwards it as `ariaDescribedByElements`). The description is present whether the tooltip is open or closed. The tooltip never writes an attribute on the trigger. Only `au-button` forwards today, so other Aurora controls are not supported tooltip triggers.
+- **Limits.** Touch does not show a tooltip, so essential information must not live only in one. Tooltips on disabled controls are unsupported.
+- **Inside a modal `au-dialog`.** A popover or tooltip must be placed inside the dialog's content. One outside it is shown but inert while the modal is open (it cannot be hovered or clicked), which fails WCAG 1.4.13.
+- **Verifying it.** Playwright's accessible-description, aria-snapshot and expanded matchers do not see element-reflected relations or invoker-implied state, so the end-to-end suite reads Chromium's accessibility tree through the DevTools protocol (`tests/e2e/helpers/ax.ts`). Screen-reader behavior of the forwarded description and expanded state is checked manually in Phase 6.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

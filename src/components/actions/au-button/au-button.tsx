@@ -1,4 +1,4 @@
-import { AttachInternals, Component, Prop, State, h } from '@stencil/core';
+import { AttachInternals, Component, Element, Prop, State, h } from '@stencil/core';
 import { resolveSize } from '../../../foundations/constants';
 import {
   BUTTON_SIZES,
@@ -19,6 +19,8 @@ type ButtonType = (typeof BUTTON_TYPES)[keyof typeof BUTTON_TYPES];
   formAssociated: true,
 })
 export class AuButton {
+  @Element() host!: HTMLElement;
+
   @AttachInternals() internals!: ElementInternals;
 
   /** Visual intent of the button. Unknown values fall back to `primary`. */
@@ -40,6 +42,20 @@ export class AuButton {
   @Prop({ attribute: 'aria-label' }) ariaLabel?: string;
 
   /**
+   * Id of a popover that this button invokes. Forwarded to the inner button as
+   * `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`.
+   * Never reflected: the host attribute stays where the consumer wrote it.
+   */
+  @Prop({ attribute: 'popovertarget' }) popoverTarget?: string;
+
+  /**
+   * Space-separated ids that describe this button. Forwarded to the inner button as
+   * `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM
+   * reaches the native button inside the shadow root. Never reflected.
+   */
+  @Prop({ attribute: 'aria-describedby' }) ariaDescribedBy?: string;
+
+  /**
    * Id of the form this button belongs to, for buttons outside that form. The browser resolves
    * the form owner natively from this attribute.
    */
@@ -53,7 +69,52 @@ export class AuButton {
     this.formDisabled = disabled;
   }
 
+  private buttonElement: HTMLButtonElement | undefined;
+
+  componentDidRender(): void {
+    this.resolveOverlayReferences();
+  }
+
+  /**
+   * Resolve `popovertarget` and `aria-describedby` into element references on the inner button.
+   * Ids are looked up in the host's root node, so the targets may be added or replaced after the
+   * button rendered: it runs after every render, when the inner button takes focus, and before a
+   * click's native activation behavior.
+   */
+  private resolveOverlayReferences = (): void => {
+    const button = this.buttonElement as
+      | (HTMLButtonElement & {
+          popoverTargetElement?: Element | null;
+          ariaDescribedByElements?: Element[] | null;
+        })
+      | undefined;
+    if (!button) return;
+    const root = this.host.getRootNode() as Partial<Pick<Document, 'getElementById'>>;
+    const find = (id: string): Element | null =>
+      typeof root.getElementById === 'function' ? root.getElementById(id) : null;
+
+    const targetId = this.popoverTarget?.trim();
+    const target = targetId && this.safeType === BUTTON_TYPES.button ? find(targetId) : null;
+    if ((button.popoverTargetElement ?? null) !== target) button.popoverTargetElement = target;
+
+    const described = (this.ariaDescribedBy ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(find)
+      .filter((element): element is Element => element !== null);
+    const next = described.length > 0 ? described : null;
+    const current = button.ariaDescribedByElements ?? null;
+    const same =
+      current === next ||
+      (current !== null &&
+        next !== null &&
+        current.length === next.length &&
+        current.every((element, index) => element === next[index]));
+    if (!same) button.ariaDescribedByElements = next;
+  };
+
   private readonly handleClick = (event: MouseEvent): void => {
+    this.resolveOverlayReferences();
     const type = this.safeType;
     const form = this.internals?.form;
     if (type === BUTTON_TYPES.button || !form) return;
@@ -94,7 +155,11 @@ export class AuButton {
         part="control"
         type={this.safeType}
         disabled={isUnavailable}
+        ref={(element) => {
+          this.buttonElement = element;
+        }}
         onClick={this.handleClick}
+        onFocus={this.resolveOverlayReferences}
         aria-busy={this.loading ? 'true' : undefined}
         aria-label={this.ariaLabel?.trim() || undefined}
       >

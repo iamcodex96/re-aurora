@@ -62,6 +62,8 @@ const publicConstantEntries = [
   ['data-display/au-card/constants', 'au-card.constants'],
   ['layout/au-container/constants', 'au-container.constants'],
   ['overlays/au-dialog/constants', 'au-dialog.constants'],
+  ['overlays/au-popover/constants', 'au-popover.constants'],
+  ['overlays/au-tooltip/constants', 'au-tooltip.constants'],
 ];
 for (const [subpath, basename] of publicConstantEntries) {
   const value = manifest.exports?.[`./${subpath}`];

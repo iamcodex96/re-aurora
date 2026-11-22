@@ -192,6 +192,20 @@ const publicConstantExports = [
     },
   ],
   [
+    './overlays/au-popover/constants',
+    {
+      import: ['POPOVER_PLACEMENT', 'POPOVER_PLACEMENTS', 'POPOVER_CLOSE_REASON'],
+      types: ['PopoverPlacement', 'PopoverCloseReason'],
+    },
+  ],
+  [
+    './overlays/au-tooltip/constants',
+    {
+      import: ['TOOLTIP_PLACEMENT', 'TOOLTIP_PLACEMENTS'],
+      types: ['TooltipPlacement'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],

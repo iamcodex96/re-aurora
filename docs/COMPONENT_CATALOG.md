@@ -70,6 +70,14 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-dialog` is a themed dialog on the native `<dialog>` element in Shadow DOM. It is modal by default (`showModal()`: top layer, inert background, native Escape and focus restore) and non-modal with the `non-modal` property. It has a reflected `open` property, `show()` and `hide(returnValue?)` methods, `title`, default and `actions` slots, and an optional built-in close button (a native `<button>`, not `au-button`). The cancelable `au-before-close` event fires only for closes the dialog starts (Escape, the close button, a backdrop click with `light-dismiss`); `au-open` and `au-close` fire on every real transition, including programmatic ones. It adds a deterministic initial focus (`autofocus` descendant, then the close button, then the dialog itself) and leaves containment and focus restore to the platform. Its surface is opaque in every theme. Page scroll lock, drawer or sheet placement, an alert-dialog variant, a declarative close attribute and a slotted `<form method="dialog">` are deliberately out of scope. The spec is `docs/specs/phase5-step4-overlays.md` (Part B).
 
+### `au-popover` — implemented
+
+`au-popover` is a non-modal disclosure surface on the Popover API. The host is the `[popover]` element (`popover="auto"`), so it needs no wrapper and has no CSS parts. It is opened by a native `popovertarget` trigger, on a native button or on an `au-button` (which forwards `popovertarget` to its inner button), or by the reflected `open` property and the `show()` and `hide()` methods. The platform provides the top layer, Escape, light dismiss, focus return and the implicit anchor, and the component syncs `open` from the native `beforetoggle`. `au-before-close` is always non-cancelable in v1 and `au-open` and `au-close` come from the native `toggle`. `placement` has eight values with flip. Where CSS anchor positioning is missing, an internal helper positions it. Where the Popover API is missing, it degrades to visible content in flow with one warning. The spec is `docs/specs/phase5-step4-popover-tooltip.md` (Part C).
+
+### `au-tooltip` — implemented
+
+`au-tooltip` is a short plain-text description of a trigger, shown on hover (500 ms) and on keyboard focus, on `popover="hint"` where supported and `popover="manual"` otherwise. The consumer writes `aria-describedby` on the trigger and `for` on the tooltip, and the tooltip only binds listeners and writes nothing on the trigger. It never takes focus and has no events. It is dismissible, hoverable and persistent (WCAG 1.4.13). `au-button` forwards `aria-describedby` to its inner button as an element reference, which is the only supported Aurora trigger in v1. Interactive content belongs in `au-popover`. The spec is `docs/specs/phase5-step4-popover-tooltip.md` (Part C).
+
 ## Implemented layout components
 
 ### `au-container` — implemented

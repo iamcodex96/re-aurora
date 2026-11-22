@@ -13,9 +13,11 @@ import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog
 import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
+import { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
 export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
@@ -24,9 +26,11 @@ export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog
 export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
+export { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
 export namespace Components {
     interface AuAlert {
         /**
@@ -78,6 +82,10 @@ export namespace Components {
     }
     interface AuButton {
         /**
+          * Space-separated ids that describe this button. Forwarded to the inner button as `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM reaches the native button inside the shadow root. Never reflected.
+         */
+        "ariaDescribedBy"?: string;
+        /**
           * Accessible name for icon-only or otherwise non-textual button content.
          */
         "ariaLabel"?: string;
@@ -95,6 +103,10 @@ export namespace Components {
           * @default false
          */
         "loading": boolean;
+        /**
+          * Id of a popover that this button invokes. Forwarded to the inner button as `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`. Never reflected: the host attribute stays where the consumer wrote it.
+         */
+        "popoverTarget"?: string;
         /**
           * Density of the button. Unknown values fall back to `medium`.
           * @default BUTTON_SIZES.medium
@@ -422,6 +434,26 @@ export namespace Components {
          */
         "size": LabelSize;
     }
+    interface AuPopover {
+        /**
+          * Sets `open = false`. Does nothing when the popover is already closed.
+         */
+        "hide": () => Promise<void>;
+        /**
+          * Open state. Mutable: the component syncs it from native toggles.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Side and alignment relative to the anchor. An unsupported value renders as `bottom-start`.
+          * @default 'bottom-start'
+         */
+        "placement": PopoverPlacement;
+        /**
+          * Sets `open = true`. Does nothing when the popover is already open.
+         */
+        "show": () => Promise<void>;
+    }
     interface AuRadio {
         /**
           * Whether the radio is selected. Written by the group; a consumer write selects or clears through the group.
@@ -722,6 +754,30 @@ export namespace Components {
          */
         "value": string;
     }
+    interface AuTooltip {
+        /**
+          * Closes the tooltip.
+         */
+        "hide": () => Promise<void>;
+        /**
+          * The `id` of the trigger, resolved in the tooltip's root node. The tooltip only binds listeners.
+         */
+        "htmlFor"?: string;
+        /**
+          * Open state. Mutable: hover, focus and Escape change it.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Side and alignment relative to the trigger. An unsupported value renders as `top`.
+          * @default 'top'
+         */
+        "placement": TooltipPlacement;
+        /**
+          * Opens the tooltip regardless of hover and focus.
+         */
+        "show": () => Promise<void>;
+    }
 }
 export interface AuAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -730,6 +786,10 @@ export interface AuAlertCustomEvent<T> extends CustomEvent<T> {
 export interface AuDialogCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuDialogElement;
+}
+export interface AuPopoverCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuPopoverElement;
 }
 declare global {
     interface HTMLAuAlertElementEventMap {
@@ -815,6 +875,24 @@ declare global {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
     };
+    interface HTMLAuPopoverElementEventMap {
+        "au-open": void;
+        "au-close": AuPopoverCloseDetail;
+    }
+    interface HTMLAuPopoverElement extends Components.AuPopover, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuPopoverElementEventMap>(type: K, listener: (this: HTMLAuPopoverElement, ev: AuPopoverCustomEvent<HTMLAuPopoverElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuPopoverElementEventMap>(type: K, listener: (this: HTMLAuPopoverElement, ev: AuPopoverCustomEvent<HTMLAuPopoverElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuPopoverElement: {
+        prototype: HTMLAuPopoverElement;
+        new (): HTMLAuPopoverElement;
+    };
     interface HTMLAuRadioElement extends Components.AuRadio, HTMLStencilElement {
     }
     var HTMLAuRadioElement: {
@@ -845,6 +923,12 @@ declare global {
         prototype: HTMLAuTextareaElement;
         new (): HTMLAuTextareaElement;
     };
+    interface HTMLAuTooltipElement extends Components.AuTooltip, HTMLStencilElement {
+    }
+    var HTMLAuTooltipElement: {
+        prototype: HTMLAuTooltipElement;
+        new (): HTMLAuTooltipElement;
+    };
     interface HTMLElementTagNameMap {
         "au-alert": HTMLAuAlertElement;
         "au-badge": HTMLAuBadgeElement;
@@ -856,11 +940,13 @@ declare global {
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
+        "au-popover": HTMLAuPopoverElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
         "au-select": HTMLAuSelectElement;
         "au-switch": HTMLAuSwitchElement;
         "au-textarea": HTMLAuTextareaElement;
+        "au-tooltip": HTMLAuTooltipElement;
     }
 }
 declare namespace LocalJSX {
@@ -918,6 +1004,10 @@ declare namespace LocalJSX {
     }
     interface AuButton {
         /**
+          * Space-separated ids that describe this button. Forwarded to the inner button as `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM reaches the native button inside the shadow root. Never reflected.
+         */
+        "ariaDescribedBy"?: string;
+        /**
           * Accessible name for icon-only or otherwise non-textual button content.
          */
         "ariaLabel"?: string;
@@ -939,6 +1029,10 @@ declare namespace LocalJSX {
           * The name of the element, used when submitting an HTML form.
          */
         "name"?: string;
+        /**
+          * Id of a popover that this button invokes. Forwarded to the inner button as `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`. Never reflected: the host attribute stays where the consumer wrote it.
+         */
+        "popoverTarget"?: string;
         /**
           * Density of the button. Unknown values fall back to `medium`.
           * @default BUTTON_SIZES.medium
@@ -1258,6 +1352,26 @@ declare namespace LocalJSX {
          */
         "size"?: LabelSize;
     }
+    interface AuPopover {
+        /**
+          * Fires at the native `toggle` to closed, with the reason fixed at the closing `beforetoggle`.
+         */
+        "onAu-close"?: (event: AuPopoverCustomEvent<AuPopoverCloseDetail>) => void;
+        /**
+          * Fires at the native `toggle` to open, for every real open (invoker or API).
+         */
+        "onAu-open"?: (event: AuPopoverCustomEvent<void>) => void;
+        /**
+          * Open state. Mutable: the component syncs it from native toggles.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Side and alignment relative to the anchor. An unsupported value renders as `bottom-start`.
+          * @default 'bottom-start'
+         */
+        "placement"?: PopoverPlacement;
+    }
     interface AuRadio {
         /**
           * Whether the radio is selected. Written by the group; a consumer write selects or clears through the group.
@@ -1542,6 +1656,22 @@ declare namespace LocalJSX {
          */
         "value"?: string;
     }
+    interface AuTooltip {
+        /**
+          * The `id` of the trigger, resolved in the tooltip's root node. The tooltip only binds listeners.
+         */
+        "htmlFor"?: string;
+        /**
+          * Open state. Mutable: hover, focus and Escape change it.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Side and alignment relative to the trigger. An unsupported value renders as `top`.
+          * @default 'top'
+         */
+        "placement"?: TooltipPlacement;
+    }
 
     interface AuAlertAttributes {
         "variant": AlertVariant;
@@ -1563,6 +1693,8 @@ declare namespace LocalJSX {
         "disabled": boolean;
         "loading": boolean;
         "ariaLabel": string;
+        "popoverTarget": string;
+        "ariaDescribedBy": string;
         "form": string;
     }
     interface AuCardAttributes {
@@ -1642,6 +1774,10 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuPopoverAttributes {
+        "open": boolean;
+        "placement": PopoverPlacement;
+    }
     interface AuRadioAttributes {
         "value": string;
         "label": string;
@@ -1714,6 +1850,11 @@ declare namespace LocalJSX {
         "form": string;
         "ariaLabel": string;
     }
+    interface AuTooltipAttributes {
+        "htmlFor": string;
+        "open": boolean;
+        "placement": TooltipPlacement;
+    }
 
     interface IntrinsicElements {
         "au-alert": Omit<AuAlert, keyof AuAlertAttributes> & { [K in keyof AuAlert & keyof AuAlertAttributes]?: AuAlert[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `attr:${K}`]?: AuAlertAttributes[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `prop:${K}`]?: AuAlert[K] };
@@ -1726,11 +1867,13 @@ declare namespace LocalJSX {
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-popover": Omit<AuPopover, keyof AuPopoverAttributes> & { [K in keyof AuPopover & keyof AuPopoverAttributes]?: AuPopover[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `attr:${K}`]?: AuPopoverAttributes[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `prop:${K}`]?: AuPopover[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
+        "au-tooltip": Omit<AuTooltip, keyof AuTooltipAttributes> & { [K in keyof AuTooltip & keyof AuTooltipAttributes]?: AuTooltip[K] } & { [K in keyof AuTooltip & keyof AuTooltipAttributes as `attr:${K}`]?: AuTooltipAttributes[K] } & { [K in keyof AuTooltip & keyof AuTooltipAttributes as `prop:${K}`]?: AuTooltip[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -1747,11 +1890,13 @@ declare module "@stencil/core" {
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            "au-popover": LocalJSX.IntrinsicElements["au-popover"] & JSXBase.HTMLAttributes<HTMLAuPopoverElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
+            "au-tooltip": LocalJSX.IntrinsicElements["au-tooltip"] & JSXBase.HTMLAttributes<HTMLAuTooltipElement>;
         }
     }
 }

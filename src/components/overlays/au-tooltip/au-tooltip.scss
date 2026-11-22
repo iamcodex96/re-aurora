@@ -1,0 +1,66 @@
+@use '../internal/anchored';
+
+:host {
+  --_tooltip-offset: var(--aurora-tooltip-offset, 0.5rem);
+  --_tooltip-transition-duration: var(
+    --aurora-tooltip-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+}
+
+/* The default placement of a tooltip is `top`, not the popover's `bottom-start`. */
+@include anchored.anchored-structure(var(--_tooltip-offset), 'top');
+
+/*
+ * The host is the surface (no shadow wrapper, no parts). The default is an inverse surface: the
+ * text token as background and the surface token as text. Both keep their channels and force the
+ * alpha to 1, so the tooltip is opaque in every theme, including glass.
+ */
+:host(:popover-open) {
+  background-color: var(
+    --aurora-tooltip-background,
+    rgb(from var(--aurora-color-text, #1f2937) r g b / 1)
+  );
+  border: 0;
+  border-radius: var(--aurora-tooltip-radius, var(--aurora-radius-sm, 0.375rem));
+  color: var(--aurora-tooltip-color, rgb(from var(--aurora-color-surface, #fff) r g b / 1));
+  font-family: var(--aurora-font-family-body, Lato, system-ui, sans-serif);
+  font-size: var(--aurora-tooltip-font-size, var(--aurora-font-size-sm, 0.875rem));
+  inline-size: max-content;
+  line-height: 1.4;
+  max-inline-size: var(--aurora-tooltip-max-inline-size, 20rem);
+  opacity: 1;
+  overflow-wrap: anywhere;
+  padding: var(--aurora-tooltip-padding, 0.375rem 0.625rem);
+  pointer-events: auto;
+}
+
+/*
+ * Opacity only, and on entry only. A transition on `display` or `overlay` would override the
+ * `display: none !important` guard (transitions sit above important author declarations in the
+ * cascade). A transform would move the box while the geometry is measured.
+ */
+:host([popover]) {
+  transition-duration: var(--_tooltip-transition-duration);
+  transition-property: opacity;
+}
+
+@starting-style {
+  :host(:popover-open) {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :host(:popover-open) {
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host([popover]) {
+    transition-duration: 0s;
+  }
+}

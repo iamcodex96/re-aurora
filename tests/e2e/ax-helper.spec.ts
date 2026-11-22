@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test';
+import { axNode } from './helpers/ax';
+import { openModuleFixture } from './helpers/module-fixture';
+
+test.describe('Browser AX tree helper', () => {
+  test('Given a native button described by a span, When the AX node is read, Then it reports role, name and description', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      'au-button',
+      '<button id="native" aria-describedby="hint">Save</button><span id="hint">Saves the file</span>',
+    );
+    const handle = await page.locator('#native').elementHandle();
+    expect(handle).not.toBeNull();
+
+    const node = await axNode(page, handle!);
+
+    expect(node.role).toBe('button');
+    expect(node.name).toBe('Save');
+    expect(node.description).toBe('Saves the file');
+    expect(node.expanded).toBeUndefined();
+  });
+
+  test('Given the same button inside an open shadow root, When the AX node is read, Then it reports the same values', async ({
+    page,
+  }) => {
+    await openModuleFixture(page, 'au-button', '<div id="host"></div>');
+    await page.evaluate(() => {
+      const root = (document.getElementById('host') as HTMLElement).attachShadow({ mode: 'open' });
+      root.innerHTML =
+        '<button id="inner" aria-describedby="hint">Save</button><span id="hint">Saves the file</span>';
+    });
+    const handle = await page.evaluateHandle(() =>
+      (document.getElementById('host') as HTMLElement).shadowRoot?.getElementById('inner'),
+    );
+
+    const node = await axNode(page, handle.asElement()!);
+
+    expect(node.role).toBe('button');
+    expect(node.name).toBe('Save');
+    expect(node.description).toBe('Saves the file');
+  });
+
+  test('Given a button that is an invoker of a popover, When the invoker is clicked, Then expanded changes from false to true (read from the AX tree)', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      'au-button',
+      '<button id="invoker" popovertarget="p">Open</button><div id="p" popover>Hi</div>',
+    );
+    const handle = (await page.locator('#invoker').elementHandle())!;
+
+    expect((await axNode(page, handle)).expanded).toBe(false);
+    await page.locator('#invoker').click();
+    expect((await axNode(page, handle)).expanded).toBe(true);
+  });
+});

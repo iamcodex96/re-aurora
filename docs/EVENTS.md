@@ -54,10 +54,12 @@ Custom event conventions:
 
 ### Overlay events: `au-before-close`, `au-open`, `au-close`
 
-Overlays (`au-dialog` now, `au-popover` later) follow two rules.
+Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no events.
 
 - **After-event rule.** Post-state notifications (`au-open`, `au-close`) fire on **every real transition**, including programmatic ones (`open`, `show()`, `hide()`), the same way the native dialog `close` event and the popover `toggle` event do. Only `au-before-*` events skip programmatic changes. An internal re-sync, such as re-showing an open dialog after the host was moved in the DOM, is not a transition and fires nothing. `au-open` and `au-close` bubble, are composed and are not cancelable. `au-open` has `detail` `null`. `au-close` has `detail: { reason, returnValue? }`, where `reason` is `'api'` for programmatic closes.
 - **`au-before-close`** is cancelable, bubbles and is composed. It fires synchronously before a close that **the component starts** (Escape, the built-in close button, light dismiss), with `detail: { reason }` and never with `'api'`. It never fires for `open = false` or `hide()`.
+- **Popover closes are never cancelable in v1.** The platform does not let a popover close be vetoed (`beforetoggle` is cancelable only when opening), so every close that `au-popover` did not request (Escape, light dismiss, a native `popovertarget` toggle) dispatches `au-before-close` with `cancelable: false`, synchronously at the closing `beforetoggle` and before `open` is synced. `detail.reason` is `'trigger'`, `'escape'` or `'light-dismiss'`. Making it cancelable later is additive.
+- **Popover after-events come from `toggle`.** `au-popover` dispatches `au-open` and `au-close` from the native `toggle` event, which arrives a task after the change, and only when the state differs from the last one it reported. An open and a close in the same task coalesce and dispatch nothing. `au-close.detail` is `{ reason }` (`'api'` for `open = false` and `hide()`), with the reason fixed at the closing `beforetoggle`.
 - **Platform-forced closes.** When the platform does not let a close be canceled, `au-before-close` is still dispatched, with `cancelable: false`, and the close goes ahead. Check `event.cancelable` before relying on cancel. In Chromium this happens for an Escape pressed with no user activation since the last close request (CloseWatcher rules): after one Escape is canceled, a second Escape without a click or key activation in between cannot be canceled. Because the flag varies per event, `au-before-close` is dispatched by hand with the document-derived `CustomEvent` constructor instead of a Stencil `EventEmitter`.
 
 Example for a future input-like component:

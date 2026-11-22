@@ -1,0 +1,83 @@
+export type ConstraintTarget = HTMLElement & {
+  readonly validity: ValidityState;
+  readonly validationMessage: string;
+};
+
+export interface FormControlSnapshot {
+  /** Value to submit; `null` = contribute nothing. */
+  value: string | null;
+  /** Restore state passed as setFormValue's 2nd argument (checkables). Omit for text controls. */
+  state?: string;
+  /** disabled || formDisabled */
+  disabled: boolean;
+  /** Barred from constraint validation (readonly text controls). */
+  barred: boolean;
+  /** invalid || error present */
+  customInvalid: boolean;
+  error?: string;
+  target?: ConstraintTarget;
+}
+
+export interface FormControlSyncResult {
+  /** undefined = leave the component's nativeInvalid unchanged. */
+  nativeInvalid: boolean | undefined;
+}
+
+/**
+ * Pushes a form control's value and validity into ElementInternals. It holds no
+ * reactive state and never calls back into the component; the component owns
+ * its `@State` and applies the returned result.
+ */
+export class FormControlController {
+  constructor(private readonly getInternals: () => ElementInternals | undefined) {}
+
+  sync(snapshot: FormControlSnapshot): FormControlSyncResult {
+    const internals = this.getInternals();
+    if (!internals) return { nativeInvalid: undefined };
+
+    const value = snapshot.disabled ? null : snapshot.value;
+    if (snapshot.state !== undefined) internals.setFormValue(value, snapshot.state);
+    else internals.setFormValue(value);
+
+    const { target } = snapshot;
+    if (!target || typeof internals.setValidity !== 'function') {
+      return { nativeInvalid: undefined };
+    }
+
+    // Disabled and barred (read-only) controls do not participate in constraint validation.
+    if (snapshot.disabled || snapshot.barred) {
+      internals.setValidity({});
+      return { nativeInvalid: false };
+    }
+
+    const { validity } = target;
+
+    if (snapshot.customInvalid) {
+      internals.setValidity(
+        {
+          badInput: validity.badInput,
+          customError: true,
+          patternMismatch: validity.patternMismatch,
+          rangeOverflow: validity.rangeOverflow,
+          rangeUnderflow: validity.rangeUnderflow,
+          stepMismatch: validity.stepMismatch,
+          tooLong: validity.tooLong,
+          tooShort: validity.tooShort,
+          typeMismatch: validity.typeMismatch,
+          valueMissing: validity.valueMissing,
+        },
+        snapshot.error || target.validationMessage || 'Please check this field.',
+        target,
+      );
+      return { nativeInvalid: false };
+    }
+
+    if (validity.valid) {
+      internals.setValidity({});
+      return { nativeInvalid: false };
+    }
+
+    internals.setValidity(validity, target.validationMessage, target);
+    return { nativeInvalid: true };
+  }
+}

@@ -18,34 +18,17 @@ import {
   isInputType,
 } from './au-input.constants';
 import type { InputMode, InputSize, InputType } from './au-input.constants';
-
-let inputSequence = 0;
-
-function createInputId(): string {
-  inputSequence += 1;
-  return `aurora-input-${inputSequence}`;
-}
-
-type DefinedAttributes<T> = {
-  [Key in keyof T]?: Exclude<T[Key], undefined>;
-};
-
-/**
- * Removes only `undefined` values from a native-attribute object before it is
- * spread into Stencil JSX. False, zero, empty strings, and null remain intact.
- */
-function omitUndefinedAttributes<T extends Record<string, unknown>>(
-  attributes: T,
-): DefinedAttributes<T> {
-  const defined: Partial<Record<keyof T, unknown>> = {};
-
-  for (const key of Object.keys(attributes) as Array<keyof T>) {
-    const value = attributes[key];
-    if (value !== undefined) defined[key] = value;
-  }
-
-  return defined as DefinedAttributes<T>;
-}
+import {
+  FormControlController,
+  controlDescriptionIds,
+  createControlId,
+  dispatchHostChange,
+  joinIdRefs,
+  omitUndefinedAttributes,
+  resolveInitialValue,
+  restoredText,
+  syncSpellcheckAttribute,
+} from '../../../shared/form-control';
 
 @Component({
   tag: 'au-input',
@@ -140,16 +123,15 @@ export class AuInput {
   @State() private hasPrefix = false;
   @State() private hasSuffix = false;
 
-  private readonly inputId = createInputId();
-  private readonly hintId = `${this.inputId}-hint`;
-  private readonly errorId = `${this.inputId}-error`;
+  private readonly inputId = createControlId('input');
+  private readonly hintId = controlDescriptionIds(this.inputId).hint;
+  private readonly errorId = controlDescriptionIds(this.inputId).error;
+  private readonly formControl = new FormControlController(() => this.internals);
   private initialValue = '';
   private inputElement: HTMLInputElement | undefined;
 
   componentWillLoad(): void {
-    if (!this.host.hasAttribute('value') && !this.value && this.defaultValue !== undefined) {
-      this.value = this.defaultValue;
-    }
+    this.value = resolveInitialValue(this.host, this.value, this.defaultValue);
     this.initialValue = this.value;
   }
 
@@ -158,7 +140,7 @@ export class AuInput {
   }
 
   componentDidRender(): void {
-    this.syncSpellcheckAttribute();
+    syncSpellcheckAttribute(this.inputElement, this.spellcheck);
     this.syncFormState();
   }
 
@@ -181,9 +163,10 @@ export class AuInput {
     state: string | File | FormData | null,
     _mode: 'restore' | 'autocomplete',
   ): void {
-    if (typeof state !== 'string') return;
+    const restored = restoredText(state);
+    if (restored === undefined) return;
     this.hasInteracted = false;
-    this.value = state;
+    this.value = restored;
     this.syncFormState();
   }
 
@@ -230,11 +213,10 @@ export class AuInput {
   }
 
   private get descriptionIds(): string | undefined {
-    const ids = [
+    return joinIdRefs(
       this.hintText ? this.hintId : undefined,
       this.errorText ? this.errorId : undefined,
-    ].filter((id): id is string => Boolean(id));
-    return ids.length > 0 ? ids.join(' ') : undefined;
+    );
   }
 
   @Watch('value')
@@ -257,13 +239,7 @@ export class AuInput {
   };
 
   private handleChange = (): void => {
-    // Derive the constructor from the owning document rather than defaultView.
-    // This keeps the event in the same DOM implementation/realm as the host,
-    // including when the element is adopted into another document.
-    const EventConstructor = this.host.ownerDocument.createEvent('Event').constructor as {
-      new (type: string, eventInitDict?: EventInit): Event;
-    };
-    this.host.dispatchEvent(new EventConstructor('change', { bubbles: true, composed: true }));
+    dispatchHostChange(this.host);
   };
 
   private handleFocus = (): void => {
@@ -300,64 +276,17 @@ export class AuInput {
     if (suffix) this.hasSuffix = this.hasAssignedContent(suffix);
   }
 
-  /** Keeps the enumerated HTML spellcheck attribute explicit for both boolean values. */
-  private syncSpellcheckAttribute(): void {
-    const input = this.inputElement;
-    if (!input) return;
-
-    if (this.spellcheck === undefined) {
-      input.removeAttribute('spellcheck');
-      return;
-    }
-
-    // Stencil treats false as a removable boolean JSX attribute, but spellcheck
-    // is an enumerated HTML attribute and requires the literal string "false".
-    input.setAttribute('spellcheck', this.spellcheck ? 'true' : 'false');
-  }
-
   private syncFormState(input = this.inputElement): void {
-    if (!this.internals) return;
-
-    this.internals.setFormValue(this.isDisabled ? null : this.value);
-    if (!input || typeof this.internals.setValidity !== 'function') return;
-
-    // Disabled and read-only native inputs do not participate in constraint validation.
-    if (this.isDisabled || this.readOnly) {
-      this.nativeInvalid = false;
-      this.internals.setValidity({});
-      return;
-    }
-
-    if (this.hasCustomInvalidState) {
-      this.nativeInvalid = false;
-      const validity = input.validity;
-      this.internals.setValidity(
-        {
-          badInput: validity.badInput,
-          customError: true,
-          patternMismatch: validity.patternMismatch,
-          rangeOverflow: validity.rangeOverflow,
-          rangeUnderflow: validity.rangeUnderflow,
-          stepMismatch: validity.stepMismatch,
-          tooLong: validity.tooLong,
-          tooShort: validity.tooShort,
-          typeMismatch: validity.typeMismatch,
-          valueMissing: validity.valueMissing,
-        },
-        this.errorText || input.validationMessage || 'Please check this field.',
-        input,
-      );
-      return;
-    }
-
-    if (input.validity.valid) {
-      this.nativeInvalid = false;
-      this.internals.setValidity({});
-      return;
-    }
-
-    this.nativeInvalid = true;
-    this.internals.setValidity(input.validity, input.validationMessage, input);
+    const errorText = this.errorText;
+    const { nativeInvalid } = this.formControl.sync({
+      value: this.value,
+      disabled: this.isDisabled,
+      barred: this.readOnly,
+      customInvalid: this.hasCustomInvalidState,
+      ...(errorText !== undefined && { error: errorText }),
+      ...(input && { target: input }),
+    });
+    if (nativeInvalid !== undefined) this.nativeInvalid = nativeInvalid;
   }
 
   render() {

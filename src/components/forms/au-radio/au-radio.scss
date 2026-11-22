@@ -1,0 +1,143 @@
+@use '../../../foundations/interactions' as interactions;
+
+// State is keyed off the attributes the component and its group write
+// (aria-checked, aria-disabled), not off the props alone.
+:host {
+  --_radio-size: var(--aurora-radio-size, 1.25rem);
+  --_radio-gap: var(--aurora-radio-gap, 0.625rem);
+  --_radio-border: var(--aurora-radio-border, var(--aurora-color-border, #cbd2dc));
+  --_radio-border-hover: var(--aurora-radio-border-hover, var(--aurora-color-primary, #3157a4));
+  --_radio-background: var(--aurora-radio-background, var(--aurora-color-surface, #fff));
+  --_radio-checked-background: var(
+    --aurora-radio-checked-background,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_radio-checked-color: var(
+    --aurora-radio-checked-color,
+    var(--aurora-color-primary-contrast, #fff)
+  );
+  --_radio-focus-ring: var(--aurora-radio-focus-ring, var(--aurora-color-focus, Highlight));
+  --_radio-transition-duration: var(
+    --aurora-radio-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  align-items: flex-start;
+  color: var(--aurora-radio-label-color, var(--aurora-color-text, #202733));
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--aurora-font-family, inherit);
+  font-size: var(--aurora-font-size-md, 1rem);
+  gap: var(--_radio-gap);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  max-width: 100%;
+  outline: none;
+  user-select: none;
+}
+
+.radio__indicator {
+  background: var(--_radio-background);
+  block-size: var(--_radio-size);
+  border: 1px solid var(--_radio-border);
+  border-radius: 50%;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  inline-size: var(--_radio-size);
+  place-items: center;
+  pointer-events: none;
+  transition:
+    background-color var(--_radio-transition-duration) var(--aurora-motion-easing-standard, ease),
+    border-color var(--_radio-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+// The checked state is a filled inner dot, so it is not shown by color alone.
+.radio__indicator::after {
+  background: var(--_radio-checked-color);
+  block-size: 50%;
+  border-radius: 50%;
+  content: '';
+  inline-size: 50%;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity var(--_radio-transition-duration) var(--aurora-motion-easing-standard, ease),
+    transform var(--_radio-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+.radio__text {
+  min-width: 0;
+}
+
+:host(:not([aria-disabled='true']):hover) .radio__indicator {
+  border-color: var(--_radio-border-hover);
+}
+
+:host([aria-checked='true']) .radio__indicator {
+  background: var(--_radio-checked-background);
+  border-color: var(--_radio-checked-background);
+}
+
+:host([aria-checked='true']) .radio__indicator::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+:host(:focus-visible) .radio__indicator {
+  @include interactions.focus-ring;
+  outline-color: var(--_radio-focus-ring);
+}
+
+:host([aria-disabled='true']) {
+  @include interactions.disabled-state;
+  opacity: var(--aurora-radio-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio__indicator,
+  .radio__indicator::after {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  // An invalid group sets --_radio-forced-border / -width on its slotted radios (Mark, thicker
+  // border); they fall back to FieldText and the normal width otherwise.
+  .radio__indicator {
+    background: Field;
+    border-color: var(--_radio-forced-border, FieldText);
+    border-width: var(--_radio-forced-border-width, 1px);
+    forced-color-adjust: none;
+  }
+
+  .radio__indicator::after {
+    background: HighlightText;
+  }
+
+  :host(:not([aria-disabled='true']):hover) .radio__indicator {
+    border-color: var(--_radio-forced-border, Highlight);
+  }
+
+  :host([aria-checked='true']) .radio__indicator {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  :host(:focus-visible) .radio__indicator {
+    @include interactions.focus-ring;
+  }
+
+  :host([aria-disabled='true']) {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  :host([aria-disabled='true']) .radio__indicator {
+    border-color: GrayText;
+  }
+
+  :host([aria-disabled='true'][aria-checked='true']) .radio__indicator {
+    background: GrayText;
+    border-color: GrayText;
+  }
+}

@@ -7,5 +7,6 @@ Public Stencil components owned by the `forms` domain live in individual `au-*` 
 - `au-textarea`: a form-associated multi-line text control that reuses the shared form-control helper and adds `rows` and `resize`.
 - `au-checkbox`: a form-associated checkbox with checked and indeterminate states that submits its value only while checked.
 - `au-switch`: a form-associated switch (a native checkbox with `role="switch"`) that shares the checkbox model.
+- `au-radio-group` and `au-radio`: a form-associated radio group with one tab stop and arrow-key selection. The group owns the value and the form value; `au-radio` is its item and is only supported inside a group. Import both entrypoints.
 
 Add components only when they meet the admission criteria in `docs/COMPONENT_CATALOG.md`.

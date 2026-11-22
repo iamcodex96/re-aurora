@@ -1,6 +1,6 @@
 import { describe, expect, h, it, render } from '@stencil/vitest';
 import { getTestInternals } from '../../../../../tests/helpers/form-associated-custom-elements';
-import { dispatchHostChange } from '../../../../shared/form-control';
+import { dispatchHostChange, dispatchHostInput } from '../../../../shared/form-control';
 
 describe('Given the shared form-control host events', () => {
   it('AC-2.12 When dispatchHostChange(host) runs, Then one composed bubbling change event fires with the host as target', async () => {
@@ -9,6 +9,21 @@ describe('Given the shared form-control host events', () => {
     root.addEventListener('change', (event) => events.push(event));
 
     dispatchHostChange(root);
+
+    expect(events).toHaveLength(1);
+    expect(events[0]?.bubbles).toBe(true);
+    expect(events[0]?.composed).toBe(true);
+    expect(events[0]?.target).toBe(root);
+  });
+});
+
+describe('Given the shared form-control host input event', () => {
+  it('AC-2.H3 When dispatchHostInput(host) runs, Then one composed bubbling input event fires with the host as target', async () => {
+    const { root } = await render(h('au-input', {}));
+    const events: Event[] = [];
+    root.addEventListener('input', (event) => events.push(event));
+
+    dispatchHostInput(root);
 
     expect(events).toHaveLength(1);
     expect(events[0]?.bubbles).toBe(true);

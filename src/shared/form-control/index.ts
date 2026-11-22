@@ -8,7 +8,8 @@ export type {
   FormControlSnapshot,
   FormControlSyncResult,
 } from './form-control-controller';
-export { dispatchHostChange } from './host-events';
+export { dispatchHostChange, dispatchHostInput } from './host-events';
+export { requiredSelectionFlags } from './group-validity';
 export { resolveInitialValue } from './initial-value';
 export { restoredChecked, restoredText } from './restore';
 export { DEFAULT_VALIDATION_MESSAGE, resolveValidationMessage } from './validation-message';

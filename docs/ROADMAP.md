@@ -145,7 +145,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 ### Step 2 — Grouped form controls
 
 - [x] Decide the parent/child communication and roving-focus convention (document it in `COMPONENT_CONVENTIONS.md`).
-- [ ] `au-radio-group` + `au-radio`: arrow-key navigation, group-level value, disabled handling.
+- [x] `au-radio-group` + `au-radio`: arrow-key navigation, group-level value, disabled handling.
 - [ ] `au-select`: wrap the native `select` first; defer a custom combobox.
 
 ### Step 3 — Feedback

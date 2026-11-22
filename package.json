@@ -123,6 +123,14 @@
       "types": "./dist/types/components/forms/au-textarea/au-textarea.d.ts",
       "import": "./dist/components/au-textarea.js"
     },
+    "./forms/au-radio-group": {
+      "types": "./dist/types/components/forms/au-radio-group/au-radio-group.d.ts",
+      "import": "./dist/components/au-radio-group.js"
+    },
+    "./forms/au-radio": {
+      "types": "./dist/types/components/forms/au-radio/au-radio.d.ts",
+      "import": "./dist/components/au-radio.js"
+    },
     "./primitives/au-icon": {
       "types": "./dist/types/components/primitives/au-icon/au-icon.d.ts",
       "import": "./dist/components/au-icon.js"

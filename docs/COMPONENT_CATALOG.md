@@ -50,6 +50,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-switch` is a form-associated switch with the same model as `au-checkbox`: a native `<input type="checkbox" role="switch">` in Shadow DOM whose on/off state is exposed natively (the component deliberately sets no `aria-checked`). It submits its `value` (default `on`) only while on, resets and restores like the checkbox, and draws a track and thumb that mirror in right-to-left layouts. It has no `indeterminate` state and is a form value, not an immediate action.
 
+### `au-radio-group` and `au-radio` — implemented
+
+`au-radio-group` is a form-associated radio group and `au-radio` is its item. The group owns the value, one roving tab stop, arrow-key selection (all four arrows, wrapping, as native radios) and the form value; each `au-radio` host carries `role="radio"` and `aria-checked` and renders no native input, because native radio grouping cannot work across shadow roots. The group validates `required` itself through `ElementInternals` and dispatches its own `input` and `change` on user selection only. It reuses the form-control helper (with the new `computed` validity input) and the shared `roving-focus` helper, which `au-tabs` will reuse. Consumers import both entrypoints. `au-radio` outside a group, Home/End keys and a `default-value` property are deliberately out of scope.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

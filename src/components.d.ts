@@ -11,6 +11,7 @@ import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/la
 import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
@@ -18,6 +19,7 @@ export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/la
 export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 export namespace Components {
     interface AuBadge {
@@ -344,6 +346,86 @@ export namespace Components {
          */
         "size": LabelSize;
     }
+    interface AuRadio {
+        /**
+          * Whether the radio is selected. Written by the group; a consumer write selects or clears through the group.
+          * @default false
+         */
+        "checked": boolean;
+        /**
+          * Excludes the radio from selection and navigation. Owned by the consumer; the group never writes it.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * Value the group takes when this radio is selected.
+          * @default 'on'
+         */
+        "value": string;
+    }
+    interface AuRadioGroup {
+        /**
+          * Accessible name used when there is no visible label.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Disables every radio and excludes the group from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the group and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the group.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the group has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible group label, referenced by the radiogroup through `aria-labelledby`.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Layout only; the arrow keys always behave as native radios. Unsupported values fall back to `vertical`.
+          * @default 'vertical'
+         */
+        "orientation": RadioGroupOrientation;
+        /**
+          * Makes a group without a selection invalid through constraint validation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the tab-stop radio (the checked one, else the first enabled one).
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Value of the selected radio. Unset means no selection. Updated when the user selects a radio.
+          * @default undefined
+         */
+        "value": string | undefined;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -551,6 +633,18 @@ declare global {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
     };
+    interface HTMLAuRadioElement extends Components.AuRadio, HTMLStencilElement {
+    }
+    var HTMLAuRadioElement: {
+        prototype: HTMLAuRadioElement;
+        new (): HTMLAuRadioElement;
+    };
+    interface HTMLAuRadioGroupElement extends Components.AuRadioGroup, HTMLStencilElement {
+    }
+    var HTMLAuRadioGroupElement: {
+        prototype: HTMLAuRadioGroupElement;
+        new (): HTMLAuRadioGroupElement;
+    };
     interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
     }
     var HTMLAuSwitchElement: {
@@ -572,6 +666,8 @@ declare global {
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
+        "au-radio": HTMLAuRadioElement;
+        "au-radio-group": HTMLAuRadioGroupElement;
         "au-switch": HTMLAuSwitchElement;
         "au-textarea": HTMLAuTextareaElement;
     }
@@ -897,6 +993,82 @@ declare namespace LocalJSX {
          */
         "size"?: LabelSize;
     }
+    interface AuRadio {
+        /**
+          * Whether the radio is selected. Written by the group; a consumer write selects or clears through the group.
+          * @default false
+         */
+        "checked"?: boolean;
+        /**
+          * Excludes the radio from selection and navigation. Owned by the consumer; the group never writes it.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * Value the group takes when this radio is selected.
+          * @default 'on'
+         */
+        "value"?: string;
+    }
+    interface AuRadioGroup {
+        /**
+          * Accessible name used when there is no visible label.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Disables every radio and excludes the group from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the group and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the group.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the group has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible group label, referenced by the radiogroup through `aria-labelledby`.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Layout only; the arrow keys always behave as native radios. Unsupported values fall back to `vertical`.
+          * @default 'vertical'
+         */
+        "orientation"?: RadioGroupOrientation;
+        /**
+          * Makes a group without a selection invalid through constraint validation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Value of the selected radio. Unset means no selection. Updated when the user selects a radio.
+          * @default undefined
+         */
+        "value"?: string | undefined;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -1130,6 +1302,26 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuRadioAttributes {
+        "value": string;
+        "label": string;
+        "disabled": boolean;
+        "checked": boolean;
+    }
+    interface AuRadioGroupAttributes {
+        "value": string | undefined;
+        "name": string;
+        "form": string;
+        "label": string;
+        "orientation": RadioGroupOrientation;
+        "required": boolean;
+        "disabled": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "ariaLabel": string;
+    }
     interface AuSwitchAttributes {
         "checked": boolean;
         "value": string;
@@ -1177,6 +1369,8 @@ declare namespace LocalJSX {
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
+        "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
     }
@@ -1193,6 +1387,8 @@ declare module "@stencil/core" {
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
+            "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
         }

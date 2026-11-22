@@ -34,6 +34,8 @@ html`<au-button @click=${saveChanges}>Save</au-button>`;
 
 `au-input`, `au-textarea`, `au-checkbox` and `au-switch` preserve the native `input` event, which is composed and crosses the Shadow DOM boundary (`au-checkbox` and `au-switch` also keep the native composed `click`). The browser's native `change` event is not composed, so they forward one equivalent bubbling, composed `change` event from the host when the inner control commits a value. This is event forwarding, not a second `input` notification or a component-specific `au-*` event.
 
+`au-radio-group` has no native control to forward from, so it dispatches its own composed, bubbling `input` and then `change` from the host, only when the user changes the selection (arrow keys, Space or a click). Programmatic `value` changes, form reset and state restore dispatch nothing. Its `au-radio` items send the internal `au-item-update` event to the group; it is not part of the public contract.
+
 Do not add a Stencil `@Event()` emitter for `click`, `focus`, or `blur` when the underlying native element already emits that event. Re-emitting it can create duplicate notifications and inconsistent event targets.
 
 ## 2. Use custom events for new semantic information

@@ -19,6 +19,8 @@ export interface FormControlSnapshot {
   error?: string;
   invalidMessage?: string;
   target?: ConstraintTarget;
+  /** Validity computed by the component when there is no native constraint target. Ignored when `target` is set. */
+  computed?: { flags: ValidityStateFlags; anchor?: HTMLElement };
 }
 
 export interface FormControlSyncResult {
@@ -43,8 +45,11 @@ export class FormControlController {
     else internals.setFormValue(value);
 
     const { target } = snapshot;
-    if (!target || typeof internals.setValidity !== 'function') {
-      return { nativeInvalid: undefined };
+    if (typeof internals.setValidity !== 'function') return { nativeInvalid: undefined };
+    if (!target) {
+      return snapshot.computed
+        ? this.syncComputed(internals, snapshot, snapshot.computed)
+        : { nativeInvalid: undefined };
     }
 
     // Disabled and barred (read-only) controls do not participate in constraint validation.
@@ -87,6 +92,48 @@ export class FormControlController {
     }
 
     internals.setValidity(validity, target.validationMessage, target);
+    return { nativeInvalid: true };
+  }
+
+  /** Validity for controls without a native constraint target (see `FormControlSnapshot.computed`). */
+  private syncComputed(
+    internals: ElementInternals,
+    snapshot: FormControlSnapshot,
+    { flags, anchor }: NonNullable<FormControlSnapshot['computed']>,
+  ): FormControlSyncResult {
+    if (snapshot.disabled || snapshot.barred) {
+      internals.setValidity({});
+      return { nativeInvalid: false };
+    }
+
+    const anchorArguments: [HTMLElement] | [] = anchor ? [anchor] : [];
+
+    if (snapshot.customInvalid) {
+      internals.setValidity(
+        { ...flags, customError: true },
+        resolveValidationMessage({
+          ...(snapshot.error !== undefined && { error: snapshot.error }),
+          ...(snapshot.invalidMessage !== undefined && {
+            invalidMessage: snapshot.invalidMessage,
+          }),
+        }),
+        ...anchorArguments,
+      );
+      return { nativeInvalid: false };
+    }
+
+    if (!Object.values(flags).some(Boolean)) {
+      internals.setValidity({});
+      return { nativeInvalid: false };
+    }
+
+    internals.setValidity(
+      flags,
+      resolveValidationMessage({
+        ...(snapshot.invalidMessage !== undefined && { invalidMessage: snapshot.invalidMessage }),
+      }),
+      ...anchorArguments,
+    );
     return { nativeInvalid: true };
   }
 }

@@ -135,34 +135,6 @@
       "types": "./dist/types/components/layout/au-container/au-container.constants.d.ts",
       "import": "./dist/collection/components/layout/au-container/au-container.constants.js"
     },
-    "./au-badge": {
-      "import": "./dist/components/au-badge.js",
-      "types": "./dist/components/au-badge.d.ts"
-    },
-    "./au-button": {
-      "import": "./dist/components/au-button.js",
-      "types": "./dist/components/au-button.d.ts"
-    },
-    "./au-card": {
-      "import": "./dist/components/au-card.js",
-      "types": "./dist/components/au-card.d.ts"
-    },
-    "./au-container": {
-      "import": "./dist/components/au-container.js",
-      "types": "./dist/components/au-container.d.ts"
-    },
-    "./au-icon": {
-      "import": "./dist/components/au-icon.js",
-      "types": "./dist/components/au-icon.d.ts"
-    },
-    "./au-input": {
-      "import": "./dist/components/au-input.js",
-      "types": "./dist/components/au-input.d.ts"
-    },
-    "./au-label": {
-      "import": "./dist/components/au-label.js",
-      "types": "./dist/components/au-label.d.ts"
-    },
     "./scss/interactions.scss": {
       "sass": "./dist/scss/interactions.scss"
     }
@@ -215,7 +187,7 @@
     "@storybook/addon-a11y": "10.6.5",
     "@storybook/web-components-vite": "10.6.5",
     "@types/node": "22.20.2",
-    "eslint": "10.13.0",
+    "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
     "globals": "16.4.0",
     "happy-dom": "21.0.4",
@@ -224,7 +196,7 @@
     "sass": "1.105.2",
     "storybook": "10.6.5",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.71.1",
+    "typescript-eslint": "8.73.0",
     "vite": "8.3.5",
     "vitest": "5.0.5"
   },

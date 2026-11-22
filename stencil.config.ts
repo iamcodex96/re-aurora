@@ -7,7 +7,8 @@ export const config: Config = {
   // Global semantic tokens are compiled by scripts/build-styles.mjs into the public styles.css asset.
   srcDir: 'src',
   plugins: [sass()],
-  generateExportMaps: true,
+  // Component subpath exports come from scripts/generate-component-exports.mjs (domain form only).
+  generateExportMaps: false,
   outputTargets: [
     {
       type: 'dist',

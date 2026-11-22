@@ -126,12 +126,12 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 ### Step 0 — Housekeeping (before any new component)
 
 - [x] Fix lint, failing unit tests, Prettier, and the `./loader` CJS export; enforce `format:check` in `npm run check`.
-- [ ] Remove stray `*.patch` files and stop tracking `test-results/`.
-- [ ] Stop committing compiled `.js`/`.d.ts` beside `src/integrations/basics/*.ts` (generate or ignore them).
-- [ ] Drop `rxjs` from `dependencies` unless Aurora imports it; review the `@re-code/flux` beta pin.
-- [ ] Switch CI to `npm ci`, add npm caching, and run Playwright in a separate job.
-- [ ] Update `typescript-eslint` and `eslint` to clear the moderate `npm audit` findings.
-- [ ] Decide one public export convention for components (`./actions/au-button` or `./au-button`) and remove the duplicate.
+- [x] Remove stray `*.patch` files and stop tracking `test-results/`.
+- [x] Stop committing compiled `.js`/`.d.ts` beside `src/integrations/basics/*.ts` (generate or ignore them).
+- [x] Drop `rxjs` from `dependencies` unless Aurora imports it; review the `@re-code/flux` beta pin. (Kept both: `rxjs` is Flux's peer dependency and the beta pin is deliberate; see `src/integrations/flux/README.md`.)
+- [x] Switch CI to `npm ci`, add npm caching, and run Playwright in a separate job.
+- [x] Update `typescript-eslint` and `eslint` to clear the moderate `npm audit` findings.
+- [x] Decide one public export convention for components (`./actions/au-button` or `./au-button`) and remove the duplicate. (Domain form kept; Stencil `generateExportMaps` disabled so flat aliases are not regenerated.)
 
 ### Step 1 — Form foundation
 

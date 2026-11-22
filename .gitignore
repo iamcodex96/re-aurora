@@ -10,3 +10,8 @@ coverage/
 !.env.example
 .idea/
 .vscode/
+test-results/
+playwright-report/
+*.patch
+src/integrations/basics/*.js
+src/integrations/basics/*.d.ts

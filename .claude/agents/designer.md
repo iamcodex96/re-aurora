@@ -23,6 +23,7 @@ The team works test-first, in this order: acceptance criteria, then tests, then 
 - Cover the happy path, invalid input, every state (disabled, readonly, invalid, loading), keyboard and focus, accessibility, and theming.
 - Give each criterion a stable ID (for example `AC-1`) so the executer can name tests after it and trace every criterion to a test.
 - Do not write test code or implementation yourself.
+
 4. Prefer native platform features (`dialog`, Popover API, native form controls) over custom reimplementation. Justify any custom behavior.
 5. Write the spec where the project keeps such documents (for example the component README). Split the work into small ordered tasks the `executer` can do one at a time, each with a clear definition of done.
 

@@ -126,6 +126,98 @@ Component JavaScript is emitted to `dist/components/<tag>.js`; component declara
 - Keep event names and listener examples framework-neutral in component documentation. Follow the shared [event conventions](EVENTS.md): `addEventListener` is the platform baseline; framework listener syntax is only an adapter.
 - Disabled and loading controls must not dispatch activation events when the underlying native control is disabled.
 
+## Grouped components: parent/child contract and roving focus
+
+This applies to every parent element that owns a set of child items with one keyboard tab stop. That means `au-radio-group` / `au-radio` (Step 2) and `au-tabs` / `au-tab` / `au-tab-panel` (Step 5), plus any later listbox or toolbar. Changing it later breaks public markup, so new grouped components must follow it. If they cannot, they document the deviation.
+
+**Tree scopes.** Items are light-DOM children of the parent host. The parent renders a `<slot>` (named slots when it owns several item kinds, for example tabs and panels).
+
+**Item discovery.**
+
+- The parent's items are `slot.assignedElements({ flatten: true })` filtered by the item tag, in DOM order.
+- The parent recomputes them on `slotchange`, and once in `componentDidLoad`.
+- Do not use `host.querySelectorAll(tag)`: it picks up items of nested groups, for example a radio group inside a tab panel.
+- Items must be direct (or slot-forwarded) children. Layout wrappers around items are not supported.
+
+**Item semantics live on the item host.**
+
+- An item does not wrap a native control that has its own grouping, such as `<input type="radio">`. Each item has its own shadow root, which is a separate tree scope, so native name-grouping, arrow keys and position-in-set ("1 of N") break.
+- The item host carries `role` (`radio`, `tab`) and its own state attribute (`aria-checked`, `aria-selected`), rendered from its props through `<Host>`. Its content (shadow and slotted) gives its accessible name.
+
+**The group role lives inside the parent's shadow root.** The parent wraps its slot in an element with the composite role, for example `<div role="radiogroup" aria-labelledby aria-describedby><slot></slot></div>`, or `role="tablist"`. This keeps label, hint and error IDREFs in one tree scope. Slotted items still sit under that element in the accessibility tree.
+
+**Attribute ownership.** Each attribute has exactly one writer.
+
+| Written by | On the item host                                                                                                                  | Notes                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Item       | `role`, `aria-checked` / `aria-selected`, its reflected props (`value`, `disabled`, ...)                                          | Rendered through `<Host>`.                                                            |
+| Parent     | `tabindex`, `aria-disabled`, the `checked` / `selected` prop, IDs and `aria-controls` / `aria-labelledby` between tabs and panels | The item never renders these attributes, so Stencil's vdom does not fight the parent. |
+
+The parent never writes a consumer-owned prop. Group-level `disabled`, or a disabled ancestor fieldset (`formDisabled`), reaches items only through `aria-disabled`, which is computed as `item.disabled || groupDisabled`. Item styles key off `:host([aria-disabled='true'])` and `:host([aria-checked='true'])` (or `[aria-selected='true']`), not off their own props alone.
+
+**Child to parent.**
+
+- User interaction uses delegation. The parent listens for `click` and `keydown` on its own host and resolves the item with `(event.target as Element).closest(itemTag)`. It ignores items that are not in its own item list, which is how nested groups stay independent.
+- When an item prop the parent depends on (`value`, `disabled`, `checked` / `selected`) changes, the item dispatches the internal event `au-item-update` from a `@Watch`, using `dispatchItemUpdate(host)`. The event is `bubbles: true`, `composed: false`, not cancelable and has no detail. It is internal and is not part of the public contract. The parent re-syncs on it.
+- Prop changes do not fire `slotchange`, and the parent never polls.
+
+**Parent to child.** The parent writes the props and attributes it owns (see the table above) and moves focus with a synchronous `item.focus()`. It does not use the async `setFocus()` method and does not use `delegatesFocus`.
+
+**Roving tabindex.**
+
+- The tab stop is the selected, non-skipped item, or else the first non-skipped item. That item has `tabindex="0"`. Other non-skipped items have `tabindex="-1"`. Skipped items, which are disabled by default, have **no** `tabindex`, so a click cannot focus them.
+- When the whole group is disabled, no item has `tabindex`.
+- Keys are resolved by the pure helper `src/shared/roving-focus/`, described below.
+- The caller ignores `keydown` when Alt, Ctrl or Meta is held. It calls `preventDefault()` only when the helper returns an index.
+- RTL is read at keydown time with `getComputedStyle(host).direction === 'rtl'`. RTL swaps only the horizontal arrows.
+
+**Activation is a caller policy, not a helper policy.**
+
+| Component          | Orientation                                                             | Wrap | Home/End                          | Activation                                                    |
+| ------------------ | ----------------------------------------------------------------------- | ---- | --------------------------------- | ------------------------------------------------------------- |
+| `au-radio-group`   | `both` (all four arrows, as native radios), regardless of visual layout | yes  | no (not in the APG radio pattern) | Selection follows focus. Space checks the focused item.       |
+| `au-tabs` (Step 5) | `horizontal` by default, `vertical` when `orientation="vertical"`       | yes  | yes                               | Manual by default: arrows move focus, Enter or Space selects. |
+
+**Shared helper API** (`src/shared/roving-focus/`, internal, no package export, unit-tested in `tests/shared/roving-focus/`):
+
+```ts
+export type RovingOrientation = 'horizontal' | 'vertical' | 'both';
+
+export interface RovingKeyInput {
+  key: string; // KeyboardEvent.key
+  current: number; // index of the focused item, -1 when none
+  count: number;
+  orientation: RovingOrientation;
+  rtl: boolean;
+  loop: boolean;
+  homeEnd: boolean;
+  isSkipped: (index: number) => boolean;
+}
+
+/** Target index, or `null` when the key is not handled or no item is eligible. May equal `current`. */
+export function rovingTargetIndex(input: RovingKeyInput): number | null;
+
+/** The selected index when it is not skipped, else the first non-skipped index, else -1. */
+export function initialTabStop(input: {
+  count: number;
+  selected: number; // -1 when nothing is selected
+  isSkipped: (index: number) => boolean;
+}): number;
+
+export const ITEM_UPDATE_EVENT = 'au-item-update';
+/** Dispatches the internal, bubbling, non-composed item-update event (document-derived constructor). */
+export function dispatchItemUpdate(host: HTMLElement): void;
+```
+
+Key map:
+
+- `vertical`: ArrowDown moves to the next item, ArrowUp to the previous one.
+- `horizontal`: ArrowRight moves to the next item and ArrowLeft to the previous one. In RTL they are swapped.
+- `both`: both maps apply.
+- With `homeEnd`, Home and End move to the first and last eligible items.
+- "Next" from `current = -1` is the first eligible item, and "previous" from `-1` is the last.
+- Without `loop`, the movement stops at the ends and returns `current`.
+
 ## Shared primitives
 
 `src/components/primitives/` is a reusable lower-level component layer, not an eighth product domain. Product-domain components may depend on primitives through public component entrypoints. Primitives must not depend on product domains. The first primitive is `au-icon`; see [Icons](ICONS.md) for its Lucide names-only constants, individual dynamic imports, deprecated `name` compatibility and custom registration API.

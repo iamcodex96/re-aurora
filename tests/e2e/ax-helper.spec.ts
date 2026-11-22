@@ -56,4 +56,27 @@ test.describe('Browser AX tree helper', () => {
     await page.locator('#invoker').click();
     expect((await axNode(page, handle)).expanded).toBe(true);
   });
+
+  test('Given a button outside an open modal dialog, When the AX node is read, Then it reports ignored with the activeModalDialog reason (toast spec R16)', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      'au-button',
+      '<button id="outside">Outside</button><button id="open">Open</button><dialog id="modal"><button id="inside">Inside</button></dialog>',
+    );
+    await page.locator('#open').evaluate(() => {
+      (document.getElementById('modal') as HTMLDialogElement).showModal();
+    });
+    const outside = (await page.locator('#outside').elementHandle())!;
+    const inside = (await page.locator('#inside').elementHandle())!;
+
+    const outsideNode = await axNode(page, outside);
+    const insideNode = await axNode(page, inside);
+
+    expect(outsideNode.ignored).toBe(true);
+    expect(outsideNode.ignoredReasons).toContain('activeModalDialog');
+    expect(insideNode.ignored).toBe(false);
+    expect(insideNode.ignoredReasons).toEqual([]);
+  });
 });

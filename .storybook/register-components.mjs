@@ -15,4 +15,6 @@ import '../dist/components/au-radio.js';
 import '../dist/components/au-select.js';
 import '../dist/components/au-switch.js';
 import '../dist/components/au-textarea.js';
+import '../dist/components/au-toast-region.js';
+import '../dist/components/au-toast.js';
 import '../dist/components/au-tooltip.js';

@@ -9,6 +9,10 @@ export interface AxNode {
   description: string | undefined;
   /** The `expanded` AX property, including the state implied by a popover invoker. */
   expanded: boolean | undefined;
+  /** True when Chromium leaves the node out of the accessibility tree (for example under an open modal). */
+  ignored: boolean;
+  /** The names of the reasons it is ignored, for example `activeModalDialog`. Empty when it is not ignored. */
+  ignoredReasons: string[];
 }
 
 interface CdpAxValue {
@@ -16,6 +20,8 @@ interface CdpAxValue {
 }
 
 interface CdpAxNode {
+  ignored?: boolean;
+  ignoredReasons?: Array<{ name: string }>;
   role?: CdpAxValue;
   name?: CdpAxValue;
   description?: CdpAxValue;
@@ -32,6 +38,10 @@ const text = (value: CdpAxValue | undefined): string | undefined =>
  * element-reflected relations (`ariaDescribedByElements`, `popoverTargetElement`) or the expanded
  * state implied by a popover invoker, so any ARIA assertion that depends on them must use this
  * helper (spec C17). It works through open shadow roots. Chromium only.
+ *
+ * `ignored` and `ignoredReasons` tell whether Chromium dropped the node, which is how a modal
+ * dialog's inertness shows (`activeModalDialog`). Playwright's role engine does not see it (toast
+ * spec R16, S22).
  */
 export async function axNode(page: Page, handle: ElementHandle): Promise<AxNode> {
   const session: CDPSession = await page.context().newCDPSession(page);
@@ -56,6 +66,8 @@ export async function axNode(page: Page, handle: ElementHandle): Promise<AxNode>
       name: text(ax.name),
       description: text(ax.description),
       expanded: typeof expanded === 'boolean' ? expanded : undefined,
+      ignored: ax.ignored === true,
+      ignoredReasons: (ax.ignoredReasons ?? []).map((reason) => reason.name),
     };
   } finally {
     await handle.evaluate((_element, key) => {

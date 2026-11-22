@@ -17,6 +17,8 @@ import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
+import { ToastRegionPlacement, ToastVariant } from "./components/feedback/internal/toast-constants";
+import { ToastOptions } from "./components/feedback/internal/toast-types";
 import { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
 export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
@@ -30,6 +32,8 @@ export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
+export { ToastRegionPlacement, ToastVariant } from "./components/feedback/internal/toast-constants";
+export { ToastOptions } from "./components/feedback/internal/toast-types";
 export { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
 export namespace Components {
     interface AuAlert {
@@ -754,6 +758,62 @@ export namespace Components {
          */
         "value": string;
     }
+    /**
+     * One rendered notification. It is rendered only by `au-toast-region`, which announces it and
+     * owns its timer. It has no live role and no public event: its buttons dispatch the internal
+     * `au-toast-request`, which the region turns into the public `au-before-dismiss`.
+     */
+    interface AuToast {
+        /**
+          * Text of the action button. Trimmed. No action button when it is empty or unset.
+         */
+        "actionLabel"?: string;
+        /**
+          * Accessible name of the dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
+          * @default 'Dismiss'
+         */
+        "dismissLabel": string;
+        /**
+          * Colors and the default icon. Unsupported values render as `info`.
+          * @default 'info'
+         */
+        "variant": ToastVariant;
+    }
+    /**
+     * The per-document outlet for transient notifications. It owns the queue, the timers, the
+     * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+     * client of `enqueue()` and `dismiss()`.
+     */
+    interface AuToastRegion {
+        /**
+          * Removes a visible or queued toast. Dispatches nothing. Unknown ids do nothing.
+         */
+        "dismiss": (id: string) => Promise<void>;
+        /**
+          * Accessible name of every dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
+          * @default 'Dismiss'
+         */
+        "dismissLabel": string;
+        /**
+          * Adds or dedupes a toast under `id` (R7). Resolves once the stack has rendered it.
+         */
+        "enqueue": (id: string, options: ToastOptions) => Promise<void>;
+        /**
+          * Accessible name of the landmark. Trimmed; empty or whitespace falls back to `Notifications`.
+          * @default 'Notifications'
+         */
+        "label": string;
+        /**
+          * Maximum toasts shown at once. Integers `>= 1` apply; anything else behaves as `3`.
+          * @default 3
+         */
+        "maxVisible": number;
+        /**
+          * Viewport corner or edge of the stack. Unsupported values render as `bottom-end`.
+          * @default 'bottom-end'
+         */
+        "placement": ToastRegionPlacement;
+    }
     interface AuTooltip {
         /**
           * Closes the tooltip.
@@ -923,6 +983,28 @@ declare global {
         prototype: HTMLAuTextareaElement;
         new (): HTMLAuTextareaElement;
     };
+    /**
+     * One rendered notification. It is rendered only by `au-toast-region`, which announces it and
+     * owns its timer. It has no live role and no public event: its buttons dispatch the internal
+     * `au-toast-request`, which the region turns into the public `au-before-dismiss`.
+     */
+    interface HTMLAuToastElement extends Components.AuToast, HTMLStencilElement {
+    }
+    var HTMLAuToastElement: {
+        prototype: HTMLAuToastElement;
+        new (): HTMLAuToastElement;
+    };
+    /**
+     * The per-document outlet for transient notifications. It owns the queue, the timers, the
+     * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+     * client of `enqueue()` and `dismiss()`.
+     */
+    interface HTMLAuToastRegionElement extends Components.AuToastRegion, HTMLStencilElement {
+    }
+    var HTMLAuToastRegionElement: {
+        prototype: HTMLAuToastRegionElement;
+        new (): HTMLAuToastRegionElement;
+    };
     interface HTMLAuTooltipElement extends Components.AuTooltip, HTMLStencilElement {
     }
     var HTMLAuTooltipElement: {
@@ -946,6 +1028,8 @@ declare global {
         "au-select": HTMLAuSelectElement;
         "au-switch": HTMLAuSwitchElement;
         "au-textarea": HTMLAuTextareaElement;
+        "au-toast": HTMLAuToastElement;
+        "au-toast-region": HTMLAuToastRegionElement;
         "au-tooltip": HTMLAuTooltipElement;
     }
 }
@@ -1656,6 +1740,54 @@ declare namespace LocalJSX {
          */
         "value"?: string;
     }
+    /**
+     * One rendered notification. It is rendered only by `au-toast-region`, which announces it and
+     * owns its timer. It has no live role and no public event: its buttons dispatch the internal
+     * `au-toast-request`, which the region turns into the public `au-before-dismiss`.
+     */
+    interface AuToast {
+        /**
+          * Text of the action button. Trimmed. No action button when it is empty or unset.
+         */
+        "actionLabel"?: string;
+        /**
+          * Accessible name of the dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
+          * @default 'Dismiss'
+         */
+        "dismissLabel"?: string;
+        /**
+          * Colors and the default icon. Unsupported values render as `info`.
+          * @default 'info'
+         */
+        "variant"?: ToastVariant;
+    }
+    /**
+     * The per-document outlet for transient notifications. It owns the queue, the timers, the
+     * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+     * client of `enqueue()` and `dismiss()`.
+     */
+    interface AuToastRegion {
+        /**
+          * Accessible name of every dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
+          * @default 'Dismiss'
+         */
+        "dismissLabel"?: string;
+        /**
+          * Accessible name of the landmark. Trimmed; empty or whitespace falls back to `Notifications`.
+          * @default 'Notifications'
+         */
+        "label"?: string;
+        /**
+          * Maximum toasts shown at once. Integers `>= 1` apply; anything else behaves as `3`.
+          * @default 3
+         */
+        "maxVisible"?: number;
+        /**
+          * Viewport corner or edge of the stack. Unsupported values render as `bottom-end`.
+          * @default 'bottom-end'
+         */
+        "placement"?: ToastRegionPlacement;
+    }
     interface AuTooltip {
         /**
           * The `id` of the trigger, resolved in the tooltip's root node. The tooltip only binds listeners.
@@ -1850,6 +1982,17 @@ declare namespace LocalJSX {
         "form": string;
         "ariaLabel": string;
     }
+    interface AuToastAttributes {
+        "variant": ToastVariant;
+        "dismissLabel": string;
+        "actionLabel": string;
+    }
+    interface AuToastRegionAttributes {
+        "placement": ToastRegionPlacement;
+        "maxVisible": number;
+        "label": string;
+        "dismissLabel": string;
+    }
     interface AuTooltipAttributes {
         "htmlFor": string;
         "open": boolean;
@@ -1873,6 +2016,8 @@ declare namespace LocalJSX {
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
+        "au-toast": Omit<AuToast, keyof AuToastAttributes> & { [K in keyof AuToast & keyof AuToastAttributes]?: AuToast[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `attr:${K}`]?: AuToastAttributes[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `prop:${K}`]?: AuToast[K] };
+        "au-toast-region": Omit<AuToastRegion, keyof AuToastRegionAttributes> & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes]?: AuToastRegion[K] } & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes as `attr:${K}`]?: AuToastRegionAttributes[K] } & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes as `prop:${K}`]?: AuToastRegion[K] };
         "au-tooltip": Omit<AuTooltip, keyof AuTooltipAttributes> & { [K in keyof AuTooltip & keyof AuTooltipAttributes]?: AuTooltip[K] } & { [K in keyof AuTooltip & keyof AuTooltipAttributes as `attr:${K}`]?: AuTooltipAttributes[K] } & { [K in keyof AuTooltip & keyof AuTooltipAttributes as `prop:${K}`]?: AuTooltip[K] };
     }
 }
@@ -1896,6 +2041,18 @@ declare module "@stencil/core" {
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
+            /**
+             * One rendered notification. It is rendered only by `au-toast-region`, which announces it and
+             * owns its timer. It has no live role and no public event: its buttons dispatch the internal
+             * `au-toast-request`, which the region turns into the public `au-before-dismiss`.
+             */
+            "au-toast": LocalJSX.IntrinsicElements["au-toast"] & JSXBase.HTMLAttributes<HTMLAuToastElement>;
+            /**
+             * The per-document outlet for transient notifications. It owns the queue, the timers, the
+             * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+             * client of `enqueue()` and `dismiss()`.
+             */
+            "au-toast-region": LocalJSX.IntrinsicElements["au-toast-region"] & JSXBase.HTMLAttributes<HTMLAuToastRegionElement>;
             "au-tooltip": LocalJSX.IntrinsicElements["au-tooltip"] & JSXBase.HTMLAttributes<HTMLAuTooltipElement>;
         }
     }

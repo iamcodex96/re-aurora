@@ -12,7 +12,7 @@ import {
 import type { EventEmitter } from '@stencil/core';
 import { JsPositioner } from '../internal/js-positioning';
 import { getPopoverSupport, type PopoverSupport } from '../internal/popover-support';
-import { warnOncePerDocument } from '../internal/warn-once';
+import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
   POPOVER_CLOSE_REASON,
   POPOVER_PLACEMENT,

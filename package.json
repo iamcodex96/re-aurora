@@ -147,6 +147,14 @@
       "types": "./dist/types/components/feedback/au-alert/au-alert.d.ts",
       "import": "./dist/components/au-alert.js"
     },
+    "./feedback/au-toast": {
+      "types": "./dist/types/components/feedback/au-toast/au-toast.d.ts",
+      "import": "./dist/components/au-toast.js"
+    },
+    "./feedback/au-toast-region": {
+      "types": "./dist/types/components/feedback/au-toast-region/au-toast-region.d.ts",
+      "import": "./dist/components/au-toast-region.js"
+    },
     "./overlays/au-dialog": {
       "types": "./dist/types/components/overlays/au-dialog/au-dialog.d.ts",
       "import": "./dist/components/au-dialog.js"
@@ -166,6 +174,14 @@
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"
+    },
+    "./feedback/au-toast/constants": {
+      "types": "./dist/types/components/feedback/au-toast/au-toast.constants.d.ts",
+      "import": "./dist/collection/components/feedback/au-toast/au-toast.constants.js"
+    },
+    "./feedback/au-toast/service": {
+      "types": "./dist/types/components/feedback/au-toast/au-toast.service.d.ts",
+      "import": "./dist/collection/components/feedback/au-toast/au-toast.service.js"
     },
     "./overlays/au-dialog/constants": {
       "types": "./dist/types/components/overlays/au-dialog/au-dialog.constants.d.ts",

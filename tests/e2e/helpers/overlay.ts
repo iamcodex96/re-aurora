@@ -1,4 +1,9 @@
-import { type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import {
+  type APIRequestContext,
+  type ElementHandle,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 import { resolveStoryUrl, waitForStoryContent } from './storybook';
 
 export interface RecordedEvent {
@@ -219,3 +224,40 @@ export const styleOf = (page: Page, selector: string, property: string): Promise
 /** True when every duration in a computed `transition-duration` list is `0s`. */
 export const allZero = (value: string): boolean =>
   value.split(',').every((duration) => duration.trim() === '0s');
+
+/**
+ * Helpers for "this works while a modal is open" assertions (toast spec R16, docs/TESTING.md).
+ * Playwright's role engine and `locator.click()` ignore modal inertness, so those assertions use
+ * the CDP AX node (`axNode`), a deep hit test and a raw mouse click at the element's centre.
+ */
+
+/** The centre of an element's border box in viewport coordinates. Works for elements inside shadow roots. */
+export const centreOf = (handle: ElementHandle<Element>): Promise<{ x: number; y: number }> =>
+  handle.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  });
+
+/**
+ * True when the deepest element at the element's centre (`elementFromPoint`, then through each
+ * shadow root) is the element itself. It is false for an element that is inert under a modal.
+ */
+export const hitTestsAsItself = (handle: ElementHandle<Element>): Promise<boolean> =>
+  handle.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    let hit: Element | null = document.elementFromPoint(x, y);
+    while (hit?.shadowRoot) {
+      const deeper: Element | null = hit.shadowRoot.elementFromPoint(x, y);
+      if (!deeper || deeper === hit) break;
+      hit = deeper;
+    }
+    return hit === element;
+  });
+
+/** A raw mouse click at the element's centre. It never retries and never waits for actionability. */
+export async function clickAtCentre(page: Page, handle: ElementHandle<Element>): Promise<void> {
+  const { x, y } = await centreOf(handle);
+  await page.mouse.click(x, y);
+}

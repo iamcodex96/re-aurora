@@ -49,7 +49,7 @@ Custom event conventions:
 - Use kebab-case names prefixed with `au-`, for example `au-value-change` or `au-selection-change`.
 - Define and export a TypeScript detail interface for non-empty payloads.
 - Set `bubbles: true` and `composed: true` when consumers must observe the event outside the component's Shadow DOM.
-- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` will reuse it, and `au-dialog` uses `au-before-close`. Setting the equivalent property from code dispatches nothing (this binds before-events only; see the after-event rule below).
+- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` reuses it (see the toast section below), and `au-dialog` uses `au-before-close`. Setting the equivalent property from code dispatches nothing (this binds before-events only; see the after-event rule below).
 - Document when it fires, its payload, propagation flags, and whether `preventDefault()` changes component behavior.
 
 ### Overlay events: `au-before-close`, `au-open`, `au-close`
@@ -61,6 +61,15 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **Popover closes are never cancelable in v1.** The platform does not let a popover close be vetoed (`beforetoggle` is cancelable only when opening), so every close that `au-popover` did not request (Escape, light dismiss, a native `popovertarget` toggle) dispatches `au-before-close` with `cancelable: false`, synchronously at the closing `beforetoggle` and before `open` is synced. `detail.reason` is `'trigger'`, `'escape'` or `'light-dismiss'`. Making it cancelable later is additive.
 - **Popover after-events come from `toggle`.** `au-popover` dispatches `au-open` and `au-close` from the native `toggle` event, which arrives a task after the change, and only when the state differs from the last one it reported. An open and a close in the same task coalesce and dispatch nothing. `au-close.detail` is `{ reason }` (`'api'` for `open = false` and `hide()`), with the reason fixed at the closing `beforetoggle`.
 - **Platform-forced closes.** When the platform does not let a close be canceled, `au-before-close` is still dispatched, with `cancelable: false`, and the close goes ahead. Check `event.cancelable` before relying on cancel. In Chromium this happens for an Escape pressed with no user activation since the last close request (CloseWatcher rules): after one Escape is canceled, a second Escape without a click or key activation in between cannot be canceled. Because the flag varies per event, `au-before-close` is dispatched by hand with the document-derived `CustomEvent` constructor instead of a Stencil `EventEmitter`.
+
+### Toast events: `au-before-dismiss` and the internal `au-toast-request`
+
+`au-toast` reuses `au-before-dismiss` from `au-alert`, with a payload.
+
+- **`au-before-dismiss` on a toast** is cancelable, bubbles and is composed. It is dispatched **by `au-toast-region`, on the `au-toast` element**, by hand with the document-derived `CustomEvent` constructor. Outside the region, `event.target` is the `au-toast-region` host. `detail` is `{ reason, id }`: `reason` is `'dismiss-button'`, `'timeout'` or `'action'`, and `id` is the id of the toast's `showToast()` handle (the `key` when one was given), which is how a listener tells toasts apart. (`au-alert` keeps `detail` `null`.)
+- **Cancel semantics.** A canceled `'dismiss-button'` or `'action'` keeps the toast, and its timer, if any, keeps running. A canceled `'timeout'` keeps the toast and makes it persistent until a dedupe by `key` restarts its timer.
+- **No event for programmatic changes.** `handle.dismiss()`, `region.dismiss(id)`, promotion from the queue and moves of the region dispatch nothing.
+- **`au-toast-request`** is internal and not part of the public contract. The buttons of an `au-toast` dispatch it on their own host (`bubbles: true`, `composed: false`, not cancelable, `detail: { reason: 'dismiss-button' | 'action' }`), and the region handles it, as `au-item-update` works for grouped components. The toast never dispatches the public event itself, because only the region knows the id, the queue and the result of the cancel.
 
 Example for a future input-like component:
 

@@ -170,8 +170,12 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
   - [ ] Later: `interestfor` for `au-tooltip` once cross-engine; `aria-describedby` forwarding on other controls (Q8); late-bind retry for a tooltip trigger added after the tooltip.
   - [ ] Pre-existing: 4 failures in `tests/e2e/components.spec.ts` (typography story, au-badge variants, au-badge non-interactive/axe, au-card composition) fail on a pristine HEAD too.
 - [x] Before box 3: spike that toast announcements and actions work while a modal `au-dialog` is open (spec Q3). Spec: `docs/specs/phase5-step4-toast.md` (Part D); result: the region must move into the topmost modal dialog.
-- [ ] `au-toast` last, after a global queue contract is specified.
-- [ ] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
+- [x] `au-toast` last, after a global queue contract is specified.
+- [x] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
+  - Implemented in this step (boxes above are left unticked for the designer's sign-off): `au-toast`, `au-toast-region` and the `showToast()` service. Spec: `docs/specs/phase5-step4-toast.md` (Part D).
+  - [ ] Designer to review the executer's deviations and unspecced decisions listed in the hand-off (the `TOAST_VARIANT` literals, the `Variants` story region in markup, the focus ring and R19 landing in task 7, and the extra `toast-options.unit.ts`).
+  - [ ] Pre-existing packaging bug found while wiring the service export: `dist/collection/foundations/constants/constants.generated.mjs` is not emitted, so every `.../constants` sidecar that imports `COLOR` (`au-alert`, `au-badge`, ...) cannot be resolved from the tarball. The toast service avoids it with literals.
+  - [ ] Later: rich toast content, if a real need appears (spec D.7).
 
 ### Step 5 — Navigation
 
@@ -188,6 +192,8 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] Verify npm tarball exports and clean consumer installations.
 - [ ] Verify Chromium, Firefox, and WebKit where component behavior warrants it.
 - [ ] Complete accessibility review including manual keyboard and screen-reader workflows.
+- [ ] Measure the toast spikes S14 to S25 (`docs/specs/phase5-step4-toast.md`) in Firefox and WebKit, especially the re-parenting of the region into a modal (R11) and the top-layer re-show (R14).
+- [ ] Screen-reader checks of toast announcements (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari): the first toast after the region is auto-created, a dedupe re-announcement, a `danger` toast, and an announcement right after the region moves into a modal `au-dialog` (R10 settle delay).
 - [ ] Manually check `au-alert` announcements with the `Dynamic` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
 - [ ] Confirm the license, add repository metadata, changelog, and release policy.
 

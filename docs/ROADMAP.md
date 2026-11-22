@@ -154,6 +154,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 - [x] `au-alert`: info, success, warning, danger; `role="status"` or `role="alert"` as appropriate; optional dismiss.
 - [ ] `au-spinner` and `au-progress`: only if a standalone need appears beyond the button's own loading state. **Deferred, not built:** no standalone need appeared (the button owns its loading state and native `<progress>` covers progress); see `docs/specs/phase5-step3-feedback.md` for the verdict and the conditions to revisit.
+- [ ] Revisit `au-spinner` / `au-progress` against the spec's conditions with new evidence from the `re;Flux` docs frontend (3 `UiProgressLinear` uses plus benchmark-run and lazy-route loading states). The verdict stays with this repository's admission criteria.
 
 ### Step 4 — Overlays
 
@@ -161,16 +162,62 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback.
 - [ ] `au-toast` last, after a global queue contract is specified.
 - [ ] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
+- [ ] Evidence from the `re;Flux` docs frontend (requested 2026-11-23, priority P0): icon-only buttons rely on `title` today (tooltip); a non-modal popover is needed for a telemetry panel and a command palette; "Copied" feedback is re-implemented in about 8 handlers with about 23 hand-built live regions (toast and the announcer in Step 9). Include a Flux-driven enter/exit option behind the reduced-motion policy.
 
 ### Step 5 — Navigation
 
-- [ ] `au-tabs` (+ tab and panel parts), reusing the roving-focus convention from Step 2.
-- [ ] `au-link` only if visual variants justify a component over a utility class.
+- [ ] `au-tabs` (+ tab and panel parts), reusing the roving-focus convention from Step 2. Requested by the `re;Flux` docs frontend (P0): install snippets (pnpm/npm/yarn/bun), playground modules and docs sections are faked today with `aria-pressed` buttons; specify an indicator slot and a change event so the active-tab marker can be animated by Flux.
+- [ ] `au-link` only if visual variants justify a component over a utility class. Docs evidence: external links need an indicator, screen-reader text and `rel`; router-agnostic (`href` or slotted anchor).
+- [ ] `au-navbar` (+ `au-nav-link`) (P0 request): `<nav>` landmark, brand/links/actions slots, `aria-current`, responsive collapse and its menu button owned by the component, sticky option.
+- [ ] `au-sidebar-nav` (or `au-nav` + `au-nav-group`) (P0 request): nested list with disclosure groups, `aria-current`, scroll the active item into view, usable as drawer content on small screens.
+- [ ] `au-breadcrumb` (P0 request): `<nav aria-label>` with an ordered list, last item `aria-current="page"`. Already named in the catalogue's navigation examples.
+- [ ] `au-toc` (P1 request): in-page "On this page" list with the active heading tracked via `IntersectionObserver` and `aria-current="location"`.
+
+### Step 6 — Data display additions (requested by the `re;Flux` docs frontend, 2026-11-23)
+
+The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The owner's plan is to complete Aurora before rebuilding that frontend, so these are **requests, not commitments**: each one still has to pass the admission criteria in `docs/COMPONENT_CATALOG.md`, and its contract is specified first. Numbers are call-site counts in `apps/docs/src` of the `re;Flux` repository. The evidence and the full wishlist are in that repository at `roadmap/design/aurora-basics-wishlist.md`.
+
+- [ ] `au-code-block` (P0): `<pre><code>` with a language label, a copy button with a live-region status, optional line numbers and highlighted lines, keyboard-focusable horizontal scroll, a tabs slot for variants, and a **pluggable highlighter** (never bundled by default). 69 code sites and about 8 copy handlers today.
+- [ ] `au-divider` (P0, 25 uses) and `au-avatar` (P0, 24 uses): divider = `role="separator"` or `<hr>`, orientation, inset, optional label; avatar = image, initials or icon fallback, sizes, group, decorative vs named.
+- [ ] `au-chip` (P0, 33 uses): static, selectable (`aria-pressed`) and removable variants; the removal control has its own accessible name; decide how it relates to `au-badge`.
+- [ ] `au-accordion` (+ item) (P0, 5 uses): prefer native `<details name>` semantics, single/multiple mode, an optional Flux-driven height animation behind reduced motion.
+- [ ] `au-stat` (P1): label + value + trend/delta slot, tabular numerals, optional live region, unit. Listed as "statistic" in the catalogue examples; metric tiles are repeated by hand across the Visual Lab and benchmarks.
+- [ ] `au-list` / `au-list-item` (P1, 3 uses): semantic list with leading/trailing slots and an interactive variant.
+- [ ] `au-table` (P1, 5 uses) — currently under "Not now": semantic styling, sortable headers (`aria-sort`), sticky header, responsive overflow wrapper, no virtualization. Revisit when forms and overlays are stable.
+- [ ] `au-skeleton` (P2): reduced-motion-safe placeholder with `aria-busy` guidance.
+
+### Step 7 — Form and action additions (requested by the `re;Flux` docs frontend)
+
+- [ ] `au-segmented-control` (or `au-toggle-group`) (P0): single/multi select with radio-group or toggle semantics chosen by a prop, roving focus, form-associated when single. 7 `aria-pressed` groups and the scenario/render-target/engine pickers today.
+- [ ] `au-slider` (P0): form-associated native `<input type="range">`, value text, min/max/step, optional marks, vertical; dual-thumb deferred. 8 hand-wired range inputs with their own value readouts back the playground parameter controls.
+- [ ] `au-menu` (+ item) (P1): menu-button pattern on top of `au-popover`, typeahead, Escape/arrow handling.
+- [ ] `au-drawer` (P1): modal and non-modal, side placement, focus trap and scroll lock shared with `au-dialog`.
+- [ ] `au-combobox` + listbox (P1) — currently under "Not now": ARIA 1.2 combobox with async options and announcements, for the API reference search and a command palette. Revisit when forms and overlays are stable.
+- [ ] `au-number-input` and `au-field` (P2): form-associated stepper; a field wrapper that wires label, hint, error and description.
+- [ ] `au-splitter` (P2) and a theme provider/switcher (P2, blocked on the dark-only decision of the docs).
+
+### Step 8 — Cross-cutting foundations (requested by the `re;Flux` docs frontend)
+
+Extract only when two real consumers justify a stable contract; the docs app alone has the call-site counts below, which is the evidence the catalogue asks for.
+
+- [ ] Observation controllers (P0): subscribe-based `observeVisibility`, `observeSize` and a `matchMedia` helper with automatic cleanup, cooperating with the Flux `MotionPreferences` visibility policy. 33 `IntersectionObserver`, 37 `ResizeObserver` and 9 `matchMedia` hand-written sites today.
+- [ ] Live-region announcer (P0): one polite/assertive queue per document shared by `au-toast`, `au-alert`, the copy button and the combobox. About 23 hand-built live regions today.
+- [ ] Clipboard service (P0): `copyText` with permission handling, a fallback and a result event; used by `au-code-block`. 11 `navigator.clipboard` calls today.
+- [ ] Single Flux copy (P0): `@re-code/flux` must not resolve to a second copy when Aurora is used next to Flux (two `FrameCoordinator` singletons mean two animation clocks and animations invisible to Flux metrics). Evaluate an optional peer dependency instead of the pinned dependency, document bundler aliasing, and add a runtime check.
+- [ ] Focus management helpers (trap, restore, `inert`) published as a foundation once two components share them (P1).
+- [ ] Flux motion for components (P1): tab indicator, dialog/drawer choreography, accordion height and toast enter/exit through `createFluxAnimation()`, always behind the reduced-motion policy; CSS stays for simple hover and colour transitions.
+- [ ] Prerender/hydration story (P1): Stencil hydrate or declarative shadow DOM, so statically rendered docs pages can include Aurora markup.
+- [ ] Token additions (P1): `--aurora-color-info` (already listed in Phase 2), a code-surface and monospace font token set, elevation and focus-ring tokens.
+- [ ] Custom Elements Manifest plus Vue-friendly type metadata (Volar custom data or `web-types`) so `au-*` tags are typed in `.vue` templates (extends the Phase 2 manifest item).
+- [ ] Lucide mapping for the roughly 70 `mdi-*` icon names the docs use (play, pause, check, stop, copy, restart, refresh, replay, code-braces, arrow-right, …); add any missing names to the icon constants.
+- [ ] Small gaps in existing components: an interactive/link card pattern for `au-card` (single link, one accessible name, correct focus ring) and a documented mobile/drawer presentation for `au-dialog`.
+
+**Suggested order of the requests (by how much of the docs frontend each unblocks):** `au-tabs` and `au-navbar`; `au-sidebar-nav` and `au-breadcrumb`; `au-tooltip`, `au-popover`, `au-toast`; `au-code-block` with the clipboard service and the live-region announcer; then the small data-display and form set (divider, avatar, chip, accordion, segmented control, slider); the P1 items afterwards. The single-Flux guarantee and a published beta (Phase 6) are prerequisites for the frontend work, whatever the order of components.
 
 ### Not now
 
 - `au-stack`, `au-grid` and similar wrappers: covered by the flex/grid utilities, so they fail the admission criteria.
-- Combobox, date picker, data table: revisit only after forms and overlays are stable.
+- Combobox, date picker, data table: revisit only after forms and overlays are stable. Docs-frontend evidence for the combobox and the table is recorded in Steps 7 and 6; the date picker has none.
 
 ## Phase 6 — Release readiness
 
@@ -179,6 +226,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] Complete accessibility review including manual keyboard and screen-reader workflows.
 - [ ] Manually check `au-alert` announcements with the `Dynamic` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
 - [ ] Confirm the license, add repository metadata, changelog, and release policy.
+- [ ] Publish a first beta to npm **(requires explicit owner approval)**. The `re;Flux` docs frontend plans to consume Aurora as a published package, and that repository forbids committing `file:` or `link:` specifiers, so a published beta is a prerequisite for that work.
 
 ## Phase 7 — Optional ecosystem integrations
 

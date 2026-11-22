@@ -344,6 +344,65 @@ export namespace Components {
          */
         "size": LabelSize;
     }
+    interface AuSwitch {
+        /**
+          * Accessible name used when there is neither a label nor slotted label content.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Whether the switch is on. Updated when the user toggles the control.
+          * @default false
+         */
+        "checked": boolean;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the native control has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Makes an off switch invalid through native constraint validation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the native switch without exposing its Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Form value submitted while on. An empty string is submitted as `''`.
+          * @default 'on'
+         */
+        "value": string;
+    }
     interface AuTextarea {
         /**
           * Accessible name used when no visible label is provided.
@@ -492,6 +551,12 @@ declare global {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
     };
+    interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
+    }
+    var HTMLAuSwitchElement: {
+        prototype: HTMLAuSwitchElement;
+        new (): HTMLAuSwitchElement;
+    };
     interface HTMLAuTextareaElement extends Components.AuTextarea, HTMLStencilElement {
     }
     var HTMLAuTextareaElement: {
@@ -507,6 +572,7 @@ declare global {
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
+        "au-switch": HTMLAuSwitchElement;
         "au-textarea": HTMLAuTextareaElement;
     }
 }
@@ -831,6 +897,61 @@ declare namespace LocalJSX {
          */
         "size"?: LabelSize;
     }
+    interface AuSwitch {
+        /**
+          * Accessible name used when there is neither a label nor slotted label content.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Whether the switch is on. Updated when the user toggles the control.
+          * @default false
+         */
+        "checked"?: boolean;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the native control has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Makes an off switch invalid through native constraint validation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Form value submitted while on. An empty string is submitted as `''`.
+          * @default 'on'
+         */
+        "value"?: string;
+    }
     interface AuTextarea {
         /**
           * Accessible name used when no visible label is provided.
@@ -1009,6 +1130,20 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuSwitchAttributes {
+        "checked": boolean;
+        "value": string;
+        "name": string;
+        "form": string;
+        "label": string;
+        "required": boolean;
+        "disabled": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "ariaLabel": string;
+    }
     interface AuTextareaAttributes {
         "name": string;
         "label": string;
@@ -1042,6 +1177,7 @@ declare namespace LocalJSX {
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
     }
 }
@@ -1057,6 +1193,7 @@ declare module "@stencil/core" {
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
         }
     }

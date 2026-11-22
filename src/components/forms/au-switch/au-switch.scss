@@ -1,0 +1,221 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_switch-width: var(--aurora-switch-width, 2.5rem);
+  --_switch-height: var(--aurora-switch-height, 1.5rem);
+  --_switch-thumb-size: var(--aurora-switch-thumb-size, 1.125rem);
+  --_switch-thumb-offset: calc((var(--_switch-height) - var(--_switch-thumb-size)) / 2 - 1px);
+  --_switch-gap: var(--aurora-switch-gap, 0.625rem);
+  --_switch-track-background: var(
+    --aurora-switch-track-background,
+    var(--aurora-color-surface-muted, #e6e9ee)
+  );
+  --_switch-track-checked-background: var(
+    --aurora-switch-track-checked-background,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_switch-track-border: var(--aurora-switch-track-border, var(--aurora-color-border, #cbd2dc));
+  --_switch-thumb-background: var(
+    --aurora-switch-thumb-background,
+    var(--aurora-color-text-muted, #707987)
+  );
+  --_switch-thumb-checked-background: var(
+    --aurora-switch-thumb-background,
+    var(--aurora-color-primary-contrast, #fff)
+  );
+  --_switch-border-invalid: var(--aurora-color-danger, #a32635);
+  --_switch-focus-ring: var(--aurora-switch-focus-ring, var(--aurora-color-focus, Highlight));
+  --_switch-transition-duration: var(
+    --aurora-switch-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: block;
+  max-width: 100%;
+}
+
+.switch {
+  color: var(--aurora-switch-label-color, var(--aurora-color-text, #202733));
+  display: flex;
+  flex-direction: column;
+  font-family: var(--aurora-font-family, inherit);
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.switch__label {
+  align-items: flex-start;
+  align-self: flex-start;
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--_switch-gap);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  position: relative;
+}
+
+// The native input stays the focusable, hit-testable element; the track only draws the state.
+.switch__control {
+  block-size: var(--_switch-height);
+  cursor: inherit;
+  inline-size: var(--_switch-width);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+}
+
+.switch__track {
+  background: var(--_switch-track-background);
+  block-size: var(--_switch-height);
+  border: 1px solid var(--_switch-track-border);
+  border-radius: calc(var(--_switch-height) / 2);
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--_switch-width);
+  pointer-events: none;
+  position: relative;
+  transition:
+    background-color var(--_switch-transition-duration) var(--aurora-motion-easing-standard, ease),
+    border-color var(--_switch-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+// Logical offsets keep the thumb moving toward the inline-end in both LTR and RTL.
+.switch__thumb {
+  background: var(--_switch-thumb-background);
+  block-size: var(--_switch-thumb-size);
+  border-radius: 50%;
+  inline-size: var(--_switch-thumb-size);
+  inset-block-start: 50%;
+  inset-inline-start: var(--_switch-thumb-offset);
+  position: absolute;
+  transform: translateY(-50%);
+  transition:
+    inset-inline-start var(--_switch-transition-duration) var(--aurora-motion-easing-standard, ease),
+    background-color var(--_switch-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+.switch__text {
+  color: var(--aurora-switch-label-color, var(--aurora-color-text, #202733));
+  font-size: var(--aurora-font-size-md, 1rem);
+  min-width: 0;
+}
+
+.switch__required {
+  color: var(--aurora-switch-error-color, var(--aurora-color-danger, #a32635));
+  font-weight: var(--aurora-font-weight-bold, 700);
+  margin-inline-start: calc(var(--_switch-gap) * -0.5);
+}
+
+.switch__hint,
+.switch__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+  padding-inline-start: calc(var(--_switch-width) + var(--_switch-gap));
+}
+
+.switch__hint {
+  color: var(--aurora-switch-hint-color, var(--aurora-color-text-muted, #707987));
+}
+
+.switch__error {
+  color: var(--aurora-switch-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.switch__control:checked + .switch__track {
+  background: var(--_switch-track-checked-background);
+  border-color: var(--_switch-track-checked-background);
+}
+
+.switch__control:checked + .switch__track .switch__thumb {
+  background: var(--_switch-thumb-checked-background);
+  inset-inline-start: calc(100% - var(--_switch-thumb-size) - var(--_switch-thumb-offset));
+}
+
+.switch__control:focus-visible + .switch__track {
+  @include interactions.focus-ring;
+  outline-color: var(--_switch-focus-ring);
+}
+
+.switch--invalid .switch__track {
+  border-color: var(--_switch-border-invalid);
+}
+
+.switch--invalid .switch__control:checked + .switch__track {
+  background: var(--_switch-border-invalid);
+}
+
+.switch--disabled .switch__label {
+  @include interactions.disabled-state;
+  opacity: var(--aurora-switch-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch__track,
+  .switch__thumb {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .switch__track {
+    background: Field;
+    border-color: FieldText;
+    forced-color-adjust: none;
+  }
+
+  .switch__thumb {
+    background: FieldText;
+  }
+
+  .switch__control:checked + .switch__track,
+  .switch--invalid .switch__control:checked + .switch__track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .switch__control:checked + .switch__track .switch__thumb {
+    background: HighlightText;
+  }
+
+  .switch__control:focus-visible + .switch__track {
+    @include interactions.focus-ring;
+  }
+
+  // A thicker border keeps the invalid state distinguishable without relying on color alone.
+  .switch--invalid .switch__track {
+    border-color: Mark;
+    border-width: 3px;
+  }
+
+  .switch--invalid .switch__control:checked + .switch__track {
+    border-color: Mark;
+  }
+
+  .switch--disabled .switch__label {
+    opacity: 1;
+  }
+
+  .switch--disabled .switch__track {
+    border-color: GrayText;
+  }
+
+  .switch--disabled .switch__thumb {
+    background: GrayText;
+  }
+
+  .switch--disabled .switch__control:checked + .switch__track {
+    background: GrayText;
+    border-color: GrayText;
+  }
+
+  .switch--disabled .switch__control:checked + .switch__track .switch__thumb {
+    background: Canvas;
+  }
+
+  .switch--disabled .switch__text {
+    color: GrayText;
+  }
+}

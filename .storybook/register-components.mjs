@@ -7,4 +7,5 @@ import '../dist/components/au-container.js';
 import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';
 import '../dist/components/au-label.js';
+import '../dist/components/au-switch.js';
 import '../dist/components/au-textarea.js';

@@ -4,8 +4,7 @@ Shared logic for form-associated Aurora components. It is **internal**: it has n
 
 ## Consumers
 
-- `au-input`, `au-textarea` and `au-checkbox` (today).
-- `au-switch` (Phase 5, Step 1).
+- `au-input`, `au-textarea`, `au-checkbox` and `au-switch`.
 
 ## Modules
 

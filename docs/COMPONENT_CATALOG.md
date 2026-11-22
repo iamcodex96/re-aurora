@@ -46,6 +46,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-checkbox` is a form-associated checkbox that wraps a native `<input type="checkbox">` in Shadow DOM, so keyboard, label clicks and the accessibility-tree `checkbox` role (including `mixed`) come from the platform. It supports checked and indeterminate states, submits its `value` (default `on`) only while checked, resets to its initial checked state and restores browser form state. It shares the form-control helper with `au-input` and `au-textarea`. Group semantics and a `readonly` state are deliberately out of scope.
 
+### `au-switch` — implemented
+
+`au-switch` is a form-associated switch with the same model as `au-checkbox`: a native `<input type="checkbox" role="switch">` in Shadow DOM whose on/off state is exposed natively (the component deliberately sets no `aria-checked`). It submits its `value` (default `on`) only while on, resets and restores like the checkbox, and draws a track and thumb that mirror in right-to-left layouts. It has no `indeterminate` state and is a form value, not an immediate action.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

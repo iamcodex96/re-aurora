@@ -153,7 +153,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 ### Step 3 — Feedback
 
 - [x] `au-alert`: info, success, warning, danger; `role="status"` or `role="alert"` as appropriate; optional dismiss.
-- [ ] `au-spinner` and `au-progress`: only if a standalone need appears beyond the button's own loading state.
+- [ ] `au-spinner` and `au-progress`: only if a standalone need appears beyond the button's own loading state. **Deferred, not built:** no standalone need appeared (the button owns its loading state and native `<progress>` covers progress); see `docs/specs/phase5-step3-feedback.md` for the verdict and the conditions to revisit.
 
 ### Step 4 — Overlays
 

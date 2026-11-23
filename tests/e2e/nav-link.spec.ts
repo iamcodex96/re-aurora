@@ -191,6 +191,32 @@ test.describe('Given Navigation/Nav Link › States', () => {
   });
 });
 
+test.describe('Given au-nav-link inside a parent that sets the private start padding', () => {
+  const paddingStart = (page: import('@playwright/test').Page): Promise<string> =>
+    page.evaluate(
+      () =>
+        getComputedStyle(
+          document.querySelector('#t')?.shadowRoot?.querySelector('a') as HTMLElement,
+        ).paddingInlineStart,
+    );
+
+  test('AC-5.NBL12 When a parent sets --_aurora-nav-link-padding-inline-start, Then it applies, and a consumer --aurora-nav-link-padding-inline wins over it (N6)', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      'au-nav-link',
+      '<div id="parent" style="--_aurora-nav-link-padding-inline-start: 40px;"><au-nav-link id="t" href="#dest">Docs</au-nav-link></div>',
+    );
+    expect(await paddingStart(page)).toBe('40px');
+
+    await page.evaluate(() =>
+      document.querySelector('#t')?.setAttribute('style', '--aurora-nav-link-padding-inline: 3px'),
+    );
+    expect(await paddingStart(page)).toBe('3px');
+  });
+});
+
 test.describe('Given Navigation/Nav Link accessibility', () => {
   test('AC-5.NBT5 When axe runs on States, Then a link role is present and there are no serious or critical violations', async ({
     page,

@@ -482,6 +482,18 @@ export namespace Components {
          */
         "size": LabelSize;
     }
+    interface AuNavGroup {
+        /**
+          * Renders an always visible, named `role="group"` section instead of a disclosure.
+          * @default false
+         */
+        "nonCollapsible": boolean;
+        /**
+          * Whether the group is expanded. Synced from the native `toggle` event of the `<details>` and rendered to it. Ignored when `non-collapsible`. The parent `au-sidebar-nav` only ever writes `true`, and only while it reveals the current link.
+          * @default false
+         */
+        "open": boolean;
+    }
     interface AuNavLink {
         /**
           * The current item of a set: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Written by the consumer or router, rendered on the inner link only, never reflected.
@@ -696,6 +708,21 @@ export namespace Components {
           * @default ''
          */
         "value": string;
+    }
+    interface AuSidebarNav {
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `Sidebar`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+        /**
+          * Turns off the automatic reveal of the current link. `revealCurrent()` still works.
+          * @default false
+         */
+        "noAutoReveal": boolean;
+        /**
+          * Opens the collapsed groups that hold the current link and scrolls it into view inside its nearest scroll container (never the page). Works even with `no-auto-reveal`. It resolves once the groups are open and the first scroll attempt has run; a scroll deferred because the sidebar has no size yet is not awaited.
+         */
+        "revealCurrent": () => Promise<void>;
     }
     interface AuSwitch {
         /**
@@ -1095,6 +1122,12 @@ declare global {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
     };
+    interface HTMLAuNavGroupElement extends Components.AuNavGroup, HTMLStencilElement {
+    }
+    var HTMLAuNavGroupElement: {
+        prototype: HTMLAuNavGroupElement;
+        new (): HTMLAuNavGroupElement;
+    };
     interface HTMLAuNavLinkElement extends Components.AuNavLink, HTMLStencilElement {
     }
     var HTMLAuNavLinkElement: {
@@ -1153,6 +1186,12 @@ declare global {
     var HTMLAuSelectElement: {
         prototype: HTMLAuSelectElement;
         new (): HTMLAuSelectElement;
+    };
+    interface HTMLAuSidebarNavElement extends Components.AuSidebarNav, HTMLStencilElement {
+    }
+    var HTMLAuSidebarNavElement: {
+        prototype: HTMLAuSidebarNavElement;
+        new (): HTMLAuSidebarNavElement;
     };
     interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
     }
@@ -1234,12 +1273,14 @@ declare global {
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
+        "au-nav-group": HTMLAuNavGroupElement;
         "au-nav-link": HTMLAuNavLinkElement;
         "au-navbar": HTMLAuNavbarElement;
         "au-popover": HTMLAuPopoverElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
         "au-select": HTMLAuSelectElement;
+        "au-sidebar-nav": HTMLAuSidebarNavElement;
         "au-switch": HTMLAuSwitchElement;
         "au-tab": HTMLAuTabElement;
         "au-tab-panel": HTMLAuTabPanelElement;
@@ -1689,6 +1730,18 @@ declare namespace LocalJSX {
          */
         "size"?: LabelSize;
     }
+    interface AuNavGroup {
+        /**
+          * Renders an always visible, named `role="group"` section instead of a disclosure.
+          * @default false
+         */
+        "nonCollapsible"?: boolean;
+        /**
+          * Whether the group is expanded. Synced from the native `toggle` event of the `<details>` and rendered to it. Ignored when `non-collapsible`. The parent `au-sidebar-nav` only ever writes `true`, and only while it reveals the current link.
+          * @default false
+         */
+        "open"?: boolean;
+    }
     interface AuNavLink {
         /**
           * The current item of a set: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Written by the consumer or router, rendered on the inner link only, never reflected.
@@ -1899,6 +1952,17 @@ declare namespace LocalJSX {
           * @default ''
          */
         "value"?: string;
+    }
+    interface AuSidebarNav {
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `Sidebar`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+        /**
+          * Turns off the automatic reveal of the current link. `revealCurrent()` still works.
+          * @default false
+         */
+        "noAutoReveal"?: boolean;
     }
     interface AuSwitch {
         /**
@@ -2280,6 +2344,10 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuNavGroupAttributes {
+        "open": boolean;
+        "nonCollapsible": boolean;
+    }
     interface AuNavLinkAttributes {
         "href": string;
         "target": string;
@@ -2333,6 +2401,10 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "autocomplete": string;
         "ariaLabel": string;
+    }
+    interface AuSidebarNavAttributes {
+        "label": string;
+        "noAutoReveal": boolean;
     }
     interface AuSwitchAttributes {
         "checked": boolean;
@@ -2415,12 +2487,14 @@ declare namespace LocalJSX {
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-nav-group": Omit<AuNavGroup, keyof AuNavGroupAttributes> & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes]?: AuNavGroup[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `attr:${K}`]?: AuNavGroupAttributes[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `prop:${K}`]?: AuNavGroup[K] };
         "au-nav-link": Omit<AuNavLink, keyof AuNavLinkAttributes> & { [K in keyof AuNavLink & keyof AuNavLinkAttributes]?: AuNavLink[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `attr:${K}`]?: AuNavLinkAttributes[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `prop:${K}`]?: AuNavLink[K] };
         "au-navbar": Omit<AuNavbar, keyof AuNavbarAttributes> & { [K in keyof AuNavbar & keyof AuNavbarAttributes]?: AuNavbar[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `attr:${K}`]?: AuNavbarAttributes[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `prop:${K}`]?: AuNavbar[K] };
         "au-popover": Omit<AuPopover, keyof AuPopoverAttributes> & { [K in keyof AuPopover & keyof AuPopoverAttributes]?: AuPopover[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `attr:${K}`]?: AuPopoverAttributes[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `prop:${K}`]?: AuPopover[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
+        "au-sidebar-nav": Omit<AuSidebarNav, keyof AuSidebarNavAttributes> & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes]?: AuSidebarNav[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `attr:${K}`]?: AuSidebarNavAttributes[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `prop:${K}`]?: AuSidebarNav[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-tab": Omit<AuTab, keyof AuTabAttributes> & { [K in keyof AuTab & keyof AuTabAttributes]?: AuTab[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `attr:${K}`]?: AuTabAttributes[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `prop:${K}`]?: AuTab[K] };
         "au-tab-panel": Omit<AuTabPanel, keyof AuTabPanelAttributes> & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes]?: AuTabPanel[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `attr:${K}`]?: AuTabPanelAttributes[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `prop:${K}`]?: AuTabPanel[K] };
@@ -2445,12 +2519,14 @@ declare module "@stencil/core" {
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            "au-nav-group": LocalJSX.IntrinsicElements["au-nav-group"] & JSXBase.HTMLAttributes<HTMLAuNavGroupElement>;
             "au-nav-link": LocalJSX.IntrinsicElements["au-nav-link"] & JSXBase.HTMLAttributes<HTMLAuNavLinkElement>;
             "au-navbar": LocalJSX.IntrinsicElements["au-navbar"] & JSXBase.HTMLAttributes<HTMLAuNavbarElement>;
             "au-popover": LocalJSX.IntrinsicElements["au-popover"] & JSXBase.HTMLAttributes<HTMLAuPopoverElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
+            "au-sidebar-nav": LocalJSX.IntrinsicElements["au-sidebar-nav"] & JSXBase.HTMLAttributes<HTMLAuSidebarNavElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-tab": LocalJSX.IntrinsicElements["au-tab"] & JSXBase.HTMLAttributes<HTMLAuTabElement>;
             "au-tab-panel": LocalJSX.IntrinsicElements["au-tab-panel"] & JSXBase.HTMLAttributes<HTMLAuTabPanelElement>;

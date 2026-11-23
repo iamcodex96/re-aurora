@@ -51,9 +51,10 @@
   line-height: var(--aurora-line-height-normal, 1.5);
   padding-block: var(--_nav-link-padding-block);
   padding-inline-end: var(--_nav-link-padding-inline);
+  // A consumer's public property wins over the parent's private context (N6).
   padding-inline-start: var(
-    --_aurora-nav-link-padding-inline-start,
-    var(--_nav-link-padding-inline)
+    --aurora-nav-link-padding-inline,
+    var(--_aurora-nav-link-padding-inline-start, 0.75rem)
   );
   text-decoration: none;
   transition-duration: var(--_nav-link-transition-duration);

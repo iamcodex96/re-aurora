@@ -1,6 +1,6 @@
 # Phase 5, Step 5: `au-sidebar-nav` and `au-nav-group` (spec)
 
-Status: specified, not implemented. Scope: the `au-sidebar-nav` box of "Step 5 — Navigation" in `docs/ROADMAP.md`. **Prerequisite:** `phase5-step5-navbar.md` tasks 1 to 6 (the shared resolver and `au-nav-link`) are green.
+Status: implemented. Scope: the `au-sidebar-nav` box of "Step 5 — Navigation" in `docs/ROADMAP.md`. **Prerequisite:** `phase5-step5-navbar.md` tasks 1 to 6 (the shared resolver and `au-nav-link`) are green.
 
 The shared decisions (spikes SN-*, N1 to N10) are in `phase5-step5-navbar.md`, Part 0. They are referenced here, not repeated.
 

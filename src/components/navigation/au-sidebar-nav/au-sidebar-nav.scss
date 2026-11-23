@@ -1,0 +1,36 @@
+// No `position: fixed` or `sticky`, no viewport units and no `overflow` of its own (SN9): the
+// scroll container is the consumer's aside or the body of an au-dialog.
+:host {
+  display: block;
+}
+
+// Context for the slotted au-nav-link items: stacked, with an inline-start indicator. A consumer's
+// public --aurora-nav-link-* property always wins over these private ones (N6). The indicator
+// thickness reads the public property so that a value set on the sidebar applies to the bar.
+.sidebar {
+  --_aurora-nav-link-display: flex;
+  --_aurora-nav-link-indicator-block-end: 0;
+  --_aurora-nav-link-indicator-inline-start: var(--aurora-nav-link-indicator-thickness, 2px);
+
+  background: var(
+    --aurora-sidebar-nav-background,
+    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+  );
+  box-sizing: border-box;
+  color: var(--aurora-sidebar-nav-color, var(--aurora-color-text, #202733));
+  font-family: var(--aurora-font-family, inherit);
+  padding: var(--aurora-sidebar-nav-padding, 0.5rem);
+}
+
+.sidebar__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aurora-sidebar-nav-gap, 0.25rem);
+}
+
+@media (forced-colors: active) {
+  .sidebar {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

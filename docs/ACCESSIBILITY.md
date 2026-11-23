@@ -64,6 +64,15 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - **Not color alone.** The current link has an indicator bar plus a heavier font weight. Forced colors use `Highlight` for the bar (with `forced-color-adjust: none`) and `GrayText` for a disabled link.
 - **Unavailable links** are `role="link"` with `aria-disabled="true"`, not focusable, and their click is canceled and stopped.
 
+### `au-sidebar-nav` and `au-nav-group` navigation
+
+- **Landmark.** `au-sidebar-nav` renders a shadow `<nav>` named from the non-ARIA `label` prop (default `Sidebar`; a blank value falls back and a host `aria-label` is not forwarded). A docs page also has `Main`, `Breadcrumb` and `On this page` landmarks, so give a desktop copy and a drawer copy of the sidebar distinct labels; a copy hidden with `display: none` leaves the accessibility tree.
+- **Disclosure with native `<details>` and `<summary>`.** A collapsible `au-nav-group` is exposed as a `group` containing a disclosure triangle with its expanded state (measured in Chromium, spike SN-D1). Enter and Space on the summary toggle it; collapsed content is neither in the accessibility tree nor focusable. The native marker is replaced by an `aria-hidden` chevron. A non-collapsible group is a `role="group"` named by its label. Phase 6 checks that a `summary` inside a shadow root is announced as a disclosure in NVDA and VoiceOver; if it is not, it can become a `<button aria-expanded>` behind the same API.
+- **No list items, and why.** Links are not exposed as list items: a role on `au-nav-link` would expose a consumer's `aria-current` twice and an inner `<li>` fails axe. Hierarchy comes from nested `group`s.
+- **Not a composite widget.** Links and summaries are in the normal Tab order. There are no arrow keys, no roving `tabindex` and no `tree` role.
+- **The reveal never scrolls the page.** The current link's groups open and only the nearest scroll container (the consumer's `aside`, or an `au-dialog` body) is scrolled, instantly (so reduced motion is honored by construction). The reveal runs once per identity of the current link, so a group the user closed stays closed.
+- **Not color alone.** The current link has an inline-start bar plus a heavier weight; static group titles are smaller, uppercase and heavier. Forced colors use `Highlight` for the bar, `CanvasText` for the guide line and system colors for the chevron and the focus ring.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

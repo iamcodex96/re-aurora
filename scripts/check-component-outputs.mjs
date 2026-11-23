@@ -185,6 +185,47 @@ const publicConstantExports = [
     },
   ],
   [
+    './feedback/au-toast/constants',
+    {
+      import: [
+        'TOAST_VARIANT',
+        'TOAST_LIVE',
+        'TOAST_DISMISS_REASON',
+        'TOAST_REGION_PLACEMENT',
+        'TOAST_DEFAULT_DISMISS_LABEL',
+      ],
+      types: ['ToastVariant', 'ToastLive', 'ToastDismissReason', 'ToastRegionPlacement'],
+    },
+  ],
+  [
+    './feedback/au-toast/service',
+    {
+      import: ['showToast'],
+      types: ['showToast', 'ToastOptions', 'ToastHandle'],
+    },
+  ],
+  [
+    './overlays/au-dialog/constants',
+    {
+      import: ['DIALOG_SIZE', 'DIALOG_SIZES', 'DIALOG_CLOSE_REASON', 'DIALOG_DEFAULT_CLOSE_LABEL'],
+      types: ['DialogSize', 'DialogCloseReason'],
+    },
+  ],
+  [
+    './overlays/au-popover/constants',
+    {
+      import: ['POPOVER_PLACEMENT', 'POPOVER_PLACEMENTS', 'POPOVER_CLOSE_REASON'],
+      types: ['PopoverPlacement', 'PopoverCloseReason'],
+    },
+  ],
+  [
+    './overlays/au-tooltip/constants',
+    {
+      import: ['TOOLTIP_PLACEMENT', 'TOOLTIP_PLACEMENTS'],
+      types: ['TooltipPlacement'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],

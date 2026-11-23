@@ -44,6 +44,8 @@ The default native button type is `button` to prevent accidental submission. Ico
 | `loading`                  | `boolean`                                            | `false`   | Shows an inline indicator, sets `aria-busy`, and disables activation while preserving the slotted label. |
 | `form`                     | `string`                                             | —         | Id of the form the button belongs to, for buttons outside that form. Reflected to the host.              |
 | `aria-label` (`ariaLabel`) | `string`                                             | —         | Accessible name for icon-only or non-textual content.                                                    |
+| `popovertarget`            | `string`                                             | —         | Id of a popover to invoke. See "Overlay triggers". Not reflected.                                        |
+| `aria-describedby`         | `string`                                             | —         | Space-separated ids that describe the button. See "Overlay triggers". Not reflected.                     |
 
 ## Events
 
@@ -88,6 +90,30 @@ html`<au-button @click=${saveChanges}>Save changes</au-button>`;
 The native event's `target` is retargeted to the `<au-button>` host when observed outside its Shadow DOM. Use `currentTarget` when you need the listener host.
 
 Aurora will use Stencil's `@Event()` / `EventEmitter<T>` only for component-specific custom events that add meaning beyond an existing native DOM event. Such events must have typed `detail`, documented propagation behavior, and a stable public name. Do not wrap or duplicate native events such as `click`, `focus`, or `blur`.
+
+## Overlay triggers
+
+`au-button` can invoke an `au-popover` and can be described by an `au-tooltip`. Its native `<button>` lives in a Shadow Root, which an `id` reference from the light DOM cannot reach, so the host forwards two attributes to the inner button as element references:
+
+| Attribute          | Forwarded to (inner `<button>`) | Notes                                                                                 |
+| ------------------ | ------------------------------- | ------------------------------------------------------------------------------------- |
+| `popovertarget`    | `popoverTargetElement`          | Only when the effective `type` is `button`. Resolved in the host's root node.         |
+| `aria-describedby` | `ariaDescribedByElements`       | Space-separated ids, resolved in the host's root node, missing ids skipped, in order. |
+
+```html
+<au-button popovertarget="filters">Filters</au-button>
+<au-popover id="filters">...</au-popover>
+
+<au-button id="save" aria-label="Save" aria-describedby="save-tip">...</au-button>
+<au-tooltip id="save-tip" for="save">Saves the file</au-tooltip>
+```
+
+- **Re-resolution.** The ids are looked up again after every render, when the inner button takes focus, and at the start of the inner button's `click` (before the native activation behavior). A target added after the button, or replaced under the same id, still works.
+- **Where the ids resolve.** In `host.getRootNode()`: the document, or the shadow root the button is in. A target in another tree scope is not found.
+- **Not reflected.** The attributes stay on the host exactly as the consumer wrote them. `au-button` never writes or removes them, and never adds `aria-expanded` or `aria-controls`: the platform implies the invoker's expanded state.
+- **Types.** `popovertarget` is ignored for `type="submit"` and `type="reset"`, as for a native button in a form.
+- **Disabled and loading** buttons cannot invoke anything: the inner button is natively disabled.
+- **Without the Popover API** the `popovertarget` forward does nothing, because `popoverTargetElement` does not exist.
 
 ## Composition and states
 

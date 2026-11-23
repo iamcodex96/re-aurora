@@ -1,0 +1,70 @@
+@use '../internal/anchored';
+
+:host {
+  --_popover-offset: var(--aurora-popover-offset, 0.5rem);
+  --_popover-transition-duration: var(
+    --aurora-popover-transition-duration,
+    var(--aurora-motion-duration-normal, 200ms)
+  );
+}
+
+@include anchored.anchored-structure(var(--_popover-offset));
+
+/*
+ * The host is the surface (no shadow wrapper, no parts). Everything below applies to the open
+ * popover, so a closed host and the degraded mode (no Popover API) keep their own display.
+ * The surface is opaque in every theme (D15): where the surface token is translucent (glass), its
+ * channels are kept and the alpha is forced to 1.
+ */
+:host(:popover-open) {
+  background-color: var(
+    --aurora-popover-background,
+    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+  );
+  border: var(--aurora-popover-border-width, 1px) solid
+    var(--aurora-popover-border-color, var(--aurora-color-border, #d4d9e1));
+  border-radius: var(--aurora-popover-radius, var(--aurora-radius-lg, 0.75rem));
+  box-shadow: var(--aurora-popover-shadow, var(--aurora-shadow-lg, 0 8px 24px rgb(15 23 42 / 16%)));
+  color: var(--aurora-popover-color, var(--aurora-color-text, #1f2937));
+  font-family: var(--aurora-font-family-body, Lato, system-ui, sans-serif);
+  font-size: var(--aurora-font-size-md, 1rem);
+  inline-size: max-content;
+  line-height: 1.5;
+  max-block-size: calc(100dvb - 16px);
+  max-inline-size: var(--aurora-popover-max-inline-size, min(24rem, 100vw - 16px));
+  opacity: 1;
+  overflow: auto;
+  padding: var(--aurora-popover-padding, 1rem);
+}
+
+/*
+ * Opacity only, and on entry only. A transition on `display` or `overlay` would override the
+ * `display: none !important` guard (transitions sit above important author declarations in the
+ * cascade), so a closed popover would stay displayed during an exit transition and flash while the
+ * component hydrates. A transform would move the box while the geometry is measured.
+ */
+:host([popover]) {
+  transition-duration: var(--_popover-transition-duration);
+  transition-property: opacity;
+}
+
+@starting-style {
+  :host(:popover-open) {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :host(:popover-open) {
+    background-color: Canvas;
+    border-color: CanvasText;
+    border-width: max(var(--aurora-popover-border-width, 1px), 1px);
+    color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host([popover]) {
+    transition-duration: 0s;
+  }
+}

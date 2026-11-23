@@ -1,0 +1,86 @@
+:host {
+  --_offset: var(--aurora-toast-region-offset, 1rem);
+
+  /* The popover UA styles (inset: 0, auto margins, a border, padding and a Canvas background) are reset here. */
+  background: transparent;
+  border: 0;
+  box-sizing: border-box;
+  color: inherit;
+  display: block;
+  inset: auto var(--_offset) var(--_offset) auto;
+  margin: 0;
+  overflow: visible;
+  padding: 0;
+  /* The empty parts of the region never block the page: only the toasts take pointer events. */
+  pointer-events: none;
+  position: fixed;
+  width: min(var(--aurora-toast-inline-size, 24rem), calc(100vw - 2 * var(--_offset)));
+
+  /* Only the degraded mode (no Popover API) needs it. In the top layer z-index does nothing. */
+  z-index: var(--aurora-toast-region-z-index, 1000);
+}
+
+/* Important on purpose: the UA hides a closed popover, but an author `display` would show it (as in C3). */
+:host([popover]:not(:popover-open)) {
+  display: none !important;
+}
+
+/* Placement. `start` and `end` are inline sides, so they follow the writing direction. Invalid values keep the default. */
+:host([placement='top-start']) {
+  inset-block: var(--_offset) auto;
+  inset-inline: var(--_offset) auto;
+}
+
+:host([placement='top-center']) {
+  inset-block: var(--_offset) auto;
+  inset-inline: var(--_offset);
+  margin-inline: auto;
+}
+
+:host([placement='top-end']) {
+  inset-block: var(--_offset) auto;
+  inset-inline: auto var(--_offset);
+}
+
+:host([placement='bottom-start']) {
+  inset-block: auto var(--_offset);
+  inset-inline: var(--_offset) auto;
+}
+
+:host([placement='bottom-center']) {
+  inset-block: auto var(--_offset);
+  inset-inline: var(--_offset);
+  margin-inline: auto;
+}
+
+:host([placement='bottom-end']) {
+  inset-block: auto var(--_offset);
+  inset-inline: auto var(--_offset);
+}
+
+/* The live-region announcers: visually hidden, but rendered and exposed. */
+.announcer {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aurora-toast-gap, 0.5rem);
+}
+
+.stack[hidden] {
+  display: none;
+}
+
+au-toast {
+  pointer-events: auto;
+}

@@ -158,10 +158,25 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 ### Step 4 — Overlays
 
-- [ ] `au-dialog` on the native `dialog` element (focus trap, Escape, inert background, return focus).
-- [ ] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback.
-- [ ] `au-toast` last, after a global queue contract is specified.
-- [ ] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
+- [x] `au-dialog` on the native `dialog` element (focus trap, Escape, inert background, return focus). Spec: `docs/specs/phase5-step4-overlays.md`.
+  - [ ] Designer to confirm three unspecced decisions: scrolling body gets `tabindex="0"`, non-modal dialog is fixed at the block-end/inline-end corner, component-started close commits in a microtask. Also: the CSS keys on the live `non-modal` attribute, so toggling it on an open modal repositions it (spec D2 says next open).
+  - [ ] Decide `autofocus` / `delegatesFocus` for Aurora controls (spec Q6; `au-button` and `au-input` do not honor `autofocus`).
+  - [ ] Pre-existing bug: `au-button variant="danger"` has 1.68:1 contrast in the dark theme (axe serious).
+  - [ ] Phase 6: Firefox/WebKit and screen-reader checks of `au-dialog` focus, and relative-color support for its opaque surface.
+- [x] Before box 2: cross-scope anchoring spike with support matrix, and the trigger-ARIA contract through `au-button` (spec Q1). Spec addendum: `docs/specs/phase5-step4-popover-tooltip.md` (Part C). Only Chromium was measured. The Firefox and WebKit matrix is a Phase 6 item.
+- [x] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback. Spec: Part C.
+  - Note: Part C supersedes Part A's A.3 item 2. The Popover API becomes a hard minimum with a degraded in-flow mode instead of an in-place fallback (C4). It also adds `popovertarget` and `aria-describedby` forwarding to `au-button` (C8), a change in `actions`.
+  - [ ] Designer to sign off two implementation deviations: placements use `self-` logical keywords (the C.3 table was wrong for RTL), and O13/C3 `display`/`overlay` transitions were dropped (opacity-only entry, no exit animation) because they defeat the `display: none !important` guard.
+  - [ ] Phase 6: measure the C.1 support matrix in Firefox and WebKit (`PLAYWRIGHT_CROSS_BROWSER=true`) and screen-reader check the forwarded description and expanded state on `au-button`.
+  - [ ] Later: `interestfor` for `au-tooltip` once cross-engine; `aria-describedby` forwarding on other controls (Q8); late-bind retry for a tooltip trigger added after the tooltip.
+  - [ ] Pre-existing: 4 failures in `tests/e2e/components.spec.ts` (typography story, au-badge variants, au-badge non-interactive/axe, au-card composition) fail on a pristine HEAD too.
+- [x] Before box 3: spike that toast announcements and actions work while a modal `au-dialog` is open (spec Q3). Spec: `docs/specs/phase5-step4-toast.md` (Part D); result: the region must move into the topmost modal dialog.
+- [x] `au-toast` last, after a global queue contract is specified.
+- [x] `au-toast` reuses the `au-before-dismiss` event from `au-alert` and owns reliable announcement of transient messages through an always-connected live region.
+  - Implemented in this step (boxes above are left unticked for the designer's sign-off): `au-toast`, `au-toast-region` and the `showToast()` service. Spec: `docs/specs/phase5-step4-toast.md` (Part D).
+  - [ ] Designer to review the executer's deviations and unspecced decisions listed in the hand-off (the `TOAST_VARIANT` literals, the `Variants` story region in markup, the focus ring and R19 landing in task 7, and the extra `toast-options.unit.ts`).
+  - [ ] Pre-existing packaging bug found while wiring the service export: `dist/collection/foundations/constants/constants.generated.mjs` is not emitted, so every `.../constants` sidecar that imports `COLOR` (`au-alert`, `au-badge`, ...) cannot be resolved from the tarball. The toast service avoids it with literals.
+  - [ ] Later: rich toast content, if a real need appears (spec D.7).
 - [ ] Evidence from the `re;Flux` docs frontend (requested 2026-11-23, priority P0): icon-only buttons rely on `title` today (tooltip); a non-modal popover is needed for a telemetry panel and a command palette; "Copied" feedback is re-implemented in about 8 handlers with about 23 hand-built live regions (toast and the announcer in Step 9). Include a Flux-driven enter/exit option behind the reduced-motion policy.
 
 ### Step 5 — Navigation
@@ -227,6 +242,8 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 - [ ] Verify npm tarball exports and clean consumer installations.
 - [ ] Verify Chromium, Firefox, and WebKit where component behavior warrants it.
 - [ ] Complete accessibility review including manual keyboard and screen-reader workflows.
+- [ ] Measure the toast spikes S14 to S25 (`docs/specs/phase5-step4-toast.md`) in Firefox and WebKit, especially the re-parenting of the region into a modal (R11) and the top-layer re-show (R14).
+- [ ] Screen-reader checks of toast announcements (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari): the first toast after the region is auto-created, a dedupe re-announcement, a `danger` toast, and an announcement right after the region moves into a modal `au-dialog` (R10 settle delay).
 - [ ] Manually check `au-alert` announcements with the `Dynamic` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
 - [ ] Confirm the license, add repository metadata, changelog, and release policy.
 - [ ] Publish a first beta to npm **(requires explicit owner approval)**. The `re;Flux` docs frontend plans to consume Aurora as a published package, and that repository forbids committing `file:` or `link:` specifiers, so a published beta is a prerequisite for that work.

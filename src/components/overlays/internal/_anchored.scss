@@ -1,0 +1,76 @@
+/*
+ * Structure shared by the anchored overlays (au-popover, au-tooltip): the display guard (spec C3),
+ * the placement map (C.3, measured in S12), the offset margins and the private custom properties
+ * that the script positioning writes (C14, and the unanchored centering of C5).
+ *
+ *   --_au-top, --_au-left   Written in pixels by JsPositioner. While `--_au-top` is set, the value
+ *                           is not a valid `position-area` or `position-try-fallbacks`, so both
+ *                           fall back to `none` and the explicit top and left apply.
+ *   --_au-offset-scale      `0` in script mode, because the computed position already holds the
+ *                           offset. It zeroes the offset margin.
+ *
+ * $offset is a CSS length, for example `var(--_popover-offset)`.
+ */
+
+// name, position-area, the side of the box that faces the anchor (and carries the offset margin).
+// The `self-` keywords resolve against the overlay's own direction. The plain logical keywords
+// (`block-start`, `span-inline-end`) resolve against the containing block, which for a top-layer
+// element is the viewport, so a `dir="rtl"` set on an ancestor below `<html>` would be ignored.
+$placements: (
+  'top' 'self-block-start' 'block-end',
+  'top-start' 'self-block-start span-self-inline-end' 'block-end',
+  'top-end' 'self-block-start span-self-inline-start' 'block-end',
+  'bottom' 'self-block-end' 'block-start',
+  'bottom-start' 'self-block-end span-self-inline-end' 'block-start',
+  'bottom-end' 'self-block-end span-self-inline-start' 'block-start',
+  'start' 'self-inline-start center' 'inline-end',
+  'end' 'self-inline-end center' 'inline-start'
+);
+
+@function placement-entry($name) {
+  @each $entry in $placements {
+    @if nth($entry, 1) == $name {
+      @return $entry;
+    }
+  }
+  @error 'Unknown placement #{$name}';
+}
+
+/*
+ * $default is the placement used when `placement` is missing or invalid: `bottom-start` for the
+ * popover, `top` for the tooltip.
+ */
+@mixin anchored-structure($offset, $default: 'bottom-start') {
+  $fallback: placement-entry($default);
+
+  /*
+   * Never set `display` on a bare :host: it would show a closed popover. A consumer `display` is
+   * honored only while open. Scoped to [popover] so the degraded mode (no Popover API) hides nothing.
+   */
+  :host([popover]:not(:popover-open)) {
+    display: none !important;
+  }
+
+  :host(:popover-open) {
+    --_au-gap: calc(#{$offset} * var(--_au-offset-scale, 1));
+
+    box-sizing: border-box;
+    display: block;
+    inset: auto;
+    left: var(--_au-left, auto);
+    margin: 0;
+    margin-#{nth($fallback, 3)}: var(--_au-gap);
+    position: fixed;
+    position-area: var(--_au-top, #{nth($fallback, 2)});
+    position-try-fallbacks: var(--_au-top, flip-block, flip-inline);
+    top: var(--_au-top, auto);
+  }
+
+  @each $name, $area, $side in $placements {
+    :host([placement='#{$name}']:popover-open) {
+      margin: 0;
+      margin-#{$side}: var(--_au-gap);
+      position-area: var(--_au-top, #{$area});
+    }
+  }
+}

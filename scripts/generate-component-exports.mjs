@@ -58,14 +58,21 @@ for (const [subpath, value] of componentEntries) {
 }
 const publicConstantEntries = [
   ['feedback/au-alert/constants', 'au-alert.constants'],
+  ['feedback/au-toast/constants', 'au-toast.constants'],
   ['data-display/au-badge/constants', 'au-badge.constants'],
   ['data-display/au-card/constants', 'au-card.constants'],
   ['layout/au-container/constants', 'au-container.constants'],
+  ['overlays/au-dialog/constants', 'au-dialog.constants'],
+  ['overlays/au-popover/constants', 'au-popover.constants'],
+  ['overlays/au-tooltip/constants', 'au-tooltip.constants'],
 ];
-for (const [subpath, basename] of publicConstantEntries) {
+// Public service modules (spec D.10 task 6): plain modules that carry no decorated component, such
+// as the `showToast()` service. They are resolved from dist/collection exactly like the constants.
+const publicServiceEntries = [['feedback/au-toast/service', 'au-toast.service']];
+for (const [subpath, basename] of [...publicConstantEntries, ...publicServiceEntries]) {
   const value = manifest.exports?.[`./${subpath}`];
   if (!value || typeof value !== 'object') {
-    errors.push(`./${subpath}: package.json public constants export is missing.`);
+    errors.push(`./${subpath}: package.json public module export is missing.`);
     continue;
   }
   const jsMatches = await findByBasename(resolve(root, 'dist/collection'), `${basename}.js`);
@@ -97,6 +104,6 @@ if (errors.length) {
 } else {
   await writeFile(packagePath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   console.log(
-    `Generated ${componentEntries.length} component exports and ${publicConstantEntries.length} sidecar constants exports from actual Stencil outputs.`,
+    `Generated ${componentEntries.length} component exports, ${publicConstantEntries.length} sidecar constants exports and ${publicServiceEntries.length} service exports from actual Stencil outputs.`,
   );
 }

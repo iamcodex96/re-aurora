@@ -147,6 +147,26 @@
       "types": "./dist/types/components/feedback/au-alert/au-alert.d.ts",
       "import": "./dist/components/au-alert.js"
     },
+    "./feedback/au-toast": {
+      "types": "./dist/types/components/feedback/au-toast/au-toast.d.ts",
+      "import": "./dist/components/au-toast.js"
+    },
+    "./feedback/au-toast-region": {
+      "types": "./dist/types/components/feedback/au-toast-region/au-toast-region.d.ts",
+      "import": "./dist/components/au-toast-region.js"
+    },
+    "./overlays/au-dialog": {
+      "types": "./dist/types/components/overlays/au-dialog/au-dialog.d.ts",
+      "import": "./dist/components/au-dialog.js"
+    },
+    "./overlays/au-popover": {
+      "types": "./dist/types/components/overlays/au-popover/au-popover.d.ts",
+      "import": "./dist/components/au-popover.js"
+    },
+    "./overlays/au-tooltip": {
+      "types": "./dist/types/components/overlays/au-tooltip/au-tooltip.d.ts",
+      "import": "./dist/components/au-tooltip.js"
+    },
     "./layout/au-container": {
       "types": "./dist/types/components/layout/au-container/au-container.d.ts",
       "import": "./dist/components/au-container.js"
@@ -154,6 +174,26 @@
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"
+    },
+    "./feedback/au-toast/constants": {
+      "types": "./dist/types/components/feedback/au-toast/au-toast.constants.d.ts",
+      "import": "./dist/collection/components/feedback/au-toast/au-toast.constants.js"
+    },
+    "./feedback/au-toast/service": {
+      "types": "./dist/types/components/feedback/au-toast/au-toast.service.d.ts",
+      "import": "./dist/collection/components/feedback/au-toast/au-toast.service.js"
+    },
+    "./overlays/au-dialog/constants": {
+      "types": "./dist/types/components/overlays/au-dialog/au-dialog.constants.d.ts",
+      "import": "./dist/collection/components/overlays/au-dialog/au-dialog.constants.js"
+    },
+    "./overlays/au-popover/constants": {
+      "types": "./dist/types/components/overlays/au-popover/au-popover.constants.d.ts",
+      "import": "./dist/collection/components/overlays/au-popover/au-popover.constants.js"
+    },
+    "./overlays/au-tooltip/constants": {
+      "types": "./dist/types/components/overlays/au-tooltip/au-tooltip.constants.d.ts",
+      "import": "./dist/collection/components/overlays/au-tooltip/au-tooltip.constants.js"
     },
     "./data-display/au-badge/constants": {
       "types": "./dist/types/components/data-display/au-badge/au-badge.constants.d.ts",

@@ -92,3 +92,34 @@ E2E tests should wait for their story content before reading computed styles or 
 Slotted component content remains in the light DOM of its owning custom-element host.
 For example, an `au-icon` slotted into `au-button` must be queried as a child of the
 `au-button` host, not as a descendant of the native button inside its Shadow Root.
+
+### User activation in Playwright
+
+Playwright's own page calls (`page.evaluate`, `locator.isVisible()`, `boundingBox()`, `expect(...).toBeVisible()`) run with a user gesture, so each one grants user activation. A test that depends on activation **not** being present, such as a second Escape on a modal `<dialog>` that Chromium must treat as non-cancelable (CloseWatcher rules), must not touch the page between the two key presses: press twice in a row, then read the recorded events afterwards. A real click or key press is what the criterion means by "activation".
+
+### Reading the browser AX tree
+
+Playwright's `toHaveAccessibleDescription`, `toMatchAriaSnapshot` and role-based `expanded` checks run in its own JavaScript engine. They do not see element-reflected relations (`ariaDescribedByElements`, `popoverTargetElement`) or the expanded state a popover invoker gets from the platform. Any ARIA assertion that depends on those reads Chromium's accessibility tree through the DevTools protocol instead, with `axNode(page, handle)` from `tests/e2e/helpers/ax.ts`. It resolves the element with `DOM.describeNode`, calls `Accessibility.getPartialAXTree`, detaches its session, and returns `{ role, name, description, expanded }`. It works through open shadow roots, so pass the inner `<button>` of `au-button` by `evaluateHandle`. `tests/e2e/ax-helper.spec.ts` proves it on a native button, a button inside a shadow root and a popover invoker (spec `docs/specs/phase5-step4-popover-tooltip.md`, C17). Chromium only.
+
+### Toasts under a modal
+
+`axNode` also returns `ignored` and `ignoredReasons`. Chromium drops everything outside an open modal `dialog` from the AX tree with the reason `activeModalDialog`, and it makes those elements unreachable for the pointer and for script focus. **Playwright's role engine does not see this**: `getByRole('status')`, `getByRole('button', { name })`, `getByRole('region')` and `isVisible()` all report an inert region as present and visible, and `locator.click()` retries until it times out on an inert target (toast spec R16, spike S22). So a criterion of the kind "this works while a modal is open" must not use them. It asserts three things instead:
+
+- the CDP node is **not ignored**: `(await axNode(page, handle)).ignored === false` with an empty `ignoredReasons`, and the role and text are the expected ones;
+- a **deep `elementFromPoint`** at the target's centre (recursing through `shadowRoot.elementFromPoint`) returns the target itself, not the dialog;
+- a **raw `page.mouse.click`** at that point has the effect (for example, the toast is removed).
+
+`tests/e2e/helpers/overlay.ts` has `hitTestsAsItself` (the deep hit test) and `clickAtCentre` (the raw mouse click) for this, and `tests/e2e/helpers/toast.ts` has the region and toast handles. `tests/e2e/ax-helper.spec.ts` proves the `ignored` read on a button outside an open modal dialog.
+
+### Timers and events in region specs
+
+Faking timers for `au-toast-region` specs (`src/components/feedback/au-toast-region/tests/`) follows two rules.
+
+- Fake only `setTimeout`, `clearTimeout` and `Date`: `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })`. This works even when it is installed **before** `render()`, which makes the region's connect time exact (the settle delay counts from it). The default set of fakes makes `render()` and `waitForChanges()` hang, because Stencil's own scheduling is faked too. The region reads time with `Date.now()`, so the faked clock covers its timers, its pause arithmetic and its announcer delays.
+- happy-dom does not retarget events across shadow roots: a document listener sees the original `au-toast` as `event.target`. The criterion "outside the region the target is the `au-toast-region` host" is therefore asserted in the end-to-end suite (AC-4.N5 checks `target === 'au-toast-region'`), not in the specs.
+
+Document listeners added by a spec outlive the test, because the document is shared by the file. Remove them in `afterEach`, or one test's cancelling listener changes the next test.
+
+### Popover API in component specs
+
+happy-dom 21.0.4 has no `showPopover()`, no `hidePopover()` and no `ToggleEvent`, and it reads `popover="hint"` back as `manual`. `tests/helpers/popover-stub.ts` (`installPopoverStub`) installs a test-only stub on the test window: `showPopover` and `hidePopover` record their calls and dispatch `beforetoggle` and `toggle` synchronously (or hold `toggle` back in deferred mode, as a browser does), and `popover="hint"` reads back as written. Component specs run against the built `dist/` bundle, so `vi.mock` of `src/components/overlays/internal/popover-support.ts` cannot reach the component. A spec forces each detection result by stubbing the platform instead (`api`, `hint`, `anchor` options), and because detection and the "one warning per tag per document" rule are cached per document, each configuration lives in its own spec file (for example `au-tooltip.manual.spec.tsx` and `au-popover.no-api.spec.tsx`). Make a warning-count assertion the first render in its file.

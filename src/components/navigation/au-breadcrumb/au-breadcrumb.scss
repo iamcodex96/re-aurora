@@ -1,0 +1,22 @@
+// No surface: nothing here is translucent in the glass theme.
+:host {
+  display: block;
+}
+
+.breadcrumb {
+  font-family: var(--aurora-font-family, inherit);
+  font-size: var(--aurora-breadcrumb-font-size, var(--aurora-font-size-md, 1rem));
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+// The list wraps (reflow, WCAG 1.4.10) and never scrolls sideways.
+.breadcrumb__list {
+  align-items: center;
+  column-gap: var(--aurora-breadcrumb-gap, 0.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  row-gap: 0.25rem;
+}

@@ -73,6 +73,15 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - **The reveal never scrolls the page.** The current link's groups open and only the nearest scroll container (the consumer's `aside`, or an `au-dialog` body) is scrolled, instantly (so reduced motion is honored by construction). The reveal runs once per identity of the current link, so a group the user closed stays closed.
 - **Not color alone.** The current link has an inline-start bar plus a heavier weight; static group titles are smaller, uppercase and heavier. Forced colors use `Highlight` for the bar, `CanvasText` for the guide line and system colors for the chevron and the focus ring.
 
+### `au-breadcrumb` navigation
+
+- **Landmark and list.** `au-breadcrumb` renders a shadow `<nav>` named from the non-ARIA `label` prop (default `Breadcrumb`; a blank value falls back and a host `aria-label` is not forwarded) around an `<ol>`. Each `au-breadcrumb-item` host has `role="listitem"`; an inner `<li>` fails axe, a slotted host with the role passes (spike SN-A2, SN-A4).
+- **The separator is silent, twice.** It is drawn by CSS `content` with an empty alternative text (`'/' / ''`), and its element is `aria-hidden="true"`, for engines without the alternative-text syntax. A plain `content: '/'` is read as `StaticText "/"` (SN-S1), so link names never contain it.
+- **The last item is the current page, written by the component.** `aria-current="page"` is on the inner link of the last item. A current **text crumb** has no link, so the attribute is on its `listitem` host: a `<span aria-current>` inside a list item is exposed only as an unnamed `generic` node (SN-S3). Whether a screen reader announces it there is inferred (CDP does not show `aria-current`) and is a Phase 6 check. A consumer `aria-current` on an item is unsupported and removed with a warning, so it can never be announced twice.
+- **Text crumbs** (no `href`) are not focusable; links are in the normal Tab order and there are no arrow keys.
+- **Not color alone.** Links are underlined; the current item has no underline, a heavier weight and the text color. Forced colors use `LinkText` and `CanvasText` and keep the underline.
+- **Long trails wrap** (reflow, WCAG 1.4.10) instead of scrolling sideways; truncation by `--aurora-breadcrumb-item-max-inline-size` is visual only, the accessible name stays complete.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

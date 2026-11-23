@@ -199,6 +199,14 @@
       "types": "./dist/types/components/navigation/au-nav-group/au-nav-group.d.ts",
       "import": "./dist/components/au-nav-group.js"
     },
+    "./navigation/au-breadcrumb": {
+      "types": "./dist/types/components/navigation/au-breadcrumb/au-breadcrumb.d.ts",
+      "import": "./dist/components/au-breadcrumb.js"
+    },
+    "./navigation/au-breadcrumb-item": {
+      "types": "./dist/types/components/navigation/au-breadcrumb-item/au-breadcrumb-item.d.ts",
+      "import": "./dist/components/au-breadcrumb-item.js"
+    },
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"

@@ -92,6 +92,35 @@ export namespace Components {
          */
         "variant": BadgeVariant;
     }
+    interface AuBreadcrumb {
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `Breadcrumb`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+    }
+    interface AuBreadcrumbItem {
+        /**
+          * Whether this is the current page. Written by `au-breadcrumb` only: `true` on the last item, `false` on the others. A consumer write is reverted at the next sync.
+          * @default false
+         */
+        "current": boolean;
+        /**
+          * Destination. A blank or missing value renders a text crumb (a level without a page). Not reflected.
+         */
+        "href"?: string;
+        /**
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Not reflected.
+         */
+        "rel"?: string;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Not reflected.
+         */
+        "target"?: string;
+    }
     interface AuButton {
         /**
           * Space-separated ids of the elements this button controls. Forwarded to the inner control as `ariaControlsElements`, resolved in the host's root node. Never reflected.
@@ -1062,6 +1091,18 @@ declare global {
         prototype: HTMLAuBadgeElement;
         new (): HTMLAuBadgeElement;
     };
+    interface HTMLAuBreadcrumbElement extends Components.AuBreadcrumb, HTMLStencilElement {
+    }
+    var HTMLAuBreadcrumbElement: {
+        prototype: HTMLAuBreadcrumbElement;
+        new (): HTMLAuBreadcrumbElement;
+    };
+    interface HTMLAuBreadcrumbItemElement extends Components.AuBreadcrumbItem, HTMLStencilElement {
+    }
+    var HTMLAuBreadcrumbItemElement: {
+        prototype: HTMLAuBreadcrumbItemElement;
+        new (): HTMLAuBreadcrumbItemElement;
+    };
     interface HTMLAuButtonElement extends Components.AuButton, HTMLStencilElement {
     }
     var HTMLAuButtonElement: {
@@ -1265,6 +1306,8 @@ declare global {
     interface HTMLElementTagNameMap {
         "au-alert": HTMLAuAlertElement;
         "au-badge": HTMLAuBadgeElement;
+        "au-breadcrumb": HTMLAuBreadcrumbElement;
+        "au-breadcrumb-item": HTMLAuBreadcrumbItemElement;
         "au-button": HTMLAuButtonElement;
         "au-card": HTMLAuCardElement;
         "au-checkbox": HTMLAuCheckboxElement;
@@ -1343,6 +1386,35 @@ declare namespace LocalJSX {
           * @default 'soft'
          */
         "variant"?: BadgeVariant;
+    }
+    interface AuBreadcrumb {
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `Breadcrumb`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+    }
+    interface AuBreadcrumbItem {
+        /**
+          * Whether this is the current page. Written by `au-breadcrumb` only: `true` on the last item, `false` on the others. A consumer write is reverted at the next sync.
+          * @default false
+         */
+        "current"?: boolean;
+        /**
+          * Destination. A blank or missing value renders a text crumb (a level without a page). Not reflected.
+         */
+        "href"?: string;
+        /**
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Not reflected.
+         */
+        "rel"?: string;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Not reflected.
+         */
+        "target"?: string;
     }
     interface AuButton {
         /**
@@ -2247,6 +2319,16 @@ declare namespace LocalJSX {
         "size": BadgeSize;
         "pill": boolean;
     }
+    interface AuBreadcrumbAttributes {
+        "label": string;
+    }
+    interface AuBreadcrumbItemAttributes {
+        "href": string;
+        "target": string;
+        "rel": string;
+        "newTabLabel": string;
+        "current": boolean;
+    }
     interface AuButtonAttributes {
         "variant": ButtonVariant;
         "size": ButtonSize;
@@ -2479,6 +2561,8 @@ declare namespace LocalJSX {
     interface IntrinsicElements {
         "au-alert": Omit<AuAlert, keyof AuAlertAttributes> & { [K in keyof AuAlert & keyof AuAlertAttributes]?: AuAlert[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `attr:${K}`]?: AuAlertAttributes[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `prop:${K}`]?: AuAlert[K] };
         "au-badge": Omit<AuBadge, keyof AuBadgeAttributes> & { [K in keyof AuBadge & keyof AuBadgeAttributes]?: AuBadge[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `attr:${K}`]?: AuBadgeAttributes[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `prop:${K}`]?: AuBadge[K] };
+        "au-breadcrumb": Omit<AuBreadcrumb, keyof AuBreadcrumbAttributes> & { [K in keyof AuBreadcrumb & keyof AuBreadcrumbAttributes]?: AuBreadcrumb[K] } & { [K in keyof AuBreadcrumb & keyof AuBreadcrumbAttributes as `attr:${K}`]?: AuBreadcrumbAttributes[K] } & { [K in keyof AuBreadcrumb & keyof AuBreadcrumbAttributes as `prop:${K}`]?: AuBreadcrumb[K] };
+        "au-breadcrumb-item": Omit<AuBreadcrumbItem, keyof AuBreadcrumbItemAttributes> & { [K in keyof AuBreadcrumbItem & keyof AuBreadcrumbItemAttributes]?: AuBreadcrumbItem[K] } & { [K in keyof AuBreadcrumbItem & keyof AuBreadcrumbItemAttributes as `attr:${K}`]?: AuBreadcrumbItemAttributes[K] } & { [K in keyof AuBreadcrumbItem & keyof AuBreadcrumbItemAttributes as `prop:${K}`]?: AuBreadcrumbItem[K] };
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
         "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
         "au-checkbox": Omit<AuCheckbox, keyof AuCheckboxAttributes> & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes]?: AuCheckbox[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `attr:${K}`]?: AuCheckboxAttributes[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `prop:${K}`]?: AuCheckbox[K] };
@@ -2511,6 +2595,8 @@ declare module "@stencil/core" {
         interface IntrinsicElements {
             "au-alert": LocalJSX.IntrinsicElements["au-alert"] & JSXBase.HTMLAttributes<HTMLAuAlertElement>;
             "au-badge": LocalJSX.IntrinsicElements["au-badge"] & JSXBase.HTMLAttributes<HTMLAuBadgeElement>;
+            "au-breadcrumb": LocalJSX.IntrinsicElements["au-breadcrumb"] & JSXBase.HTMLAttributes<HTMLAuBreadcrumbElement>;
+            "au-breadcrumb-item": LocalJSX.IntrinsicElements["au-breadcrumb-item"] & JSXBase.HTMLAttributes<HTMLAuBreadcrumbItemElement>;
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
             "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;
             "au-checkbox": LocalJSX.IntrinsicElements["au-checkbox"] & JSXBase.HTMLAttributes<HTMLAuCheckboxElement>;

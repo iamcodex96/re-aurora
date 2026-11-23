@@ -1,6 +1,8 @@
 /** Generated from package.json component exports. Do not edit manually. */
 import '../dist/components/au-alert.js';
 import '../dist/components/au-badge.js';
+import '../dist/components/au-breadcrumb-item.js';
+import '../dist/components/au-breadcrumb.js';
 import '../dist/components/au-button.js';
 import '../dist/components/au-card.js';
 import '../dist/components/au-checkbox.js';

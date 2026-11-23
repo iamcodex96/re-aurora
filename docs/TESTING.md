@@ -103,6 +103,10 @@ Playwright's `toHaveAccessibleDescription`, `toMatchAriaSnapshot` and role-based
 
 **`aria-current` is not in the CDP tree** (spec `docs/specs/phase5-step5-button-aria-link.md`, S6): the protocol has no `current` property, on a native `<button>` or on an `<a href>`, so `axNode` cannot assert it. Assert the inner element's attribute instead, and run axe.
 
+### Reading a whole landmark of the AX tree
+
+`axNode` reads one node. A criterion such as "no `StaticText` under this landmark is the separator" needs the subtree, so `tests/e2e/helpers/navigation.ts` has `axSubtree(page, role, name?)` and `axSubtreeFlat`, which read Chromium's full tree (`Accessibility.getFullAXTree`, through the DevTools protocol) and return the nodes under the first non-ignored node with that role and name, as `{ role, name, ignored }`. The same file holds what the navigation specs share: the six `THEMES` (default, dark, glass, minimal, glass dark, minimal dark), `applyTheme`, the `probe` of a token's computed value, `shadowStyle` (a computed style of an element in a host's shadow root, optionally of a pseudo-element), `focusChain`, `frames` and the axe helpers. Chromium only.
+
 ### Toasts under a modal
 
 `axNode` also returns `ignored` and `ignoredReasons`. Chromium drops everything outside an open modal `dialog` from the AX tree with the reason `activeModalDialog`, and it makes those elements unreachable for the pointer and for script focus. **Playwright's role engine does not see this**: `getByRole('status')`, `getByRole('button', { name })`, `getByRole('region')` and `isVisible()` all report an inert region as present and visible, and `locator.click()` retries until it times out on an inert target (toast spec R16, spike S22). So a criterion of the kind "this works while a modal is open" must not use them. It asserts three things instead:

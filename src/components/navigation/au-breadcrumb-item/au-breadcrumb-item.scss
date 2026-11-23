@@ -1,0 +1,139 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_bc-color: var(--aurora-breadcrumb-item-color, var(--aurora-color-primary, #0b5cad));
+  --_bc-hover-color: var(--aurora-breadcrumb-item-hover-color, var(--aurora-color-text, #202733));
+  --_bc-current-color: var(
+    --aurora-breadcrumb-item-current-color,
+    var(--aurora-color-text, #202733)
+  );
+  --_bc-focus-ring: var(--aurora-breadcrumb-item-focus-ring, var(--aurora-color-focus, Highlight));
+  --_bc-transition-duration: var(
+    --aurora-breadcrumb-item-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+  --_bc-max-inline-size: var(--aurora-breadcrumb-item-max-inline-size, none);
+
+  align-items: center;
+  display: inline-flex;
+  gap: var(--aurora-breadcrumb-gap, 0.5rem);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+// Drawn by CSS, silent twice: the alternative text after the slash empties it for assistive
+// technology, and the element is aria-hidden for engines without that syntax.
+.separator {
+  color: var(--aurora-breadcrumb-separator-color, var(--aurora-color-text-muted, #566273));
+  flex: none;
+}
+
+.separator::before {
+  content: var(--aurora-breadcrumb-separator, '/') / '';
+}
+
+:host(:first-of-type) .separator {
+  display: none;
+}
+
+// A directional glyph such as a chevron must point the right way in right-to-left layouts.
+:host(:dir(rtl)) .separator {
+  scale: -1 1;
+}
+
+// Links and text crumbs share the truncation: an inline-block, because text-overflow does not
+// apply to an inline-flex box. The accessible name stays complete.
+.link,
+.text {
+  display: inline-block;
+  max-inline-size: var(--_bc-max-inline-size);
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  border-radius: var(--aurora-radius-sm, 0.25rem);
+  color: var(--_bc-color);
+  font-weight: var(--aurora-font-weight-regular, 400);
+  text-decoration: underline;
+  text-decoration-color: currentcolor;
+  text-underline-offset: 0.2em;
+  transition-duration: var(--_bc-transition-duration);
+  transition-property: color, text-decoration-color;
+  transition-timing-function: var(--aurora-motion-easing-standard, ease);
+}
+
+.link:hover {
+  color: var(--_bc-hover-color);
+}
+
+// The current page is shown by shape (no underline) and weight, not by color alone.
+.link[aria-current] {
+  color: var(--_bc-current-color);
+  font-weight: var(--aurora-font-weight-medium, 500);
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  @include interactions.focus-ring;
+  outline-color: var(--_bc-focus-ring);
+}
+
+.text {
+  color: var(--aurora-color-text-muted, #566273);
+}
+
+:host([aria-current]) .text {
+  color: var(--_bc-current-color);
+  font-weight: var(--aurora-font-weight-medium, 500);
+}
+
+.link__new-tab-icon {
+  block-size: 0.875em;
+  inline-size: 0.875em;
+  margin-inline-start: 0.25em;
+  vertical-align: -0.1em;
+}
+
+.link__visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .link {
+    color: LinkText;
+    forced-color-adjust: none;
+  }
+
+  .link:hover {
+    color: Highlight;
+  }
+
+  .link[aria-current],
+  .text,
+  :host([aria-current]) .text,
+  .separator {
+    color: CanvasText;
+  }
+
+  .link:focus-visible {
+    outline-color: Highlight;
+  }
+}

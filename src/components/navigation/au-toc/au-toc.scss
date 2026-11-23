@@ -1,0 +1,119 @@
+@use '../../../foundations/interactions' as interactions;
+
+// No surface: nothing here is translucent in the glass theme. The current link is shown by an
+// inline-start bar plus a heavier weight, not by color alone.
+:host {
+  --_toc-color: var(--aurora-toc-color, var(--aurora-color-text-muted, #566273));
+  --_toc-hover-color: var(--aurora-toc-hover-color, var(--aurora-color-text, #202733));
+  --_toc-current-color: var(--aurora-toc-current-color, var(--aurora-color-text, #202733));
+  --_toc-indicator-color: var(--aurora-toc-indicator-color, var(--aurora-color-primary, #0b5cad));
+  --_toc-indicator-thickness: var(--aurora-toc-indicator-thickness, 2px);
+  --_toc-focus-ring: var(--aurora-toc-focus-ring, var(--aurora-color-focus, Highlight));
+  --_toc-transition-duration: var(
+    --aurora-toc-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: block;
+}
+
+// Component-owned: no usable heading, so no landmark is rendered either.
+:host([empty]) {
+  display: none;
+}
+
+.toc {
+  font-family: var(--aurora-font-family, inherit);
+  font-size: var(--aurora-toc-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+::slotted([slot='heading']) {
+  color: var(--aurora-color-text, #202733);
+  font-size: inherit;
+  font-weight: var(--aurora-font-weight-medium, 500);
+  margin-block: 0 0.5rem;
+}
+
+.toc__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aurora-toc-gap, 0.25rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// The guide line sits on the root list; its indicator bar is drawn over it.
+.toc__list:not(.toc__list--nested) {
+  border-inline-start: 1px solid var(--aurora-color-border, rgba(127, 127, 127, 0.4));
+}
+
+.toc__list--nested {
+  margin-block-start: var(--aurora-toc-gap, 0.25rem);
+  padding-inline-start: var(--aurora-toc-indent, 0.75rem);
+}
+
+.toc__link {
+  border-inline-start: var(--_toc-indicator-thickness) solid transparent;
+  box-sizing: border-box;
+  color: var(--_toc-color);
+  display: block;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  text-decoration: none;
+  transition-duration: var(--_toc-transition-duration);
+  transition-property: color, border-color;
+  transition-timing-function: var(--aurora-motion-easing-standard, ease);
+}
+
+.toc__list:not(.toc__list--nested) > .toc__item > .toc__link {
+  margin-inline-start: -1px;
+}
+
+.toc__link:hover {
+  color: var(--_toc-hover-color);
+}
+
+.toc__link[aria-current] {
+  border-inline-start-color: var(--_toc-indicator-color);
+  color: var(--_toc-current-color);
+  font-weight: var(--aurora-font-weight-medium, 500);
+}
+
+// An inset ring, so a scroll container around the list (a sticky aside) does not clip it.
+.toc__link:focus-visible {
+  @include interactions.focus-ring;
+  outline-color: var(--_toc-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc__link {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .toc__link {
+    color: LinkText;
+    forced-color-adjust: none;
+  }
+
+  .toc__link:hover {
+    color: Highlight;
+  }
+
+  .toc__link[aria-current] {
+    border-inline-start-color: Highlight;
+    color: CanvasText;
+  }
+
+  .toc__list:not(.toc__list--nested) {
+    border-inline-start-color: CanvasText;
+  }
+
+  .toc__link:focus-visible {
+    outline-color: Highlight;
+  }
+}

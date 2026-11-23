@@ -82,6 +82,14 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - **Not color alone.** Links are underlined; the current item has no underline, a heavier weight and the text color. Forced colors use `LinkText` and `CanvasText` and keep the underline.
 - **Long trails wrap** (reflow, WCAG 1.4.10) instead of scrolling sideways; truncation by `--aurora-breadcrumb-item-max-inline-size` is visual only, the accessible name stays complete.
 
+### `au-toc` navigation
+
+- **Landmark and list.** `au-toc` renders a shadow `<nav>` named from the non-ARIA `label` prop (default `On this page`; a blank value falls back and a host `aria-label` is not forwarded) with a real `<ol>` of `<li>` links (the items share one shadow root with the list, so list semantics are safe). With no usable heading the host is `display: none` and there is **no empty landmark**.
+- **`aria-current="location"`** marks the heading being read, written only by the component on the inner link. It is not exposed in the Chromium accessibility tree through the DevTools protocol, so the Phase 6 screen-reader check covers it. Nothing is current at the top of the page, before a heading has passed the activation line.
+- **Native fragment focus.** Links are plain `<a href="#id">` and clicks are not intercepted, so the browser moves the sequential focus starting point to the heading: after a click, Tab continues from the heading, not from the list. Ids are never generated, so deep links stay stable.
+- **No page scroll from code.** Smooth scrolling is the page's CSS inside `@media (prefers-reduced-motion: no-preference)`; Aurora's global stylesheet forces `scroll-behavior: auto` under `reduce`, so a click jumps at once. The only scrolling the component does is instant and inside its own scroll container, to keep the current link visible.
+- **Not color alone.** The current link has an inline-start bar and a heavier weight. Forced colors use `LinkText`, `CanvasText` and a `Highlight` bar (with `forced-color-adjust: none`); the focus ring is inset so a scroll container does not clip it.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

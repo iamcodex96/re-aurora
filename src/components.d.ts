@@ -1022,6 +1022,30 @@ export namespace Components {
          */
         "placement": ToastRegionPlacement;
     }
+    interface AuToc {
+        /**
+          * Id of the element that holds the headings, looked up in the host's root node. Without it: the first `main`, else the whole root node. Reflected as `for`.
+         */
+        "htmlFor"?: string;
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `On this page`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+        /**
+          * Re-reads the headings on demand, for example after a route change replaced the container.
+         */
+        "refresh": () => Promise<void>;
+        /**
+          * `IntersectionObserver` margin. Its bottom value (px, or % of the viewport height) is the activation line. Reflected.
+          * @default '0px 0px -50% 0px'
+         */
+        "rootMargin": string;
+        /**
+          * CSS selector of the headings to list. Reflected.
+          * @default 'h2, h3'
+         */
+        "selector": string;
+    }
     interface AuTooltip {
         /**
           * Closes the tooltip.
@@ -1297,6 +1321,12 @@ declare global {
         prototype: HTMLAuToastRegionElement;
         new (): HTMLAuToastRegionElement;
     };
+    interface HTMLAuTocElement extends Components.AuToc, HTMLStencilElement {
+    }
+    var HTMLAuTocElement: {
+        prototype: HTMLAuTocElement;
+        new (): HTMLAuTocElement;
+    };
     interface HTMLAuTooltipElement extends Components.AuTooltip, HTMLStencilElement {
     }
     var HTMLAuTooltipElement: {
@@ -1331,6 +1361,7 @@ declare global {
         "au-textarea": HTMLAuTextareaElement;
         "au-toast": HTMLAuToastElement;
         "au-toast-region": HTMLAuToastRegionElement;
+        "au-toc": HTMLAuTocElement;
         "au-tooltip": HTMLAuTooltipElement;
     }
 }
@@ -2289,6 +2320,26 @@ declare namespace LocalJSX {
          */
         "placement"?: ToastRegionPlacement;
     }
+    interface AuToc {
+        /**
+          * Id of the element that holds the headings, looked up in the host's root node. Without it: the first `main`, else the whole root node. Reflected as `for`.
+         */
+        "htmlFor"?: string;
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `On this page`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+        /**
+          * `IntersectionObserver` margin. Its bottom value (px, or % of the viewport height) is the activation line. Reflected.
+          * @default '0px 0px -50% 0px'
+         */
+        "rootMargin"?: string;
+        /**
+          * CSS selector of the headings to list. Reflected.
+          * @default 'h2, h3'
+         */
+        "selector"?: string;
+    }
     interface AuTooltip {
         /**
           * The `id` of the trigger, resolved in the tooltip's root node. The tooltip only binds listeners.
@@ -2552,6 +2603,12 @@ declare namespace LocalJSX {
         "label": string;
         "dismissLabel": string;
     }
+    interface AuTocAttributes {
+        "htmlFor": string;
+        "selector": string;
+        "rootMargin": string;
+        "label": string;
+    }
     interface AuTooltipAttributes {
         "htmlFor": string;
         "open": boolean;
@@ -2586,6 +2643,7 @@ declare namespace LocalJSX {
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
         "au-toast": Omit<AuToast, keyof AuToastAttributes> & { [K in keyof AuToast & keyof AuToastAttributes]?: AuToast[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `attr:${K}`]?: AuToastAttributes[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `prop:${K}`]?: AuToast[K] };
         "au-toast-region": Omit<AuToastRegion, keyof AuToastRegionAttributes> & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes]?: AuToastRegion[K] } & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes as `attr:${K}`]?: AuToastRegionAttributes[K] } & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes as `prop:${K}`]?: AuToastRegion[K] };
+        "au-toc": Omit<AuToc, keyof AuTocAttributes> & { [K in keyof AuToc & keyof AuTocAttributes]?: AuToc[K] } & { [K in keyof AuToc & keyof AuTocAttributes as `attr:${K}`]?: AuTocAttributes[K] } & { [K in keyof AuToc & keyof AuTocAttributes as `prop:${K}`]?: AuToc[K] };
         "au-tooltip": Omit<AuTooltip, keyof AuTooltipAttributes> & { [K in keyof AuTooltip & keyof AuTooltipAttributes]?: AuTooltip[K] } & { [K in keyof AuTooltip & keyof AuTooltipAttributes as `attr:${K}`]?: AuTooltipAttributes[K] } & { [K in keyof AuTooltip & keyof AuTooltipAttributes as `prop:${K}`]?: AuTooltip[K] };
     }
 }
@@ -2630,6 +2688,7 @@ declare module "@stencil/core" {
              * client of `enqueue()` and `dismiss()`.
              */
             "au-toast-region": LocalJSX.IntrinsicElements["au-toast-region"] & JSXBase.HTMLAttributes<HTMLAuToastRegionElement>;
+            "au-toc": LocalJSX.IntrinsicElements["au-toc"] & JSXBase.HTMLAttributes<HTMLAuTocElement>;
             "au-tooltip": LocalJSX.IntrinsicElements["au-tooltip"] & JSXBase.HTMLAttributes<HTMLAuTooltipElement>;
         }
     }

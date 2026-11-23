@@ -207,6 +207,10 @@
       "types": "./dist/types/components/navigation/au-breadcrumb-item/au-breadcrumb-item.d.ts",
       "import": "./dist/components/au-breadcrumb-item.js"
     },
+    "./navigation/au-toc": {
+      "types": "./dist/types/components/navigation/au-toc/au-toc.d.ts",
+      "import": "./dist/components/au-toc.js"
+    },
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"

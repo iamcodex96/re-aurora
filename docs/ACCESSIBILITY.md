@@ -54,6 +54,16 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - **Not color alone.** The selected tab has the indicator bar (shape cue) plus a heavier font weight. Forced colors use `Highlight` for the bar and `GrayText` for disabled tabs.
 - **Known artifact.** A host `aria-label` leaves a role-less `generic` node around the tab list, as `au-button` does. Chromium's CDP does not expose "n of N" (a tab node lists only `focusable` and `selected`), so tests assert the tablist structure instead. Phase 6 checks NVDA with Firefox and Chrome and VoiceOver with Safari for tab name, selected state, "n of N", panel name and the host-label artifact.
 
+### `au-navbar` and `au-nav-link` navigation
+
+- **Landmark naming.** The `<nav>` is in the `au-navbar` shadow root and is named from the non-ARIA `label` prop (default `Main`, a blank value falls back). A host `aria-label` is not forwarded, because it would leave a role-less `generic` node around the landmark. A page that carries several navigation landmarks needs a distinct name for each: `Main` (navbar), `Sidebar`, `Breadcrumb` and `On this page` are the defaults of the family. `aria-labelledby` is not supported in v1.
+- **List semantics.** `au-nav-link` hosts have no role, so a consumer's host `aria-current` is exposed once, on the inner `<a>`. For that reason navbar links are **not exposed as list items** (a host `role="listitem"` would expose `aria-current` twice, and an inner `<li>` per item fails axe `list` and `listitem`). The landmark and the link names carry the navigation. Phase 6 confirms this in screen readers.
+- **Not a composite widget.** Site navigation keeps every link in the normal Tab order. There is no roving `tabindex`, no arrow keys and no `menu`, `menubar` or `tree` role (APG "Disclosure navigation").
+- **Disclosure.** The menu button is a native `<button>` named by `menu-label`, with `aria-expanded` and `aria-controls="links"`. Chromium exposes the `aria-controls` relation only while its target is not `hidden`. The links sit inside the `<nav>`, so the landmark persists when they are hidden. Brand and actions are outside it.
+- **Closing and focus.** The open panel closes on the menu button, Escape (focus goes to the menu button if it was in the panel), a link click (focus is not moved, the router owns it), an outside press, focus leaving the host and a resize to the expanded layout. `focus-out` is required because the panel overlays content, so it must not hide the focused element (WCAG 2.4.11). A layout change never drops focus to `<body>`: into collapsed, focus in the links moves to the menu button; into expanded, focus on the hidden menu button moves to the `<nav>` (`tabindex="-1"`).
+- **Not color alone.** The current link has an indicator bar plus a heavier font weight. Forced colors use `Highlight` for the bar (with `forced-color-adjust: none`) and `GrayText` for a disabled link.
+- **Unavailable links** are `role="link"` with `aria-disabled="true"`, not focusable, and their click is canceled and stopped.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

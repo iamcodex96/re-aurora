@@ -13,6 +13,8 @@ import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog
 import { IconName } from "./foundations/icons/icon.constants";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
+import { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
@@ -30,6 +32,8 @@ export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog
 export { IconName } from "./foundations/icons/icon.constants";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
+export { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
@@ -477,6 +481,58 @@ export namespace Components {
           * @default 'medium'
          */
         "size": LabelSize;
+    }
+    interface AuNavLink {
+        /**
+          * The current item of a set: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Written by the consumer or router, rendered on the inner link only, never reflected.
+         */
+        "ariaCurrent"?: string;
+        /**
+          * Makes the link unavailable: no `href`, not focusable, and its click is canceled and stopped.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Destination of the link. A blank value renders an unavailable link and warns once. Not reflected.
+         */
+        "href"?: string;
+        /**
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Not reflected.
+         */
+        "rel"?: string;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Not reflected.
+         */
+        "target"?: string;
+    }
+    interface AuNavbar {
+        /**
+          * Below which width the links collapse into a menu button: `sm`, `md`, `lg`, `xl`, `xxl`, or `always` or `never`. The bar measures its own inline size. An invalid value behaves as `md`.
+          * @default 'md'
+         */
+        "collapse": NavbarCollapse;
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `Main`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+        /**
+          * Visually hidden text of the menu button. A blank value falls back to `Menu`. Not reflected.
+         */
+        "menuLabel"?: string;
+        /**
+          * Whether the collapsed links panel is open. Meaningless while the bar is not collapsed: a `true` value is then reverted to `false` with no event.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Sticks the bar to the top of its scroll container.
+          * @default false
+         */
+        "sticky": boolean;
     }
     interface AuPopover {
         /**
@@ -943,6 +999,10 @@ export interface AuDialogCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuDialogElement;
 }
+export interface AuNavbarCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuNavbarElement;
+}
 export interface AuPopoverCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuPopoverElement;
@@ -1034,6 +1094,29 @@ declare global {
     var HTMLAuLabelElement: {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
+    };
+    interface HTMLAuNavLinkElement extends Components.AuNavLink, HTMLStencilElement {
+    }
+    var HTMLAuNavLinkElement: {
+        prototype: HTMLAuNavLinkElement;
+        new (): HTMLAuNavLinkElement;
+    };
+    interface HTMLAuNavbarElementEventMap {
+        "au-navbar-toggle": AuNavbarToggleDetail;
+    }
+    interface HTMLAuNavbarElement extends Components.AuNavbar, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuNavbarElementEventMap>(type: K, listener: (this: HTMLAuNavbarElement, ev: AuNavbarCustomEvent<HTMLAuNavbarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuNavbarElementEventMap>(type: K, listener: (this: HTMLAuNavbarElement, ev: AuNavbarCustomEvent<HTMLAuNavbarElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuNavbarElement: {
+        prototype: HTMLAuNavbarElement;
+        new (): HTMLAuNavbarElement;
     };
     interface HTMLAuPopoverElementEventMap {
         "au-open": void;
@@ -1151,6 +1234,8 @@ declare global {
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
+        "au-nav-link": HTMLAuNavLinkElement;
+        "au-navbar": HTMLAuNavbarElement;
         "au-popover": HTMLAuPopoverElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
@@ -1603,6 +1688,62 @@ declare namespace LocalJSX {
           * @default 'medium'
          */
         "size"?: LabelSize;
+    }
+    interface AuNavLink {
+        /**
+          * The current item of a set: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Written by the consumer or router, rendered on the inner link only, never reflected.
+         */
+        "ariaCurrent"?: string;
+        /**
+          * Makes the link unavailable: no `href`, not focusable, and its click is canceled and stopped.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Destination of the link. A blank value renders an unavailable link and warns once. Not reflected.
+         */
+        "href"?: string;
+        /**
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Not reflected.
+         */
+        "rel"?: string;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Not reflected.
+         */
+        "target"?: string;
+    }
+    interface AuNavbar {
+        /**
+          * Below which width the links collapse into a menu button: `sm`, `md`, `lg`, `xl`, `xxl`, or `always` or `never`. The bar measures its own inline size. An invalid value behaves as `md`.
+          * @default 'md'
+         */
+        "collapse"?: NavbarCollapse;
+        /**
+          * Accessible name of the `<nav>` landmark. A blank value falls back to `Main`. Use this, not a host `aria-label`, which is not forwarded. Not reflected.
+         */
+        "label"?: string;
+        /**
+          * Visually hidden text of the menu button. A blank value falls back to `Menu`. Not reflected.
+         */
+        "menuLabel"?: string;
+        /**
+          * Fires after every real open or close, including programmatic ones (`reason: 'api'`), once `open` is set. It is not cancelable.
+         */
+        "onAu-navbar-toggle"?: (event: AuNavbarCustomEvent<AuNavbarToggleDetail>) => void;
+        /**
+          * Whether the collapsed links panel is open. Meaningless while the bar is not collapsed: a `true` value is then reverted to `false` with no event.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Sticks the bar to the top of its scroll container.
+          * @default false
+         */
+        "sticky"?: boolean;
     }
     interface AuPopover {
         /**
@@ -2139,6 +2280,21 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuNavLinkAttributes {
+        "href": string;
+        "target": string;
+        "rel": string;
+        "newTabLabel": string;
+        "ariaCurrent": string;
+        "disabled": boolean;
+    }
+    interface AuNavbarAttributes {
+        "label": string;
+        "collapse": NavbarCollapse;
+        "open": boolean;
+        "sticky": boolean;
+        "menuLabel": string;
+    }
     interface AuPopoverAttributes {
         "open": boolean;
         "placement": PopoverPlacement;
@@ -2259,6 +2415,8 @@ declare namespace LocalJSX {
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-nav-link": Omit<AuNavLink, keyof AuNavLinkAttributes> & { [K in keyof AuNavLink & keyof AuNavLinkAttributes]?: AuNavLink[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `attr:${K}`]?: AuNavLinkAttributes[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `prop:${K}`]?: AuNavLink[K] };
+        "au-navbar": Omit<AuNavbar, keyof AuNavbarAttributes> & { [K in keyof AuNavbar & keyof AuNavbarAttributes]?: AuNavbar[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `attr:${K}`]?: AuNavbarAttributes[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `prop:${K}`]?: AuNavbar[K] };
         "au-popover": Omit<AuPopover, keyof AuPopoverAttributes> & { [K in keyof AuPopover & keyof AuPopoverAttributes]?: AuPopover[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `attr:${K}`]?: AuPopoverAttributes[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `prop:${K}`]?: AuPopover[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
@@ -2287,6 +2445,8 @@ declare module "@stencil/core" {
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            "au-nav-link": LocalJSX.IntrinsicElements["au-nav-link"] & JSXBase.HTMLAttributes<HTMLAuNavLinkElement>;
+            "au-navbar": LocalJSX.IntrinsicElements["au-navbar"] & JSXBase.HTMLAttributes<HTMLAuNavbarElement>;
             "au-popover": LocalJSX.IntrinsicElements["au-popover"] & JSXBase.HTMLAttributes<HTMLAuPopoverElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;

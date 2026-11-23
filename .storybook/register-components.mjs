@@ -9,6 +9,8 @@ import '../dist/components/au-dialog.js';
 import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';
 import '../dist/components/au-label.js';
+import '../dist/components/au-nav-link.js';
+import '../dist/components/au-navbar.js';
 import '../dist/components/au-popover.js';
 import '../dist/components/au-radio-group.js';
 import '../dist/components/au-radio.js';

@@ -1,10 +1,9 @@
 import { AttachInternals, Component, Element, Prop, State, h } from '@stencil/core';
 import { resolveSize } from '../../../foundations/constants';
 import {
-  NEW_TAB_DEFAULT_LABEL,
-  isNewTabTarget,
+  NEW_TAB_ICON_PATHS,
   normalizeAriaCurrent,
-  resolveLinkRel,
+  resolveLinkState,
 } from '../../../shared/navigation';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
@@ -287,15 +286,15 @@ export class AuButton {
     return this.disabled || this.loading || this.formDisabled;
   }
 
-  private renderContent(opensNewTab: boolean) {
-    const newTabLabel = this.newTabLabel?.trim() || NEW_TAB_DEFAULT_LABEL;
+  /** `newTabText` is the hidden new-tab text of a link that opens a new tab, or null. */
+  private renderContent(newTabText: string | null) {
     return [
       this.loading ? <span class="button__spinner" part="spinner" aria-hidden="true" /> : null,
       <span class="button__content" part="content">
         <slot />
       </span>,
-      opensNewTab ? <span class="button__visually-hidden">{newTabLabel}</span> : null,
-      opensNewTab ? (
+      newTabText !== null ? <span class="button__visually-hidden">{newTabText}</span> : null,
+      newTabText !== null ? (
         <svg
           class="button__new-tab-icon"
           part="new-tab-icon"
@@ -308,9 +307,9 @@ export class AuButton {
           aria-hidden="true"
           focusable="false"
         >
-          <path d="M15 3h6v6" />
-          <path d="M10 14 21 3" />
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          {NEW_TAB_ICON_PATHS.map((d) => (
+            <path d={d} />
+          ))}
         </svg>
       ) : null,
     ];
@@ -336,27 +335,24 @@ export class AuButton {
     const label = this.ariaLabel?.trim() || undefined;
 
     if (isLink) {
-      const opensNewTab = isNewTabTarget(this.target);
-      const newTabLabel = this.newTabLabel?.trim() || NEW_TAB_DEFAULT_LABEL;
-      const target = this.target?.trim();
-      const rel = resolveLinkRel(this.rel, this.target);
-      const accessibleName = label && opensNewTab ? `${label} ${newTabLabel}` : label;
+      // The link rules (href, target, rel, new-tab text, unavailable form) have one implementation.
       // An unavailable link has no href, target, rel or tabindex: it is not focusable (L5).
-      const linkAttributes = isUnavailable
-        ? { role: 'link', 'aria-disabled': 'true' }
-        : {
-            href: this.href ?? '',
-            ...(target ? { target } : {}),
-            ...(rel ? { rel } : {}),
-          };
+      const link = resolveLinkState({
+        href: this.href,
+        target: this.target,
+        rel: this.rel,
+        newTabLabel: this.newTabLabel,
+        ariaLabel: this.ariaLabel,
+        unavailable: isUnavailable,
+      });
 
       return (
         <a
           class={classes}
           part="control"
-          {...linkAttributes}
+          {...link.attributes}
           aria-busy={this.loading ? 'true' : undefined}
-          aria-label={accessibleName}
+          aria-label={link.ariaLabel ?? undefined}
           aria-expanded={expanded ?? undefined}
           aria-haspopup={hasPopup ?? undefined}
           aria-current={current ?? undefined}
@@ -366,7 +362,7 @@ export class AuButton {
           onClick={this.handleClick}
           onFocus={this.resolveForwardedReferences}
         >
-          {this.renderContent(opensNewTab)}
+          {this.renderContent(link.opensNewTab ? link.newTabText : null)}
         </a>
       );
     }
@@ -389,7 +385,7 @@ export class AuButton {
         aria-haspopup={hasPopup ?? undefined}
         aria-current={current ?? undefined}
       >
-        {this.renderContent(false)}
+        {this.renderContent(null)}
       </button>
     );
   }

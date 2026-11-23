@@ -183,6 +183,14 @@
       "types": "./dist/types/components/navigation/au-tab-panel/au-tab-panel.d.ts",
       "import": "./dist/components/au-tab-panel.js"
     },
+    "./navigation/au-nav-link": {
+      "types": "./dist/types/components/navigation/au-nav-link/au-nav-link.d.ts",
+      "import": "./dist/components/au-nav-link.js"
+    },
+    "./navigation/au-navbar": {
+      "types": "./dist/types/components/navigation/au-navbar/au-navbar.d.ts",
+      "import": "./dist/components/au-navbar.js"
+    },
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"

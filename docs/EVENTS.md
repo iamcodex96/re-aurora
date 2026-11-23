@@ -83,6 +83,16 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **Cancel.** It is not cancelable. A cancelable `au-before-tab-change` would follow the `au-before-<action>` rule and is an additive later change.
 - **`au-item-update`** is internal (see the grouped-components convention), shared by `au-tab` and `au-tab-panel`.
 
+### Navbar events: `au-navbar-toggle`
+
+`au-navbar` dispatches `au-navbar-toggle` from its host with a Stencil `EventEmitter`: `bubbles: true`, `composed: true`, **`cancelable: false`**. `detail` is `AuNavbarToggleDetail`, `{ open: boolean; reason: 'menu-button' | 'escape' | 'link' | 'outside' | 'focus-out' | 'resize' | 'api' }`.
+
+- **After-event rule, not the user-only rule.** It follows the overlay rule (`au-open` and `au-close`), not `au-tab-change`: the panel is a disclosure overlay whose consumers sync side effects, so it fires on **every real transition**, including programmatic `open` writes (`reason: 'api'`). It is dispatched after `open` is set, so `navbar.open === detail.open` in a listener.
+- **Reasons.** `menu-button` (the button toggled), `escape`, `link` (a link inside the panel was clicked, even if a router canceled it), `outside` (a pointer press outside the host), `focus-out` (focus moved outside the host; a `null` related target does not count), `resize` (the bar became expanded) and `api`.
+- **Not a transition.** A `true` `open` written while the bar is expanded is reverted with no event.
+- **Cancel.** Not cancelable. A cancelable `au-before-navbar-toggle` would follow the `au-before-<action>` rule and is an additive later change.
+- **`au-nav-link`** dispatches the internal `au-item-update` (bubbles, not composed) when `aria-current`, `href` or `disabled` change. It is not public, and `au-navbar` ignores it. The links themselves emit only the native `click`; see the router rule above.
+
 Example for a future input-like component:
 
 ```ts

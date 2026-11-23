@@ -6,3 +6,5 @@ export {
   resolveLinkRel,
 } from './navigation';
 export type { AriaCurrent } from './navigation';
+export { NEW_TAB_ICON_PATHS, resolveLinkState } from './link-state';
+export type { LinkState, LinkStateInput } from './link-state';

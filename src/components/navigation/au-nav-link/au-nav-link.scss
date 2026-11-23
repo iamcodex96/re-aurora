@@ -1,0 +1,144 @@
+@use '../../../foundations/interactions' as interactions;
+
+// The host is never focusable (Navigation API, rule 8): the inner link is the one tab stop and
+// carries the one focus ring. Context (display, indicator edge, start padding) comes from private
+// inherited properties that a parent sets on its slot wrapper; a public property always wins.
+:host {
+  --_nav-link-color: var(--aurora-nav-link-color, var(--aurora-color-text-muted, #566273));
+  --_nav-link-hover-color: var(--aurora-nav-link-hover-color, var(--aurora-color-text, #202733));
+  --_nav-link-hover-background: var(
+    --aurora-nav-link-hover-background,
+    var(--aurora-color-surface-muted, rgba(127, 127, 127, 0.12))
+  );
+  --_nav-link-current-color: var(
+    --aurora-nav-link-current-color,
+    var(--aurora-color-text, #202733)
+  );
+  --_nav-link-indicator-color: var(
+    --aurora-nav-link-indicator-color,
+    var(--aurora-color-primary, #0b5cad)
+  );
+  --_nav-link-thickness: var(--aurora-nav-link-indicator-thickness, 2px);
+  --_nav-link-padding-block: var(--aurora-nav-link-padding-block, 0.5rem);
+  --_nav-link-padding-inline: var(--aurora-nav-link-padding-inline, 0.75rem);
+  --_nav-link-gap: var(--aurora-nav-link-gap, 0.5rem);
+  --_nav-link-radius: var(--aurora-nav-link-radius, var(--aurora-radius-sm, 0.25rem));
+  --_nav-link-focus-ring: var(--aurora-nav-link-focus-ring, var(--aurora-color-focus, Highlight));
+  --_nav-link-transition-duration: var(
+    --aurora-nav-link-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: var(--_aurora-nav-link-display, inline-flex);
+}
+
+.link {
+  align-items: center;
+  // The indicator bar is always drawn, in transparent, so becoming current shifts no layout.
+  // A parent swaps the edge: block end in a bar, inline start in a stacked list.
+  border-block-end: var(--_aurora-nav-link-indicator-block-end, var(--_nav-link-thickness)) solid
+    transparent;
+  border-inline-start: var(--_aurora-nav-link-indicator-inline-start, 0) solid transparent;
+  border-radius: var(--_nav-link-radius);
+  box-sizing: border-box;
+  color: var(--_nav-link-color);
+  display: inline-flex;
+  flex: 1 1 auto;
+  font-family: var(--aurora-font-family, inherit);
+  font-size: var(--aurora-font-size-md, 1rem);
+  font-weight: var(--aurora-font-weight-regular, 400);
+  gap: var(--_nav-link-gap);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  padding-block: var(--_nav-link-padding-block);
+  padding-inline-end: var(--_nav-link-padding-inline);
+  padding-inline-start: var(
+    --_aurora-nav-link-padding-inline-start,
+    var(--_nav-link-padding-inline)
+  );
+  text-decoration: none;
+  transition-duration: var(--_nav-link-transition-duration);
+  transition-property: color, background-color;
+  transition-timing-function: var(--aurora-motion-easing-standard, ease);
+  white-space: nowrap;
+}
+
+.link__content {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--_nav-link-gap);
+}
+
+.link:hover {
+  background: var(--_nav-link-hover-background);
+  color: var(--_nav-link-hover-color);
+}
+
+// Current is the indicator bar (shape) plus a heavier weight, not color alone.
+.link[aria-current] {
+  border-block-end-color: var(--_nav-link-indicator-color);
+  border-inline-start-color: var(--_nav-link-indicator-color);
+  color: var(--_nav-link-current-color);
+  font-weight: var(--aurora-font-weight-medium, 500);
+}
+
+.link:focus-visible {
+  @include interactions.focus-ring;
+  outline-color: var(--_nav-link-focus-ring);
+}
+
+.link[aria-disabled='true'] {
+  @include interactions.disabled-state;
+  opacity: var(--aurora-nav-link-disabled-opacity, var(--aurora-disabled-opacity, 0.58));
+}
+
+.link__new-tab-icon {
+  block-size: 0.875em;
+  flex: none;
+  inline-size: 0.875em;
+}
+
+.link__visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .link {
+    forced-color-adjust: none;
+    color: LinkText;
+  }
+
+  .link:hover {
+    background: transparent;
+    color: Highlight;
+  }
+
+  .link[aria-current] {
+    border-block-end-color: Highlight;
+    border-inline-start-color: Highlight;
+    color: CanvasText;
+  }
+
+  .link[aria-disabled='true'] {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .link:focus-visible {
+    outline-color: Highlight;
+  }
+}

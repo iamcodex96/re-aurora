@@ -248,6 +248,30 @@ export function isNewTabTarget(target: unknown): boolean;
 export function resolveLinkRel(rel: unknown, target: unknown): string | null;
 
 export const NEW_TAB_DEFAULT_LABEL = '(opens in a new tab)';
+
+/**
+ * The one implementation of rules 3 to 6 for every component that renders a link (`au-button` link
+ * mode, `au-nav-link`, later `au-breadcrumb-item`). Pure and DOM-free; the caller renders the result
+ * and logs warnings. `attributes` is `{ href, target?, rel? }` for an available link and
+ * `{ role: 'link', 'aria-disabled': 'true' }` otherwise. `opensNewTab` is independent of availability.
+ */
+export function resolveLinkState(input: {
+  href: unknown;
+  target: unknown;
+  rel: unknown;
+  newTabLabel: unknown;
+  ariaLabel?: unknown;
+  unavailable: boolean;
+}): {
+  isLink: boolean;
+  attributes: Record<string, string>;
+  opensNewTab: boolean;
+  newTabText: string | null;
+  ariaLabel: string | null;
+};
+
+/** The three `d` values of the new-tab icon (24x24 viewBox) that every link component renders. */
+export const NEW_TAB_ICON_PATHS: readonly [string, string, string];
 ```
 
 **Rules:**
@@ -273,6 +297,10 @@ export const NEW_TAB_DEFAULT_LABEL = '(opens in a new tab)';
 6. **Unavailable links**: `role="link"`, `aria-disabled="true"`, no `href`, not focusable, and the click is canceled and stopped at the inner `<a>`. A disabled ancestor fieldset counts as unavailable.
 7. **Router integration**: cancel the native composed `click`. There is no router property and no custom navigate event (see [event conventions](EVENTS.md)).
 8. **Focus**: one tab stop and one focus ring, on the element that carries `href`. The host is never focusable.
+
+**Navigation is not a composite widget (documented deviation from "Grouped components").** Site navigation (`au-navbar`, `au-sidebar-nav`, `au-breadcrumb`, `au-toc`) keeps every link in the normal Tab order: item discovery, the ownership table and roving focus do not apply, there are no arrow keys and no `menu`, `menubar` or `tree` role (APG "Disclosure navigation"). Parents write no attribute and no prop on an `au-nav-link`; they style it through private inherited `--_aurora-nav-link-*` properties.
+
+**Landmark naming (`label`).** A navigation component that owns a `<nav>` names it from a non-ARIA `label` prop with a localizable default (`au-navbar` `Main`, `au-sidebar-nav` `Sidebar`, `au-breadcrumb` `Breadcrumb`, `au-toc` `On this page`). A blank `label` falls back to the default. A host `aria-label` is **not forwarded**, because it would create a role-less `generic` node around the landmark. `aria-labelledby` is not supported in v1.
 
 ## Shared primitives
 

@@ -161,7 +161,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [x] `au-dialog` on the native `dialog` element (focus trap, Escape, inert background, return focus). Spec: `docs/specs/phase5-step4-overlays.md`.
   - [ ] Designer to confirm three unspecced decisions: scrolling body gets `tabindex="0"`, non-modal dialog is fixed at the block-end/inline-end corner, component-started close commits in a microtask. Also: the CSS keys on the live `non-modal` attribute, so toggling it on an open modal repositions it (spec D2 says next open).
   - [ ] Decide `autofocus` / `delegatesFocus` for Aurora controls (spec Q6; `au-button` and `au-input` do not honor `autofocus`).
-  - [ ] Pre-existing bug: `au-button variant="danger"` has 1.68:1 contrast in the dark theme (axe serious).
+  - [x] Pre-existing bug: `au-button variant="danger"` has 1.68:1 contrast in the dark theme (axe serious). Fixed in Step 5 with `--aurora-color-danger-contrast` (AC-5.D1, `docs/specs/phase5-step5-button-aria-link.md`).
   - [ ] Phase 6: Firefox/WebKit and screen-reader checks of `au-dialog` focus, and relative-color support for its opaque surface.
 - [x] Before box 2: cross-scope anchoring spike with support matrix, and the trigger-ARIA contract through `au-button` (spec Q1). Spec addendum: `docs/specs/phase5-step4-popover-tooltip.md` (Part C). Only Chromium was measured. The Firefox and WebKit matrix is a Phase 6 item.
 - [x] `au-popover` and `au-tooltip` on the Popover API and anchor positioning, with a documented fallback. Spec: Part C.
@@ -181,6 +181,8 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 ### Step 5 — Navigation
 
+- [x] `au-button` ARIA states and link mode, with the shared navigation API (moved here from Step 7, P0): `aria-pressed`, `aria-expanded`, `aria-haspopup`, `aria-controls` and `aria-current` forwards, `href`, `target`, `rel` and the new-tab indicator, the unavailable-link rule, `src/shared/navigation/` and the "Navigation API" convention that `au-nav-link`, `au-link`, `au-breadcrumb`, `au-toc` and `au-sidebar-nav` reuse. Spec: `docs/specs/phase5-step5-button-aria-link.md`. It also carried the optional danger-contrast fix from Step 4 (AC-5.D1).
+  - [ ] Later: publish `./actions/au-button/constants` once the generated-constants packaging bug (Step 4) is fixed.
 - [ ] `au-tabs` (+ tab and panel parts), reusing the roving-focus convention from Step 2. Requested by the `re;Flux` docs frontend (P0): install snippets (pnpm/npm/yarn/bun), playground modules and docs sections are faked today with `aria-pressed` buttons; specify an indicator slot and a change event so the active-tab marker can be animated by Flux.
 - [ ] `au-link` only if visual variants justify a component over a utility class. Docs evidence: external links need an indicator, screen-reader text and `rel`; router-agnostic (`href` or slotted anchor).
 - [ ] `au-navbar` (+ `au-nav-link`) (P0 request): `<nav>` landmark, brand/links/actions slots, `aria-current`, responsive collapse and its menu button owned by the component, sticky option.
@@ -203,7 +205,7 @@ The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The ow
 
 ### Step 7 — Form and action additions (requested by the `re;Flux` docs frontend)
 
-- [ ] `au-button` ARIA state and link mode (P0, change to an existing component): today only `aria-label` is forwarded, so the button cannot express a toggle (`aria-pressed`), a disclosure or menu trigger (`aria-expanded`, `aria-haspopup`, `aria-controls`) or the current item (`aria-current`), and it cannot render as a link (`href`, `target`, `rel`, external indicator) while keeping one accessible name and one focus ring. The docs frontend has about 45% of its `Ui*` call sites on button, icon and layout primitives, so this is the change that unblocks the most of them. Specify the forwarded attribute set and the link contract first.
+- Moved to Step 5 (done there, not repeated here): `au-button` ARIA state and link mode (P0, change to an existing component). The navigation components reuse its link contract, so it was specified and built with them.
 - [ ] `au-segmented-control` (or `au-toggle-group`) (P0): single/multi select with radio-group or toggle semantics chosen by a prop, roving focus, form-associated when single. 7 `aria-pressed` groups and the scenario/render-target/engine pickers today.
 - [ ] `au-slider` (P0): form-associated native `<input type="range">`, value text, min/max/step, optional marks, vertical; dual-thumb deferred. 8 hand-wired range inputs with their own value readouts back the playground parameter controls.
 - [ ] `au-menu` (+ item) (P1): menu-button pattern on top of `au-popover`, typeahead, Escape/arrow handling.
@@ -245,6 +247,8 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 - [ ] Measure the toast spikes S14 to S25 (`docs/specs/phase5-step4-toast.md`) in Firefox and WebKit, especially the re-parenting of the region into a modal (R11) and the top-layer re-show (R14).
 - [ ] Screen-reader checks of toast announcements (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari): the first toast after the region is auto-created, a dedupe re-announcement, a `danger` toast, and an announcement right after the region moves into a modal `au-dialog` (R10 settle delay).
 - [ ] Manually check `au-alert` announcements with the `Dynamic` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
+- [ ] Screen-reader check (NVDA + Chrome, NVDA + Firefox, VoiceOver + Safari) of the `au-button` forwarded `pressed`, `expanded`, `haspopup`, `controls` and `current` states, and of the host `generic` artifact (`docs/specs/phase5-step5-button-aria-link.md`, B2). A double announcement there blocks release of this contract (the fallback is non-`aria-` property names, a breaking change).
+- [ ] Measure the `au-button` spikes S1, S4, S5, S7 and S8 (`docs/specs/phase5-step5-button-aria-link.md`) in Firefox and WebKit.
 - [ ] Confirm the license, add repository metadata, changelog, and release policy.
 - [ ] Publish a first beta to npm **(requires explicit owner approval)**. The `re;Flux` docs frontend plans to consume Aurora as a published package, and that repository forbids committing `file:` or `link:` specifiers, so a published beta is a prerequisite for that work.
 

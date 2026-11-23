@@ -34,6 +34,16 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - **Inside a modal `au-dialog`.** A popover or tooltip must be placed inside the dialog's content. One outside it is shown but inert while the modal is open (it cannot be hovered or clicked), which fails WCAG 1.4.13.
 - **Verifying it.** Playwright's accessible-description, aria-snapshot and expanded matchers do not see element-reflected relations or invoker-implied state, so the end-to-end suite reads Chromium's accessibility tree through the DevTools protocol (`tests/e2e/helpers/ax.ts`). Screen-reader behavior of the forwarded description and expanded state is checked manually in Phase 6.
 
+### `au-button` states and link mode
+
+- **Toggle, disclosure and current state.** The consumer writes `aria-pressed`, `aria-expanded`, `aria-haspopup`, `aria-controls` and `aria-current` on the host. `au-button` validates them (closed token sets, one warning per document for an unknown value) and renders a copy on its inner control. It never writes them on the host. A disabled or loading button keeps its state, so a disabled toggle still reports `pressed`.
+- **Popover invoker.** While `popovertarget` is in effect, `aria-expanded` is not forwarded: the platform owns the invoker's expanded state.
+- **Not color alone.** A pressed button shows an inset ring and a mixed one an inset bar, both shape cues that coexist with the outline focus ring. Forced colors use `SelectedItem` and `SelectedItemText` for pressed.
+- **Link mode.** A non-blank `href` renders a native `<a>`: one accessible name, one tab stop, one focus ring. Enter activates and Space does not. `target="_blank"` adds a visually hidden localizable text (`(opens in a new tab)`) and an `aria-hidden` icon, and appends the text to a consumer `aria-label`. An unavailable link (`disabled`, `loading` or a disabled fieldset) is `<a role="link" aria-disabled="true">` without `href`: it is announced as a disabled link, and it is not focusable.
+- **`aria-current`** is not in Chromium's accessibility tree (CDP has no `current` property), so tests assert the inner attribute and axe.
+- **Known artifact.** A host `aria-haspopup`, `aria-controls`, `aria-describedby` or `aria-label` leaves a role-less `generic` node around the inner control. It cannot be removed from the host, and axe reports no violation. Phase 6 checks NVDA with Firefox and Chrome and VoiceOver with Safari for double announcements, which would block release of this contract.
+- **Danger contrast.** The danger button's text uses `--aurora-color-danger-contrast`, which is dark on the light danger colors of the dark themes (at least 4.5:1).
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

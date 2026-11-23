@@ -141,3 +141,165 @@ export const FormAssociated: Story = {
     `;
   },
 };
+
+const BUTTON_VARIANT_LIST = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const;
+
+const capitalize = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
+
+export const Toggle: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A toggle button is an `au-button` with `aria-pressed`. The consumer owns the attribute: the click handler below flips it on the host. The pressed state is shown with an inset ring, not by color alone. `mixed` shows an inset bar.',
+      },
+    },
+  },
+  render: () => {
+    const flip = (event: Event): void => {
+      const button = (event.target as Element).closest('au-button');
+      if (!button) return;
+      button.setAttribute(
+        'aria-pressed',
+        button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true',
+      );
+    };
+
+    return html`
+      <div
+        id="button-toggle"
+        @click=${flip}
+        style="display: grid; gap: 0.75rem; padding: 2rem; background: var(--aurora-color-canvas); color: var(--aurora-color-text);"
+      >
+        ${BUTTON_VARIANT_LIST.map(
+          (variant) => html`
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <au-button id=${`toggle-${variant}-on`} variant=${variant} aria-pressed="true">
+                ${capitalize(variant)} on
+              </au-button>
+              <au-button id=${`toggle-${variant}-off`} variant=${variant} aria-pressed="false">
+                ${capitalize(variant)} off
+              </au-button>
+            </div>
+          `,
+        )}
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <au-button id="toggle-mixed" variant="secondary" aria-pressed="mixed"
+            >Select all</au-button
+          >
+        </div>
+      </div>
+    `;
+  },
+};
+
+export const MenuTrigger: Story = {
+  name: 'Menu Trigger',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A disclosure or menu trigger forwards `aria-expanded`, `aria-haspopup` and `aria-controls` to the inner button. The script below toggles the list and the attribute. An `au-popover` trigger sets only `popovertarget`: the platform owns its expanded state, so an `aria-expanded` written on the host is not forwarded.',
+      },
+    },
+  },
+  render: () => {
+    const toggleList = (event: Event): void => {
+      const button = event.currentTarget as HTMLElement;
+      const list = document.getElementById('menu-list');
+      if (!list) return;
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      list.hidden = expanded;
+    };
+
+    return html`
+      <div
+        id="button-menu"
+        style="display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap; padding: 2rem; background: var(--aurora-color-canvas); color: var(--aurora-color-text);"
+      >
+        <div style="display: grid; gap: 0.5rem;">
+          <au-button
+            id="menu-trigger"
+            variant="outline"
+            aria-expanded="false"
+            aria-haspopup="menu"
+            aria-controls="menu-list"
+            @click=${toggleList}
+          >
+            Actions
+          </au-button>
+          <ul id="menu-list" hidden style="margin: 0; padding-left: 1.25rem;">
+            <li>Rename</li>
+            <li>Duplicate</li>
+            <li>Delete</li>
+          </ul>
+        </div>
+        <div>
+          <au-button id="popover-trigger" popovertarget="menu-popover" aria-expanded="false">
+            Filters
+          </au-button>
+          <au-popover id="menu-popover">Filter options</au-popover>
+        </div>
+      </div>
+    `;
+  },
+};
+
+export const Links: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With a non-blank `href`, `au-button` renders an `<a>` instead of a `<button>`. `target="_blank"` adds a visually hidden "(opens in a new tab)" text, an icon and `rel="noopener noreferrer"`. A disabled or loading link has no `href` and is not focusable.',
+      },
+    },
+  },
+  render: () => html`
+    <div
+      id="button-links"
+      style="display: grid; gap: 1.25rem; padding: 2rem; background: var(--aurora-color-canvas); color: var(--aurora-color-text);"
+    >
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        ${BUTTON_VARIANT_LIST.map(
+          (variant) => html`
+            <au-button id=${`link-${variant}`} variant=${variant} href="#links-target">
+              ${capitalize(variant)} link
+            </au-button>
+          `,
+        )}
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        ${BUTTON_VARIANT_LIST.map(
+          (variant) => html`
+            <au-button id=${`pair-button-${variant}`} variant=${variant}>Open docs</au-button>
+            <au-button id=${`pair-link-${variant}`} variant=${variant} href="#links-target">
+              Open docs
+            </au-button>
+          `,
+        )}
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <au-button id="link-new-tab" variant="outline" href="https://example.com" target="_blank">
+          Documentation
+        </au-button>
+        <au-button
+          id="link-localized"
+          variant="outline"
+          href="https://example.com"
+          target="_blank"
+          new-tab-label="(s'ouvre dans un nouvel onglet)"
+        >
+          Documentation
+        </au-button>
+        <au-button id="link-disabled" href="#links-target" disabled>Disabled link</au-button>
+        <au-button id="button-disabled" disabled>Disabled link</au-button>
+        <au-button id="link-loading" href="#links-target" loading>Loading link</au-button>
+        <au-button id="link-current" variant="ghost" href="#links-target" aria-current="page">
+          Current page
+        </au-button>
+      </div>
+      <p id="links-target" style="margin: 0;">Link target</p>
+    </div>
+  `,
+};

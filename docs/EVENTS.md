@@ -38,6 +38,8 @@ html`<au-button @click=${saveChanges}>Save</au-button>`;
 
 `au-select` follows the `au-input` model: the native `input` event from its inner `<select>` is composed and reaches the host, and one equivalent bubbling, composed `change` is forwarded from the host. Programmatic `value` changes, reset and state restore dispatch nothing.
 
+`au-button` in link mode (`href`) renders a native `<a>`, and the same rule applies: there is no navigate event and no `router` property. The native `click` is composed and cancelable, so a router cancels the navigation by calling `preventDefault()` in a listener on the host or an ancestor and then navigates itself. A router should leave modified clicks (Ctrl, Meta, Shift, Alt, a non-primary button) and non-`_self` targets to the browser; the `au-button` README has a recipe. An unavailable link (`disabled`, `loading` or a disabled fieldset) cancels and stops the click at its inner `<a>`, so listeners on the host and above receive nothing.
+
 Do not add a Stencil `@Event()` emitter for `click`, `focus`, or `blur` when the underlying native element already emits that event. Re-emitting it can create duplicate notifications and inconsistent event targets.
 
 ## 2. Use custom events for new semantic information

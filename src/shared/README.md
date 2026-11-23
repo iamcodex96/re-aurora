@@ -7,3 +7,5 @@ This area is reserved for framework-neutral contracts genuinely shared by multip
 `roving-focus/` is admitted because it is shared across the forms domain (`au-radio-group`) and the navigation domain (`au-tabs`, Step 5). It holds the pure key-to-index logic and the internal item-update event for grouped components, and has no package export. The contract is in `COMPONENT_CONVENTIONS.md`, section "Grouped components".
 
 `warn-once.ts` is admitted because `overlays` (`au-popover`, `au-tooltip`) and `feedback` (`au-toast-region`) both need it. It logs a `console.warn` at most once per document and key. It has no package export.
+
+`navigation/` is admitted because `actions` (`au-button` link mode) and `navigation` (`au-nav-link`, `au-link`, `au-breadcrumb`, `au-toc`, Step 5) both consume it. It holds the pure `aria-current` token normalizer, the `_blank` and `rel` rules for links, and the default new-tab label, and it has no package export. The contract is in `COMPONENT_CONVENTIONS.md`, section "Navigation API".

@@ -218,6 +218,62 @@ Key map:
 - "Next" from `current = -1` is the first eligible item, and "previous" from `-1` is the last.
 - Without `loop`, the movement stops at the ends and returns `current`.
 
+## Navigation API
+
+This is the contract reused by `au-button` in link mode and by `au-nav-link`, `au-link`, `au-breadcrumb`, `au-toc` and `au-sidebar-nav` (Step 5). Later navigation components **must** follow it or document the deviation in their spec. The spec is `docs/specs/phase5-step5-button-aria-link.md`, section 4.
+
+**Helper:** `src/shared/navigation/`. It is internal and has no package export. `actions` (`au-button`) and `navigation` both consume it. It exports:
+
+```ts
+export const ARIA_CURRENT = {
+  page: 'page',
+  step: 'step',
+  location: 'location',
+  date: 'date',
+  time: 'time',
+  true: 'true',
+} as const;
+export type AriaCurrent = (typeof ARIA_CURRENT)[keyof typeof ARIA_CURRENT];
+
+/** Trim + lowercase. `value` is null when unset, empty, 'false' or invalid; `invalid` is true only for the last case. */
+export function normalizeAriaCurrent(value: unknown): {
+  value: AriaCurrent | null;
+  invalid: boolean;
+};
+
+/** True when `target` trims and lowercases to '_blank'. */
+export function isNewTabTarget(target: unknown): boolean;
+
+/** Normalized consumer tokens, plus `noopener` and `noreferrer` for a new tab (no `noopener` when `opener` is present). Null when empty. */
+export function resolveLinkRel(rel: unknown, target: unknown): string | null;
+
+export const NEW_TAB_DEFAULT_LABEL = '(opens in a new tab)';
+```
+
+**Rules:**
+
+1. **`aria-current` token set** is `ARIA_CURRENT`. The values `false`, empty and unset are omitted, and an invalid value is omitted with one warning per document. The attribute lives on the focusable element that carries the link (the inner `<a>`), never only on a host.
+2. **Who writes `aria-current`** (one writer per attribute):
+
+   | Component                             | Writer                                                        | Typical value |
+   | ------------------------------------- | ------------------------------------------------------------- | ------------- |
+   | `au-button`, `au-link`, `au-nav-link` | The consumer or router, via the host `aria-current` attribute | `page`        |
+   | `au-sidebar-nav` items                | The consumer or router, on each item                          | `page`        |
+   | `au-breadcrumb`                       | The component, on its **last** item only (see rule 2a)        | `page`        |
+   | `au-toc`                              | The component, from the observed heading (see rule 2a)        | `location`    |
+   | `au-tabs`                             | Never. Tabs use `aria-selected`.                              | —             |
+
+   **No component infers "current" from `location` or the URL in v1.** Inferring it would be router-specific and not stable under SSR.
+
+   **2a. Parent-owned `aria-current`.** When a parent writes `aria-current` (`au-breadcrumb`, `au-toc`), the attribute on its items is **parent-owned**, as `aria-disabled` and `tabindex` are in the grouped-components ownership table. Consumers must not write it on those items. The item never renders it from its own props, so there is exactly one writer. Each parent's spec documents this in its ownership table.
+
+3. **`href`**: a non-blank string turns on link semantics. It is rendered as written and never sanitized.
+4. **`target` and `rel`**: through `isNewTabTarget` and `resolveLinkRel`. The union adds tokens and never removes them.
+5. **New-tab indicator**: tied to `_blank` only, never to cross-origin detection. It is a visually hidden localizable text (`new-tab-label`, default `NEW_TAB_DEFAULT_LABEL`) plus an `aria-hidden` inline icon (`part="new-tab-icon"`). An `aria-label` gets the text appended.
+6. **Unavailable links**: `role="link"`, `aria-disabled="true"`, no `href`, not focusable, and the click is canceled and stopped at the inner `<a>`. A disabled ancestor fieldset counts as unavailable.
+7. **Router integration**: cancel the native composed `click`. There is no router property and no custom navigate event (see [event conventions](EVENTS.md)).
+8. **Focus**: one tab stop and one focus ring, on the element that carries `href`. The host is never focusable.
+
 ## Shared primitives
 
 `src/components/primitives/` is a reusable lower-level component layer, not an eighth product domain. Product-domain components may depend on primitives through public component entrypoints. Primitives must not depend on product domains. The first primitive is `au-icon`; see [Icons](ICONS.md) for its Lucide names-only constants, individual dynamic imports, deprecated `name` compatibility and custom registration API.

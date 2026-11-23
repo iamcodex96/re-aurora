@@ -1,6 +1,6 @@
 # `au-button`
 
-A themed action control built on the native HTML `<button>` element.
+A themed action control built on the native HTML `<button>` element. With `href`, it renders a native `<a>` instead (see "Link mode").
 
 ## Usage
 
@@ -35,17 +35,26 @@ The default native button type is `button` to prevent accidental submission. Ico
 
 ## Public API
 
-| Property / attribute       | Type                                                 | Default   | Description                                                                                              |
-| -------------------------- | ---------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
-| `variant`                  | `primary \| secondary \| outline \| ghost \| danger` | `primary` | Visual intent. Invalid runtime values fall back to `primary`.                                            |
-| `size`                     | `small \| medium \| large`                           | `medium`  | Button density. Invalid runtime values fall back to `medium`.                                            |
-| `type`                     | `button \| submit \| reset`                          | `button`  | Native button type. Invalid runtime values fall back to `button`.                                        |
-| `disabled`                 | `boolean`                                            | `false`   | Applies native disabled behavior.                                                                        |
-| `loading`                  | `boolean`                                            | `false`   | Shows an inline indicator, sets `aria-busy`, and disables activation while preserving the slotted label. |
-| `form`                     | `string`                                             | —         | Id of the form the button belongs to, for buttons outside that form. Reflected to the host.              |
-| `aria-label` (`ariaLabel`) | `string`                                             | —         | Accessible name for icon-only or non-textual content.                                                    |
-| `popovertarget`            | `string`                                             | —         | Id of a popover to invoke. See "Overlay triggers". Not reflected.                                        |
-| `aria-describedby`         | `string`                                             | —         | Space-separated ids that describe the button. See "Overlay triggers". Not reflected.                     |
+| Property / attribute             | Type                                                 | Default                  | Description                                                                                              |
+| -------------------------------- | ---------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `variant`                        | `primary \| secondary \| outline \| ghost \| danger` | `primary`                | Visual intent. Invalid runtime values fall back to `primary`.                                            |
+| `size`                           | `small \| medium \| large`                           | `medium`                 | Button density. Invalid runtime values fall back to `medium`.                                            |
+| `type`                           | `button \| submit \| reset`                          | `button`                 | Native button type. Invalid runtime values fall back to `button`.                                        |
+| `disabled`                       | `boolean`                                            | `false`                  | Applies native disabled behavior.                                                                        |
+| `loading`                        | `boolean`                                            | `false`                  | Shows an inline indicator, sets `aria-busy`, and disables activation while preserving the slotted label. |
+| `form`                           | `string`                                             | —                        | Id of the form the button belongs to, for buttons outside that form. Reflected to the host.              |
+| `aria-label` (`ariaLabel`)       | `string`                                             | —                        | Accessible name for icon-only or non-textual content.                                                    |
+| `popovertarget`                  | `string`                                             | —                        | Id of a popover to invoke. See "Overlay triggers". Not reflected.                                        |
+| `aria-describedby`               | `string`                                             | —                        | Space-separated ids that describe the button. See "Overlay triggers". Not reflected.                     |
+| `aria-pressed` (`ariaPressed`)   | `string`                                             | —                        | `true`, `false`, `mixed`. Toggle state, button mode only. See "ARIA states". Not reflected.              |
+| `aria-expanded` (`ariaExpanded`) | `string`                                             | —                        | `true`, `false`. Not forwarded while `popovertarget` is in effect. Not reflected.                        |
+| `aria-haspopup` (`ariaHasPopup`) | `string`                                             | —                        | `true`, `menu`, `listbox`, `tree`, `grid`, `dialog`. `false` is omitted. Not reflected.                  |
+| `aria-controls` (`ariaControls`) | `string`                                             | —                        | Space-separated ids, forwarded as `ariaControlsElements`. Not reflected.                                 |
+| `aria-current` (`ariaCurrent`)   | `string`                                             | —                        | `page`, `step`, `location`, `date`, `time`, `true`. `false` is omitted. Not reflected.                   |
+| `href`                           | `string`                                             | —                        | A non-blank value renders a link. See "Link mode". Not reflected.                                        |
+| `target`                         | `string`                                             | —                        | Link target. `_blank` adds the new-tab indicator and `rel` tokens. Not reflected.                        |
+| `rel`                            | `string`                                             | —                        | Merged with `noopener noreferrer` for `_blank`. Not reflected.                                           |
+| `new-tab-label` (`newTabLabel`)  | `string`                                             | `'(opens in a new tab)'` | Localizable, visually hidden new-tab text. Not reflected.                                                |
 
 ## Events
 
@@ -95,10 +104,10 @@ Aurora will use Stencil's `@Event()` / `EventEmitter<T>` only for component-spec
 
 `au-button` can invoke an `au-popover` and can be described by an `au-tooltip`. Its native `<button>` lives in a Shadow Root, which an `id` reference from the light DOM cannot reach, so the host forwards two attributes to the inner button as element references:
 
-| Attribute          | Forwarded to (inner `<button>`) | Notes                                                                                 |
-| ------------------ | ------------------------------- | ------------------------------------------------------------------------------------- |
-| `popovertarget`    | `popoverTargetElement`          | Only when the effective `type` is `button`. Resolved in the host's root node.         |
-| `aria-describedby` | `ariaDescribedByElements`       | Space-separated ids, resolved in the host's root node, missing ids skipped, in order. |
+| Attribute          | Forwarded to (inner `<button>`) | Notes                                                                                         |
+| ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `popovertarget`    | `popoverTargetElement`          | Only in button mode, when the effective `type` is `button`. Resolved in the host's root node. |
+| `aria-describedby` | `ariaDescribedByElements`       | Space-separated ids, resolved in the host's root node, missing ids skipped, in order.         |
 
 ```html
 <au-button popovertarget="filters">Filters</au-button>
@@ -110,10 +119,80 @@ Aurora will use Stencil's `@Event()` / `EventEmitter<T>` only for component-spec
 
 - **Re-resolution.** The ids are looked up again after every render, when the inner button takes focus, and at the start of the inner button's `click` (before the native activation behavior). A target added after the button, or replaced under the same id, still works.
 - **Where the ids resolve.** In `host.getRootNode()`: the document, or the shadow root the button is in. A target in another tree scope is not found.
-- **Not reflected.** The attributes stay on the host exactly as the consumer wrote them. `au-button` never writes or removes them, and never adds `aria-expanded` or `aria-controls`: the platform implies the invoker's expanded state.
+- **Not reflected.** The attributes stay on the host exactly as the consumer wrote them. `au-button` never writes or removes them, and never **adds** `aria-expanded`, `aria-controls` or `aria-haspopup` on its own: the platform implies the invoker's expanded state. It does forward values the consumer wrote (see "ARIA states").
+- **`aria-expanded` with `popovertarget`.** While `popovertarget` is in effect (button mode, a non-blank `popovertarget`, effective `type` `button`), `aria-expanded` is **not** forwarded, because the platform owns the invoker's expanded state and an explicit value would only risk going stale. `aria-haspopup` and `aria-controls` are forwarded as written, but an `au-popover` disclosure should not set `aria-haspopup`.
+- **Link mode.** `popovertarget` does nothing on a link (an `<a>` cannot invoke a popover), and logs one warning per document.
 - **Types.** `popovertarget` is ignored for `type="submit"` and `type="reset"`, as for a native button in a form.
 - **Disabled and loading** buttons cannot invoke anything: the inner button is natively disabled.
 - **Without the Popover API** the `popovertarget` forward does nothing, because `popoverTargetElement` does not exist.
+
+## ARIA states
+
+A toggle, a disclosure or menu trigger and the current item are written on the **host**, as `aria-label` and `aria-describedby` are. The consumer is the only writer: `au-button` renders a normalized copy on its inner control and never writes, removes or reflects the host attributes.
+
+```html
+<au-button aria-pressed="true">Bold</au-button>
+<au-button aria-expanded="false" aria-haspopup="menu" aria-controls="actions">Actions</au-button>
+<ul id="actions" hidden>
+  ...
+</ul>
+<au-button href="/docs" aria-current="page">Docs</au-button>
+```
+
+| Attribute       | Accepted values (trimmed, case-insensitive)         | Notes                                                                               |
+| --------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `aria-pressed`  | `true`, `false`, `mixed`                            | Button mode only. `false` is kept: it is what makes the button a toggle.            |
+| `aria-expanded` | `true`, `false`                                     | Not forwarded while `popovertarget` is in effect (see "Overlay triggers").          |
+| `aria-haspopup` | `true`, `menu`, `listbox`, `tree`, `grid`, `dialog` | `false` is omitted.                                                                 |
+| `aria-controls` | Space-separated ids                                 | Forwarded as `ariaControlsElements`, resolved like `aria-describedby`.              |
+| `aria-current`  | `page`, `step`, `location`, `date`, `time`, `true`  | `false` is omitted. `au-button` gives it no visual style: navigation components do. |
+
+- **Unset, empty and omitted values** are not rendered and log nothing. **Any other value** is not rendered and logs one `console.warn` per document and attribute, naming `au-button`, the attribute and the value.
+- **`aria-controls`** ids are resolved in `host.getRootNode()` after every render, when the inner control takes focus and at the start of `click`. Missing ids are skipped. An id in another tree scope (for example inside a sibling component's shadow root) is not found. The same single resolver serves `aria-describedby` and `popovertarget`.
+- **Disabled and loading** buttons keep their forwarded state: a disabled toggle still reports `pressed`.
+- **Pressed visual.** The state is not shown by color alone. `aria-pressed="true"` adds an inset ring (`--aurora-button-pressed-shadow`, default `inset 0 0 0 2px currentColor`) and the variant's hover background. `aria-pressed="mixed"` adds an inset bar (`--aurora-button-mixed-shadow`). In forced colors a pressed button uses `SelectedItem` and `SelectedItemText`, and a mixed one uses a `Highlight` border plus the bar. The focus ring is an outline, so a focused pressed button shows both cues.
+- **Known artifact.** A host `aria-haspopup`, `aria-controls`, `aria-describedby` or `aria-label` leaves a role-less `generic` node around the inner control in Chromium's accessibility tree (it is not focusable and axe reports nothing). It cannot be removed from the host, and a screen-reader check is a Phase 6 item. If that check finds double announcements, the fallback is non-`aria-` property names, which is a breaking change.
+
+## Link mode
+
+A non-blank `href` makes `au-button` render `<a part="control" class="button ...">` instead of `<button>`, with the same classes, parts and slot. A missing, empty or whitespace-only `href` means button mode, with no warning. There is one accessible name, one tab stop and one focus ring, on the `<a>`; the host is never focusable. Switching at runtime swaps the element and re-applies every forward (focus is lost, as for a button that becomes disabled).
+
+```html
+<au-button href="/docs" variant="outline">Docs</au-button>
+<au-button href="https://example.com" target="_blank">Example</au-button>
+<au-button
+  href="https://example.com"
+  target="_blank"
+  new-tab-label="(s'ouvre dans un nouvel onglet)"
+>
+  Exemple
+</au-button>
+```
+
+- **`href`** is rendered as written, with no sanitization. `::part(control)` is the `<a>` in link mode.
+- **`target`** is forwarded when it is not blank. A **new tab** means `target` trims and lowercases to `_blank`. Other targets are forwarded and get no indicator.
+- **`rel`** is split on whitespace, lowercased and deduplicated. For a new tab, `noopener` and `noreferrer` are appended when missing. Consumer tokens are never removed. An explicit `opener` suppresses the added `noopener`. An empty result renders no `rel`.
+- **New-tab indicator.** For `_blank`, two things follow the content: a visually hidden text (`new-tab-label`, default `(opens in a new tab)`, blank falls back to the default) and an inline `aria-hidden` icon (`part="new-tab-icon"`, sized 1em, `stroke: currentColor`, no `au-icon` dependency). With an `aria-label`, the inner label becomes `` `${label} ${newTabLabel}` ``. Cross-origin links are not detected.
+- **Unavailable link.** `disabled`, `loading` or a disabled ancestor fieldset render `<a role="link" aria-disabled="true">` with **no** `href`, `target`, `rel` or `tabindex`: it is not focusable and not in the tab order, like a disabled button. `loading` adds `aria-busy="true"` and the spinner. The content, the new-tab text and the icon stay, so dimensions are preserved. A `click` reaching the inner `<a>` is canceled and stopped there, so host and document listeners receive nothing. A disabled fieldset disables a link here, unlike a native `<a>`.
+- **`type` and `form`.** Link mode wins: `type` is ignored, the click never calls `requestSubmit()` or `reset()`, and the `form` attribute has no effect. A submit or reset `type` with `href` logs one warning per document.
+- **Attributes that do not apply.** `popovertarget` and `aria-pressed` are not forwarded, and each logs one warning per document. `aria-label`, `aria-describedby`, `aria-controls`, `aria-expanded`, `aria-haspopup` and `aria-current` are forwarded to the `<a>`.
+- **Keyboard.** Native link behavior: Enter activates, Space does not.
+- **Events and routers.** `click` is the native, composed, cancelable event. Calling `preventDefault()` in any listener on the host or an ancestor cancels the navigation. There is no `router` property and no custom navigate event.
+
+```ts
+// Router recipe: take over plain left clicks, leave the browser alone for everything else.
+document.addEventListener('click', (event) => {
+  const link = (event.target as Element).closest('au-button[href]');
+  if (!link || event.defaultPrevented) return;
+  const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+  const target = link.getAttribute('target');
+  if (modified || event.button !== 0 || (target && target !== '_self')) return;
+  event.preventDefault();
+  router.push(link.getAttribute('href') ?? '/');
+});
+```
+
+Not supported (each can be added later): `download`, `hreflang`, `referrerpolicy` and `ping`, URL sanitization, cross-origin detection, a slotted-anchor mode, focusable disabled links, and a visual style for `aria-current`.
 
 ## Composition and states
 
@@ -128,7 +207,7 @@ The component exposes CSS Custom Properties including:
 - `--aurora-button-primary-*`, `--aurora-button-secondary-*`, `--aurora-button-outline-*`, `--aurora-button-ghost-*`, `--aurora-button-danger-*`
 - `--aurora-button-small-font-size`, `--aurora-button-large-font-size`
 
-The native button is exposed through `::part(control)`. The loading indicator and content are exposed through `::part(spinner)` and `::part(content)`.
+The native control is exposed through `::part(control)` (the `<a>` in link mode). The loading indicator, content and new-tab icon are exposed through `::part(spinner)`, `::part(content)` and `::part(new-tab-icon)`. Also: `--aurora-button-pressed-shadow` and `--aurora-button-mixed-shadow`. The danger variant's text color is `--aurora-button-danger-color`, defaulting to `--aurora-color-danger-contrast`.
 
 Reduced motion disables the spinner rotation and transitions. Forced-colors mode uses system colors for boundaries and focus indication.
 

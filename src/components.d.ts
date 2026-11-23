@@ -86,13 +86,33 @@ export namespace Components {
     }
     interface AuButton {
         /**
-          * Space-separated ids that describe this button. Forwarded to the inner button as `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM reaches the native button inside the shadow root. Never reflected.
+          * Space-separated ids of the elements this button controls. Forwarded to the inner control as `ariaControlsElements`, resolved in the host's root node. Never reflected.
+         */
+        "ariaControls"?: string;
+        /**
+          * The current item of a set: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Forwarded to the inner control. Never reflected.
+         */
+        "ariaCurrent"?: string;
+        /**
+          * Space-separated ids that describe this button. Forwarded to the inner control as `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM reaches the native control inside the shadow root. Never reflected.
          */
         "ariaDescribedBy"?: string;
+        /**
+          * Disclosure state: `true` or `false`. Not forwarded while `popovertarget` is in effect, because the platform owns the expanded state of a popover invoker. Never reflected.
+         */
+        "ariaExpanded"?: string;
+        /**
+          * Popup kind: `true`, `menu`, `listbox`, `tree`, `grid` or `dialog`. `false` is omitted. Forwarded to the inner control. Never reflected.
+         */
+        "ariaHasPopup"?: string;
         /**
           * Accessible name for icon-only or otherwise non-textual button content.
          */
         "ariaLabel"?: string;
+        /**
+          * Toggle state: `true`, `false` or `mixed`. Button mode only. Forwarded to the inner button, never reflected, and never written by the component.
+         */
+        "ariaPressed"?: string;
         /**
           * Prevents user interaction using the native disabled behavior.
           * @default false
@@ -103,19 +123,35 @@ export namespace Components {
          */
         "form"?: string;
         /**
+          * A non-blank value renders a link (`<a>`) instead of a `<button>`. Rendered as written.
+         */
+        "href"?: string;
+        /**
           * Shows an inline progress indicator while preserving the button's content and dimensions.
           * @default false
          */
         "loading": boolean;
         /**
-          * Id of a popover that this button invokes. Forwarded to the inner button as `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`. Never reflected: the host attribute stays where the consumer wrote it.
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Id of a popover that this button invokes. Forwarded to the inner button as `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`, and in link mode. Never reflected: the host attribute stays where the consumer wrote it.
          */
         "popoverTarget"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Link mode only.
+         */
+        "rel"?: string;
         /**
           * Density of the button. Unknown values fall back to `medium`.
           * @default BUTTON_SIZES.medium
          */
         "size": ButtonSize;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Link mode only.
+         */
+        "target"?: string;
         /**
           * Native button type. Defaults to `button` to avoid accidental form submission.
           * @default 'button'
@@ -1088,13 +1124,33 @@ declare namespace LocalJSX {
     }
     interface AuButton {
         /**
-          * Space-separated ids that describe this button. Forwarded to the inner button as `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM reaches the native button inside the shadow root. Never reflected.
+          * Space-separated ids of the elements this button controls. Forwarded to the inner control as `ariaControlsElements`, resolved in the host's root node. Never reflected.
+         */
+        "ariaControls"?: string;
+        /**
+          * The current item of a set: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Forwarded to the inner control. Never reflected.
+         */
+        "ariaCurrent"?: string;
+        /**
+          * Space-separated ids that describe this button. Forwarded to the inner control as `ariaDescribedByElements`, resolved in the host's root node, so a description in the light DOM reaches the native control inside the shadow root. Never reflected.
          */
         "ariaDescribedBy"?: string;
+        /**
+          * Disclosure state: `true` or `false`. Not forwarded while `popovertarget` is in effect, because the platform owns the expanded state of a popover invoker. Never reflected.
+         */
+        "ariaExpanded"?: string;
+        /**
+          * Popup kind: `true`, `menu`, `listbox`, `tree`, `grid` or `dialog`. `false` is omitted. Forwarded to the inner control. Never reflected.
+         */
+        "ariaHasPopup"?: string;
         /**
           * Accessible name for icon-only or otherwise non-textual button content.
          */
         "ariaLabel"?: string;
+        /**
+          * Toggle state: `true`, `false` or `mixed`. Button mode only. Forwarded to the inner button, never reflected, and never written by the component.
+         */
+        "ariaPressed"?: string;
         /**
           * Prevents user interaction using the native disabled behavior.
           * @default false
@@ -1105,6 +1161,10 @@ declare namespace LocalJSX {
          */
         "form"?: string;
         /**
+          * A non-blank value renders a link (`<a>`) instead of a `<button>`. Rendered as written.
+         */
+        "href"?: string;
+        /**
           * Shows an inline progress indicator while preserving the button's content and dimensions.
           * @default false
          */
@@ -1114,14 +1174,26 @@ declare namespace LocalJSX {
          */
         "name"?: string;
         /**
-          * Id of a popover that this button invokes. Forwarded to the inner button as `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`. Never reflected: the host attribute stays where the consumer wrote it.
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Id of a popover that this button invokes. Forwarded to the inner button as `popoverTargetElement`, resolved in the host's root node. Ignored unless the type is `button`, and in link mode. Never reflected: the host attribute stays where the consumer wrote it.
          */
         "popoverTarget"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Link mode only.
+         */
+        "rel"?: string;
         /**
           * Density of the button. Unknown values fall back to `medium`.
           * @default BUTTON_SIZES.medium
          */
         "size"?: ButtonSize;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Link mode only.
+         */
+        "target"?: string;
         /**
           * Native button type. Defaults to `button` to avoid accidental form submission.
           * @default 'button'
@@ -1827,6 +1899,15 @@ declare namespace LocalJSX {
         "ariaLabel": string;
         "popoverTarget": string;
         "ariaDescribedBy": string;
+        "ariaPressed": string;
+        "ariaExpanded": string;
+        "ariaHasPopup": string;
+        "ariaControls": string;
+        "ariaCurrent": string;
+        "href": string;
+        "target": string;
+        "rel": string;
+        "newTabLabel": string;
         "form": string;
     }
     interface AuCardAttributes {

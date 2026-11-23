@@ -1,6 +1,6 @@
 # Phase 5, Step 5: `au-button` ARIA states and link mode, plus the shared navigation API
 
-Status: specified, not implemented. This change was moved from Step 7 ("`au-button` ARIA state and link mode", P0) into Step 5 because the navigation components (`au-nav-link`, `au-link`, `au-breadcrumb`, `au-toc`) reuse its link contract.
+Status: implemented (Phase 5, Step 5). This change was moved from Step 7 ("`au-button` ARIA state and link mode", P0) into Step 5 because the navigation components (`au-nav-link`, `au-link`, `au-breadcrumb`, `au-toc`) reuse its link contract.
 
 It builds on `docs/specs/phase5-step4-popover-tooltip.md`, Part C, decision **C8** (the `popovertarget` and `aria-describedby` forwards). It **amends C6** and the `au-button` README sentence "never adds `aria-expanded` or `aria-controls`" (see B4).
 

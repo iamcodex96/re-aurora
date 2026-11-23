@@ -79,4 +79,26 @@ test.describe('Browser AX tree helper', () => {
     expect(insideNode.ignored).toBe(false);
     expect(insideNode.ignoredReasons).toEqual([]);
   });
+  test('Given a native button with pressed, haspopup, controls and disabled, When the AX node is read, Then it reports pressed, hasPopup, disabled and controls', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      'au-button',
+      '<button id="native" aria-pressed="mixed" aria-haspopup="menu" aria-controls="m" disabled>Menu</button><ul id="m"><li>One</li></ul><button id="plain">Plain</button>',
+    );
+    const node = await axNode(page, (await page.locator('#native').elementHandle())!);
+
+    expect(node.role).toBe('button');
+    expect(node.pressed).toBe('mixed');
+    expect(node.hasPopup).toBe('menu');
+    expect(node.disabled).toBe(true);
+    expect(node.controls).toEqual(['m']);
+
+    const plain = await axNode(page, (await page.locator('#plain').elementHandle())!);
+    expect(plain.pressed).toBeUndefined();
+    expect(plain.hasPopup).toBeUndefined();
+    expect(plain.disabled).toBe(false);
+    expect(plain.controls).toEqual([]);
+  });
 });

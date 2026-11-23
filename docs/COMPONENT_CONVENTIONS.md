@@ -153,7 +153,7 @@ This applies to every parent element that owns a set of child items with one key
 | Item       | `role`, `aria-checked` / `aria-selected`, its reflected props (`value`, `disabled`, ...)                                          | Rendered through `<Host>`.                                                            |
 | Parent     | `tabindex`, `aria-disabled`, the `checked` / `selected` prop, IDs and `aria-controls` / `aria-labelledby` between tabs and panels | The item never renders these attributes, so Stencil's vdom does not fight the parent. |
 
-The parent never writes a consumer-owned prop. Group-level `disabled`, or a disabled ancestor fieldset (`formDisabled`), reaches items only through `aria-disabled`, which is computed as `item.disabled || groupDisabled`. Item styles key off `:host([aria-disabled='true'])` and `:host([aria-checked='true'])` (or `[aria-selected='true']`), not off their own props alone.
+**IDs.** The parent writes an item's `id` (and a panel's) **only when the item has none**; a consumer `id` is never overwritten, and once the parent has generated one it owns it. The parent never writes a consumer-owned prop. Group-level `disabled`, or a disabled ancestor fieldset (`formDisabled`), reaches items only through `aria-disabled`, which is computed as `item.disabled || groupDisabled`. Item styles key off `:host([aria-disabled='true'])` and `:host([aria-checked='true'])` (or `[aria-selected='true']`), not off their own props alone.
 
 **Child to parent.**
 
@@ -173,10 +173,10 @@ The parent never writes a consumer-owned prop. Group-level `disabled`, or a disa
 
 **Activation is a caller policy, not a helper policy.**
 
-| Component          | Orientation                                                             | Wrap | Home/End                          | Activation                                                    |
-| ------------------ | ----------------------------------------------------------------------- | ---- | --------------------------------- | ------------------------------------------------------------- |
-| `au-radio-group`   | `both` (all four arrows, as native radios), regardless of visual layout | yes  | no (not in the APG radio pattern) | Selection follows focus. Space checks the focused item.       |
-| `au-tabs` (Step 5) | `horizontal` by default, `vertical` when `orientation="vertical"`       | yes  | yes                               | Manual by default: arrows move focus, Enter or Space selects. |
+| Component          | Orientation                                                             | Wrap | Home/End                          | Activation                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------- | ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `au-radio-group`   | `both` (all four arrows, as native radios), regardless of visual layout | yes  | no (not in the APG radio pattern) | Selection follows focus. Space checks the focused item.                                                       |
+| `au-tabs` (Step 5) | `horizontal` by default, `vertical` when `orientation="vertical"`       | yes  | yes                               | Manual by default: arrows move focus, Enter or Space selects. Disabled tabs are skipped (Step 2 Q6 answered). |
 
 **Shared helper API** (`src/shared/roving-focus/`, internal, no package export, unit-tested in `tests/shared/roving-focus/`):
 

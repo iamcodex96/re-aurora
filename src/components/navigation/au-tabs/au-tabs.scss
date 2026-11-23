@@ -1,0 +1,119 @@
+:host {
+  --_tabs-gap: var(--aurora-tabs-gap, 0.25rem);
+  --_tabs-border: var(--aurora-tabs-border, var(--aurora-color-border, #d4d9e1));
+  --_tabs-border-width: var(--aurora-tabs-border-width, 1px);
+  --_tabs-indicator-color: var(--aurora-tabs-indicator-color, var(--aurora-color-primary, #3157a4));
+  --_tabs-indicator-thickness: var(--aurora-tabs-indicator-thickness, 2px);
+  --_tabs-indicator-duration: var(
+    --aurora-tabs-indicator-transition-duration,
+    var(--aurora-motion-duration-normal, 200ms)
+  );
+
+  display: block;
+  max-width: 100%;
+}
+
+.tabs {
+  color: var(--aurora-color-text, #202733);
+  font-family: var(--aurora-font-family, inherit);
+  min-width: 0;
+}
+
+// The nav is the scroll container and the containing block of the indicator.
+.tabs__nav {
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
+  scrollbar-width: thin;
+}
+
+.tabs__tablist {
+  border-block-end: var(--_tabs-border-width) solid var(--_tabs-border);
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--_tabs-gap);
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.tabs--vertical {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+}
+
+.tabs--vertical .tabs__nav {
+  flex: none;
+  max-block-size: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.tabs--vertical .tabs__tablist {
+  border-block-end: 0;
+  border-inline-end: var(--_tabs-border-width) solid var(--_tabs-border);
+  flex-direction: column;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+.tabs__panels {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+// The default indicator. The component writes the four --aurora-tabs-active-* properties on the
+// nav, so these fallbacks only apply before the first measurement.
+.tabs__indicator {
+  background: var(--_tabs-indicator-color);
+  block-size: var(--aurora-tabs-active-block-size, 0px);
+  border-radius: 1px;
+  inline-size: var(--aurora-tabs-active-inline-size, 0px);
+  inset-block-start: var(--aurora-tabs-active-block-start, 0px);
+  inset-inline-start: var(--aurora-tabs-active-inline-start, 0px);
+  pointer-events: none;
+  position: absolute;
+  transition-duration: var(--_tabs-indicator-duration);
+  transition-property: none;
+  transition-timing-function: var(--aurora-motion-easing-standard, ease);
+}
+
+// Horizontal: a bar at the block-end edge of the selected tab.
+.tabs--horizontal .tabs__indicator {
+  block-size: var(--_tabs-indicator-thickness);
+  inset-block-start: calc(
+    var(--aurora-tabs-active-block-start, 0px) +
+      var(--aurora-tabs-active-block-size, 0px) - var(--_tabs-indicator-thickness)
+  );
+}
+
+// Vertical: a bar at the inline-start edge of the selected tab.
+.tabs--vertical .tabs__indicator {
+  inline-size: var(--_tabs-indicator-thickness);
+}
+
+// Transitions only start after the first measurement that has a size.
+.tabs__nav--animated .tabs__indicator {
+  transition-property: inset-inline-start, inset-block-start, inline-size, block-size;
+}
+
+.tabs--no-indicator .tabs__indicator {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs__indicator {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .tabs__tablist {
+    border-color: CanvasText;
+  }
+
+  .tabs__indicator {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

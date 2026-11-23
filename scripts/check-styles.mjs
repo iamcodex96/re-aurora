@@ -25,6 +25,7 @@ const requiredRules = [
   '@media (forced-colors: active)',
   '--aurora-color-surface: Canvas !important',
   '--aurora-color-text: CanvasText !important',
+  'au-tab-panel:not(:defined)',
 ];
 
 const stylesheetPath = resolve(root, 'dist/styles.css');

@@ -16,6 +16,8 @@ import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-
 import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
+import { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
+import { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 import { ToastRegionPlacement, ToastVariant } from "./components/feedback/internal/toast-constants";
 import { ToastOptions } from "./components/feedback/internal/toast-types";
@@ -31,6 +33,8 @@ export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-
 export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
+export { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
+export { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
 export { ToastRegionPlacement, ToastVariant } from "./components/feedback/internal/toast-constants";
 export { ToastOptions } from "./components/feedback/internal/toast-types";
@@ -696,6 +700,62 @@ export namespace Components {
          */
         "value": string;
     }
+    interface AuTab {
+        /**
+          * Makes the tab unavailable: not focusable and not selectable. Owned by the consumer; the parent never writes it.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Whether the tab is selected. Written by `au-tabs`; a consumer `true` on an enabled tab selects through it.
+          * @default false
+         */
+        "selected": boolean;
+        /**
+          * Pairs the tab with the `au-tab-panel` of the same value. A blank or duplicate value is skipped.
+         */
+        "value"?: string;
+    }
+    interface AuTabPanel {
+        /**
+          * Whether the panel is shown. Owned by `au-tabs`: do not write it, a consumer write is reverted.
+          * @default false
+         */
+        "active": boolean;
+        /**
+          * The active panel gets no `tabindex`. Use it when the panel starts with a focusable control.
+          * @default false
+         */
+        "noTabStop": boolean;
+        /**
+          * Pairs the panel with the `au-tab` of the same value. A panel without a tab is always hidden.
+         */
+        "value"?: string;
+    }
+    interface AuTabs {
+        /**
+          * `manual`: arrows move focus, Enter or Space selects. `automatic`: focus selects. Unsupported values fall back to `manual`.
+          * @default 'manual'
+         */
+        "activation": TabsActivation;
+        /**
+          * Accessible name of the tab list.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Changes the arrow keys, the layout and `aria-orientation`. Unsupported values fall back to `horizontal`.
+          * @default 'horizontal'
+         */
+        "orientation": TabsOrientation;
+        /**
+          * Value of the selected tab. Resolved on every sync: the first tab with this value (even a disabled one), else the first enabled tab. A non-blank value that matches no tab is kept. When blank, the component writes the resolved tab's value. Updated when the user selects a tab.
+         */
+        "selected"?: string;
+        /**
+          * Focuses the tab stop (the selected tab, else the first enabled one).
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+    }
     interface AuTextarea {
         /**
           * Accessible name used when no visible label is provided.
@@ -887,6 +947,10 @@ export interface AuPopoverCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuPopoverElement;
 }
+export interface AuTabsCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuTabsElement;
+}
 declare global {
     interface HTMLAuAlertElementEventMap {
         "au-before-dismiss": void;
@@ -1013,6 +1077,35 @@ declare global {
         prototype: HTMLAuSwitchElement;
         new (): HTMLAuSwitchElement;
     };
+    interface HTMLAuTabElement extends Components.AuTab, HTMLStencilElement {
+    }
+    var HTMLAuTabElement: {
+        prototype: HTMLAuTabElement;
+        new (): HTMLAuTabElement;
+    };
+    interface HTMLAuTabPanelElement extends Components.AuTabPanel, HTMLStencilElement {
+    }
+    var HTMLAuTabPanelElement: {
+        prototype: HTMLAuTabPanelElement;
+        new (): HTMLAuTabPanelElement;
+    };
+    interface HTMLAuTabsElementEventMap {
+        "au-tab-change": AuTabChangeDetail;
+    }
+    interface HTMLAuTabsElement extends Components.AuTabs, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuTabsElementEventMap>(type: K, listener: (this: HTMLAuTabsElement, ev: AuTabsCustomEvent<HTMLAuTabsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuTabsElementEventMap>(type: K, listener: (this: HTMLAuTabsElement, ev: AuTabsCustomEvent<HTMLAuTabsElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuTabsElement: {
+        prototype: HTMLAuTabsElement;
+        new (): HTMLAuTabsElement;
+    };
     interface HTMLAuTextareaElement extends Components.AuTextarea, HTMLStencilElement {
     }
     var HTMLAuTextareaElement: {
@@ -1063,6 +1156,9 @@ declare global {
         "au-radio-group": HTMLAuRadioGroupElement;
         "au-select": HTMLAuSelectElement;
         "au-switch": HTMLAuSwitchElement;
+        "au-tab": HTMLAuTabElement;
+        "au-tab-panel": HTMLAuTabPanelElement;
+        "au-tabs": HTMLAuTabsElement;
         "au-textarea": HTMLAuTextareaElement;
         "au-toast": HTMLAuToastElement;
         "au-toast-region": HTMLAuToastRegionElement;
@@ -1718,6 +1814,62 @@ declare namespace LocalJSX {
          */
         "value"?: string;
     }
+    interface AuTab {
+        /**
+          * Makes the tab unavailable: not focusable and not selectable. Owned by the consumer; the parent never writes it.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Whether the tab is selected. Written by `au-tabs`; a consumer `true` on an enabled tab selects through it.
+          * @default false
+         */
+        "selected"?: boolean;
+        /**
+          * Pairs the tab with the `au-tab-panel` of the same value. A blank or duplicate value is skipped.
+         */
+        "value"?: string;
+    }
+    interface AuTabPanel {
+        /**
+          * Whether the panel is shown. Owned by `au-tabs`: do not write it, a consumer write is reverted.
+          * @default false
+         */
+        "active"?: boolean;
+        /**
+          * The active panel gets no `tabindex`. Use it when the panel starts with a focusable control.
+          * @default false
+         */
+        "noTabStop"?: boolean;
+        /**
+          * Pairs the panel with the `au-tab` of the same value. A panel without a tab is always hidden.
+         */
+        "value"?: string;
+    }
+    interface AuTabs {
+        /**
+          * `manual`: arrows move focus, Enter or Space selects. `automatic`: focus selects. Unsupported values fall back to `manual`.
+          * @default 'manual'
+         */
+        "activation"?: TabsActivation;
+        /**
+          * Accessible name of the tab list.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Dispatched when the user changes the selection (click, Enter or Space in manual mode, arrows, Home or End in automatic mode). Programmatic changes dispatch nothing. Not cancelable.
+         */
+        "onAu-tab-change"?: (event: AuTabsCustomEvent<AuTabChangeDetail>) => void;
+        /**
+          * Changes the arrow keys, the layout and `aria-orientation`. Unsupported values fall back to `horizontal`.
+          * @default 'horizontal'
+         */
+        "orientation"?: TabsOrientation;
+        /**
+          * Value of the selected tab. Resolved on every sync: the first tab with this value (even a disabled one), else the first enabled tab. A non-blank value that matches no tab is kept. When blank, the component writes the resolved tab's value. Updated when the user selects a tab.
+         */
+        "selected"?: string;
+    }
     interface AuTextarea {
         /**
           * Accessible name used when no visible label is provided.
@@ -2040,6 +2192,22 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "ariaLabel": string;
     }
+    interface AuTabAttributes {
+        "value": string;
+        "disabled": boolean;
+        "selected": boolean;
+    }
+    interface AuTabPanelAttributes {
+        "value": string;
+        "active": boolean;
+        "noTabStop": boolean;
+    }
+    interface AuTabsAttributes {
+        "selected": string;
+        "orientation": TabsOrientation;
+        "activation": TabsActivation;
+        "ariaLabel": string;
+    }
     interface AuTextareaAttributes {
         "name": string;
         "label": string;
@@ -2096,6 +2264,9 @@ declare namespace LocalJSX {
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
+        "au-tab": Omit<AuTab, keyof AuTabAttributes> & { [K in keyof AuTab & keyof AuTabAttributes]?: AuTab[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `attr:${K}`]?: AuTabAttributes[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `prop:${K}`]?: AuTab[K] };
+        "au-tab-panel": Omit<AuTabPanel, keyof AuTabPanelAttributes> & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes]?: AuTabPanel[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `attr:${K}`]?: AuTabPanelAttributes[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `prop:${K}`]?: AuTabPanel[K] };
+        "au-tabs": Omit<AuTabs, keyof AuTabsAttributes> & { [K in keyof AuTabs & keyof AuTabsAttributes]?: AuTabs[K] } & { [K in keyof AuTabs & keyof AuTabsAttributes as `attr:${K}`]?: AuTabsAttributes[K] } & { [K in keyof AuTabs & keyof AuTabsAttributes as `prop:${K}`]?: AuTabs[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
         "au-toast": Omit<AuToast, keyof AuToastAttributes> & { [K in keyof AuToast & keyof AuToastAttributes]?: AuToast[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `attr:${K}`]?: AuToastAttributes[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `prop:${K}`]?: AuToast[K] };
         "au-toast-region": Omit<AuToastRegion, keyof AuToastRegionAttributes> & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes]?: AuToastRegion[K] } & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes as `attr:${K}`]?: AuToastRegionAttributes[K] } & { [K in keyof AuToastRegion & keyof AuToastRegionAttributes as `prop:${K}`]?: AuToastRegion[K] };
@@ -2121,6 +2292,9 @@ declare module "@stencil/core" {
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
+            "au-tab": LocalJSX.IntrinsicElements["au-tab"] & JSXBase.HTMLAttributes<HTMLAuTabElement>;
+            "au-tab-panel": LocalJSX.IntrinsicElements["au-tab-panel"] & JSXBase.HTMLAttributes<HTMLAuTabPanelElement>;
+            "au-tabs": LocalJSX.IntrinsicElements["au-tabs"] & JSXBase.HTMLAttributes<HTMLAuTabsElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
             /**
              * One rendered notification. It is rendered only by `au-toast-region`, which announces it and

@@ -16,3 +16,9 @@ body {
     var(--aurora-font-family-description, var(--aurora-font-family-body, sans-serif))
   );
 }
+
+// Tab panels are lazy: before au-tab-panel is defined it has no shadow root, so plain light-DOM
+// content would render for every panel. Only <template> content is safe in that window.
+au-tab-panel:not(:defined) {
+  display: none;
+}

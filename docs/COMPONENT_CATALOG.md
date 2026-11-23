@@ -58,6 +58,12 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-select` is a form-associated select that wraps a native `<select>` in Shadow DOM, so the picker, keyboard behavior and option semantics stay the browser's. Options are declared as light-DOM `<option>` / `<optgroup>` children and read into descriptors (a `MutationObserver` re-reads them); the host renders no slot and has no `options` property. It reuses the form-control helper unchanged, keeps the native composed `input` event and forwards one `change`. `size` is Aurora density, not the native rows attribute. `multiple`, a `placeholder` property (write `<option value="">Choose…</option>`), a `default-value` property, customizable select and a custom combobox are deliberately out of scope.
 
+## Implemented navigation components
+
+### `au-tabs`, `au-tab` and `au-tab-panel` — implemented
+
+`au-tabs` is a themeable tab set with two item kinds: `au-tab` (in the `tab` slot) and `au-tab-panel` (in the default slot). The parent owns the selection (`selected`, resolved to the requested tab even when disabled, else the first enabled one, and never rewritten when it matches no tab yet), the roving `tabindex`, the generated ids and the `aria-controls` and `aria-labelledby` pairing by `value`. `role="tablist"` lives in its shadow root with the host `aria-label`. Activation is manual by default (arrows move focus, Enter or Space selects) or `automatic`; `orientation` is `horizontal` or `vertical`, and RTL swaps the horizontal arrows. Disabled tabs are skipped and not focusable (this answers Step 2 Q6). **Panels are lazy with no opt-out**: a panel renders no `<slot>` until it is first selected, and a `<template>` as its first element child is stamped once; after that it stays mounted. The user-only, non-cancelable `au-tab-change` event carries `{ value, previousValue }`. The parent measures the selected tab and writes four read-only `--aurora-tabs-active-*` custom properties on `[part=nav]` for a default or slotted indicator, which also gives a Flux consumer the numbers to animate (no Flux import). All three live in `navigation`, depend only on shared helpers, and `src/domains/dependencies.json` is unchanged. Consumers import all three entrypoints. Contract: `docs/specs/phase5-step5-tabs.md`.
+
 ## Implemented feedback components
 
 ### `au-alert` — implemented

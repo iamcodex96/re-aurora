@@ -1,0 +1,23 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_panel-padding: var(--aurora-tab-panel-padding, 1rem 0);
+  --_panel-focus-ring: var(--aurora-tab-panel-focus-ring, var(--aurora-color-focus, Highlight));
+
+  box-sizing: border-box;
+  color: var(--aurora-color-text, #202733);
+  display: block;
+  font-family: var(--aurora-font-family, inherit);
+  outline: none;
+  padding: var(--_panel-padding);
+}
+
+// An inactive panel stays hidden even when a consumer sets `display` on au-tab-panel.
+:host([hidden]) {
+  display: none !important;
+}
+
+:host(:focus-visible) {
+  @include interactions.focus-ring;
+  outline-color: var(--_panel-focus-ring);
+}

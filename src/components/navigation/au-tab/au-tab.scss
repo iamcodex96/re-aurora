@@ -1,0 +1,91 @@
+@use '../../../foundations/interactions' as interactions;
+
+// State is keyed off the attributes the tab and its parent write (aria-selected, aria-disabled),
+// not off the props alone.
+:host {
+  --_tab-padding-block: var(--aurora-tab-padding-block, 0.625rem);
+  --_tab-padding-inline: var(--aurora-tab-padding-inline, 1rem);
+  --_tab-color: var(--aurora-tab-color, var(--aurora-color-text-muted, #566273));
+  --_tab-selected-color: var(--aurora-tab-selected-color, var(--aurora-color-text, #202733));
+  --_tab-hover-background: var(
+    --aurora-tab-hover-background,
+    var(--aurora-color-surface-muted, rgba(127, 127, 127, 0.12))
+  );
+  --_tab-focus-ring: var(
+    --aurora-tab-focus-ring,
+    var(--aurora-tabs-focus-ring, var(--aurora-color-focus, Highlight))
+  );
+  --_tab-transition-duration: var(
+    --aurora-tab-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--_tab-color);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font-family: var(--aurora-font-family, inherit);
+  font-size: var(--aurora-font-size-md, 1rem);
+  font-weight: var(--aurora-font-weight-regular, 400);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  outline: none;
+  padding-block: var(--_tab-padding-block);
+  padding-inline: var(--_tab-padding-inline);
+  transition-duration: var(--_tab-transition-duration);
+  transition-property: color, background-color;
+  transition-timing-function: var(--aurora-motion-easing-standard, ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+[part='content'] {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+:host(:not([aria-disabled='true']):hover) {
+  background: var(--_tab-hover-background);
+}
+
+// Selected is the indicator bar (shape) plus a heavier weight, not color alone.
+:host([aria-selected='true']) {
+  color: var(--_tab-selected-color);
+  font-weight: var(--aurora-font-weight-medium, 500);
+}
+
+// The ring is drawn inside the tab: the parent scrolls, so an outer ring would be clipped.
+:host(:focus-visible) {
+  @include interactions.focus-ring;
+  outline-color: var(--_tab-focus-ring);
+  outline-offset: calc(var(--aurora-focus-ring-width, 2px) * -1);
+}
+
+:host([aria-disabled='true']) {
+  @include interactions.disabled-state;
+  opacity: var(--aurora-tab-disabled-opacity, var(--aurora-disabled-opacity, 0.58));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  :host([aria-selected='true']) {
+    color: CanvasText;
+  }
+
+  :host([aria-disabled='true']) {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  :host(:focus-visible) {
+    @include interactions.focus-ring;
+    outline-offset: -2px;
+  }
+}

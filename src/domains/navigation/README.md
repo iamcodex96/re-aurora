@@ -11,3 +11,7 @@ These examples describe possible coverage, not an approved backlog. Router integ
 - Specify keyboard patterns, current/selected state, accessible relationships, and URL/router neutrality before implementation.
 - Shared behavior belongs in `src/foundations` or `src/shared` only when a real cross-domain need exists.
 - Do not add a component until its use cases, acceptance criteria, and tests are defined.
+
+## Implemented
+
+- `au-tabs` (with `au-tab` and `au-tab-panel`), specified in `docs/specs/phase5-step5-tabs.md`. It depends only on `src/shared/` helpers, so `navigation` still declares no domain dependency.

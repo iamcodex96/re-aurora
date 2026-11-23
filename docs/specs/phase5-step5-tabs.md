@@ -1,6 +1,6 @@
 # Phase 5, Step 5: `au-tabs`, `au-tab` and `au-tab-panel` (spec)
 
-Status: specified, not implemented. Scope: the second box of "Step 5 — Navigation" in `docs/ROADMAP.md`.
+Status: implemented (see section 9 for the open-question answers and the deviations found while implementing). Scope: the second box of "Step 5 — Navigation" in `docs/ROADMAP.md`.
 
 It **applies** the grouped-components convention (`docs/COMPONENT_CONVENTIONS.md`, "Grouped components") and the shared helper `src/shared/roving-focus/` without changing either. Where this spec has to fill a gap the convention leaves open, the decision is marked **(clarifies convention)**. It reuses no part of the Navigation API: tabs never carry `href` or `aria-current` (Navigation API, rule 2).
 
@@ -293,3 +293,17 @@ Geometry is compared with `getBoundingClientRect()`, tolerance ±1px, after `--a
 - **Q6.** Should the tab list warn when it has no accessible name? v1: no (axe does not require one), but the README recommends `aria-label`.
 - **Q7.** Lazy rendering is the default with no opt-out (owner requirement). Is an `eager` opt-out needed, for example so in-page search or a print stylesheet can reach content of panels that were never selected? v1: no. It is additive.
 - **Q8.** Before upgrade, plain panel content renders (T13 upgrade window). v1 ships `au-tab-panel:not(:defined) { display: none; }` in `dist/styles.css`. Is a global stylesheet rule acceptable, or should it be README-only? A consumer who imports only the component modules does not get it.
+
+## 9. Implementation notes
+
+**Open questions, answered as recommended (v1):** Q1 no `au-before-tab-change`; Q2 `aria-label` only; Q3 the README recommends conditional rendering for frameworks; Q4 no `hidden="until-found"`; Q5 a disabled requested tab stays selected; Q6 no unnamed-tablist warning; Q7 no eager opt-out; Q8 the `au-tab-panel:not(:defined)` rule ships in `dist/styles.css` (checked by `scripts/check-styles.mjs`) and is repeated in the README.
+
+**Deviations from this spec, found while implementing:**
+
+- **AC-5.TB31 (CDP).** Chromium's `Accessibility.getFullAXTree` lists only `focusable` and `selected` for a tab node, so `posinset` and `setsize` cannot be read (the same limit as radios, AC-2.R26). The test asserts the structure the browser derives them from instead: `pnpm` is the second of exactly three `tab` children of the named tablist, and no position is authored. Phase 6 checks "n of N" with screen readers.
+- **AC-5.TB14.** "Removed and re-appended" at the end of the host would make `yarn`, not `pnpm`, the first enabled tab once `npm` is removed. The test re-inserts `pnpm` before `yarn`, so the DOM order stays `npm, pnpm, yarn` and the stated result holds.
+- **AC-5.TB17.** happy-dom does not implement `assignedSlot`; the spec asserts `probe.assignedSlot ?? null` is `null` and the absence of the `<slot>`. The browser check of `assignedSlot` is AC-5.TB40.
+- **Task 1 order.** `check:architecture` rejects a component directory without its `.tsx`, `tests/`, `stories/` and `index.ts`, so "READMEs before any `.tsx`, and `check:architecture` passes" cannot both hold. The READMEs were written first, then empty skeleton classes were added so the architecture check and the build run.
+- **Fixtures.** AC-5.TB19 names `selected="pnpm"` for `Playground`, while TB20, TB26, TB31, TB34 and TB37 assume `npm`. `Playground` has no `selected`, and TB19 selects `pnpm` programmatically first (no event).
+- **Indicator width on selection.** The synchronous measurement before `au-tab-change` sees the tab in its previous font weight; the `ResizeObserver` on every tab corrects the width in the same or the next frame.
+- **Direction changes.** A runtime `dir` change is not observed (a `ResizeObserver` does not see it); the next selection or sync re-measures. AC-5.TB36 in RTL selects another tab after setting `dir`.

@@ -44,6 +44,16 @@ For each interactive component, test keyboard-only use, focus visibility, access
 - **Known artifact.** A host `aria-haspopup`, `aria-controls`, `aria-describedby` or `aria-label` leaves a role-less `generic` node around the inner control. It cannot be removed from the host, and axe reports no violation. Phase 6 checks NVDA with Firefox and Chrome and VoiceOver with Safari for double announcements, which would block release of this contract.
 - **Danger contrast.** The danger button's text uses `--aurora-color-danger-contrast`, which is dark on the light danger colors of the dark themes (at least 4.5:1).
 
+### `au-tabs` tab sets
+
+- **Roles and name.** `role="tablist"` is rendered in the `au-tabs` shadow root around the `tab` slot, named by the host `aria-label` (`aria-labelledby` is not supported in v1), with `aria-orientation="vertical"` only when vertical. Each `au-tab` host has `role="tab"` and `aria-selected`; each `au-tab-panel` host has `role="tabpanel"`, named by its tab through `aria-labelledby`. A tablist name is recommended, not required, and there is no warning without one.
+- **Manual activation is the default.** Arrow keys, Home and End move focus only; Enter or Space selects (APG recommends this when showing a panel can be slow, which is the lazy case). `activation="automatic"` selects on focus. The roving `tabindex="0"` stays on the selected tab, so Tab from an unselected focused tab goes to the next element in DOM order.
+- **Disabled tabs are not focusable.** They are skipped by the arrows, have no `tabindex` and ignore clicks (this answers Step 2 Q6). A disabled tab that is the requested `selected` stays selected, so disabling the active tab while it loads does not swap the panel.
+- **Panel tab stop.** The active panel has `tabindex="0"` so Tab from the tab list reaches the content area; `no-tab-stop` removes it for a panel that starts with a form control. Inactive panels are `hidden` and keep `display: none !important`.
+- **Lazy panels.** Content of a panel that has never been selected is not rendered and not in the accessibility tree; a `<template>` as the first element child defers creation.
+- **Not color alone.** The selected tab has the indicator bar (shape cue) plus a heavier font weight. Forced colors use `Highlight` for the bar and `GrayText` for disabled tabs.
+- **Known artifact.** A host `aria-label` leaves a role-less `generic` node around the tab list, as `au-button` does. Chromium's CDP does not expose "n of N" (a tab node lists only `focusable` and `selected`), so tests assert the tablist structure instead. Phase 6 checks NVDA with Firefox and Chrome and VoiceOver with Safari for tab name, selected state, "n of N", panel name and the host-label artifact.
+
 ### Icon semantics in composed controls
 
 `au-icon` applies decorative or meaningful semantics to its custom-element host, not only its internal SVG.

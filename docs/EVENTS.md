@@ -73,6 +73,16 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **No event for programmatic changes.** `handle.dismiss()`, `region.dismiss(id)`, promotion from the queue and moves of the region dispatch nothing.
 - **`au-toast-request`** is internal and not part of the public contract. The buttons of an `au-toast` dispatch it on their own host (`bubbles: true`, `composed: false`, not cancelable, `detail: { reason: 'dismiss-button' | 'action' }`), and the region handles it, as `au-item-update` works for grouped components. The toast never dispatches the public event itself, because only the region knows the id, the queue and the result of the cancel.
 
+### Tab events: `au-tab-change`
+
+`au-tabs` dispatches `au-tab-change` from its host with a Stencil `EventEmitter`: `bubbles: true`, `composed: true`, **`cancelable: false`**. `detail` is `AuTabChangeDetail`, `{ value: string; previousValue: string | null }`, where `previousValue` is the effective selection before (`null` when there was none).
+
+- **User-only.** It fires once per interaction that changes the effective selection: a click, Enter or Space in manual mode, arrows, Home or End in automatic mode. Programmatic `selected` writes, a consumer `tab.selected = true`, slot changes, removal of the selected tab and the blank-value default dispatch nothing, as for `au-radio-group`.
+- **State at dispatch.** Before dispatch, `host.selected` and the old and new tabs' `selected` properties are already set, and the indicator custom properties are measured. The reflected attributes and `aria-selected` render in Stencil's next update, so listeners use `detail` or the properties.
+- **Nested sets.** An inner set's event bubbles through the outer host. Listeners check `event.target`.
+- **Cancel.** It is not cancelable. A cancelable `au-before-tab-change` would follow the `au-before-<action>` rule and is an additive later change.
+- **`au-item-update`** is internal (see the grouped-components convention), shared by `au-tab` and `au-tab-panel`.
+
 Example for a future input-like component:
 
 ```ts

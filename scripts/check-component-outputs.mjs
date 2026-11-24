@@ -254,6 +254,19 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-chip/constants',
+    {
+      import: ['CHIP_SIZE', 'CHIP_VARIANT', 'CHIP_REMOVE_REASON', 'CHIP_DEFAULT_REMOVE_LABEL'],
+      types: [
+        'AuChipChangeDetail',
+        'AuChipBeforeRemoveDetail',
+        'ChipSize',
+        'ChipVariant',
+        'ChipRemoveReason',
+      ],
+    },
+  ],
+  [
     './data-display/au-code-block/constants',
     {
       import: [

@@ -10,6 +10,7 @@ import { IconName } from "./foundations/icons/icon.constants";
 import { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
 import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
+import { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 import { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
@@ -32,6 +33,7 @@ export { IconName } from "./foundations/icons/icon.constants";
 export { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
+export { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 export { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
@@ -320,6 +322,48 @@ export namespace Components {
           * @default 'on'
          */
         "value": string;
+    }
+    interface AuChip {
+        /**
+          * Disables both buttons. A static chip only dims.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Renders the remove button.
+          * @default false
+         */
+        "removable": boolean;
+        /**
+          * The verb of the remove button's name. Trimmed; blank falls back to `Remove`.
+          * @default 'Remove'
+         */
+        "removeLabel": string;
+        /**
+          * Hides the chip. Set by a user removal (unless canceled) or by the consumer.
+          * @default false
+         */
+        "removed": boolean;
+        /**
+          * Renders the toggle button (`aria-pressed`).
+          * @default false
+         */
+        "selectable": boolean;
+        /**
+          * Pressed state of a selectable chip. Ignored unless `selectable`.
+          * @default false
+         */
+        "selected": boolean;
+        /**
+          * Preset size. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size": ChipSize;
+        /**
+          * Visual treatment. Unsupported values render `soft` and warn once.
+          * @default 'soft'
+         */
+        "variant": ChipVariant;
     }
     interface AuCodeBlock {
         /**
@@ -1203,6 +1247,10 @@ export interface AuAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuAlertElement;
 }
+export interface AuChipCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuChipElement;
+}
 export interface AuDialogCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuDialogElement;
@@ -1278,6 +1326,23 @@ declare global {
     var HTMLAuCheckboxElement: {
         prototype: HTMLAuCheckboxElement;
         new (): HTMLAuCheckboxElement;
+    };
+    interface HTMLAuChipElementEventMap {
+        "au-chip-change": AuChipChangeDetail;
+    }
+    interface HTMLAuChipElement extends Components.AuChip, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuChipElementEventMap>(type: K, listener: (this: HTMLAuChipElement, ev: AuChipCustomEvent<HTMLAuChipElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuChipElementEventMap>(type: K, listener: (this: HTMLAuChipElement, ev: AuChipCustomEvent<HTMLAuChipElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuChipElement: {
+        prototype: HTMLAuChipElement;
+        new (): HTMLAuChipElement;
     };
     interface HTMLAuCodeBlockElement extends Components.AuCodeBlock, HTMLStencilElement {
     }
@@ -1488,6 +1553,7 @@ declare global {
         "au-button": HTMLAuButtonElement;
         "au-card": HTMLAuCardElement;
         "au-checkbox": HTMLAuCheckboxElement;
+        "au-chip": HTMLAuChipElement;
         "au-code-block": HTMLAuCodeBlockElement;
         "au-container": HTMLAuContainerElement;
         "au-dialog": HTMLAuDialogElement;
@@ -1789,6 +1855,52 @@ declare namespace LocalJSX {
           * @default 'on'
          */
         "value"?: string;
+    }
+    interface AuChip {
+        /**
+          * Disables both buttons. A static chip only dims.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Fires after a user activation of the toggle button flipped `selected` (already updated when listeners run). Programmatic writes dispatch nothing. Not cancelable.
+         */
+        "onAu-chip-change"?: (event: AuChipCustomEvent<AuChipChangeDetail>) => void;
+        /**
+          * Renders the remove button.
+          * @default false
+         */
+        "removable"?: boolean;
+        /**
+          * The verb of the remove button's name. Trimmed; blank falls back to `Remove`.
+          * @default 'Remove'
+         */
+        "removeLabel"?: string;
+        /**
+          * Hides the chip. Set by a user removal (unless canceled) or by the consumer.
+          * @default false
+         */
+        "removed"?: boolean;
+        /**
+          * Renders the toggle button (`aria-pressed`).
+          * @default false
+         */
+        "selectable"?: boolean;
+        /**
+          * Pressed state of a selectable chip. Ignored unless `selectable`.
+          * @default false
+         */
+        "selected"?: boolean;
+        /**
+          * Preset size. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size"?: ChipSize;
+        /**
+          * Visual treatment. Unsupported values render `soft` and warn once.
+          * @default 'soft'
+         */
+        "variant"?: ChipVariant;
     }
     interface AuCodeBlock {
         /**
@@ -2700,6 +2812,16 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "ariaLabel": string;
     }
+    interface AuChipAttributes {
+        "selectable": boolean;
+        "selected": boolean;
+        "removable": boolean;
+        "removed": boolean;
+        "disabled": boolean;
+        "removeLabel": string;
+        "size": ChipSize;
+        "variant": ChipVariant;
+    }
     interface AuCodeBlockAttributes {
         "code": string;
         "language": string;
@@ -2925,6 +3047,7 @@ declare namespace LocalJSX {
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
         "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
         "au-checkbox": Omit<AuCheckbox, keyof AuCheckboxAttributes> & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes]?: AuCheckbox[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `attr:${K}`]?: AuCheckboxAttributes[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `prop:${K}`]?: AuCheckbox[K] };
+        "au-chip": Omit<AuChip, keyof AuChipAttributes> & { [K in keyof AuChip & keyof AuChipAttributes]?: AuChip[K] } & { [K in keyof AuChip & keyof AuChipAttributes as `attr:${K}`]?: AuChipAttributes[K] } & { [K in keyof AuChip & keyof AuChipAttributes as `prop:${K}`]?: AuChip[K] };
         "au-code-block": Omit<AuCodeBlock, keyof AuCodeBlockAttributes> & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes]?: AuCodeBlock[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `attr:${K}`]?: AuCodeBlockAttributes[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `prop:${K}`]?: AuCodeBlock[K] };
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-dialog": Omit<AuDialog, keyof AuDialogAttributes> & { [K in keyof AuDialog & keyof AuDialogAttributes]?: AuDialog[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `attr:${K}`]?: AuDialogAttributes[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `prop:${K}`]?: AuDialog[K] };
@@ -2963,6 +3086,7 @@ declare module "@stencil/core" {
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
             "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;
             "au-checkbox": LocalJSX.IntrinsicElements["au-checkbox"] & JSXBase.HTMLAttributes<HTMLAuCheckboxElement>;
+            "au-chip": LocalJSX.IntrinsicElements["au-chip"] & JSXBase.HTMLAttributes<HTMLAuChipElement>;
             "au-code-block": LocalJSX.IntrinsicElements["au-code-block"] & JSXBase.HTMLAttributes<HTMLAuCodeBlockElement>;
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-dialog": LocalJSX.IntrinsicElements["au-dialog"] & JSXBase.HTMLAttributes<HTMLAuDialogElement>;

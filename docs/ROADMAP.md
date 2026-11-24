@@ -246,7 +246,11 @@ The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The ow
   - [ ] Phase 6: screen-reader check (is a labelled separator's text read twice? avatar naming) and Firefox/WebKit measurements; `Intl.Segmenter` fallback for initials.
   - [ ] Step 8: the avatar `complete` check under hydration. Later: `au-avatar-group`.
   - [ ] Designer: story-order wording in DV15/AV18 (and CB36) should be the sorted `Playground, Usage, Variants`; the divider/avatar spec status lines still say "not implemented"; the avatar `img` fills the padding box so the 1px border stays a ring (AV10).
-- [ ] `au-chip` (P0, 33 uses): static, selectable (`aria-pressed`) and removable variants; the removal control has its own accessible name; decide how it relates to `au-badge`.
+- [x] `au-chip` (P0, 33 uses): static, selectable (`aria-pressed`) and removable variants; the removal control has its own accessible name; decide how it relates to `au-badge`.
+  - Done as a separate `au-chip` (not an `au-badge` extension): two sibling native buttons (toggle with `aria-pressed`, remove with its own name), the user-only `au-chip-change` and the cancelable `au-before-remove` (not `au-before-dismiss`), Delete/Backspace removal and focus moved to a neighbor. Spec: `docs/specs/phase5-step6-chip.md`.
+  - [ ] Phase 6: screen-reader check (pressed state, remove name, Delete/Backspace in browse mode, focus after removal) and Firefox/WebKit measurements (`aria-labelledby` across a slot, the 24px hit area).
+  - [ ] Step 7: decide whether a selectable chip set should be `au-segmented-control`. Later: after-event for removal, a `{label}` template for the remove name, color intents.
+  - [ ] Designer: a selectable chip with no label gets no `missing-label` warning (only removable ones do); the `soft` variant looks like plain text on a canvas-colored page; CH17 asserts the `::after` hit area, not the button box.
 - [ ] `au-accordion` (+ item) (P0, 5 uses): prefer native `<details name>` semantics, single/multiple mode, an optional Flux-driven height animation behind reduced motion.
 - [ ] `au-stat` (P1): label + value + trend/delta slot, tabular numerals, optional live region, unit. Listed as "statistic" in the catalogue examples; metric tiles are repeated by hand across the Visual Lab and benchmarks.
 - [ ] `au-list` / `au-list-item` (P1, 3 uses): semantic list with leading/trailing slots and an interactive variant.

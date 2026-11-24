@@ -7,6 +7,7 @@ import '../dist/components/au-breadcrumb.js';
 import '../dist/components/au-button.js';
 import '../dist/components/au-card.js';
 import '../dist/components/au-checkbox.js';
+import '../dist/components/au-chip.js';
 import '../dist/components/au-code-block.js';
 import '../dist/components/au-container.js';
 import '../dist/components/au-dialog.js';

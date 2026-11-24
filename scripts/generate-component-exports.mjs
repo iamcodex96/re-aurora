@@ -62,6 +62,7 @@ const publicConstantEntries = [
   ['data-display/au-avatar/constants', 'au-avatar.constants'],
   ['data-display/au-badge/constants', 'au-badge.constants'],
   ['data-display/au-card/constants', 'au-card.constants'],
+  ['data-display/au-chip/constants', 'au-chip.constants'],
   ['data-display/au-code-block/constants', 'au-code-block.constants'],
   ['layout/au-container/constants', 'au-container.constants'],
   ['layout/au-divider/constants', 'au-divider.constants'],

@@ -151,6 +151,10 @@
       "types": "./dist/types/components/data-display/au-code-block/au-code-block.d.ts",
       "import": "./dist/components/au-code-block.js"
     },
+    "./data-display/au-chip": {
+      "types": "./dist/types/components/data-display/au-chip/au-chip.d.ts",
+      "import": "./dist/components/au-chip.js"
+    },
     "./feedback/au-alert": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.d.ts",
       "import": "./dist/components/au-alert.js"
@@ -262,6 +266,10 @@
     "./data-display/au-avatar/constants": {
       "types": "./dist/types/components/data-display/au-avatar/au-avatar.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-avatar/au-avatar.constants.js"
+    },
+    "./data-display/au-chip/constants": {
+      "types": "./dist/types/components/data-display/au-chip/au-chip.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-chip/au-chip.constants.js"
     },
     "./data-display/au-code-block/constants": {
       "types": "./dist/types/components/data-display/au-code-block/au-code-block.constants.d.ts",

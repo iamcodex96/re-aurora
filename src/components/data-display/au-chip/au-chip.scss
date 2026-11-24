@@ -1,0 +1,232 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+
+  --_chip-transition-duration: var(
+    --aurora-chip-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+  --_chip-focus-color: var(--aurora-chip-focus-ring-color, var(--aurora-color-focus, Highlight));
+}
+
+/* A removed chip is hidden at once: no animation, and the consumer's own element list stays intact. */
+:host([removed]) {
+  display: none;
+}
+
+/* The chip surface. It never clips (no overflow), so the remove button's hit area can extend past it. */
+.chip {
+  --_chip-border-color: transparent;
+
+  align-items: center;
+  background: var(--aurora-chip-background, var(--aurora-color-canvas, #f7f8fa));
+  border: 1px solid var(--_chip-border-color);
+  border-radius: var(--aurora-chip-radius, var(--aurora-radius-pill, 999px));
+  box-sizing: border-box;
+  color: var(--aurora-chip-color, var(--aurora-color-text, #1d2430));
+  display: inline-flex;
+  font-family: var(--aurora-chip-font-family, var(--aurora-font-family-small, Lato, sans-serif));
+  font-weight: var(--aurora-chip-font-weight, var(--aurora-font-weight-medium, 500));
+  line-height: 1.35;
+  max-width: 100%;
+  min-width: 0;
+  transition:
+    background-color var(--_chip-transition-duration) var(--aurora-motion-easing-standard, ease),
+    border-color var(--_chip-transition-duration) var(--aurora-motion-easing-standard, ease),
+    color var(--_chip-transition-duration) var(--aurora-motion-easing-standard, ease);
+}
+
+.chip--size-small {
+  --_chip-padding: 0.5rem;
+
+  font-size: var(--aurora-chip-font-size-small, var(--aurora-font-size-xs, 0.75rem));
+  min-height: 1.5rem;
+}
+
+.chip--size-medium {
+  --_chip-padding: 0.75rem;
+
+  font-size: var(--aurora-chip-font-size-medium, var(--aurora-font-size-sm, 0.875rem));
+  min-height: 1.875rem;
+}
+
+.chip--variant-outline {
+  --_chip-border-color: var(--aurora-chip-border-color, var(--aurora-color-border, #d4d9e1));
+}
+
+.chip--selected {
+  --_chip-border-color: var(
+    --aurora-chip-selected-border-color,
+    var(--aurora-color-primary, #3157a4)
+  );
+
+  background: var(
+    --aurora-chip-selected-background,
+    color-mix(
+      in srgb,
+      var(--aurora-color-primary, #3157a4) 12%,
+      var(--aurora-color-canvas, #f7f8fa)
+    )
+  );
+  color: var(--aurora-chip-selected-color, var(--aurora-color-text, #1d2430));
+}
+
+/* The three content surfaces share their box: the toggle button, the static content and the label. */
+.chip__button,
+.chip__content {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  box-sizing: border-box;
+  color: inherit;
+  display: inline-flex;
+  font: inherit;
+  margin: 0;
+  min-block-size: 100%;
+  min-width: 0;
+  padding-block: 0;
+  padding-inline: var(--_chip-padding);
+  text-align: start;
+}
+
+.chip__button {
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--_chip-transition-duration)
+    var(--aurora-motion-easing-standard, ease);
+}
+
+.chip--removable .chip__button,
+.chip--removable .chip__content {
+  padding-inline-end: calc(var(--_chip-padding) / 2);
+}
+
+.chip__button:focus-visible,
+.chip__remove:focus-visible {
+  outline: var(--aurora-focus-ring-width, 2px) solid var(--_chip-focus-color);
+  outline-offset: -2px;
+}
+
+.chip__check {
+  --aurora-icon-size: 1em;
+
+  flex: none;
+  margin-inline-end: 0.3em;
+}
+
+.chip__start {
+  align-items: center;
+  display: inline-flex;
+  flex: none;
+}
+
+.chip__start ::slotted(*) {
+  margin-inline-end: 0.4em;
+}
+
+.chip__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The remove button is 1.125rem wide so the chip keeps its preset height; a pseudo-element
+ * extends the hit area to 24 x 24 CSS px (WCAG 2.5.8). Physical offsets keep it centered in RTL.
+ */
+.chip__remove {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  justify-content: center;
+  margin: 0;
+  margin-inline-end: 0.25rem;
+  padding: 0;
+  position: relative;
+  transition: background-color var(--_chip-transition-duration)
+    var(--aurora-motion-easing-standard, ease);
+  block-size: 1.125rem;
+  inline-size: 1.125rem;
+}
+
+.chip__remove::after {
+  block-size: max(100%, 24px);
+  content: '';
+  inline-size: max(100%, 24px);
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.chip__remove au-icon {
+  --aurora-icon-size: 0.875rem;
+}
+
+.chip__remove:hover {
+  background: var(
+    --aurora-chip-remove-hover-background,
+    color-mix(in srgb, var(--aurora-color-text, #1d2430) 10%, transparent)
+  );
+}
+
+.chip--disabled {
+  cursor: var(--aurora-disabled-cursor, not-allowed);
+  opacity: var(--aurora-disabled-opacity, 0.58);
+}
+
+.chip--disabled .chip__button,
+.chip--disabled .chip__remove {
+  cursor: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chip__button,
+  .chip__remove {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .chip {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  .chip__button:focus-visible,
+  .chip__remove:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .chip--selected .chip__button {
+    background: SelectedItem;
+    border-color: SelectedItem;
+    color: SelectedItemText;
+    forced-color-adjust: none;
+  }
+
+  .chip--disabled {
+    opacity: 1;
+  }
+
+  .chip--disabled,
+  .chip--disabled .chip__button,
+  .chip--disabled .chip__content,
+  .chip--disabled .chip__remove {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

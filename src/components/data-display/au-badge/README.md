@@ -2,6 +2,8 @@
 
 A compact, non-interactive label for categorization, metadata and status context. `au-badge` provides semantic color intent and visual treatment without imposing a live-region role or announcing ordinary labels.
 
+For a removable or selectable label, use `au-chip`.
+
 ## Usage
 
 ```ts

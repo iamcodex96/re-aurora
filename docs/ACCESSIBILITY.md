@@ -133,6 +133,16 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Motion.** The image fades in over at most `--aurora-motion-duration-fast` and not at all under `prefers-reduced-motion: reduce`.
 - **Screen readers.** Phase 6 checks that a named avatar is one image with its name and a decorative one is silent, and measures the `image` node in Firefox and WebKit.
 
+### `au-chip` toggle, remove button and focus after removal
+
+- **Two sibling buttons.** The host has no role. A selectable chip renders a native `button` with `aria-pressed` (Chromium: `button`, named by its label, `pressed` false or true, `AC-6.CH13`). A removable chip renders a **sibling** `button` whose name is `"<remove-label> <label>"` through `aria-labelledby="remove-text label"` (a hidden span plus the slotted label, spike CS1), for example `Remove TypeScript`. A button is never nested in another, so axe reports no `nested-interactive`. A static chip is text and has no button or tab stop.
+- **State not by color alone.** A selected chip shows a decorative check icon as well as a tinted background and a primary border (WCAG 1.4.1).
+- **Keyboard.** Enter and Space activate the focused button. Delete or Backspace on either button of a removable chip starts a removal; Alt, Ctrl, Meta, a repeating key and IME composition are ignored and not prevented.
+- **Focus after removal (WCAG 2.4.3).** The chip computes its neighbor before it dispatches `au-before-remove` and moves focus to it after a non-canceled removal, unless the handler moved focus elsewhere. With no neighbor it does not move focus, and the consumer must (for example to the filter input).
+- **Target size (WCAG 2.5.8).** The remove button's hit area is at least 24 x 24 CSS px at every size, through a pseudo-element that does not change the chip's height.
+- **Contrast, forced colors, motion.** The label is at least 4.5:1 on the opaque chip background, selected or not, in the six theme combinations. In forced colors the chip is `ButtonText` on `ButtonFace`, a selected toggle is `SelectedItem` / `SelectedItemText`, disabled is `GrayText` and focus is `Highlight`. Transitions are `0s` under `prefers-reduced-motion: reduce`.
+- **Screen readers.** Phase 6 checks the pressed state, the "Remove <label>" name, Delete or Backspace (browse mode may consume Backspace; the remove button is the primary path) and the focus move, and measures `aria-labelledby` across a slot and the hit area in Firefox and WebKit.
+
 ### `au-code-block` code, copy and scroll region
 
 - **Source and reading.** The shadow `pre > code` holds one element per line (`span`, or `mark` for a highlighted line) separated by literal newline text nodes, under `white-space: pre`. The light DOM is never slotted, so the code is not read twice. Highlighted tokens are `span` elements with a `part` and no role: the accessibility tree under `code` holds only `StaticText`, `InlineTextBox` and `mark` (checked in Chromium by `AC-6.CB28`).

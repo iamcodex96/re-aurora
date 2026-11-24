@@ -51,7 +51,7 @@ Custom event conventions:
 - Use kebab-case names prefixed with `au-`, for example `au-value-change` or `au-selection-change`.
 - Define and export a TypeScript detail interface for non-empty payloads.
 - Set `bubbles: true` and `composed: true` when consumers must observe the event outside the component's Shadow DOM.
-- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` reuses it (see the toast section below), and `au-dialog` uses `au-before-close`. Setting the equivalent property from code dispatches nothing (this binds before-events only; see the after-event rule below).
+- Set `cancelable: true` only for a deliberately cancellable, pre-action event. Name it `au-before-<action>`: the event fires synchronously before the component changes state, and calling `preventDefault()` keeps the current state. The first one is `au-before-dismiss` on `au-alert`, which fires before the alert hides; `au-toast` reuses it (see the toast section below), `au-dialog` uses `au-before-close` and `au-chip` uses `au-before-remove`. Setting the equivalent property from code dispatches nothing (this binds before-events only; see the after-event rule below).
 - Document when it fires, its payload, propagation flags, and whether `preventDefault()` changes component behavior.
 
 ### Overlay events: `au-before-close`, `au-open`, `au-close`
@@ -92,6 +92,14 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **Not a transition.** A `true` `open` written while the bar is expanded is reverted with no event.
 - **Cancel.** Not cancelable. A cancelable `au-before-navbar-toggle` would follow the `au-before-<action>` rule and is an additive later change.
 - **`au-nav-link`** dispatches the internal `au-item-update` (bubbles, not composed) when `aria-current`, `href` or `disabled` change. It is not public, and `au-navbar` ignores it. The links themselves emit only the native `click`; see the router rule above.
+
+### Chip events: `au-chip-change` and `au-before-remove`
+
+`au-chip` dispatches two events from its host.
+
+- **`au-chip-change`** is a Stencil `EventEmitter`: `bubbles`, `composed`, **not cancelable**, `detail: { selected: boolean }` (the new value). It is **user-only** (the `au-tab-change` rule): a click, Enter or Space on the toggle button flips `selected` first and then dispatches, so `chip.selected === detail.selected` in a listener. Programmatic writes dispatch nothing. One per activation. The native `click` still reaches the host, retargeted.
+- **`au-before-remove`** follows the `au-before-<action>` rule: `bubbles`, `composed`, **cancelable**, `detail: { reason: 'remove-button' | 'keyboard' }`, dispatched by hand with the document-derived `CustomEvent` constructor. It fires synchronously before a user removal (the remove button, or Delete or Backspace without Alt, Ctrl or Meta, not a repeat and not composing). If it is not canceled, the chip moves focus to a neighbor and sets the reflected `removed` property, which hides the host. Setting `removed` from code dispatches nothing. It is a separate name from `au-before-dismiss` on purpose: a document listener written for alerts and toasts must not also catch chip removals.
+- **No after-event.** Frameworks drop the item from their data in the `au-before-remove` handler (without canceling) and their re-render removes the element; the chip never deletes its own element.
 
 ### Clipboard event: `au-copy`
 

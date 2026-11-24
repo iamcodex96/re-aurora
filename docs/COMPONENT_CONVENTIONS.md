@@ -98,7 +98,7 @@ Do not silence these errors with type assertions, broaden Stencil's intrinsic el
 
 Tests follow Given/When/Then naming and are written before implementation. Cover pure logic, Stencil behavior, accessible semantics, keyboard interaction, state transitions, and browser-only behavior at the appropriate layer. Storybook demonstrates representative states and themes; it is not a substitute for tests.
 
-**Every component has exactly three stories, named `Playground`, `Variants` and `Scale`** (the same vocabulary as the Foundations stories):
+**Every component has exactly three stories, named `Playground`, `Variants` and `Scale`**. This applies to components only; the Foundations stories (`stories/Foundations/`) document the rules components follow and keep their own structure, with no `Playground` or `Variants`:
 
 - `Playground`: one interactive instance driven by Storybook controls, with the component's header/footer/slot composition when it has any.
 - `Variants`: every visual treatment or state (variant, color, state) side by side.

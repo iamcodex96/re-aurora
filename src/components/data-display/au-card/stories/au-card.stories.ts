@@ -70,17 +70,17 @@ export const Variants: Story = {
   `,
 };
 
-export const Composition: Story = {
+export const Scale: Story = {
   render: () => html`
-    <div class="card-story-stage">
-      <au-card variant=${CARD_VARIANT.outlined} padding=${PADDING.medium}>
-        <div slot="header">
-          <h2>Account overview</h2>
-          <p>Header slot</p>
-        </div>
-        <p>Main content slot. The card does not dictate heading levels or content semantics.</p>
-        <div slot="footer"><span>Footer slot</span></div>
-      </au-card>
+    <div class="card-story-grid">
+      ${Object.values(PADDING).map(
+        (padding) => html`
+          <au-card variant=${CARD_VARIANT.outlined} padding=${padding}>
+            <div class="card-story__variant-label">${padding}</div>
+            <p>Padding preset <code>${padding}</code> around consumer-owned content.</p>
+          </au-card>
+        `,
+      )}
     </div>
   `,
 };

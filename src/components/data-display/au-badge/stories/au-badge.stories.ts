@@ -66,3 +66,22 @@ export const Variants: Story = {
     </div>
   `,
 };
+
+export const Scale: Story = {
+  render: () => html`
+    <div class="badge-story-grid">
+      ${Object.values(BADGE_SIZE).map(
+        (size) => html`
+          <div class="badge-story-item">
+            <strong>${size}</strong>
+            <div>
+              ${Object.values(BADGE_COLOR).map(
+                (color) => html`<au-badge size=${size} color=${color}>${color}</au-badge>`,
+              )}
+            </div>
+          </div>
+        `,
+      )}
+    </div>
+  `,
+};

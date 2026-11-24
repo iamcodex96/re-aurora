@@ -1,5 +1,9 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
-import { matchesStoryIdentity, type StorybookStoryIdentity } from './storybook-identity';
+import {
+  matchesStoryIdentity,
+  normalizeStoryLabel,
+  type StorybookStoryIdentity,
+} from './storybook-identity';
 
 interface StorybookIndexEntry extends StorybookStoryIdentity {
   readonly id: string;
@@ -65,6 +69,22 @@ export async function expectStoryIndexed(
       ].join('\n'),
     ).toBe(true);
   }
+}
+
+/** List the story names of one component title, sorted, so a spec can pin the exact story set. */
+export async function listStoryNames(request: APIRequestContext, title: string): Promise<string[]> {
+  const response = await request.get('/index.json');
+  expect(response.ok(), `Could not load Storybook index (HTTP ${response.status()}).`).toBeTruthy();
+
+  const index = (await response.json()) as StorybookIndex;
+  return Object.values(index.entries ?? {})
+    .filter(
+      (entry) =>
+        entry.type === 'story' &&
+        normalizeStoryLabel(entry.title ?? '') === normalizeStoryLabel(title),
+    )
+    .map((entry) => entry.name ?? '')
+    .sort();
 }
 
 /** Wait until the story's visible content is mounted and preview CSS has applied. */

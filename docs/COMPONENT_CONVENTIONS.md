@@ -98,6 +98,14 @@ Do not silence these errors with type assertions, broaden Stencil's intrinsic el
 
 Tests follow Given/When/Then naming and are written before implementation. Cover pure logic, Stencil behavior, accessible semantics, keyboard interaction, state transitions, and browser-only behavior at the appropriate layer. Storybook demonstrates representative states and themes; it is not a substitute for tests.
 
+**Every component has exactly three stories, named `Playground`, `Variants` and `Scale`** (the same vocabulary as the Foundations stories):
+
+- `Playground`: one interactive instance driven by Storybook controls, with the component's header/footer/slot composition when it has any.
+- `Variants`: every visual treatment or state (variant, color, state) side by side.
+- `Scale`: every step of the component's size or spacing scale (`size`, `padding`, widths, placements) side by side.
+
+Do not add further stories (`States`, `Composition`, `FormAssociated`, `Nested`, `Placements`, `RTL`...). Behavior such as form association, keyboard use, nesting or RTL is covered by unit and Playwright tests, which target one of the three stories (usually `Playground`) or set up their own fixture. A component with no size axis shows its closest scale (for example padding or width presets). A Playwright spec per component pins the exact story set with `listStoryNames`.
+
 ## Stencil source discovery and runtime entrypoints
 
 Stencil discovers and compiles component implementations from `src/components` under `srcDir: 'src'`. Keep DDD ownership as the first directory below that compiler-owned root, for example `src/components/forms/au-label` and `src/components/actions/au-button`. The parallel `src/domains/<domain>` directories hold domain boundaries, dependency declarations, and domain-level documentation; they are not the decorated-component source root.

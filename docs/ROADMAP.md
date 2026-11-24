@@ -126,6 +126,16 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] Works under every theme (default, dark, glass, minimal) and with forced colors and reduced motion.
 - [ ] `npm run check` passes, including `check:package`.
 
+**Storybook story convention.** Every component ships exactly three stories: `Playground`, `Variants`, `Scale` (see `docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"). Migrating the existing components is tracked below, one step per session:
+
+- [x] Data display (`au-badge`, `au-card`).
+- [ ] Actions and primitives (`au-button`, `au-icon`).
+- [ ] Forms (`au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-radio`, `au-radio-group`, `au-switch`, `au-select`).
+- [ ] Layout and feedback (`au-container`, `au-alert`, `au-toast`).
+- [ ] Overlays (`au-dialog`, `au-popover`, `au-tooltip`).
+- [ ] Navigation (`au-navbar`, `au-nav-link`, `au-nav-group`, `au-sidebar-nav`, `au-breadcrumb`, `au-tabs`, `au-toc`).
+- [ ] Add a lint or `check:storybook` rule that fails when a component has any story other than the three.
+
 ### Step 0 — Housekeeping (before any new component)
 
 - [x] Fix lint, failing unit tests, Prettier, and the `./loader` CJS export; enforce `format:check` in `npm run check`.

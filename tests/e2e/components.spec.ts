@@ -1,6 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { expectStoryIndexed, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import {
+  expectStoryIndexed,
+  listStoryNames,
+  resolveStoryUrl,
+  waitForStoryContent,
+} from './helpers/storybook';
 
 test.describe('Given the Storybook catalogue', () => {
   test('When Storybook starts, Then the foundational component stories are indexed', async ({
@@ -83,16 +88,37 @@ test.describe('Given the Storybook catalogue', () => {
 });
 
 test.describe('Given au-badge', () => {
+  test('When the Storybook catalogue is read, Then the badge has exactly the Playground, Variants and Scale stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Data Display/Badge')).toEqual([
+      'Playground',
+      'Scale',
+      'Variants',
+    ]);
+  });
+
+  test('When the scale story is rendered, Then every size is shown with every semantic color', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Scale'));
+
+    await expect(page.locator('au-badge')).toHaveCount(14);
+    await expect(page.locator('au-badge[size="small"]')).toHaveCount(7);
+    await expect(page.locator('au-badge[size="medium"]')).toHaveCount(7);
+  });
+
   test('When the variants story is rendered, Then semantic colors and visual treatments are available', async ({
     page,
     request,
   }) => {
     await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Variants'));
 
-    await expect(page.locator('au-badge')).toHaveCount(18);
-    await expect(page.locator('au-badge[variant="soft"]')).toHaveCount(6);
-    await expect(page.locator('au-badge[variant="solid"]')).toHaveCount(6);
-    await expect(page.locator('au-badge[variant="outline"]')).toHaveCount(6);
+    await expect(page.locator('au-badge')).toHaveCount(21);
+    await expect(page.locator('au-badge[variant="soft"]')).toHaveCount(7);
+    await expect(page.locator('au-badge[variant="solid"]')).toHaveCount(7);
+    await expect(page.locator('au-badge[variant="outline"]')).toHaveCount(7);
   });
 
   test('When badges are rendered, Then they remain non-interactive and axe reports no serious violations', async ({
@@ -102,7 +128,7 @@ test.describe('Given au-badge', () => {
     await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Playground'));
     const badge = page.locator('au-badge').first();
     await expect(badge).toBeVisible();
-    await expect(badge.locator('[part="badge"]')).toContainText('Published');
+    await expect(badge).toContainText('Published');
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -153,17 +179,47 @@ test.describe('Given au-container', () => {
 });
 
 test.describe('Given au-card', () => {
-  test('When the composition story is rendered, Then header, body and footer slots are available', async ({
+  test('When the Storybook catalogue is read, Then the card has exactly the Playground, Variants and Scale stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Data Display/Card')).toEqual([
+      'Playground',
+      'Scale',
+      'Variants',
+    ]);
+  });
+
+  test('When the playground story is rendered, Then header, body and footer slots are available', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Composition'));
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Playground'));
 
     const card = page.locator('au-card').first();
     await expect(card).toBeVisible();
-    await expect(card.locator('[part="header"]')).toContainText('Account overview');
-    await expect(card.locator('[part="body"]')).toContainText('Main content slot');
-    await expect(card.locator('[part="footer"]')).toContainText('Footer slot');
+    await expect(card.locator('[slot="header"]')).toContainText('Card heading');
+    await expect(card.locator('.card-story__body')).toContainText('consumer-owned content');
+    await expect(card.locator('[slot="footer"]')).toContainText('Last updated just now');
+  });
+
+  test('When the scale story is rendered, Then every padding preset is shown once', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Scale'));
+
+    await expect(page.locator('au-card')).toHaveCount(7);
+    for (const padding of [
+      'none',
+      'extraSmall',
+      'small',
+      'medium',
+      'large',
+      'extraLarge',
+      'doubleExtraLarge',
+    ]) {
+      await expect(page.locator(`au-card[padding="${padding}"]`)).toHaveCount(1);
+    }
   });
 
   test('When variants are displayed, Then each card uses its requested visual treatment', async ({
@@ -195,11 +251,11 @@ test.describe('Given au-card', () => {
       .toBe('rgb(1, 2, 3)');
   });
 
-  test('When the composition story is rendered, Then axe reports no serious accessibility violations', async ({
+  test('When the playground story is rendered, Then axe reports no serious accessibility violations', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Composition'));
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Playground'));
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

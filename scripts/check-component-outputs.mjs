@@ -205,6 +205,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './clipboard',
+    {
+      import: ['copyText', 'COPY_EVENT', 'COPY_METHOD', 'COPY_FAILURE_REASON'],
+      types: ['copyText', 'CopyResult', 'CopyTextOptions', 'AuCopyDetail', 'CopyFailureReason'],
+    },
+  ],
+  [
     './overlays/au-dialog/constants',
     {
       import: ['DIALOG_SIZE', 'DIALOG_SIZES', 'DIALOG_CLOSE_REASON', 'DIALOG_DEFAULT_CLOSE_LABEL'],

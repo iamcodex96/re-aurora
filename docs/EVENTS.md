@@ -93,6 +93,15 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **Cancel.** Not cancelable. A cancelable `au-before-navbar-toggle` would follow the `au-before-<action>` rule and is an additive later change.
 - **`au-nav-link`** dispatches the internal `au-item-update` (bubbles, not composed) when `aria-current`, `href` or `disabled` change. It is not public, and `au-navbar` ignores it. The links themselves emit only the native `click`; see the router rule above.
 
+### Clipboard event: `au-copy`
+
+`copyText()` (`@re-code/aurora/clipboard`) is a service, not an element, and it reports every copy with one `au-copy` event. It is an after-event: it reports the result, and nothing can be canceled (`cancelable: false`, `bubbles: true`, `composed: true`). It is built with the document-derived `CustomEvent` constructor.
+
+- **Once per call.** One `au-copy` is dispatched per call when a document exists, including failed and invalid calls (`empty`, `invalid`). With no document nothing is dispatched. It is dispatched synchronously once the result is known, **before** the returned promise resolves, so listeners run before code that `await`s `copyText`.
+- **Target.** `options.target` when it is a connected element, else `document`, so a `document` listener sees every copy exactly once. From a shadow root, the event is retargeted to the host as usual and `composedPath()[0]` is the real button.
+- **Detail.** `detail` is the `CopyResult` the promise resolves with: `{ ok: true, method }` or `{ ok: false, method, reason, error? }`. It **never contains the copied text**, because the text may be a secret.
+- **A component passes its host as `target`.** `au-copy` from the host is then that component's only copy event: a component adds no second copy event (one notification per interaction, section 3). The service announces nothing; the component announces its own localized text ("Copied", "Copy failed") through the announcer.
+
 Example for a future input-like component:
 
 ```ts

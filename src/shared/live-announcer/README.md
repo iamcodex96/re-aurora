@@ -1,0 +1,17 @@
+# Live-region announcer (internal)
+
+`announce(text, options?, doc?)` writes `text` to a per-document live region. It has **no package export** in this step. The contract is in `docs/specs/phase5-step6-foundations.md`, section 3.
+
+```ts
+import { announce } from '../../../shared/live-announcer';
+
+announce(result.ok ? copiedLabel : failedLabel, { key: 'au-code-block:copy' });
+announce('3 results', { politeness: 'assertive' });
+```
+
+- **Region.** Created at the first accepted call (not before): a `div[data-aurora-live-announcer]`, visually hidden, whose open shadow root holds `div[role="status"][aria-atomic="true"]` (polite, the default) and `div[role="alert"][aria-atomic="true"]` (assertive). No `aria-live`. One per document, shared across bundles through `Symbol.for('@re-code/aurora/live-announcer@1')`.
+- **Text.** Trimmed. A blank or non-string text, or a missing document, does nothing. A `key` replaces a pending text with the same key (a text already written is announced again).
+- **Timing.** `AnnounceQueue` (`announce-queue.ts`, also the toast region's procedure) with the timings in `announce-timing.ts`: settle 250, gap 100, interval 500, clear 7000 ms.
+- **Placement.** Checked on every `announce()` and before every write: the host is appended to the topmost modal dialog's insertion host (a flat-tree descendant), else `body`. A write waits while the host moves. A modal that cannot hold the host is remembered and then counts as no modal, with one warning.
+- **Disposal.** `disposeAnnouncer(doc)` drops pending texts, clears timers, removes the host and the registry entry. Specs call it in `afterEach`. No component does.
+- **Not used by** `au-toast-region` (it keeps its own announcers) or `au-alert` (its body is the live region).

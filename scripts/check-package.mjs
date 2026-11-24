@@ -64,7 +64,7 @@ const forbidden = pack.files
 // must not pull in a decorated component. A top-level grep is not enough, so every relative import
 // is followed transitively. A file counts as a component when it declares `static get is()` or
 // defines a custom element.
-const publicServiceModules = ['./feedback/au-toast/service'];
+const publicServiceModules = ['./feedback/au-toast/service', './clipboard'];
 const componentMarkers = [
   /static\s+get\s+is\s*\(/,
   /customElements\s*\.\s*define\s*\(/,

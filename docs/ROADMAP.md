@@ -261,7 +261,12 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 
 - [ ] Observation controllers (P0): subscribe-based `observeVisibility`, `observeSize` and a `matchMedia` helper with automatic cleanup, cooperating with the Flux `MotionPreferences` visibility policy. 33 `IntersectionObserver`, 37 `ResizeObserver` and 9 `matchMedia` hand-written sites today.
 - [ ] Live-region announcer (P0): one polite/assertive queue per document shared by `au-toast`, `au-alert`, the copy button and the combobox. About 23 hand-built live regions today.
-- [ ] Clipboard service (P0): `copyText` with permission handling, a fallback and a result event; used by `au-code-block`. 11 `navigator.clipboard` calls today.
+  - [x] Shared queue procedure (`AnnounceQueue`, moved out of the toast) and internal per-document announcer `announce()` in `src/shared/live-announcer/`, modal-aware. Spec: `docs/specs/phase5-step6-foundations.md`.
+  - [ ] Migrate `au-toast-region` onto the document announcer, then publish the announcer (spec Q1). `au-alert` never migrates (its slotted body is the live region).
+  - [ ] Phase 6: screen-reader check of announcer texts (first text, keyed re-announcement, after a move into a modal, toast and `announce()` at once).
+- [x] Clipboard service (P0): `copyText` with permission handling, a fallback and a result event (`au-copy`); public at `@re-code/aurora/clipboard`. Spec: `docs/specs/phase5-step6-foundations.md`.
+  - [ ] Phase 6: measure the clipboard in Firefox and WebKit (activation, fallback after rejection, inside a modal, cross-origin iframe) and the unfocused-document `writeText` rejection; check whether the fallback's brief textarea focus is spoken.
+  - [ ] Packaging: `dist/collection` service modules (`./clipboard`, `au-toast/service`) have extensionless relative imports and do not load in plain Node ESM (bundlers are fine); this conflicts with the spec's SSR claim.
 - [ ] Single Flux copy (P0): `@re-code/flux` must not resolve to a second copy when Aurora is used next to Flux (two `FrameCoordinator` singletons mean two animation clocks and animations invisible to Flux metrics). Evaluate an optional peer dependency instead of the pinned dependency, document bundler aliasing, and add a runtime check.
 - [ ] Focus management helpers (trap, restore, `inert`) published as a foundation once two components share them (P1).
 - [ ] Flux motion for components (P1): tab indicator (outputs: `--aurora-tabs-active-*`, see the Step 5 `au-tabs` item), dialog/drawer choreography, accordion height and toast enter/exit through `createFluxAnimation()`, always behind the reduced-motion policy; CSS stays for simple hover and colour transitions.

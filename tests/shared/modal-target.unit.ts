@@ -33,6 +33,11 @@ describe('Given the shared modal-target helpers', () => {
     const slotted = document.createElement('span');
     host.append(slotted);
     document.body.append(host);
+    // happy-dom has no slot assignment (`assignedSlot` is undefined), so this test supplies what a
+    // browser reports for a light-DOM child of a host whose shadow root has a default slot.
+    if (!('assignedSlot' in slotted)) {
+      Object.defineProperty(slotted, 'assignedSlot', { configurable: true, get: () => slot });
+    }
 
     expect(flatParent(slotted)).toBe(slot);
     expect(isInFlatTree(slotted, wrapper)).toBe(true);

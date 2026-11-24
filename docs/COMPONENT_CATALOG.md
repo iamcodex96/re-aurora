@@ -24,7 +24,7 @@ The following domains are responsibility boundaries. Examples are illustrative c
 
 Some interface patterns can belong to different domains depending on their actual contract. For example, a dropdown that selects a value is a form control; a menu that triggers commands is an action/navigation composition. Choose the domain from responsibility, not from its visual appearance or the name used by another library.
 
-Cross-cutting behaviors such as focus management, visibility observation, or form-value utilities are not automatically separate component domains. Extract them into foundations/shared only when multiple real consumers justify a stable shared contract.
+Cross-cutting behaviors such as focus management, visibility observation, or form-value utilities are not automatically separate component domains. Extract them into foundations/shared only when multiple real consumers justify a stable shared contract. The first two Step 8 foundations exist: the clipboard service `copyText` (public, `@re-code/aurora/clipboard`) and the document live-region announcer `announce()` (internal), both in `src/shared/` (spec `docs/specs/phase5-step6-foundations.md`).
 
 ## Implemented data-display components
 

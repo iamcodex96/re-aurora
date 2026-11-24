@@ -10,7 +10,7 @@ import {
   TOAST_REGION_DEFAULT_PLACEMENT,
 } from '../internal/toast-constants';
 import type { ToastDismissReason, ToastRegionPlacement } from '../internal/toast-constants';
-import { insertionHost, isInFlatTree, resolveModalDialog } from '../internal/modal-target';
+import { insertionHost, isInFlatTree, resolveModalDialog } from '../../../shared/modal-target';
 import { normalizeToastOptions } from '../internal/toast-options';
 import type { NormalizedToast } from '../internal/toast-options';
 import { showRegionPopover, supportsPopover } from '../internal/toast-popover';

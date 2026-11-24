@@ -135,7 +135,7 @@ export function runCopy(
    - Append it to the container: the topmost modal's insertion host when it passes the flat-tree check, else `document.body`.
    - `focus({ preventScroll: true })`, then `select()` and `setSelectionRange(0, text.length)`. If the deep active element is then not the textarea → `failed` (FS7), and `execCommand` is not called.
    - `execCommand('copy')`: `true` → success. `false` → `denied`. A throw whose `name` is `NotAllowedError` or `SecurityError` → `denied`. Any other throw → `failed`. `error` carries the throw.
-   - **`finally`:** remove the textarea. If the recorded element is connected and is not `body`, call `focus({ preventScroll: true })` on it and restore its input selection. Otherwise blur, so focus ends on `body`. Restore the document ranges (`removeAllRanges`, then `addRange` for each). A failure here is swallowed and does not change the result.
+   - **`finally`:** remove the textarea. If the recorded element is connected and is not `body`, call `focus({ preventScroll: true })` on it and restore its input selection. Otherwise blur, so focus ends on `body`. Restore the document ranges (`removeAllRanges`, then `addRange` for each) **first, then focus, then the input selection** (amended after e2e AC-6.F12: restoring ranges after focusing an input resets its selection in Chromium). A failure here is swallowed and does not change the result.
 6. The event is dispatched (2.2), then the promise resolves.
 
 **Known limits (documented, not fixed):** a selection inside a shadow root is not restored (`getSelection()` does not see it). The fallback moves focus out and back within one task (FS6), so:

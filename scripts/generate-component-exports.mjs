@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { access, readdir, readFile, writeFile } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -96,6 +96,33 @@ for (const [subpath, basename] of [...publicConstantEntries, ...publicServiceEnt
   value.types = `./${relative(root, typeMatches[0]).split(sep).join('/')}`;
 }
 
+// Public shared modules (spec phase5-step6-foundations, F1): plain modules under `src/shared/` with
+// a package export, such as the clipboard service. They are resolved from dist/collection/shared
+// and dist/types/shared by exact path, because their basename is not unique across the package.
+const publicSharedEntries = [['clipboard', 'shared/clipboard/clipboard']];
+const exists = (path) =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
+for (const [subpath, modulePath] of publicSharedEntries) {
+  const value = manifest.exports?.[`./${subpath}`];
+  if (!value || typeof value !== 'object') {
+    errors.push(`./${subpath}: package.json public module export is missing.`);
+    continue;
+  }
+  const js = resolve(root, 'dist/collection', `${modulePath}.js`);
+  const types = resolve(root, 'dist/types', `${modulePath}.d.ts`);
+  if (!(await exists(js)) || !(await exists(types))) {
+    errors.push(
+      `./${subpath}: expected dist/collection/${modulePath}.js and dist/types/${modulePath}.d.ts.`,
+    );
+    continue;
+  }
+  value.import = `./${relative(root, js).split(sep).join('/')}`;
+  value.types = `./${relative(root, types).split(sep).join('/')}`;
+}
+
 if (errors.length) {
   console.error(
     'Could not generate component exports from Stencil outputs:\n- ' + errors.join('\n- '),
@@ -104,6 +131,6 @@ if (errors.length) {
 } else {
   await writeFile(packagePath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   console.log(
-    `Generated ${componentEntries.length} component exports, ${publicConstantEntries.length} sidecar constants exports and ${publicServiceEntries.length} service exports from actual Stencil outputs.`,
+    `Generated ${componentEntries.length} component exports, ${publicConstantEntries.length} sidecar constants exports and ${publicServiceEntries.length} service exports and ${publicSharedEntries.length} shared module exports from actual Stencil outputs.`,
   );
 }

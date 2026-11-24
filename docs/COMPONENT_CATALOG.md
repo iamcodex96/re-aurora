@@ -36,6 +36,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-badge` provides compact `soft`, `solid`, and `outline` labels with neutral, primary, info, success, warning, and danger intents. It is non-interactive and does not add an ARIA role or live-region behavior.
 
+### `au-code-block` — implemented
+
+`au-code-block` shows source code from a string `code` property or from the light DOM (`<pre><code class="language-ts">`, which stays visible before the element upgrades). It owns one normalization of the text (line endings, edge blank lines, common indentation), a native copy button that uses the shared clipboard service and the document live-region announcer (`au-copy` from the host, a polite "Copied" and a status beside the button, so the button's name never changes), optional CSS-counter line numbers that are neither copied nor read, `highlight-lines` rendered as `mark` elements, and a scroll region that is a named, focusable `group` only while it overflows. Highlighting is a JavaScript `highlighter` property that returns flat `{ text, scope }` tokens as data, never HTML; **no highlighter is bundled** (a unit test guards it), a stale or failing run never changes the displayed code, and code beyond 100 000 characters is not highlighted. It uses a native `<button>` and only the `au-icon` primitive, so `src/domains/dependencies.json` is unchanged. Variants compose as `au-tabs` > `au-tab-panel` > `au-code-block`: there is no tabs slot. Theming is `--aurora-code-block-*` properties with fallbacks to existing tokens; no global token was added. Spec: `docs/specs/phase5-step6-code-block.md`.
+
 ## Implemented forms components
 
 ### `au-textarea` — implemented

@@ -1,0 +1,296 @@
+/*
+ * Every value is a component-level --aurora-code-block-* property with a fallback to an existing
+ * semantic token (spec D10). No global token is added in this step.
+ */
+:host {
+  --_background: var(--aurora-code-block-background, var(--aurora-color-canvas, #fff));
+  --_color: var(--aurora-code-block-color, var(--aurora-color-text, #1f2937));
+  --_border-color: var(--aurora-code-block-border-color, var(--aurora-color-border, #d4d9e1));
+  --_padding: var(--aurora-code-block-padding, var(--aurora-spacing-medium, 1rem));
+  --_muted: var(--aurora-color-text-muted, #5b6472);
+  --_header-color: var(--aurora-code-block-header-color, var(--_muted));
+  --_highlight-background: var(
+    --aurora-code-block-highlight-background,
+    color-mix(in srgb, var(--aurora-color-primary, #2458c6) 8%, var(--_background))
+  );
+  --_highlight-bar: var(
+    --aurora-code-block-highlight-bar-color,
+    var(--aurora-color-primary, #2458c6)
+  );
+  --_focus-color: var(--aurora-focus-ring-color, var(--aurora-color-focus, #2458c6));
+  --_duration: var(--aurora-motion-duration-fast, 150ms);
+
+  display: block;
+  min-inline-size: 0;
+}
+
+[part='base'] {
+  background: var(--_background);
+  border: 1px solid var(--_border-color);
+  border-radius: var(--aurora-code-block-radius, var(--aurora-radius-md, 0.5rem));
+  box-sizing: border-box;
+  color: var(--_color);
+  overflow: hidden;
+}
+
+/* Header: the label at the inline-start, the status and the copy button at the inline-end. */
+[part='header'] {
+  align-items: center;
+  background: var(--aurora-code-block-header-background, var(--_background));
+  border-block-end: 1px solid var(--_border-color);
+  color: var(--_header-color);
+  display: flex;
+  font-family: var(--aurora-font-family-body, system-ui, sans-serif);
+  font-size: 0.8125rem;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  line-height: 1.25rem;
+  padding: 0.375rem var(--_padding);
+}
+
+[part='label'] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[part='copy-status'] {
+  flex: none;
+  transition: opacity var(--_duration);
+}
+
+[part='copy-status']:empty {
+  display: none;
+}
+
+[part='copy-button'] {
+  margin-inline-start: 0;
+}
+
+[part='copy-button'] {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--_border-color);
+  border-radius: var(--aurora-radius-sm, 0.375rem);
+  box-sizing: border-box;
+  color: var(--_header-color);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  gap: 0.375rem;
+  min-block-size: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  transition:
+    background-color var(--_duration),
+    color var(--_duration);
+}
+
+[part='copy-button']:hover {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+[part='copy-button']:focus-visible {
+  outline: var(--aurora-focus-ring-width, 2px) solid var(--_focus-color);
+  outline-offset: var(--aurora-focus-ring-offset, 2px);
+}
+
+[part='copy-button'] au-icon {
+  transition: opacity var(--_duration);
+}
+
+/*
+ * The scroll region. It is LTR whatever the page direction (D13), so scrolling starts at the left
+ * edge of the code. It is focusable only while it overflows (D11); its ring is inset so that the
+ * overflow clip of the surface does not cut it.
+ */
+[part='scroller'] {
+  box-sizing: border-box;
+  direction: ltr;
+  max-block-size: var(--aurora-code-block-max-block-size, none);
+  overflow: auto;
+  padding-block: var(--_padding);
+}
+
+[part='scroller']:focus-visible {
+  outline: var(--aurora-focus-ring-width, 2px) solid var(--_focus-color);
+  outline-offset: calc(-1 * var(--aurora-focus-ring-width, 2px));
+}
+
+[part='pre'] {
+  box-sizing: border-box;
+  font-family: var(
+    --aurora-code-block-font-family,
+    var(--aurora-font-family-mono, ui-monospace, monospace)
+  );
+  font-size: var(--aurora-code-block-font-size, var(--aurora-font-size-sm, 0.875rem));
+  background: var(--_background);
+  inline-size: max-content;
+  line-height: var(--aurora-code-block-line-height, var(--aurora-line-height-normal, 1.5));
+  margin: 0;
+  min-inline-size: 100%;
+  tab-size: var(--aurora-code-block-tab-size, 2);
+  white-space: pre;
+}
+
+:host([wrap]) [part='pre'] {
+  inline-size: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+[part='code'] {
+  display: block;
+  font: inherit;
+}
+
+/*
+ * One element per line, separated by literal newline text nodes (spec section 0). A plain line is
+ * an inline box, so that it adds no role to the accessibility tree; a highlighted line is a `mark`
+ * and an inline-block as wide as the widest line, so that its background spans the whole row. Every
+ * line carries a transparent inline-start bar, so a highlighted line does not shift its text.
+ */
+[part~='line'] {
+  border-inline-start: 0.1875rem solid transparent;
+  padding-inline: var(--_padding);
+}
+
+mark[part~='line-highlighted'] {
+  background: var(--_highlight-background);
+  border-inline-start-color: var(--_highlight-bar);
+  box-sizing: border-box;
+  color: inherit;
+  display: inline-block;
+  min-inline-size: 100%;
+  vertical-align: top;
+}
+
+/* Line numbers are CSS counters: not copied and, with the alternative text, not spoken. */
+:host([line-numbers]) [part='code'] {
+  --_gutter: calc(var(--_aurora-code-block-digits, 1) * 1ch + 1.5ch);
+
+  counter-reset: aurora-code-line;
+}
+
+:host([line-numbers]) [part~='line'] {
+  counter-increment: aurora-code-line;
+}
+
+/* Wrapped lines hang under their text, not under the number. */
+:host([wrap][line-numbers]) [part~='line'] {
+  box-sizing: border-box;
+  display: inline-block;
+  max-inline-size: 100%;
+  padding-inline-start: calc(var(--_padding) + var(--_gutter));
+  text-indent: calc(-1 * var(--_gutter));
+  vertical-align: top;
+}
+
+:host([line-numbers]) [part~='line']::before {
+  color: var(--aurora-code-block-line-number-color, var(--_muted));
+  content: counter(aurora-code-line);
+  content: counter(aurora-code-line) / '';
+  display: inline-block;
+  font-style: normal;
+  inline-size: calc(var(--_aurora-code-block-digits, 1) * 1ch);
+  margin-inline-end: 1.5ch;
+  text-align: end;
+  text-indent: 0;
+  user-select: none;
+}
+
+/* Token palette. A scope without a default color inherits the code color. */
+$palette: (
+  comment: var(--aurora-color-text-muted, #5b6472),
+  keyword: var(--aurora-color-primary, #2458c6),
+  tag: var(--aurora-color-primary, #2458c6),
+  string: var(--aurora-color-success, #1b7f3b),
+  inserted: var(--aurora-color-success, #1b7f3b),
+  number: var(--aurora-color-warning, #8a5a00),
+  constant: var(--aurora-color-warning, #8a5a00),
+  regexp: var(--aurora-color-warning, #8a5a00),
+  attribute: var(--aurora-color-warning, #8a5a00),
+  deleted: var(--aurora-color-danger, #b3261e),
+  function: null,
+  type: null,
+  builtin: null,
+  variable: null,
+  property: null,
+  operator: null,
+  punctuation: null,
+  meta: null,
+);
+
+@each $scope, $color in $palette {
+  [part~='token-#{$scope}'] {
+    @if $color {
+      color: var(--aurora-code-block-token-#{$scope}, #{$color});
+    } @else {
+      color: var(--aurora-code-block-token-#{$scope}, inherit);
+    }
+  }
+}
+
+[part~='token-comment'] {
+  font-style: italic;
+}
+
+@media (forced-colors: active) {
+  [part='base'],
+  [part='header'] {
+    border-color: CanvasText;
+  }
+
+  [part='copy-button'] {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+
+  [part='copy-button']:focus-visible,
+  [part='scroller']:focus-visible {
+    outline-color: Highlight;
+  }
+
+  [part~='token'] {
+    color: inherit;
+  }
+
+  mark[part~='line-highlighted'] {
+    background: Mark;
+    border-inline-start-color: CanvasText;
+    color: MarkText;
+  }
+
+  :host([line-numbers]) [part~='line']::before {
+    color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [part='copy-status'],
+  [part='copy-button'],
+  [part='copy-button'] au-icon {
+    transition-duration: 0s;
+  }
+}
+
+/* Nothing is clipped on paper: no scroll box, long lines wrap, the copy control is hidden. */
+@media print {
+  [part='scroller'] {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  [part='pre'] {
+    inline-size: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  [part='copy-button'],
+  [part='copy-status'] {
+    display: none;
+  }
+}

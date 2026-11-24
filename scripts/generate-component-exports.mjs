@@ -61,6 +61,7 @@ const publicConstantEntries = [
   ['feedback/au-toast/constants', 'au-toast.constants'],
   ['data-display/au-badge/constants', 'au-badge.constants'],
   ['data-display/au-card/constants', 'au-card.constants'],
+  ['data-display/au-code-block/constants', 'au-code-block.constants'],
   ['layout/au-container/constants', 'au-container.constants'],
   ['overlays/au-dialog/constants', 'au-dialog.constants'],
   ['overlays/au-popover/constants', 'au-popover.constants'],

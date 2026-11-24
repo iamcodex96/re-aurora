@@ -188,7 +188,7 @@ const result = await copyText(code, { target: host });
 announce(result.ok ? copiedLabel : failedLabel, { key: 'au-code-block:copy' });
 ```
 
-Both texts are polite. The visible state change ("Copied" on the button) is the component's own job.
+Both texts are polite. The visible state change is the component's own job: the visible status sits beside the button, never on it, so the button's name does not change (`docs/specs/phase5-step6-code-block.md`, D7).
 
 ## 4. `au-toast` and `au-alert`: exactly what changes
 

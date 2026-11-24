@@ -247,6 +247,23 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-code-block/constants',
+    {
+      import: [
+        'CODE_TOKEN_SCOPE',
+        'CODE_BLOCK_FEEDBACK_DURATION',
+        'CODE_BLOCK_HIGHLIGHT_MAX_LENGTH',
+      ],
+      types: [
+        'CodeHighlighter',
+        'CodeToken',
+        'CodeHighlightRequest',
+        'CodeHighlightResult',
+        'CodeTokenScope',
+      ],
+    },
+  ],
+  [
     './layout/au-container/constants',
     {
       import: ['CONTAINER_SIZE', 'CONTAINER_SIZES'],

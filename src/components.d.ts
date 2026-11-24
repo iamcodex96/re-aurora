@@ -8,6 +8,7 @@ import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
+import { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 import { IconName } from "./foundations/icons/icon.constants";
@@ -27,6 +28,7 @@ import { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.co
 export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
+export { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 export { IconName } from "./foundations/icons/icon.constants";
@@ -275,6 +277,68 @@ export namespace Components {
           * @default 'on'
          */
         "value": string;
+    }
+    interface AuCodeBlock {
+        /**
+          * The source when it is a string (an empty string included); otherwise the light DOM is the source. It is declared `any`, not `string`: Stencil coerces a value into a `string` prop, so a number would arrive as text instead of being rejected. A value that is not a string is read as unset.
+         */
+        "code"?: any;
+        /**
+          * Accessible name of the scroll region when `label` is blank.
+          * @default 'Code'
+         */
+        "codeLabel": string;
+        /**
+          * Status text and announcement after a successful copy.
+          * @default 'Copied'
+         */
+        "copiedLabel": string;
+        /**
+          * Status text and announcement after a failed copy.
+          * @default 'Copy failed'
+         */
+        "copyFailedLabel": string;
+        /**
+          * Visible text and accessible name of the copy button.
+          * @default 'Copy'
+         */
+        "copyLabel": string;
+        /**
+          * Highlights lines: `1,3-5`.
+         */
+        "highlightLines"?: string;
+        /**
+          * Turns code into tokens. A JavaScript property only (no attribute).
+         */
+        "highlighter"?: CodeHighlighter;
+        /**
+          * Header caption, for example a file name. Blank shows the language instead.
+         */
+        "label"?: string;
+        /**
+          * Language name shown in the header and passed to the highlighter. Blank falls back to the light-DOM class.
+         */
+        "language"?: string;
+        /**
+          * Shows a line-number gutter (not copied, not read by screen readers).
+          * @default false
+         */
+        "lineNumbers": boolean;
+        /**
+          * Hides the copy button.
+          * @default false
+         */
+        "noCopy": boolean;
+        /**
+          * Keeps the common indentation of the source.
+          * @default false
+         */
+        "noDedent": boolean;
+        /**
+          * Wraps long lines instead of scrolling horizontally.
+          * @default false
+         */
+        "wrap": boolean;
     }
     interface AuContainer {
         /**
@@ -1145,6 +1209,12 @@ declare global {
         prototype: HTMLAuCheckboxElement;
         new (): HTMLAuCheckboxElement;
     };
+    interface HTMLAuCodeBlockElement extends Components.AuCodeBlock, HTMLStencilElement {
+    }
+    var HTMLAuCodeBlockElement: {
+        prototype: HTMLAuCodeBlockElement;
+        new (): HTMLAuCodeBlockElement;
+    };
     interface HTMLAuContainerElement extends Components.AuContainer, HTMLStencilElement {
     }
     var HTMLAuContainerElement: {
@@ -1341,6 +1411,7 @@ declare global {
         "au-button": HTMLAuButtonElement;
         "au-card": HTMLAuCardElement;
         "au-checkbox": HTMLAuCheckboxElement;
+        "au-code-block": HTMLAuCodeBlockElement;
         "au-container": HTMLAuContainerElement;
         "au-dialog": HTMLAuDialogElement;
         "au-icon": HTMLAuIconElement;
@@ -1601,6 +1672,68 @@ declare namespace LocalJSX {
           * @default 'on'
          */
         "value"?: string;
+    }
+    interface AuCodeBlock {
+        /**
+          * The source when it is a string (an empty string included); otherwise the light DOM is the source. It is declared `any`, not `string`: Stencil coerces a value into a `string` prop, so a number would arrive as text instead of being rejected. A value that is not a string is read as unset.
+         */
+        "code"?: any;
+        /**
+          * Accessible name of the scroll region when `label` is blank.
+          * @default 'Code'
+         */
+        "codeLabel"?: string;
+        /**
+          * Status text and announcement after a successful copy.
+          * @default 'Copied'
+         */
+        "copiedLabel"?: string;
+        /**
+          * Status text and announcement after a failed copy.
+          * @default 'Copy failed'
+         */
+        "copyFailedLabel"?: string;
+        /**
+          * Visible text and accessible name of the copy button.
+          * @default 'Copy'
+         */
+        "copyLabel"?: string;
+        /**
+          * Highlights lines: `1,3-5`.
+         */
+        "highlightLines"?: string;
+        /**
+          * Turns code into tokens. A JavaScript property only (no attribute).
+         */
+        "highlighter"?: CodeHighlighter;
+        /**
+          * Header caption, for example a file name. Blank shows the language instead.
+         */
+        "label"?: string;
+        /**
+          * Language name shown in the header and passed to the highlighter. Blank falls back to the light-DOM class.
+         */
+        "language"?: string;
+        /**
+          * Shows a line-number gutter (not copied, not read by screen readers).
+          * @default false
+         */
+        "lineNumbers"?: boolean;
+        /**
+          * Hides the copy button.
+          * @default false
+         */
+        "noCopy"?: boolean;
+        /**
+          * Keeps the common indentation of the source.
+          * @default false
+         */
+        "noDedent"?: boolean;
+        /**
+          * Wraps long lines instead of scrolling horizontally.
+          * @default false
+         */
+        "wrap"?: boolean;
     }
     interface AuContainer {
         /**
@@ -2419,6 +2552,20 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "ariaLabel": string;
     }
+    interface AuCodeBlockAttributes {
+        "code": string;
+        "language": string;
+        "label": string;
+        "lineNumbers": boolean;
+        "highlightLines": string;
+        "wrap": boolean;
+        "noCopy": boolean;
+        "noDedent": boolean;
+        "copyLabel": string;
+        "copiedLabel": string;
+        "copyFailedLabel": string;
+        "codeLabel": string;
+    }
     interface AuContainerAttributes {
         "size": ContainerSize;
         "gutter": ContainerGutter;
@@ -2623,6 +2770,7 @@ declare namespace LocalJSX {
         "au-button": Omit<AuButton, keyof AuButtonAttributes> & { [K in keyof AuButton & keyof AuButtonAttributes]?: AuButton[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `attr:${K}`]?: AuButtonAttributes[K] } & { [K in keyof AuButton & keyof AuButtonAttributes as `prop:${K}`]?: AuButton[K] };
         "au-card": Omit<AuCard, keyof AuCardAttributes> & { [K in keyof AuCard & keyof AuCardAttributes]?: AuCard[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `attr:${K}`]?: AuCardAttributes[K] } & { [K in keyof AuCard & keyof AuCardAttributes as `prop:${K}`]?: AuCard[K] };
         "au-checkbox": Omit<AuCheckbox, keyof AuCheckboxAttributes> & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes]?: AuCheckbox[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `attr:${K}`]?: AuCheckboxAttributes[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `prop:${K}`]?: AuCheckbox[K] };
+        "au-code-block": Omit<AuCodeBlock, keyof AuCodeBlockAttributes> & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes]?: AuCodeBlock[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `attr:${K}`]?: AuCodeBlockAttributes[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `prop:${K}`]?: AuCodeBlock[K] };
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-dialog": Omit<AuDialog, keyof AuDialogAttributes> & { [K in keyof AuDialog & keyof AuDialogAttributes]?: AuDialog[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `attr:${K}`]?: AuDialogAttributes[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `prop:${K}`]?: AuDialog[K] };
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
@@ -2658,6 +2806,7 @@ declare module "@stencil/core" {
             "au-button": LocalJSX.IntrinsicElements["au-button"] & JSXBase.HTMLAttributes<HTMLAuButtonElement>;
             "au-card": LocalJSX.IntrinsicElements["au-card"] & JSXBase.HTMLAttributes<HTMLAuCardElement>;
             "au-checkbox": LocalJSX.IntrinsicElements["au-checkbox"] & JSXBase.HTMLAttributes<HTMLAuCheckboxElement>;
+            "au-code-block": LocalJSX.IntrinsicElements["au-code-block"] & JSXBase.HTMLAttributes<HTMLAuCodeBlockElement>;
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-dialog": LocalJSX.IntrinsicElements["au-dialog"] & JSXBase.HTMLAttributes<HTMLAuDialogElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;

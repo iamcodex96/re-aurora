@@ -143,6 +143,10 @@
       "types": "./dist/types/components/data-display/au-badge/au-badge.d.ts",
       "import": "./dist/components/au-badge.js"
     },
+    "./data-display/au-code-block": {
+      "types": "./dist/types/components/data-display/au-code-block/au-code-block.d.ts",
+      "import": "./dist/components/au-code-block.js"
+    },
     "./feedback/au-alert": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.d.ts",
       "import": "./dist/components/au-alert.js"
@@ -246,6 +250,10 @@
     "./data-display/au-card/constants": {
       "types": "./dist/types/components/data-display/au-card/au-card.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-card/au-card.constants.js"
+    },
+    "./data-display/au-code-block/constants": {
+      "types": "./dist/types/components/data-display/au-code-block/au-code-block.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-code-block/au-code-block.constants.js"
     },
     "./layout/au-container/constants": {
       "types": "./dist/types/components/layout/au-container/au-container.constants.d.ts",

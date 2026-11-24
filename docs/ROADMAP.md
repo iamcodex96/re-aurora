@@ -126,7 +126,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [ ] Works under every theme (default, dark, glass, minimal) and with forced colors and reduced motion.
 - [ ] `npm run check` passes, including `check:package`.
 
-**Storybook story convention.** Every component ships exactly three stories: `Playground`, `Variants`, `Scale` (see `docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"). Migrating the existing components is tracked below, one step per session:
+**Storybook story convention.** Every component ships exactly three stories: `Playground`, `Variants`, `Usage` (see `docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"). Migrating the existing components is tracked below, one step per session:
 
 - [x] Data display (`au-badge`, `au-card`).
 - [ ] Actions and primitives (`au-button`, `au-icon`).

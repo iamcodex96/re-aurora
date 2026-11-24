@@ -70,17 +70,69 @@ export const Variants: Story = {
   `,
 };
 
-export const Scale: Story = {
+const usageHeading = (index: string, title: string, description: unknown) => html`
+  <header class="card-usage__heading">
+    <span>${index}</span>
+    <h2>${title}</h2>
+    <p>${description}</p>
+  </header>
+`;
+
+export const Usage: Story = {
+  parameters: { controls: { disable: true } },
   render: () => html`
-    <div class="card-story-grid">
-      ${Object.values(PADDING).map(
-        (padding) => html`
-          <au-card variant=${CARD_VARIANT.outlined} padding=${padding}>
-            <div class="card-story__variant-label">${padding}</div>
-            <p>Padding preset <code>${padding}</code> around consumer-owned content.</p>
+    <main class="card-usage">
+      <header class="card-usage__intro">
+        <p class="card-usage__eyebrow">DATA DISPLAY / CARD</p>
+        <h1>Using cards</h1>
+        <p>
+          A card is a themeable surface. It sets spacing and treatment; the headings, lists and
+          actions inside stay consumer-owned semantic HTML.
+        </p>
+      </header>
+
+      <section class="card-usage__section" data-section="padding">
+        ${usageHeading(
+          '01 / PADDING',
+          'Padding scale',
+          html`Set <code>padding</code> to <code>none</code> or any shared spacing preset. The
+            default is <code>medium</code>.`,
+        )}
+        <div class="card-usage__grid">
+          ${Object.values(PADDING).map(
+            (padding) => html`
+              <div class="card-usage__sample">
+                <au-card variant=${CARD_VARIANT.outlined} padding=${padding}>
+                  <p>Content</p>
+                </au-card>
+                <code>${`padding="${padding}"`}</code>
+              </div>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="card-usage__section" data-section="composition">
+        ${usageHeading(
+          '02 / COMPOSITION',
+          'Header, body and footer',
+          html`The <code>header</code> and <code>footer</code> slots are optional and leave the
+            layout when empty.`,
+        )}
+        <div class="card-usage__composition">
+          <au-card variant=${CARD_VARIANT.outlined} padding=${PADDING.medium}>
+            <div slot="header">
+              <h3>Account overview</h3>
+              <p>Header slot</p>
+            </div>
+            <p>Main content slot. The card does not dictate heading levels or content semantics.</p>
+            <div slot="footer"><span>Footer slot</span></div>
           </au-card>
-        `,
-      )}
-    </div>
+          <au-card variant=${CARD_VARIANT.outlined} padding=${PADDING.medium}>
+            <p>Body only. Empty header and footer regions take no space.</p>
+          </au-card>
+        </div>
+      </section>
+    </main>
   `,
 };

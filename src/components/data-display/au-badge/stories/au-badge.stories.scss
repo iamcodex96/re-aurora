@@ -40,3 +40,103 @@
     padding: 1rem;
   }
 }
+
+.badge-usage {
+  color: var(--aurora-color-text, #202733);
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.badge-usage__intro {
+  margin-bottom: 2.5rem;
+  max-width: 54rem;
+}
+
+.badge-usage__eyebrow,
+.badge-usage__heading > span {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.badge-usage__intro h1 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.badge-usage__intro > p:last-child,
+.badge-usage__heading p {
+  color: var(--aurora-color-text-muted, #566273);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.badge-usage__section {
+  border-top: 1px solid var(--aurora-color-border, #d4d9e1);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.badge-usage__heading {
+  margin-bottom: 1rem;
+  max-width: 52rem;
+}
+
+.badge-usage__heading h2 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.badge-usage__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.badge-usage__sample {
+  align-items: flex-start;
+  background: var(--aurora-color-surface, #fff);
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem;
+}
+
+.badge-usage code {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.badge-usage__context {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.badge-usage__context p {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+@media (max-width: 56rem) {
+  .badge-usage__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 36rem) {
+  .badge-usage__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

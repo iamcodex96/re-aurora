@@ -98,13 +98,13 @@ Do not silence these errors with type assertions, broaden Stencil's intrinsic el
 
 Tests follow Given/When/Then naming and are written before implementation. Cover pure logic, Stencil behavior, accessible semantics, keyboard interaction, state transitions, and browser-only behavior at the appropriate layer. Storybook demonstrates representative states and themes; it is not a substitute for tests.
 
-**Every component has exactly three stories, named `Playground`, `Variants` and `Scale`**. This applies to components only; the Foundations stories (`stories/Foundations/`) document the rules components follow and keep their own structure, with no `Playground` or `Variants`:
+**Every component has exactly three stories, named `Playground`, `Variants` and `Usage`.** This applies to components only; the Foundations stories (`stories/Foundations/`) document the rules components follow and keep their own structure, with no `Playground` or `Variants`:
 
-- `Playground`: one interactive instance driven by Storybook controls, with the component's header/footer/slot composition when it has any.
+- `Playground`: one interactive instance driven by Storybook controls, including the header/footer/slot composition when the component has any.
 - `Variants`: every visual treatment or state (variant, color, state) side by side.
-- `Scale`: every step of the component's size or spacing scale (`size`, `padding`, widths, placements) side by side.
+- `Usage`: the documentation page with every way to use the component, laid out like a Foundations page (eyebrow, title, intro, numbered sections with the exact attribute or class beside each sample). Cover the size or spacing scale, shape options, slot composition, form association, nesting, placements, RTL and in-context examples, each as its own numbered section. Each section carries a `data-section` attribute so tests can target it. Controls are disabled on this story.
 
-Do not add further stories (`States`, `Composition`, `FormAssociated`, `Nested`, `Placements`, `RTL`...). Behavior such as form association, keyboard use, nesting or RTL is covered by unit and Playwright tests, which target one of the three stories (usually `Playground`) or set up their own fixture. A component with no size axis shows its closest scale (for example padding or width presets). A Playwright spec per component pins the exact story set with `listStoryNames`.
+Do not add further stories (`States`, `Composition`, `FormAssociated`, `Nested`, `Placements`, `RTL`...): that material becomes a section of `Usage`. Unit and Playwright tests cover the behavior and target one of the three stories (usually `Playground`) or set up their own fixture. A Playwright spec per component pins the exact story set with `listStoryNames`.
 
 ## Stencil source discovery and runtime entrypoints
 

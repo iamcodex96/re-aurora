@@ -88,25 +88,34 @@ test.describe('Given the Storybook catalogue', () => {
 });
 
 test.describe('Given au-badge', () => {
-  test('When the Storybook catalogue is read, Then the badge has exactly the Playground, Variants and Scale stories', async ({
+  test('When the Storybook catalogue is read, Then the badge has exactly the Playground, Variants and Usage stories', async ({
     request,
   }) => {
     expect(await listStoryNames(request, 'Data Display/Badge')).toEqual([
       'Playground',
-      'Scale',
+      'Usage',
       'Variants',
     ]);
   });
 
-  test('When the scale story is rendered, Then every size is shown with every semantic color', async ({
+  test('When the usage story is rendered, Then it documents every size, the pill shape and in-context use', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Scale'));
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Badge', 'Usage'));
 
-    await expect(page.locator('au-badge')).toHaveCount(14);
-    await expect(page.locator('au-badge[size="small"]')).toHaveCount(7);
-    await expect(page.locator('au-badge[size="medium"]')).toHaveCount(7);
+    const sizes = page.locator('[data-section="size"] au-badge');
+    await expect(sizes).toHaveCount(2);
+    await expect(page.locator('[data-section="size"] au-badge[size="small"]')).toHaveCount(1);
+    await expect(page.locator('[data-section="size"] au-badge[size="medium"]')).toHaveCount(1);
+
+    await expect(page.locator('[data-section="shape"] au-badge')).toHaveCount(4);
+    await expect(page.locator('[data-section="shape"] au-badge[pill]')).toHaveCount(2);
+
+    await expect(page.locator('[data-section="context"] au-badge').first()).toBeVisible();
+    await expect(page.locator('[data-section="size"] article code').first()).toContainText(
+      'size="small"',
+    );
   });
 
   test('When the variants story is rendered, Then semantic colors and visual treatments are available', async ({
@@ -179,12 +188,12 @@ test.describe('Given au-container', () => {
 });
 
 test.describe('Given au-card', () => {
-  test('When the Storybook catalogue is read, Then the card has exactly the Playground, Variants and Scale stories', async ({
+  test('When the Storybook catalogue is read, Then the card has exactly the Playground, Variants and Usage stories', async ({
     request,
   }) => {
     expect(await listStoryNames(request, 'Data Display/Card')).toEqual([
       'Playground',
-      'Scale',
+      'Usage',
       'Variants',
     ]);
   });
@@ -202,13 +211,13 @@ test.describe('Given au-card', () => {
     await expect(card.locator('[slot="footer"]')).toContainText('Last updated just now');
   });
 
-  test('When the scale story is rendered, Then every padding preset is shown once', async ({
+  test('When the usage story is rendered, Then it documents every padding preset and the slot composition', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Scale'));
+    await page.goto(await resolveStoryUrl(request, 'Data Display/Card', 'Usage'));
 
-    await expect(page.locator('au-card')).toHaveCount(7);
+    await expect(page.locator('[data-section="padding"] au-card')).toHaveCount(7);
     for (const padding of [
       'none',
       'extraSmall',
@@ -218,8 +227,16 @@ test.describe('Given au-card', () => {
       'extraLarge',
       'doubleExtraLarge',
     ]) {
-      await expect(page.locator(`au-card[padding="${padding}"]`)).toHaveCount(1);
+      await expect(
+        page.locator(`[data-section="padding"] au-card[padding="${padding}"]`),
+      ).toHaveCount(1);
     }
+
+    const composed = page.locator('[data-section="composition"] au-card');
+    await expect(composed).toHaveCount(2);
+    await expect(composed.first().locator('[slot="header"]')).toContainText('Account overview');
+    await expect(composed.first().locator('[slot="footer"]')).toContainText('Footer slot');
+    await expect(composed.nth(1).locator('[slot]')).toHaveCount(0);
   });
 
   test('When variants are displayed, Then each card uses its requested visual treatment', async ({

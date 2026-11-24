@@ -1,0 +1,99 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.avatar {
+  --_avatar-size: var(--aurora-avatar-size, 40px);
+  align-items: center;
+  background: var(--aurora-avatar-background, var(--aurora-color-canvas, #f7f8fa));
+  block-size: var(--_avatar-size);
+  border: var(--aurora-avatar-border-width, 1px) solid
+    var(--aurora-avatar-border-color, var(--aurora-color-border, #d4d9e1));
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--aurora-avatar-ring-width, 0)
+    var(--aurora-avatar-ring-color, var(--aurora-color-surface, #fff));
+  box-sizing: border-box;
+  color: var(--aurora-avatar-color, var(--aurora-color-text-muted, #566273));
+  display: inline-flex;
+  flex: none;
+  font-family: var(
+    --aurora-avatar-font-family,
+    var(--aurora-font-family-body, Lato, ui-sans-serif, system-ui, sans-serif)
+  );
+  font-size: calc(var(--_avatar-size) * 0.4);
+  font-weight: var(--aurora-avatar-font-weight, var(--aurora-font-weight-semibold, 600));
+  inline-size: var(--_avatar-size);
+  justify-content: center;
+  line-height: 1;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+
+.avatar--size-extra-small {
+  --_avatar-size: var(--aurora-avatar-size, 24px);
+}
+
+.avatar--size-small {
+  --_avatar-size: var(--aurora-avatar-size, 32px);
+}
+
+.avatar--size-medium {
+  --_avatar-size: var(--aurora-avatar-size, 40px);
+}
+
+.avatar--size-large {
+  --_avatar-size: var(--aurora-avatar-size, 48px);
+}
+
+.avatar--size-extra-large {
+  --_avatar-size: var(--aurora-avatar-size, 64px);
+}
+
+.avatar--shape-square {
+  border-radius: var(--aurora-avatar-radius, var(--aurora-radius-md, 0.5rem));
+}
+
+.avatar__initials {
+  /* Initials keep their own direction, so "+3" is not turned into "3+" on a right-to-left page. */
+  unicode-bidi: plaintext;
+  white-space: nowrap;
+}
+
+.avatar__icon {
+  --aurora-icon-size: calc(var(--_avatar-size) * 0.55);
+}
+
+/* The image sits over the fallback, inside the border, and fades in once it has loaded. */
+.avatar__image {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  object-fit: cover;
+  opacity: 0;
+  position: absolute;
+  transition: opacity var(--aurora-motion-duration-fast, 120ms) ease-out;
+}
+
+:host([image-state='loaded']) .avatar__image {
+  opacity: 1;
+}
+
+:host([image-state='loaded']) .avatar__initials,
+:host([image-state='loaded']) .avatar__icon {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar__image {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .avatar {
+    border-width: max(var(--aurora-avatar-border-width, 1px), 1px);
+  }
+}

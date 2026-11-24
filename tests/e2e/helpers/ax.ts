@@ -100,3 +100,64 @@ export async function axNode(page: Page, handle: ElementHandle): Promise<AxNode>
     await session.detach();
   }
 }
+
+/** One node of the full accessibility tree, with its CDP properties by name and its children. */
+export interface AxTreeNode {
+  role: string;
+  name: string;
+  ignored: boolean;
+  /** CDP properties by name, for example `orientation: 'vertical'`. */
+  properties: Record<string, unknown>;
+  children: AxTreeNode[];
+}
+
+/** An `AxTreeNode` and all its descendants, depth first. */
+export const flattenAxTree = (node: AxTreeNode): AxTreeNode[] => [
+  node,
+  ...node.children.flatMap(flattenAxTree),
+];
+
+/**
+ * The node of an element and everything below it in Chromium's full accessibility tree (CDP
+ * `Accessibility.getFullAXTree`), found by the element's backend DOM node id. Ignored nodes are in
+ * the tree with `ignored: true`, so a test can tell "ignored" from "absent", and walk the children of
+ * an ignored wrapper. `axNode` reads one node and no subtree. Chromium only. Null when the element
+ * has no node.
+ */
+export async function axSubtreeOf(page: Page, handle: ElementHandle): Promise<AxTreeNode | null> {
+  const session: CDPSession = await page.context().newCDPSession(page);
+  try {
+    const slot = '__auAxTreeProbe';
+    await handle.evaluate((element, key) => {
+      (window as unknown as Record<string, unknown>)[key] = element;
+    }, slot);
+    const { result } = await session.send('Runtime.evaluate', { expression: `window.${slot}` });
+    if (!result.objectId) throw new Error('Could not resolve the element in the browser.');
+    const { node } = await session.send('DOM.describeNode', { objectId: result.objectId });
+    await session.send('Runtime.releaseObject', { objectId: result.objectId });
+    await session.send('Accessibility.enable');
+    const { nodes } = (await session.send('Accessibility.getFullAXTree')) as {
+      nodes: Array<CdpAxNode & { nodeId: string; childIds?: string[]; backendDOMNodeId?: number }>;
+    };
+    const byId = new Map(nodes.map((candidate) => [candidate.nodeId, candidate]));
+    const build = (id: string): AxTreeNode => {
+      const found = byId.get(id);
+      return {
+        role: text(found?.role) ?? '',
+        name: text(found?.name) ?? '',
+        ignored: found?.ignored === true,
+        properties: Object.fromEntries(
+          (found?.properties ?? []).map((property) => [property.name, property.value?.value]),
+        ),
+        children: (found?.childIds ?? []).map(build),
+      };
+    };
+    const start = nodes.find((candidate) => candidate.backendDOMNodeId === node.backendNodeId);
+    return start ? build(start.nodeId) : null;
+  } finally {
+    await handle.evaluate((_element, key) => {
+      delete (window as unknown as Record<string, unknown>)[key];
+    }, '__auAxTreeProbe');
+    await session.detach();
+  }
+}

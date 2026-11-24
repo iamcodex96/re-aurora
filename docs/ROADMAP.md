@@ -241,7 +241,11 @@ The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The ow
   - [ ] Phase 6: screen-reader check (copy name/description, single "Copied" announcement, scroller group name, silent line numbers, `mark` verbosity) and Firefox/WebKit measurements (shadow selection copy, counter alt text, overflow `ResizeObserver`, native focusable scrollers).
   - [ ] Step 8 tokens/observers: make global code-surface tokens the fallbacks of `--aurora-code-block-*`; move the overflow observer onto `observeSize`. Later: global default highlighter, copy transform, start-line offset, sticky gutter, actions slot (spec Q1 to Q5).
   - [ ] Wrap plus line numbers renders lines as inline-block `generic` nodes; CB28 covers only the non-wrap case.
-- [ ] `au-divider` (P0, 25 uses) and `au-avatar` (P0, 24 uses): divider = `role="separator"` or `<hr>`, orientation, inset, optional label; avatar = image, initials or icon fallback, sizes, group, decorative vs named.
+- [x] `au-divider` (P0, 25 uses) and `au-avatar` (P0, 24 uses): divider = `role="separator"` or `<hr>`, orientation, inset, optional label; avatar = image, initials or icon fallback, sizes, group, decorative vs named.
+  - Done as `au-divider` (layout) and `au-avatar` (data-display). Deviations: the divider is a `div` with `role="separator"` (an `<hr>` cannot hold a label); `au-avatar-group` is deferred to a README recipe; no status dot. Spec: `docs/specs/phase5-step6-divider-avatar.md`.
+  - [ ] Phase 6: screen-reader check (is a labelled separator's text read twice? avatar naming) and Firefox/WebKit measurements; `Intl.Segmenter` fallback for initials.
+  - [ ] Step 8: the avatar `complete` check under hydration. Later: `au-avatar-group`.
+  - [ ] Designer: story-order wording in DV15/AV18 (and CB36) should be the sorted `Playground, Usage, Variants`; the divider/avatar spec status lines still say "not implemented"; the avatar `img` fills the padding box so the 1px border stays a ring (AV10).
 - [ ] `au-chip` (P0, 33 uses): static, selectable (`aria-pressed`) and removable variants; the removal control has its own accessible name; decide how it relates to `au-badge`.
 - [ ] `au-accordion` (+ item) (P0, 5 uses): prefer native `<details name>` semantics, single/multiple mode, an optional Flux-driven height animation behind reduced motion.
 - [ ] `au-stat` (P1): label + value + trend/delta slot, tabular numerals, optional live region, unit. Listed as "statistic" in the catalogue examples; metric tiles are repeated by hand across the Visual Lab and benchmarks.

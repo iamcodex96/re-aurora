@@ -1,5 +1,6 @@
 /** Generated from package.json component exports. Do not edit manually. */
 import '../dist/components/au-alert.js';
+import '../dist/components/au-avatar.js';
 import '../dist/components/au-badge.js';
 import '../dist/components/au-breadcrumb-item.js';
 import '../dist/components/au-breadcrumb.js';
@@ -9,6 +10,7 @@ import '../dist/components/au-checkbox.js';
 import '../dist/components/au-code-block.js';
 import '../dist/components/au-container.js';
 import '../dist/components/au-dialog.js';
+import '../dist/components/au-divider.js';
 import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';
 import '../dist/components/au-label.js';

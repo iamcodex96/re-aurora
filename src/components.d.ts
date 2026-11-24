@@ -6,12 +6,14 @@
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
+import { IconName } from "./foundations/icons/icon.constants";
+import { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
 import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 import { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
-import { IconName } from "./foundations/icons/icon.constants";
+import { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
@@ -26,12 +28,14 @@ import { ToastRegionPlacement, ToastVariant } from "./components/feedback/intern
 import { ToastOptions } from "./components/feedback/internal/toast-types";
 import { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
 export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
+export { IconName } from "./foundations/icons/icon.constants";
+export { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 export { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
-export { IconName } from "./foundations/icons/icon.constants";
+export { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
@@ -71,6 +75,45 @@ export namespace Components {
           * @default ALERT_VARIANT.info
          */
         "variant": AlertVariant;
+    }
+    interface AuAvatar {
+        /**
+          * Removes the name and hides the avatar. For an avatar beside a visible name.
+          * @default false
+         */
+        "decorative": boolean;
+        /**
+          * Fallback icon when there is neither an image nor initials.
+          * @default 'user-round'
+         */
+        "icon": IconName;
+        /**
+          * Explicit initials: trimmed, at most three graphemes, kept as written. Blank falls back to the label.
+         */
+        "initials"?: string;
+        /**
+          * The accessible name and the source of the derived initials. Trimmed.
+         */
+        "label"?: string;
+        /**
+          * How the image is loaded. Unsupported values render `lazy`.
+          * @default 'lazy'
+         */
+        "loading": AvatarLoading;
+        /**
+          * Shape. Unsupported values render `circle` and warn once.
+          * @default 'circle'
+         */
+        "shape": AvatarShape;
+        /**
+          * Preset size. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size": AvatarSize;
+        /**
+          * Image address. Trimmed; blank means no image.
+         */
+        "src"?: string;
     }
     interface AuBadge {
         /**
@@ -405,6 +448,27 @@ export namespace Components {
           * @default 'medium'
          */
         "size": DialogSize;
+    }
+    interface AuDivider {
+        /**
+          * Where the label sits between the lines. Unsupported values render `center` and warn once.
+          * @default 'center'
+         */
+        "align": DividerAlign;
+        /**
+          * Removes the separator semantics. Visible label text stays readable.
+          * @default false
+         */
+        "decorative": boolean;
+        /**
+          * Shortens the line at the inline start, end or both. Unsupported values mean none and warn once.
+         */
+        "inset"?: DividerInset;
+        /**
+          * Direction of the rule. Unsupported values render `horizontal` and warn once.
+          * @default 'horizontal'
+         */
+        "orientation": DividerOrientation;
     }
     interface AuIcon {
         /**
@@ -1173,6 +1237,12 @@ declare global {
         prototype: HTMLAuAlertElement;
         new (): HTMLAuAlertElement;
     };
+    interface HTMLAuAvatarElement extends Components.AuAvatar, HTMLStencilElement {
+    }
+    var HTMLAuAvatarElement: {
+        prototype: HTMLAuAvatarElement;
+        new (): HTMLAuAvatarElement;
+    };
     interface HTMLAuBadgeElement extends Components.AuBadge, HTMLStencilElement {
     }
     var HTMLAuBadgeElement: {
@@ -1238,6 +1308,12 @@ declare global {
     var HTMLAuDialogElement: {
         prototype: HTMLAuDialogElement;
         new (): HTMLAuDialogElement;
+    };
+    interface HTMLAuDividerElement extends Components.AuDivider, HTMLStencilElement {
+    }
+    var HTMLAuDividerElement: {
+        prototype: HTMLAuDividerElement;
+        new (): HTMLAuDividerElement;
     };
     interface HTMLAuIconElement extends Components.AuIcon, HTMLStencilElement {
     }
@@ -1405,6 +1481,7 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "au-alert": HTMLAuAlertElement;
+        "au-avatar": HTMLAuAvatarElement;
         "au-badge": HTMLAuBadgeElement;
         "au-breadcrumb": HTMLAuBreadcrumbElement;
         "au-breadcrumb-item": HTMLAuBreadcrumbItemElement;
@@ -1414,6 +1491,7 @@ declare global {
         "au-code-block": HTMLAuCodeBlockElement;
         "au-container": HTMLAuContainerElement;
         "au-dialog": HTMLAuDialogElement;
+        "au-divider": HTMLAuDividerElement;
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
@@ -1466,6 +1544,45 @@ declare namespace LocalJSX {
           * @default ALERT_VARIANT.info
          */
         "variant"?: AlertVariant;
+    }
+    interface AuAvatar {
+        /**
+          * Removes the name and hides the avatar. For an avatar beside a visible name.
+          * @default false
+         */
+        "decorative"?: boolean;
+        /**
+          * Fallback icon when there is neither an image nor initials.
+          * @default 'user-round'
+         */
+        "icon"?: IconName;
+        /**
+          * Explicit initials: trimmed, at most three graphemes, kept as written. Blank falls back to the label.
+         */
+        "initials"?: string;
+        /**
+          * The accessible name and the source of the derived initials. Trimmed.
+         */
+        "label"?: string;
+        /**
+          * How the image is loaded. Unsupported values render `lazy`.
+          * @default 'lazy'
+         */
+        "loading"?: AvatarLoading;
+        /**
+          * Shape. Unsupported values render `circle` and warn once.
+          * @default 'circle'
+         */
+        "shape"?: AvatarShape;
+        /**
+          * Preset size. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size"?: AvatarSize;
+        /**
+          * Image address. Trimmed; blank means no image.
+         */
+        "src"?: string;
     }
     interface AuBadge {
         /**
@@ -1800,6 +1917,27 @@ declare namespace LocalJSX {
           * @default 'medium'
          */
         "size"?: DialogSize;
+    }
+    interface AuDivider {
+        /**
+          * Where the label sits between the lines. Unsupported values render `center` and warn once.
+          * @default 'center'
+         */
+        "align"?: DividerAlign;
+        /**
+          * Removes the separator semantics. Visible label text stays readable.
+          * @default false
+         */
+        "decorative"?: boolean;
+        /**
+          * Shortens the line at the inline start, end or both. Unsupported values mean none and warn once.
+         */
+        "inset"?: DividerInset;
+        /**
+          * Direction of the rule. Unsupported values render `horizontal` and warn once.
+          * @default 'horizontal'
+         */
+        "orientation"?: DividerOrientation;
     }
     interface AuIcon {
         /**
@@ -2497,6 +2635,16 @@ declare namespace LocalJSX {
         "dismissLabel": string;
         "dismissed": boolean;
     }
+    interface AuAvatarAttributes {
+        "src": string;
+        "label": string;
+        "initials": string;
+        "icon": IconName;
+        "decorative": boolean;
+        "size": AvatarSize;
+        "shape": AvatarShape;
+        "loading": AvatarLoading;
+    }
     interface AuBadgeAttributes {
         "variant": BadgeVariant;
         "color": BadgeColor;
@@ -2580,6 +2728,12 @@ declare namespace LocalJSX {
         "noCloseButton": boolean;
         "lightDismiss": boolean;
         "size": DialogSize;
+    }
+    interface AuDividerAttributes {
+        "orientation": DividerOrientation;
+        "decorative": boolean;
+        "inset": DividerInset;
+        "align": DividerAlign;
     }
     interface AuIconAttributes {
         "icon": IconName;
@@ -2764,6 +2918,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "au-alert": Omit<AuAlert, keyof AuAlertAttributes> & { [K in keyof AuAlert & keyof AuAlertAttributes]?: AuAlert[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `attr:${K}`]?: AuAlertAttributes[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `prop:${K}`]?: AuAlert[K] };
+        "au-avatar": Omit<AuAvatar, keyof AuAvatarAttributes> & { [K in keyof AuAvatar & keyof AuAvatarAttributes]?: AuAvatar[K] } & { [K in keyof AuAvatar & keyof AuAvatarAttributes as `attr:${K}`]?: AuAvatarAttributes[K] } & { [K in keyof AuAvatar & keyof AuAvatarAttributes as `prop:${K}`]?: AuAvatar[K] };
         "au-badge": Omit<AuBadge, keyof AuBadgeAttributes> & { [K in keyof AuBadge & keyof AuBadgeAttributes]?: AuBadge[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `attr:${K}`]?: AuBadgeAttributes[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `prop:${K}`]?: AuBadge[K] };
         "au-breadcrumb": Omit<AuBreadcrumb, keyof AuBreadcrumbAttributes> & { [K in keyof AuBreadcrumb & keyof AuBreadcrumbAttributes]?: AuBreadcrumb[K] } & { [K in keyof AuBreadcrumb & keyof AuBreadcrumbAttributes as `attr:${K}`]?: AuBreadcrumbAttributes[K] } & { [K in keyof AuBreadcrumb & keyof AuBreadcrumbAttributes as `prop:${K}`]?: AuBreadcrumb[K] };
         "au-breadcrumb-item": Omit<AuBreadcrumbItem, keyof AuBreadcrumbItemAttributes> & { [K in keyof AuBreadcrumbItem & keyof AuBreadcrumbItemAttributes]?: AuBreadcrumbItem[K] } & { [K in keyof AuBreadcrumbItem & keyof AuBreadcrumbItemAttributes as `attr:${K}`]?: AuBreadcrumbItemAttributes[K] } & { [K in keyof AuBreadcrumbItem & keyof AuBreadcrumbItemAttributes as `prop:${K}`]?: AuBreadcrumbItem[K] };
@@ -2773,6 +2928,7 @@ declare namespace LocalJSX {
         "au-code-block": Omit<AuCodeBlock, keyof AuCodeBlockAttributes> & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes]?: AuCodeBlock[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `attr:${K}`]?: AuCodeBlockAttributes[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `prop:${K}`]?: AuCodeBlock[K] };
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-dialog": Omit<AuDialog, keyof AuDialogAttributes> & { [K in keyof AuDialog & keyof AuDialogAttributes]?: AuDialog[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `attr:${K}`]?: AuDialogAttributes[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `prop:${K}`]?: AuDialog[K] };
+        "au-divider": Omit<AuDivider, keyof AuDividerAttributes> & { [K in keyof AuDivider & keyof AuDividerAttributes]?: AuDivider[K] } & { [K in keyof AuDivider & keyof AuDividerAttributes as `attr:${K}`]?: AuDividerAttributes[K] } & { [K in keyof AuDivider & keyof AuDividerAttributes as `prop:${K}`]?: AuDivider[K] };
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
@@ -2800,6 +2956,7 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             "au-alert": LocalJSX.IntrinsicElements["au-alert"] & JSXBase.HTMLAttributes<HTMLAuAlertElement>;
+            "au-avatar": LocalJSX.IntrinsicElements["au-avatar"] & JSXBase.HTMLAttributes<HTMLAuAvatarElement>;
             "au-badge": LocalJSX.IntrinsicElements["au-badge"] & JSXBase.HTMLAttributes<HTMLAuBadgeElement>;
             "au-breadcrumb": LocalJSX.IntrinsicElements["au-breadcrumb"] & JSXBase.HTMLAttributes<HTMLAuBreadcrumbElement>;
             "au-breadcrumb-item": LocalJSX.IntrinsicElements["au-breadcrumb-item"] & JSXBase.HTMLAttributes<HTMLAuBreadcrumbItemElement>;
@@ -2809,6 +2966,7 @@ declare module "@stencil/core" {
             "au-code-block": LocalJSX.IntrinsicElements["au-code-block"] & JSXBase.HTMLAttributes<HTMLAuCodeBlockElement>;
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-dialog": LocalJSX.IntrinsicElements["au-dialog"] & JSXBase.HTMLAttributes<HTMLAuDialogElement>;
+            "au-divider": LocalJSX.IntrinsicElements["au-divider"] & JSXBase.HTMLAttributes<HTMLAuDividerElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;

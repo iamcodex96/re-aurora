@@ -119,6 +119,20 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Non-color cue, forced colors and motion.** The variant icon (`info`, `circle-check`, `triangle-alert`, `octagon-alert`) is always present. In forced colors a toast has a `CanvasText` border, `Canvas` background and `CanvasText` text, with `ButtonText` buttons and a `Highlight` focus outline. Under `prefers-reduced-motion` every transition is `0s`.
 - **Screen readers.** Announcement after region creation, a dedupe re-announcement, a `danger` toast and an announcement right after the region moves into a modal `au-dialog` are checked manually in Phase 6.
 
+### `au-divider` separator
+
+- **Roles.** The base is `role="separator"`, with `aria-orientation="vertical"` only when vertical (Chromium reports `orientation` horizontal and vertical, `AC-6.DV8`). A labelled divider is named by its label through `aria-labelledby` (a separator named `Or`). `decorative` removes the role, the orientation and the name: an unlabelled decorative divider is ignored, and a decorative labelled one exposes its text as ordinary `StaticText` (visible text is never silent, WCAG 1.3.1). The lines are `aria-hidden`.
+- **Known gap.** Chromium keeps the label's `StaticText` under a labelled separator, so a screen reader may read it twice (spec Q-DV1). The fallback is `aria-hidden="true"` on the label span. Decided in Phase 6 (NVDA with Chrome and Firefox, VoiceOver with Safari).
+- **Contrast, forced colors, motion.** The label is at least 4.5:1 on the canvas in the six theme combinations. The line is not text or a control, so 1.4.11 does not bind it (raise `--aurora-divider-color` when it is the only cue). The line border and the label are `CanvasText` in forced colors. There is no transition or animation.
+
+### `au-avatar` image, initials and icon
+
+- **One image node.** A named avatar is `span[role=img][aria-label]` (the trimmed `label`) whichever fallback shows. The inner `img` has `alt=""`, the initials are `aria-hidden` and the icon is decorative, so the name does not change when the image fails (Chromium: one `image` node, no other non-ignored node under it, `AC-6.AV9`, `AC-6.AV10`).
+- **Decorative.** `decorative`, or a blank `label`, gives the base `aria-hidden="true"` with no role or name. A blank label without `decorative` also warns once, because a lone avatar without a name is a bug.
+- **Contrast and forced colors.** The default background is the opaque canvas and the initials use muted text: at least 4.5:1 in the six theme combinations. In forced colors the base keeps a `CanvasText` border of at least 1px and initials and icon are `CanvasText`.
+- **Motion.** The image fades in over at most `--aurora-motion-duration-fast` and not at all under `prefers-reduced-motion: reduce`.
+- **Screen readers.** Phase 6 checks that a named avatar is one image with its name and a decorative one is silent, and measures the `image` node in Firefox and WebKit.
+
 ### `au-code-block` code, copy and scroll region
 
 - **Source and reading.** The shadow `pre > code` holds one element per line (`span`, or `mark` for a highlighted line) separated by literal newline text nodes, under `white-space: pre`. The light DOM is never slotted, so the code is not read twice. Highlighted tokens are `span` elements with a `part` and no role: the accessibility tree under `code` holds only `StaticText`, `InlineTextBox` and `mark` (checked in Chromium by `AC-6.CB28`).

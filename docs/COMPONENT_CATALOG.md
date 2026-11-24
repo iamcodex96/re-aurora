@@ -40,6 +40,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-code-block` shows source code from a string `code` property or from the light DOM (`<pre><code class="language-ts">`, which stays visible before the element upgrades). It owns one normalization of the text (line endings, edge blank lines, common indentation), a native copy button that uses the shared clipboard service and the document live-region announcer (`au-copy` from the host, a polite "Copied" and a status beside the button, so the button's name never changes), optional CSS-counter line numbers that are neither copied nor read, `highlight-lines` rendered as `mark` elements, and a scroll region that is a named, focusable `group` only while it overflows. Highlighting is a JavaScript `highlighter` property that returns flat `{ text, scope }` tokens as data, never HTML; **no highlighter is bundled** (a unit test guards it), a stale or failing run never changes the displayed code, and code beyond 100 000 characters is not highlighted. It uses a native `<button>` and only the `au-icon` primitive, so `src/domains/dependencies.json` is unchanged. Variants compose as `au-tabs` > `au-tab-panel` > `au-code-block`: there is no tabs slot. Theming is `--aurora-code-block-*` properties with fallbacks to existing tokens; no global token was added. Spec: `docs/specs/phase5-step6-code-block.md`.
 
+### `au-avatar` — implemented
+
+`au-avatar` shows a person or entity as an image, else initials, else an icon, in five sizes (24 to 64 px) and two shapes. A named avatar is one `image` node whose name is `label`, whatever is displayed (the `img` always has `alt=""`); `decorative`, or a blank label (which warns once), hides it. Initials come from `initials` or are derived grapheme-safely from the label (`Intl.Segmenter`, code-point fallback). The component owns `image-state` and classifies an image that settled before it listened. It uses only the `au-icon` primitive, so `src/domains/dependencies.json` is unchanged. **`au-avatar-group` is deferred**: the stack and the "+N" overflow are a documented CSS recipe (`initials="+3"` plus a localizable `label`). Spec: `docs/specs/phase5-step6-divider-avatar.md`, Part B.
+
 ## Implemented forms components
 
 ### `au-textarea` — implemented
@@ -113,6 +117,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 ### `au-container` — implemented
 
 `au-container` provides a token-backed maximum-width wrapper, inline gutters, optional horizontal centering, and block-axis spacing. Its `gutter` and `margin` properties consume the shared `PADDING` and `MARGIN` presets. It does not impose a page landmark; consumers retain semantic ownership of slotted content.
+
+### `au-divider` — implemented
+
+`au-divider` is admitted **narrowly**: a plain horizontal rule is `<hr>` plus three CSS declarations and stays outside the catalogue, so the component rests on what `<hr>` cannot express. One structure serves every case, a `div` with `role="separator"` holding two decorative border lines and a label span (`<hr>` is void). It supports a **label** (the slotted text names the separator through `aria-labelledby`; the component owns the `labelled` attribute), **vertical** orientation (stretches in a flex row, `aria-orientation` only when vertical), logical **inset** and label **align**, and **`decorative`**, which removes the semantics while visible label text stays readable. The lines are borders so forced colors keep them. It has no dependency, event or method, and imports only `warn-once`. Spec: `docs/specs/phase5-step6-divider-avatar.md`, Part A.
 
 ## Component admission criteria
 

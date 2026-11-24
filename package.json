@@ -143,6 +143,10 @@
       "types": "./dist/types/components/data-display/au-badge/au-badge.d.ts",
       "import": "./dist/components/au-badge.js"
     },
+    "./data-display/au-avatar": {
+      "types": "./dist/types/components/data-display/au-avatar/au-avatar.d.ts",
+      "import": "./dist/components/au-avatar.js"
+    },
     "./data-display/au-code-block": {
       "types": "./dist/types/components/data-display/au-code-block/au-code-block.d.ts",
       "import": "./dist/components/au-code-block.js"
@@ -170,6 +174,10 @@
     "./overlays/au-tooltip": {
       "types": "./dist/types/components/overlays/au-tooltip/au-tooltip.d.ts",
       "import": "./dist/components/au-tooltip.js"
+    },
+    "./layout/au-divider": {
+      "types": "./dist/types/components/layout/au-divider/au-divider.d.ts",
+      "import": "./dist/components/au-divider.js"
     },
     "./layout/au-container": {
       "types": "./dist/types/components/layout/au-container/au-container.d.ts",
@@ -251,9 +259,17 @@
       "types": "./dist/types/components/data-display/au-card/au-card.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-card/au-card.constants.js"
     },
+    "./data-display/au-avatar/constants": {
+      "types": "./dist/types/components/data-display/au-avatar/au-avatar.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-avatar/au-avatar.constants.js"
+    },
     "./data-display/au-code-block/constants": {
       "types": "./dist/types/components/data-display/au-code-block/au-code-block.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-code-block/au-code-block.constants.js"
+    },
+    "./layout/au-divider/constants": {
+      "types": "./dist/types/components/layout/au-divider/au-divider.constants.d.ts",
+      "import": "./dist/collection/components/layout/au-divider/au-divider.constants.js"
     },
     "./layout/au-container/constants": {
       "types": "./dist/types/components/layout/au-container/au-container.constants.d.ts",

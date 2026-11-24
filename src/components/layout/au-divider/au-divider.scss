@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  margin-block: var(--aurora-divider-spacing, 0);
+}
+
+:host([orientation='vertical']) {
+  align-self: stretch;
+  display: inline-flex;
+  margin-block: 0;
+  margin-inline: var(--aurora-divider-spacing, 0);
+  min-block-size: 1em;
+  vertical-align: middle;
+}
+
+/* Inset (logical): how far the line is shortened at each end, by the divider's own axis. */
+:host([inset='start']),
+:host([inset='both']) {
+  --_divider-inset-start: var(--aurora-divider-inset, var(--aurora-spacing-medium, 1rem));
+}
+
+:host([inset='end']),
+:host([inset='both']) {
+  --_divider-inset-end: var(--aurora-divider-inset, var(--aurora-spacing-medium, 1rem));
+}
+
+.divider {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--aurora-divider-label-gap, var(--aurora-spacing-small, 0.5rem));
+  inline-size: 100%;
+  padding-inline: var(--_divider-inset-start, 0) var(--_divider-inset-end, 0);
+}
+
+:host([orientation='vertical']) .divider {
+  flex-direction: column;
+  inline-size: auto;
+  padding-block: var(--_divider-inset-start, 0) var(--_divider-inset-end, 0);
+  padding-inline: 0;
+}
+
+/* The lines are borders, never backgrounds: forced colors keep borders and erase backgrounds. */
+.line {
+  border-block-start: var(--aurora-divider-thickness, 1px) var(--aurora-divider-style, solid)
+    var(--aurora-divider-color, var(--aurora-color-border, #d4d9e1));
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+:host([orientation='vertical']) .line {
+  border-block-start: 0;
+  border-inline-start: var(--aurora-divider-thickness, 1px) var(--aurora-divider-style, solid)
+    var(--aurora-divider-color, var(--aurora-color-border, #d4d9e1));
+  min-block-size: 0;
+}
+
+.label {
+  color: var(--aurora-divider-label-color, var(--aurora-color-text-muted, #566273));
+  flex: none;
+  font-size: var(--aurora-divider-label-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: 1.4;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.label[hidden] {
+  display: none;
+}
+
+/* Unlabelled: one line. Labelled and aligned: the line on the label's own side disappears. */
+:host(:not([labelled])) .line--end,
+:host([labelled][align='start']) .line--start,
+:host([labelled][align='end']) .line--end {
+  display: none;
+}

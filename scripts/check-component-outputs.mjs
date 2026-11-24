@@ -233,6 +233,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-avatar/constants',
+    {
+      import: ['AVATAR_SIZE', 'AVATAR_SHAPE', 'AVATAR_LOADING', 'AVATAR_DEFAULT_ICON'],
+      types: ['AvatarSize', 'AvatarShape', 'AvatarLoading'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],
@@ -261,6 +268,13 @@ const publicConstantExports = [
         'CodeHighlightResult',
         'CodeTokenScope',
       ],
+    },
+  ],
+  [
+    './layout/au-divider/constants',
+    {
+      import: ['DIVIDER_ORIENTATION', 'DIVIDER_INSET', 'DIVIDER_ALIGN'],
+      types: ['DividerOrientation', 'DividerInset', 'DividerAlign'],
     },
   ],
   [

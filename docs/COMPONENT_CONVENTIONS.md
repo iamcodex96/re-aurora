@@ -226,6 +226,8 @@ Key map:
 - "Next" from `current = -1` is the first eligible item, and "previous" from `-1` is the last.
 - Without `loop`, the movement stops at the ends and returns `current`.
 
+**`au-accordion` follows discovery, `au-item-update` and ownership, but not roving focus (documented deviation).** Its items are discovered through the default slot, an item dispatches `au-item-update` after `open` or `disabled` change, and `open` is shared state: the consumer, the user (native `toggle`) and the parent (single mode, `false` only) write it. Each summary is its own tab stop, as in the APG accordion, so there is no `tabindex` management, no arrow keys and no `src/shared/roving-focus` key handling; the item imports only `dispatchItemUpdate` from it. The single-mode rules copy the native `<details name>` group (spec `docs/specs/phase5-step6-accordion.md`, D3).
+
 ## Navigation API
 
 This is the contract reused by `au-button` in link mode and by `au-nav-link`, `au-link`, `au-breadcrumb`, `au-toc` and `au-sidebar-nav` (Step 5). Later navigation components **must** follow it or document the deviation in their spec. The spec is `docs/specs/phase5-step5-button-aria-link.md`, section 4.

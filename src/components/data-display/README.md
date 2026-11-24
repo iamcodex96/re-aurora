@@ -7,6 +7,7 @@ Current components:
 - `au-card` — themeable content surface with optional header/footer composition slots.
 - `au-badge` — compact, non-interactive label for semantic color intent and metadata.
 - `au-avatar` — person or entity picture with an image, initials and icon fallback chain, five sizes, two shapes and a named or decorative accessible name (no group component yet; the Usage story shows the stack recipe).
+- `au-accordion` and `au-accordion-item` — a set of native `<details>` disclosures with a real heading in each summary, `multiple` or `single` mode (the native `name` rules, enforced by the parent), a disabled state, a CSS height animation behind reduced motion and an after-event `au-toggle`. Import both modules.
 - `au-chip` — compact value pill that is static, selectable (`aria-pressed`) or removable, with a separately named remove button, a cancelable `au-before-remove` and focus that moves to a neighbor after removal. Status labels are `au-badge`.
 - `au-code-block` — source code with a copy button, optional line numbers and highlighted lines, a keyboard-reachable scroll region and a pluggable highlighter (none is bundled).
 

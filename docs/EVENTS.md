@@ -101,6 +101,16 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **`au-before-remove`** follows the `au-before-<action>` rule: `bubbles`, `composed`, **cancelable**, `detail: { reason: 'remove-button' | 'keyboard' }`, dispatched by hand with the document-derived `CustomEvent` constructor. It fires synchronously before a user removal (the remove button, or Delete or Backspace without Alt, Ctrl or Meta, not a repeat and not composing). If it is not canceled, the chip moves focus to a neighbor and sets the reflected `removed` property, which hides the host. Setting `removed` from code dispatches nothing. It is a separate name from `au-before-dismiss` on purpose: a document listener written for alerts and toasts must not also catch chip removals.
 - **No after-event.** Frameworks drop the item from their data in the `au-before-remove` handler (without canceling) and their re-render removes the element; the chip never deletes its own element.
 
+### Disclosure events: `au-toggle`
+
+`au-accordion-item` dispatches `au-toggle` from its host with a Stencil `EventEmitter`: `bubbles: true`, `composed: true`, **`cancelable: false`**. `detail` is `AuToggleDetail`, `{ open: boolean }` (the new state). The generic name is deliberate, so other disclosures (`au-nav-group`, later) can adopt it.
+
+- **After-event rule.** It follows the overlay rule, not the user-only rule: it fires on **every real transition** of `open`, including `item.open = true`, a single-mode close caused by a sibling and a fragment link that opens a panel (the native `toggle` event fires for programmatic changes too). The `open` state the markup arrived with is not a transition. A close by a single-mode accordion at load is one, even when the item upgrades after its accordion (the custom elements build), so it reports `{ open: false }` from the item whether or not the item had rendered.
+- **Only real transitions.** The event comes from the change of the `open` property, so the coalesced native `toggle` of an `open = true; open = false` pair (the item reads `details.open` at event time and finds no change), and the native `toggle` that follows a programmatic write, dispatch nothing.
+- **Order in single mode.** When the user opens B, B's `au-toggle({ open: true })` fires first and then each closed sibling's `au-toggle({ open: false })` in DOM order. `au-accordion` dispatches no event of its own: outside it, `event.target` is the item. Nested accordions bubble through the outer host; listeners check `event.target`.
+- **Cancel.** Not cancelable. A cancelable `au-before-toggle` would follow the `au-before-<action>` rule and is an additive later change.
+- **`au-item-update`** is internal (see the grouped-components convention): the item dispatches it after `open` or `disabled` change, and the accordion re-syncs on it.
+
 ### Clipboard event: `au-copy`
 
 `copyText()` (`@re-code/aurora/clipboard`) is a service, not an element, and it reports every copy with one `au-copy` event. It is an after-event: it reports the result, and nothing can be canceled (`cancelable: false`, `bubbles: true`, `composed: true`). It is built with the document-derived `CustomEvent` constructor.

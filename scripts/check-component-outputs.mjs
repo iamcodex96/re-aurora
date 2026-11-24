@@ -233,6 +233,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-accordion/constants',
+    {
+      import: ['ACCORDION_MODE', 'ACCORDION_DEFAULT_HEADING_LEVEL'],
+      types: ['AccordionMode', 'AuToggleDetail', 'AccordionHeadingLevel'],
+    },
+  ],
+  [
     './data-display/au-avatar/constants',
     {
       import: ['AVATAR_SIZE', 'AVATAR_SHAPE', 'AVATAR_LOADING', 'AVATAR_DEFAULT_ICON'],

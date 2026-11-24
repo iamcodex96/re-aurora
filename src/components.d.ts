@@ -5,6 +5,7 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { AccordionHeadingLevel, AccordionMode, AuToggleDetail } from "./components/data-display/internal/accordion";
 import { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 import { IconName } from "./foundations/icons/icon.constants";
 import { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
@@ -28,6 +29,7 @@ import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-
 import { ToastRegionPlacement, ToastVariant } from "./components/feedback/internal/toast-constants";
 import { ToastOptions } from "./components/feedback/internal/toast-types";
 import { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
+export { AccordionHeadingLevel, AccordionMode, AuToggleDetail } from "./components/data-display/internal/accordion";
 export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert.types";
 export { IconName } from "./foundations/icons/icon.constants";
 export { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
@@ -52,6 +54,30 @@ export { ToastRegionPlacement, ToastVariant } from "./components/feedback/intern
 export { ToastOptions } from "./components/feedback/internal/toast-types";
 export { TooltipPlacement } from "./components/overlays/au-tooltip/au-tooltip.constants";
 export namespace Components {
+    interface AuAccordion {
+        /**
+          * `multiple` lets any number of items be open. `single` copies the rules of the native `<details name>` group: opening an item closes the others, and all may be closed.
+          * @default 'multiple'
+         */
+        "mode": AccordionMode;
+    }
+    interface AuAccordionItem {
+        /**
+          * The header cannot be toggled by the user. The panel can still open from code or a link.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * The level of the heading inside the summary, 1 to 6.
+          * @default 3
+         */
+        "headingLevel": AccordionHeadingLevel;
+        /**
+          * Whether the panel is open. Synced from the native `toggle` of the inner `<details>` and rendered to it. A parent `au-accordion` in `single` mode writes `false` here to close the others.
+          * @default false
+         */
+        "open": boolean;
+    }
     interface AuAlert {
         /**
           * Accessible name of the dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
@@ -1243,6 +1269,10 @@ export namespace Components {
         "show": () => Promise<void>;
     }
 }
+export interface AuAccordionItemCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuAccordionItemElement;
+}
 export interface AuAlertCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuAlertElement;
@@ -1268,6 +1298,29 @@ export interface AuTabsCustomEvent<T> extends CustomEvent<T> {
     target: HTMLAuTabsElement;
 }
 declare global {
+    interface HTMLAuAccordionElement extends Components.AuAccordion, HTMLStencilElement {
+    }
+    var HTMLAuAccordionElement: {
+        prototype: HTMLAuAccordionElement;
+        new (): HTMLAuAccordionElement;
+    };
+    interface HTMLAuAccordionItemElementEventMap {
+        "au-toggle": AuToggleDetail;
+    }
+    interface HTMLAuAccordionItemElement extends Components.AuAccordionItem, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuAccordionItemElementEventMap>(type: K, listener: (this: HTMLAuAccordionItemElement, ev: AuAccordionItemCustomEvent<HTMLAuAccordionItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuAccordionItemElementEventMap>(type: K, listener: (this: HTMLAuAccordionItemElement, ev: AuAccordionItemCustomEvent<HTMLAuAccordionItemElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuAccordionItemElement: {
+        prototype: HTMLAuAccordionItemElement;
+        new (): HTMLAuAccordionItemElement;
+    };
     interface HTMLAuAlertElementEventMap {
         "au-before-dismiss": void;
     }
@@ -1545,6 +1598,8 @@ declare global {
         new (): HTMLAuTooltipElement;
     };
     interface HTMLElementTagNameMap {
+        "au-accordion": HTMLAuAccordionElement;
+        "au-accordion-item": HTMLAuAccordionItemElement;
         "au-alert": HTMLAuAlertElement;
         "au-avatar": HTMLAuAvatarElement;
         "au-badge": HTMLAuBadgeElement;
@@ -1581,6 +1636,34 @@ declare global {
     }
 }
 declare namespace LocalJSX {
+    interface AuAccordion {
+        /**
+          * `multiple` lets any number of items be open. `single` copies the rules of the native `<details name>` group: opening an item closes the others, and all may be closed.
+          * @default 'multiple'
+         */
+        "mode"?: AccordionMode;
+    }
+    interface AuAccordionItem {
+        /**
+          * The header cannot be toggled by the user. The panel can still open from code or a link.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * The level of the heading inside the summary, 1 to 6.
+          * @default 3
+         */
+        "headingLevel"?: AccordionHeadingLevel;
+        /**
+          * After-event: every real transition of `open`, whatever caused it (the user, code, a parent closing its siblings, a link to content inside the panel). The state the markup arrived with is not a transition.
+         */
+        "onAu-toggle"?: (event: AuAccordionItemCustomEvent<AuToggleDetail>) => void;
+        /**
+          * Whether the panel is open. Synced from the native `toggle` of the inner `<details>` and rendered to it. A parent `au-accordion` in `single` mode writes `false` here to close the others.
+          * @default false
+         */
+        "open"?: boolean;
+    }
     interface AuAlert {
         /**
           * Accessible name of the dismiss button. Trimmed; empty or whitespace falls back to `Dismiss`.
@@ -2740,6 +2823,14 @@ declare namespace LocalJSX {
         "placement"?: TooltipPlacement;
     }
 
+    interface AuAccordionAttributes {
+        "mode": AccordionMode;
+    }
+    interface AuAccordionItemAttributes {
+        "open": boolean;
+        "disabled": boolean;
+        "headingLevel": AccordionHeadingLevel;
+    }
     interface AuAlertAttributes {
         "variant": AlertVariant;
         "live": AlertLive;
@@ -3039,6 +3130,8 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
+        "au-accordion": Omit<AuAccordion, keyof AuAccordionAttributes> & { [K in keyof AuAccordion & keyof AuAccordionAttributes]?: AuAccordion[K] } & { [K in keyof AuAccordion & keyof AuAccordionAttributes as `attr:${K}`]?: AuAccordionAttributes[K] } & { [K in keyof AuAccordion & keyof AuAccordionAttributes as `prop:${K}`]?: AuAccordion[K] };
+        "au-accordion-item": Omit<AuAccordionItem, keyof AuAccordionItemAttributes> & { [K in keyof AuAccordionItem & keyof AuAccordionItemAttributes]?: AuAccordionItem[K] } & { [K in keyof AuAccordionItem & keyof AuAccordionItemAttributes as `attr:${K}`]?: AuAccordionItemAttributes[K] } & { [K in keyof AuAccordionItem & keyof AuAccordionItemAttributes as `prop:${K}`]?: AuAccordionItem[K] };
         "au-alert": Omit<AuAlert, keyof AuAlertAttributes> & { [K in keyof AuAlert & keyof AuAlertAttributes]?: AuAlert[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `attr:${K}`]?: AuAlertAttributes[K] } & { [K in keyof AuAlert & keyof AuAlertAttributes as `prop:${K}`]?: AuAlert[K] };
         "au-avatar": Omit<AuAvatar, keyof AuAvatarAttributes> & { [K in keyof AuAvatar & keyof AuAvatarAttributes]?: AuAvatar[K] } & { [K in keyof AuAvatar & keyof AuAvatarAttributes as `attr:${K}`]?: AuAvatarAttributes[K] } & { [K in keyof AuAvatar & keyof AuAvatarAttributes as `prop:${K}`]?: AuAvatar[K] };
         "au-badge": Omit<AuBadge, keyof AuBadgeAttributes> & { [K in keyof AuBadge & keyof AuBadgeAttributes]?: AuBadge[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `attr:${K}`]?: AuBadgeAttributes[K] } & { [K in keyof AuBadge & keyof AuBadgeAttributes as `prop:${K}`]?: AuBadge[K] };
@@ -3078,6 +3171,8 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
+            "au-accordion": LocalJSX.IntrinsicElements["au-accordion"] & JSXBase.HTMLAttributes<HTMLAuAccordionElement>;
+            "au-accordion-item": LocalJSX.IntrinsicElements["au-accordion-item"] & JSXBase.HTMLAttributes<HTMLAuAccordionItemElement>;
             "au-alert": LocalJSX.IntrinsicElements["au-alert"] & JSXBase.HTMLAttributes<HTMLAuAlertElement>;
             "au-avatar": LocalJSX.IntrinsicElements["au-avatar"] & JSXBase.HTMLAttributes<HTMLAuAvatarElement>;
             "au-badge": LocalJSX.IntrinsicElements["au-badge"] & JSXBase.HTMLAttributes<HTMLAuBadgeElement>;

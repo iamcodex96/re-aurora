@@ -59,6 +59,7 @@ for (const [subpath, value] of componentEntries) {
 const publicConstantEntries = [
   ['feedback/au-alert/constants', 'au-alert.constants'],
   ['feedback/au-toast/constants', 'au-toast.constants'],
+  ['data-display/au-accordion/constants', 'au-accordion.constants'],
   ['data-display/au-avatar/constants', 'au-avatar.constants'],
   ['data-display/au-badge/constants', 'au-badge.constants'],
   ['data-display/au-card/constants', 'au-card.constants'],

@@ -1,0 +1,178 @@
+@use '../../../foundations/interactions' as interactions;
+
+// The disclosure is the native <details>. The height animation is CSS only (spec D8): the content
+// box of the details (::details-content) transitions from 0 to auto, with `interpolate-size`.
+// Engines without either feature open instantly.
+:host {
+  --_duration: var(--aurora-accordion-duration, var(--aurora-motion-duration-normal, 180ms));
+  --_easing: var(--aurora-accordion-easing, var(--aurora-motion-easing-standard, ease));
+  --_border-color: var(--aurora-accordion-border-color, var(--aurora-color-border, #d4d9e1));
+  --_summary-color: var(--aurora-accordion-summary-color, var(--aurora-color-text, #202733));
+  --_summary-hover-background: var(
+    --aurora-accordion-summary-hover-background,
+    var(--aurora-color-surface-muted, rgba(127, 127, 127, 0.12))
+  );
+  --_summary-padding-block: var(
+    --aurora-accordion-summary-padding-block,
+    var(--aurora-spacing-medium, 1rem)
+  );
+  --_summary-padding-inline: var(
+    --aurora-accordion-summary-padding-inline,
+    var(--aurora-spacing-medium, 1rem)
+  );
+  --_heading-font-size: var(--aurora-accordion-heading-font-size, var(--aurora-font-size-md, 1rem));
+  --_heading-font-weight: var(
+    --aurora-accordion-heading-font-weight,
+    var(--aurora-font-weight-semibold, 600)
+  );
+  --_content-padding: var(--aurora-accordion-content-padding, var(--aurora-spacing-medium, 1rem));
+  // At least the 2px outline plus its 2px offset: the panel clips (overflow: clip) a ring that
+  // would be drawn past its edge.
+  --_content-padding-block-start: var(
+    --aurora-accordion-content-padding-block-start,
+    var(--aurora-spacing-extra-small, 0.25rem)
+  );
+  --_focus-ring: var(--aurora-accordion-focus-ring-color, var(--aurora-color-focus, Highlight));
+  --_muted-color: var(--aurora-color-text-muted, #566273);
+
+  display: block;
+  interpolate-size: allow-keywords;
+}
+
+.item {
+  border-block-end: 1px solid var(--_border-color);
+  box-sizing: border-box;
+}
+
+.item::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--_duration) var(--_easing),
+    content-visibility var(--_duration) allow-discrete;
+}
+
+.item[open]::details-content {
+  block-size: auto;
+}
+
+.item__summary {
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--_summary-color);
+  cursor: pointer;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  list-style: none;
+  padding-block: var(--_summary-padding-block);
+  padding-inline: var(--_summary-padding-inline);
+  transition-duration: var(--_duration);
+  transition-property: background-color;
+  transition-timing-function: var(--_easing);
+}
+
+// The native marker is replaced by the chevron.
+.item__summary::marker {
+  content: '';
+}
+
+.item__summary::-webkit-details-marker {
+  display: none;
+}
+
+.item__summary:hover {
+  background: var(--_summary-hover-background);
+}
+
+.item__summary:focus-visible {
+  @include interactions.focus-ring;
+  outline-color: var(--_focus-ring);
+}
+
+// Not color alone: muted text, a not-allowed cursor and no hover background.
+.item__summary[aria-disabled='true'] {
+  color: var(--_muted-color);
+  cursor: var(--aurora-disabled-cursor, not-allowed);
+}
+
+.item__summary[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+// The heading level never changes the look: UA margins and sizes are reset.
+.item__heading {
+  flex: 1 1 auto;
+  font-family: var(--aurora-font-family, inherit);
+  font-size: var(--_heading-font-size);
+  font-weight: var(--_heading-font-weight);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+// Closed it points to the inline end; open it rotates a quarter turn. In RTL it is mirrored first
+// in the element's own space, so it rotates by the same angle and ends pointing down.
+.item__chevron {
+  --_chevron-angle: 0deg;
+  --_chevron-flip: 1;
+
+  block-size: 1em;
+  flex: none;
+  inline-size: 1em;
+  transform: scaleX(var(--_chevron-flip)) rotate(var(--_chevron-angle));
+  transition-duration: var(--_duration);
+  transition-property: transform;
+  transition-timing-function: var(--_easing);
+}
+
+:host(:dir(rtl)) .item__chevron {
+  --_chevron-flip: -1;
+}
+
+.item[open] > .item__summary .item__chevron {
+  --_chevron-angle: 90deg;
+}
+
+// Padded on all four sides, so the focus ring of a control at any edge is not clipped.
+.item__content {
+  padding-block-end: var(--_content-padding);
+  padding-block-start: var(--_content-padding-block-start);
+  padding-inline: var(--_content-padding);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item::details-content,
+  .item__summary,
+  .item__chevron {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .item {
+    border-block-end-color: CanvasText;
+  }
+
+  .item__summary {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .item__summary:hover {
+    background: transparent;
+  }
+
+  .item__summary[aria-disabled='true'] {
+    color: GrayText;
+  }
+
+  .item__summary:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .item__chevron {
+    stroke: currentColor;
+  }
+}

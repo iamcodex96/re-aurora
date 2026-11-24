@@ -1,4 +1,6 @@
 /** Generated from package.json component exports. Do not edit manually. */
+import '../dist/components/au-accordion-item.js';
+import '../dist/components/au-accordion.js';
 import '../dist/components/au-alert.js';
 import '../dist/components/au-avatar.js';
 import '../dist/components/au-badge.js';

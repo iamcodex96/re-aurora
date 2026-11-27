@@ -390,11 +390,19 @@ test.describe('au-dialog drawer behavior', () => {
     expect(current.bottom).toBeLessThanOrEqual(body.bottom);
     expect(await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBe(pageBefore);
 
-    const results = await new AxeBuilder({ page }).analyze();
-    const ids = results.violations.map((violation) => violation.id);
-    expect(ids).not.toContain('duplicate-id');
-    expect(ids).not.toContain('duplicate-id-aria');
-    expect(ids).not.toContain('landmark-unique');
+    // `duplicate-id` is deprecated in axe-core 4 and off by default, so it is enabled here. Each rule
+    // must also have run (passed), or the absence of a violation would prove nothing.
+    const results = await new AxeBuilder({ page })
+      .options({
+        rules: { 'duplicate-id': { enabled: true }, 'duplicate-id-aria': { enabled: true } },
+      })
+      .analyze();
+    const violated = results.violations.map((violation) => violation.id);
+    const passed = results.passes.map((pass) => pass.id);
+    for (const rule of ['duplicate-id', 'duplicate-id-aria', 'landmark-unique']) {
+      expect(violated, rule).not.toContain(rule);
+      expect(passed, `${rule} must have run`).toContain(rule);
+    }
 
     await page.locator('#drawer-navigation-drawer-current-link a').click();
     await expect.poll(() => isOpen(page, 'drawer-navigation-dialog')).toBe(false);

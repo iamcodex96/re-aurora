@@ -194,7 +194,9 @@ export class AuMenu {
       // Both always stop the page from scrolling or the focused trigger from re-activating.
       event.preventDefault();
       if (item.disabled) return;
-      this.keepOpen = event.key === ' ' && item.type !== MENU_ITEM_TYPE.item;
+      this.keepOpen =
+        event.key === ' ' &&
+        (item.type === MENU_ITEM_TYPE.checkbox || item.type === MENU_ITEM_TYPE.radio);
       try {
         item.click();
       } finally {

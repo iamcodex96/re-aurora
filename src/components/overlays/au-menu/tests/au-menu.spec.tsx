@@ -360,6 +360,22 @@ describe('Given au-menu keyboard activation (F3 open)', () => {
     expect(ofType(second.events, 'au-menu-select')).toHaveLength(0);
   });
 
+  it('AC-7.MN6 When Space is pressed on an item with an unsupported type, Then it acts as a plain item and the menu closes', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { item, menu, events, waitForChanges } = await renderOpen(
+      '<button id="trigger" popovertarget="m" aria-haspopup="menu">A</button>' +
+        '<au-menu id="m" aria-labelledby="trigger">' +
+        '<au-menu-item type="bogus" value="x">X</au-menu-item>' +
+        '</au-menu>',
+    );
+
+    keydown(item('x'), ' ');
+    await waitForChanges();
+
+    expect(ofType(events, 'au-menu-select')[0]?.detail.checked).toBeNull();
+    expect(menu.open).toBe(false);
+  });
+
   it('AC-7.MN6 When Enter is pressed on a radio item, Then it is checked and the menu closes', async () => {
     const { item, menu, waitForChanges } = await renderOpen(
       '<button id="trigger" popovertarget="m" aria-haspopup="menu">A</button>' +

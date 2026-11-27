@@ -1,0 +1,407 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_combobox-background: var(--aurora-combobox-background, var(--aurora-color-surface, #fff));
+  --_combobox-border: var(--aurora-combobox-border, var(--aurora-color-border, #cbd2dc));
+  --_combobox-border-hover: var(
+    --aurora-combobox-border-hover,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_combobox-border-focus: var(
+    --aurora-combobox-border-focus,
+    var(--aurora-color-focus, Highlight)
+  );
+  --_combobox-border-invalid: var(
+    --aurora-combobox-border-invalid,
+    var(--aurora-color-danger, #a32635)
+  );
+  --_combobox-color: var(--aurora-combobox-color, var(--aurora-color-text, #202733));
+  --_combobox-radius: var(--aurora-combobox-radius, var(--aurora-radius-md, 0.5rem));
+  --_combobox-font-family: var(--aurora-combobox-font-family, var(--aurora-font-family, inherit));
+  --_combobox-focus-ring: var(--aurora-combobox-focus-ring, var(--aurora-color-focus, Highlight));
+  --_combobox-chevron-color: var(
+    --aurora-combobox-chevron-color,
+    var(--aurora-color-text-muted, #707987)
+  );
+  --_combobox-transition-duration: var(
+    --aurora-combobox-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+  // The popup floats above content, so it is opaque in every theme (X9): a translucent surface
+  // token keeps its channels and the alpha is forced to 1.
+  --_combobox-popup-background: var(
+    --aurora-combobox-popup-background,
+    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+  );
+  --_combobox-active-background: var(
+    --aurora-combobox-option-active-background,
+    color-mix(in srgb, var(--aurora-color-primary, #3157a4) 14%, var(--_combobox-popup-background))
+  );
+  --_combobox-popup-offset: var(--aurora-combobox-popup-offset, 0.25rem);
+
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.combobox {
+  color: var(--_combobox-color);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--_combobox-font-family);
+  gap: 0.375rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.combobox__label {
+  align-items: baseline;
+  color: var(--aurora-combobox-label-color, var(--aurora-color-text, #202733));
+  display: inline-flex;
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  font-weight: var(--aurora-font-weight-medium, 500);
+  gap: 0.25rem;
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+.combobox__required {
+  color: var(--aurora-combobox-required-color, var(--aurora-color-danger, #a32635));
+  font-weight: var(--aurora-font-weight-bold, 700);
+}
+
+.combobox__field {
+  anchor-name: --_au-combobox-field;
+  min-width: 0;
+  position: relative;
+  width: 100%;
+}
+
+.combobox__input {
+  appearance: none;
+  background: var(--_combobox-background);
+  border: 1px solid var(--_combobox-border);
+  border-radius: var(--_combobox-radius);
+  box-sizing: border-box;
+  color: inherit;
+  display: block;
+  font: inherit;
+  line-height: var(--aurora-line-height-normal, 1.5);
+  max-width: 100%;
+  min-height: 2.5rem;
+  min-width: 0;
+  outline: 0;
+  // The chevron sits in the inline-end padding, so it never overlaps the text.
+  padding-block: 0.625rem;
+  padding-inline: 0.75rem 2.25rem;
+  text-overflow: ellipsis;
+  transition:
+    border-color var(--_combobox-transition-duration) var(--aurora-motion-easing-standard, ease),
+    box-shadow var(--_combobox-transition-duration) var(--aurora-motion-easing-standard, ease),
+    background-color var(--_combobox-transition-duration) var(--aurora-motion-easing-standard, ease);
+  width: 100%;
+}
+
+.combobox__input::placeholder {
+  color: var(--aurora-color-text-muted, #707987);
+  opacity: 1;
+}
+
+.combobox__input:hover {
+  border-color: var(--_combobox-border-hover);
+}
+
+.combobox--focused .combobox__input {
+  border-color: var(--_combobox-border-focus);
+  @include interactions.focus-ring;
+  outline-color: var(--_combobox-focus-ring);
+}
+
+// A chevron drawn with two borders, rotated. The rotation is symmetric, so it needs no RTL case;
+// logical offsets place it at the inline end. A click on it reaches the field, so it opens the popup.
+.combobox__chevron {
+  block-size: 0.5rem;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  box-sizing: border-box;
+  color: var(--_combobox-chevron-color);
+  inline-size: 0.5rem;
+  inset-block-start: 50%;
+  inset-inline-end: 1rem;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.combobox--small .combobox__input {
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  min-height: 2rem;
+  padding-block: 0.375rem;
+}
+
+.combobox--medium .combobox__input {
+  font-size: var(--aurora-font-size-md, 1rem);
+  min-height: 2.5rem;
+}
+
+.combobox--large .combobox__input {
+  font-size: var(--aurora-font-size-lg, 1.125rem);
+  min-height: 3rem;
+  padding-block: 0.75rem;
+}
+
+.combobox__hint,
+.combobox__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+}
+
+.combobox__hint {
+  color: var(--aurora-combobox-hint-color, var(--aurora-color-text-muted, #707987));
+}
+
+.combobox__error {
+  color: var(--aurora-combobox-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.combobox--invalid .combobox__input,
+.combobox--invalid .combobox__input:hover {
+  border-color: var(--_combobox-border-invalid);
+}
+
+.combobox--invalid.combobox--focused .combobox__input {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_combobox-border-invalid), transparent 82%);
+}
+
+.combobox--disabled .combobox__input {
+  background: var(
+    --aurora-combobox-disabled-background,
+    var(--aurora-color-surface-muted, #f0f2f5)
+  );
+  border-color: var(--aurora-color-border, #cbd2dc);
+  @include interactions.disabled-state;
+  opacity: var(--aurora-combobox-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+.combobox--disabled .combobox__chevron {
+  opacity: var(--aurora-combobox-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+/*
+ * The popup. Without the Popover API it is an ordinary block under the field (the degraded mode:
+ * the `hidden` attribute toggles it), and the `:popover-open` rule below never matches. With the
+ * API it is a manual popover in the top layer, anchored to the field.
+ */
+.combobox__popup {
+  background-color: var(--_combobox-popup-background);
+  border: var(--aurora-combobox-popup-border-width, 1px) solid
+    var(--aurora-combobox-popup-border-color, var(--aurora-color-border, #d4d9e1));
+  border-radius: var(--_combobox-radius);
+  box-shadow: var(
+    --aurora-combobox-popup-shadow,
+    var(--aurora-shadow-lg, 0 8px 24px rgb(15 23 42 / 16%))
+  );
+  box-sizing: border-box;
+  color: var(--_combobox-color);
+  max-block-size: var(--aurora-combobox-popup-max-block-size, min(20rem, calc(100dvb - 16px)));
+  overflow: auto;
+  padding: 0.25rem;
+}
+
+.combobox__popup:popover-open {
+  --_combobox-gap: calc(var(--_combobox-popup-offset) * var(--_au-offset-scale, 1));
+
+  display: block;
+  inline-size: max-content;
+  inset: auto;
+  left: var(--_au-left, auto);
+  margin: 0;
+  margin-block-start: var(--_combobox-gap);
+  max-inline-size: calc(100vw - 16px);
+  // At least as wide as the field. The script fallback writes `--_au-min-size`.
+  min-inline-size: var(--_au-min-size, anchor-size(inline));
+  opacity: 1;
+  position: fixed;
+  position-anchor: --_au-combobox-field;
+  position-area: var(--_au-top, self-block-end span-self-inline-end);
+  position-try-fallbacks: var(--_au-top, flip-block);
+  top: var(--_au-top, auto);
+}
+
+// Opacity only, and on entry only: a transition on `display` or `overlay` would defeat the guard
+// that keeps a closed popover hidden, and a transform would move the box while it is measured.
+.combobox__popup[popover] {
+  transition-duration: var(--_combobox-transition-duration);
+  transition-property: opacity;
+}
+
+@starting-style {
+  .combobox__popup:popover-open {
+    opacity: 0;
+  }
+}
+
+.combobox__listbox {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.combobox__listbox:empty {
+  display: none;
+}
+
+.combobox__option {
+  align-items: stretch;
+  border-radius: calc(var(--_combobox-radius) - 0.125rem);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--aurora-font-size-md, 1rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  padding: var(--aurora-combobox-option-padding, 0.5rem 2.25rem 0.5rem 0.75rem);
+  position: relative;
+}
+
+.combobox__option:hover {
+  background-color: var(--_combobox-active-background);
+}
+
+// The active option is shown by a background and a 2px bar at the inline start, never by color alone.
+.combobox__option--active {
+  background-color: var(--_combobox-active-background);
+}
+
+.combobox__option--active::before {
+  background-color: var(--_combobox-border-focus);
+  border-radius: 1px;
+  content: '';
+  inline-size: 2px;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.125rem;
+  position: absolute;
+}
+
+// The selected option shows a check mark drawn with two borders, at the inline end.
+.combobox__option--selected {
+  color: var(--aurora-combobox-option-selected-color, var(--aurora-color-primary, #3157a4));
+  font-weight: var(--aurora-font-weight-medium, 500);
+}
+
+.combobox__option--selected::after {
+  block-size: 0.6rem;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  box-sizing: border-box;
+  content: '';
+  inline-size: 0.3rem;
+  inset-block-start: 50%;
+  inset-inline-end: 0.9rem;
+  position: absolute;
+  transform: translateY(-60%) rotate(45deg);
+}
+
+.combobox__option--disabled {
+  cursor: var(--aurora-disabled-cursor, not-allowed);
+  opacity: var(--aurora-combobox-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+.combobox__option--disabled:hover {
+  background-color: transparent;
+}
+
+.combobox__option-description {
+  color: var(--aurora-combobox-option-description-color, var(--aurora-color-text-muted, #5b6573));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  font-weight: var(--aurora-font-weight-regular, 400);
+}
+
+.combobox__status {
+  color: var(--aurora-color-text-muted, #5b6573);
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  padding: 0.5rem 0.75rem;
+}
+
+.combobox__status:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combobox__input {
+    transition-duration: 0s;
+  }
+
+  .combobox__popup[popover] {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .combobox__input {
+    border-color: FieldText;
+    color: FieldText;
+    forced-color-adjust: auto;
+  }
+
+  .combobox__chevron {
+    color: ButtonText;
+  }
+
+  .combobox--focused .combobox__input {
+    @include interactions.focus-ring;
+  }
+
+  .combobox--invalid .combobox__input,
+  .combobox--invalid .combobox__input:hover {
+    border-color: Mark;
+    border-width: 2px;
+    padding-block: calc(0.625rem - 1px);
+    padding-inline: calc(0.75rem - 1px) calc(2.25rem - 1px);
+  }
+
+  .combobox--disabled .combobox__input,
+  .combobox--disabled .combobox__chevron {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .combobox__popup {
+    background-color: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .combobox__option--active,
+  .combobox__option:hover {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .combobox__option--active::before {
+    background-color: HighlightText;
+  }
+
+  .combobox__option--selected::after {
+    border-color: currentColor;
+  }
+
+  .combobox__option-description {
+    color: inherit;
+  }
+
+  .combobox__option--disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .combobox__option--disabled:hover {
+    background-color: transparent;
+    color: GrayText;
+  }
+}

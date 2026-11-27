@@ -58,6 +58,16 @@ describe('Given the anchored helpers move (spec X2)', () => {
     );
   });
 
+  it('AC-7.X1 When au-combobox is read, Then it imports the positioning and detection helpers from src/shared/anchored/', () => {
+    const combobox = importsOf(read('src/components/forms/au-combobox/au-combobox.tsx'));
+    expect(combobox).toEqual(
+      expect.arrayContaining([
+        '../../../shared/anchored/js-positioning',
+        '../../../shared/anchored/popover-support',
+      ]),
+    );
+  });
+
   it('AC-7.X1 When _anchored.scss is looked up, Then it stays in overlays/internal/ (src/shared/ holds TypeScript only)', () => {
     expect(existsSync(resolve(root, 'src/components/overlays/internal/_anchored.scss'))).toBe(true);
     expect(existsSync(resolve(root, 'src/shared/anchored/_anchored.scss'))).toBe(false);

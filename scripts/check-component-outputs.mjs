@@ -274,6 +274,19 @@ const publicConstantExports = [
     },
   ],
   [
+    './forms/au-combobox/constants',
+    {
+      import: [
+        'COMBOBOX_DEFAULT_LABELS',
+        'COMBOBOX_FILTER',
+        'COMBOBOX_SIZE',
+        'isComboboxFilter',
+        'isComboboxSize',
+      ],
+      types: ['ComboboxFilter', 'ComboboxSize'],
+    },
+  ],
+  [
     './forms/au-slider/constants',
     {
       import: ['SLIDER_ORIENTATION', 'isSliderOrientation'],

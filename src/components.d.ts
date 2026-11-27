@@ -13,6 +13,8 @@ import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/a
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 import { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 import { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
+import { ComboboxOption } from "./components/forms/au-combobox/au-combobox.types";
+import { ComboboxFilter, ComboboxSize } from "./components/forms/au-combobox/au-combobox.constants";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 import { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 import { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
@@ -42,6 +44,8 @@ export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/a
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 export { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 export { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
+export { ComboboxOption } from "./components/forms/au-combobox/au-combobox.types";
+export { ComboboxFilter, ComboboxSize } from "./components/forms/au-combobox/au-combobox.constants";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
 export { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 export { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
@@ -462,6 +466,115 @@ export namespace Components {
           * @default false
          */
         "wrap": boolean;
+    }
+    interface AuCombobox {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * How `query` filters the options. An invalid value falls back to `contains`.
+          * @default 'contains'
+         */
+        "filter": ComboboxFilter;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the selection is valid.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label, a native `<label for>` in this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Marks the listbox busy and shows the loading text.
+          * @default false
+         */
+        "loading": boolean;
+        /**
+          * Shown and announced while `loading` is true.
+         */
+        "loadingLabel"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Shown and announced when no option matches.
+         */
+        "noResultsLabel"?: string;
+        /**
+          * Announced count for exactly one result.
+         */
+        "oneResultLabel"?: string;
+        /**
+          * Whether the popup is open. Setting it opens or closes the popup and dispatches nothing.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * JS only. The options to list. Set a new array to re-render (a mutated array is not observed).
+          * @default []
+         */
+        "options": ComboboxOption[];
+        /**
+          * Placeholder of the input.
+         */
+        "placeholder"?: string;
+        /**
+          * The text in the input.
+          * @default ''
+         */
+        "query": string;
+        /**
+          * The input cannot be edited and the popup never opens.
+          * @default false
+         */
+        "readonly": boolean;
+        /**
+          * A selection is required: an empty value is a constraint violation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Announced count for several results. `{count}` is replaced by the localized number.
+         */
+        "resultsLabel"?: string;
+        /**
+          * Focuses the input without exposing the Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Control density. Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size": ComboboxSize;
+        /**
+          * The `value` of the selected option. `''` means no selection. It is never normalized against `options`.
+          * @default ''
+         */
+        "value": string;
     }
     interface AuContainer {
         /**
@@ -1654,6 +1767,12 @@ declare global {
         prototype: HTMLAuCodeBlockElement;
         new (): HTMLAuCodeBlockElement;
     };
+    interface HTMLAuComboboxElement extends Components.AuCombobox, HTMLStencilElement {
+    }
+    var HTMLAuComboboxElement: {
+        prototype: HTMLAuComboboxElement;
+        new (): HTMLAuComboboxElement;
+    };
     interface HTMLAuContainerElement extends Components.AuContainer, HTMLStencilElement {
     }
     var HTMLAuContainerElement: {
@@ -1904,6 +2023,7 @@ declare global {
         "au-checkbox": HTMLAuCheckboxElement;
         "au-chip": HTMLAuChipElement;
         "au-code-block": HTMLAuCodeBlockElement;
+        "au-combobox": HTMLAuComboboxElement;
         "au-container": HTMLAuContainerElement;
         "au-dialog": HTMLAuDialogElement;
         "au-divider": HTMLAuDividerElement;
@@ -2345,6 +2465,111 @@ declare namespace LocalJSX {
           * @default false
          */
         "wrap"?: boolean;
+    }
+    interface AuCombobox {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * How `query` filters the options. An invalid value falls back to `contains`.
+          * @default 'contains'
+         */
+        "filter"?: ComboboxFilter;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the selection is valid.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label, a native `<label for>` in this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Marks the listbox busy and shows the loading text.
+          * @default false
+         */
+        "loading"?: boolean;
+        /**
+          * Shown and announced while `loading` is true.
+         */
+        "loadingLabel"?: string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Shown and announced when no option matches.
+         */
+        "noResultsLabel"?: string;
+        /**
+          * Announced count for exactly one result.
+         */
+        "oneResultLabel"?: string;
+        /**
+          * Whether the popup is open. Setting it opens or closes the popup and dispatches nothing.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * JS only. The options to list. Set a new array to re-render (a mutated array is not observed).
+          * @default []
+         */
+        "options"?: ComboboxOption[];
+        /**
+          * Placeholder of the input.
+         */
+        "placeholder"?: string;
+        /**
+          * The text in the input.
+          * @default ''
+         */
+        "query"?: string;
+        /**
+          * The input cannot be edited and the popup never opens.
+          * @default false
+         */
+        "readonly"?: boolean;
+        /**
+          * A selection is required: an empty value is a constraint violation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Announced count for several results. `{count}` is replaced by the localized number.
+         */
+        "resultsLabel"?: string;
+        /**
+          * Control density. Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size"?: ComboboxSize;
+        /**
+          * The `value` of the selected option. `''` means no selection. It is never normalized against `options`.
+          * @default ''
+         */
+        "value"?: string;
     }
     interface AuContainer {
         /**
@@ -3459,6 +3684,30 @@ declare namespace LocalJSX {
         "copyFailedLabel": string;
         "codeLabel": string;
     }
+    interface AuComboboxAttributes {
+        "name": string;
+        "form": string;
+        "label": string;
+        "placeholder": string;
+        "value": string;
+        "query": string;
+        "filter": ComboboxFilter;
+        "open": boolean;
+        "loading": boolean;
+        "required": boolean;
+        "disabled": boolean;
+        "readonly": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "ariaLabel": string;
+        "resultsLabel": string;
+        "oneResultLabel": string;
+        "noResultsLabel": string;
+        "loadingLabel": string;
+        "size": ComboboxSize;
+    }
     interface AuContainerAttributes {
         "size": ContainerSize;
         "gutter": ContainerGutter;
@@ -3727,6 +3976,7 @@ declare namespace LocalJSX {
         "au-checkbox": Omit<AuCheckbox, keyof AuCheckboxAttributes> & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes]?: AuCheckbox[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `attr:${K}`]?: AuCheckboxAttributes[K] } & { [K in keyof AuCheckbox & keyof AuCheckboxAttributes as `prop:${K}`]?: AuCheckbox[K] };
         "au-chip": Omit<AuChip, keyof AuChipAttributes> & { [K in keyof AuChip & keyof AuChipAttributes]?: AuChip[K] } & { [K in keyof AuChip & keyof AuChipAttributes as `attr:${K}`]?: AuChipAttributes[K] } & { [K in keyof AuChip & keyof AuChipAttributes as `prop:${K}`]?: AuChip[K] };
         "au-code-block": Omit<AuCodeBlock, keyof AuCodeBlockAttributes> & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes]?: AuCodeBlock[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `attr:${K}`]?: AuCodeBlockAttributes[K] } & { [K in keyof AuCodeBlock & keyof AuCodeBlockAttributes as `prop:${K}`]?: AuCodeBlock[K] };
+        "au-combobox": Omit<AuCombobox, keyof AuComboboxAttributes> & { [K in keyof AuCombobox & keyof AuComboboxAttributes]?: AuCombobox[K] } & { [K in keyof AuCombobox & keyof AuComboboxAttributes as `attr:${K}`]?: AuComboboxAttributes[K] } & { [K in keyof AuCombobox & keyof AuComboboxAttributes as `prop:${K}`]?: AuCombobox[K] };
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-dialog": Omit<AuDialog, keyof AuDialogAttributes> & { [K in keyof AuDialog & keyof AuDialogAttributes]?: AuDialog[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `attr:${K}`]?: AuDialogAttributes[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `prop:${K}`]?: AuDialog[K] };
         "au-divider": Omit<AuDivider, keyof AuDividerAttributes> & { [K in keyof AuDivider & keyof AuDividerAttributes]?: AuDivider[K] } & { [K in keyof AuDivider & keyof AuDividerAttributes as `attr:${K}`]?: AuDividerAttributes[K] } & { [K in keyof AuDivider & keyof AuDividerAttributes as `prop:${K}`]?: AuDivider[K] };
@@ -3773,6 +4023,7 @@ declare module "@stencil/core" {
             "au-checkbox": LocalJSX.IntrinsicElements["au-checkbox"] & JSXBase.HTMLAttributes<HTMLAuCheckboxElement>;
             "au-chip": LocalJSX.IntrinsicElements["au-chip"] & JSXBase.HTMLAttributes<HTMLAuChipElement>;
             "au-code-block": LocalJSX.IntrinsicElements["au-code-block"] & JSXBase.HTMLAttributes<HTMLAuCodeBlockElement>;
+            "au-combobox": LocalJSX.IntrinsicElements["au-combobox"] & JSXBase.HTMLAttributes<HTMLAuComboboxElement>;
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-dialog": LocalJSX.IntrinsicElements["au-dialog"] & JSXBase.HTMLAttributes<HTMLAuDialogElement>;
             "au-divider": LocalJSX.IntrinsicElements["au-divider"] & JSXBase.HTMLAttributes<HTMLAuDividerElement>;

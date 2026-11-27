@@ -72,6 +72,15 @@ export function dispatchToggle(target: Element, state: EventState): void {
   target.dispatchEvent(createToggleEvent(target, 'toggle', state));
 }
 
+/** The object that owns `popover` in the test DOM: the base class of the built-in elements. */
+function popoverOwner(): object | null {
+  let owner: object | null = document.createElement('div');
+  while (owner && !Object.prototype.hasOwnProperty.call(owner, 'popover')) {
+    owner = Object.getPrototypeOf(owner) as object | null;
+  }
+  return owner;
+}
+
 export function installPopoverStub(options: PopoverStubOptions = {}): PopoverStub {
   const { api = true, hint = true, anchor = true } = options;
   const prototype = window.HTMLElement.prototype as unknown as Record<string, unknown>;
@@ -119,17 +128,21 @@ export function installPopoverStub(options: PopoverStubOptions = {}): PopoverStu
     });
     define(prototype, 'showPopover', { value: stub.showPopover, writable: true });
     define(prototype, 'hidePopover', { value: stub.hidePopover, writable: true });
+    // A built-in element inside a shadow root (the combobox popup is a plain `div`) does not
+    // inherit from `window.HTMLElement.prototype` in happy-dom, so the calls also go on the base
+    // class that owns `popover`.
+    const base = popoverOwner();
+    if (base && base !== prototype) {
+      define(base, 'showPopover', { value: stub.showPopover, writable: true });
+      define(base, 'hidePopover', { value: stub.hidePopover, writable: true });
+    }
   }
 
   if (hint) {
     // A plain accessor that stores whatever is written, so `popover = 'hint'` reads back `hint`.
     // happy-dom defines `popover` on a base class that `window.HTMLElement.prototype` does not
     // shadow for built-in elements, so the accessor goes on the object that owns the property.
-    let owner: object | null = document.createElement('div');
-    while (owner && !Object.prototype.hasOwnProperty.call(owner, 'popover')) {
-      owner = Object.getPrototypeOf(owner) as object | null;
-    }
-    define(owner ?? prototype, 'popover', {
+    define(popoverOwner() ?? prototype, 'popover', {
       get(this: Element) {
         return this.getAttribute('popover');
       },

@@ -139,6 +139,10 @@
       "types": "./dist/types/components/forms/au-segmented-option/au-segmented-option.d.ts",
       "import": "./dist/components/au-segmented-option.js"
     },
+    "./forms/au-combobox": {
+      "types": "./dist/types/components/forms/au-combobox/au-combobox.d.ts",
+      "import": "./dist/components/au-combobox.js"
+    },
     "./forms/au-slider": {
       "types": "./dist/types/components/forms/au-slider/au-slider.d.ts",
       "import": "./dist/components/au-slider.js"
@@ -306,6 +310,10 @@
     "./forms/au-segmented-control/constants": {
       "types": "./dist/types/components/forms/au-segmented-control/au-segmented-control.constants.d.ts",
       "import": "./dist/collection/components/forms/au-segmented-control/au-segmented-control.constants.js"
+    },
+    "./forms/au-combobox/constants": {
+      "types": "./dist/types/components/forms/au-combobox/au-combobox.constants.d.ts",
+      "import": "./dist/collection/components/forms/au-combobox/au-combobox.constants.js"
     },
     "./forms/au-slider/constants": {
       "types": "./dist/types/components/forms/au-slider/au-slider.constants.d.ts",

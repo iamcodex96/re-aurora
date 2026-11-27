@@ -1,6 +1,6 @@
-import type { AnchorPlacement } from './anchor-position';
-import { JsPositioner } from './js-positioning';
-import { getPopoverSupport, type PopoverSupport } from './popover-support';
+import type { AnchorPlacement } from '../../../shared/anchored/anchor-position';
+import { JsPositioner } from '../../../shared/anchored/js-positioning';
+import { getPopoverSupport, type PopoverSupport } from '../../../shared/anchored/popover-support';
 
 type ToggleState = 'open' | 'closed';
 

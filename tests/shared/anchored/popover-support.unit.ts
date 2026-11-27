@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPopoverSupport } from '../../src/components/overlays/internal/popover-support';
+import { getPopoverSupport } from '../../../src/shared/anchored/popover-support';
 
 interface FakeOptions {
   showPopover?: boolean;

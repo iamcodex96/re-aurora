@@ -3,7 +3,7 @@ import {
   computeAnchorPosition,
   VIEWPORT_GAP,
   type AnchorPositionInput,
-} from '../../src/components/overlays/internal/anchor-position';
+} from '../../../src/shared/anchored/anchor-position';
 
 const BASE: AnchorPositionInput = {
   anchor: { top: 300, left: 400, width: 40, height: 20 },

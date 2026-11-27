@@ -5,7 +5,7 @@ import { vi, type Mock } from 'vitest';
  *
  * happy-dom (21.0.4) has no `showPopover()`, no `hidePopover()` and no `ToggleEvent`, and it reads
  * `popover="hint"` back as `manual`. The overlay components detect those features through
- * `src/components/overlays/internal/popover-support.ts`, but the component specs run against the
+ * `src/shared/anchored/popover-support.ts`, but the component specs run against the
  * built `dist/` bundle, so that module cannot be mocked. A spec forces each detection result by
  * stubbing the platform instead, as the end-to-end suite does with init scripts. The detection is
  * cached per document and a spec file has one document, so each file installs one configuration.

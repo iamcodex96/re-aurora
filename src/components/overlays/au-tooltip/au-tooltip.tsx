@@ -1,6 +1,6 @@
 import { Component, Element, Host, Listen, Method, Prop, Watch, h } from '@stencil/core';
-import { JsPositioner } from '../internal/js-positioning';
-import { getPopoverSupport, type PopoverSupport } from '../internal/popover-support';
+import { JsPositioner } from '../../../shared/anchored/js-positioning';
+import { getPopoverSupport, type PopoverSupport } from '../../../shared/anchored/popover-support';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import { TOOLTIP_PLACEMENT, isTooltipPlacement } from './au-tooltip.constants';
 import type { TooltipPlacement } from './au-tooltip.constants';

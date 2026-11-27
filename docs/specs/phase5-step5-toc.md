@@ -125,7 +125,17 @@ export function tocLabel(textContent: string | null, override: string | null): s
 
 - **FT** (spec): `<div id="doc"><h2 id="a">Alpha</h2><h3 id="a1">Alpha one</h3><h2 id="b">Beta</h2></div><au-toc id="toc" for="doc"></au-toc>`.
 - **IO stub** (spec): a test-only `IntersectionObserver` class on the test window that records `options` and `observe`/`disconnect` calls, lets the test invoke the callback, and throws `SyntaxError` for a `rootMargin` of `'bogus'`. Heading geometry is stubbed with `getBoundingClientRect` overrides.
-- **Stories** under `Navigation/TOC`: `Article` (intro taller than the viewport, sections `a` to `e` with `h2`/`h3`, the last section short, a focusable link in section `d`, the TOC in a sticky `aside`), `Sticky Sidebar` (30 headings, the TOC in an `aside` with `max-block-size: 200px; overflow: auto`), `Empty`, `Custom Root Margin` (`root-margin="-64px 0px -80% 0px"`), `RTL`. Every story loads Aurora's global styles and sets `html { scroll-behavior: smooth }` inside `prefers-reduced-motion: no-preference` (the TC9 recipe).
+  Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"): `Playground`, `Variants` and `Usage`. The earlier per-case stories are folded into numbered `Usage` sections (each with a `data-section`, and every id inside a section prefixed with it, because all sections share one document), so an acceptance criterion below that names an old story runs against the section or story in this table. The rows were not rewritten one by one.
+
+- **`Navigation/TOC`.** `Playground` is the old `Article`: intro taller than the viewport, sections `a` to `e` with `h2`/`h3`, the last section short, a focusable link in section `d`, the TOC in a sticky `aside`; `selector`, `root-margin` and `label` are controls, and the ids stay `#toc`, `#article`, `#a`... It is the single-instance page, so the page-scroll criteria (AC-5.TC9 to TC13, TC16, TC17, TCT1 to TCT4) and the scroll-to-the-end criterion TC10 run here. `Variants` shows the default list, an `h2`-only list and an empty list (`variant-<key>-toc`). `Usage` documents the rest. Every story loads Aurora's global styles and sets `html { scroll-behavior: smooth }` inside `prefers-reduced-motion: no-preference` (the TC9 recipe).
+
+| Old story            | `Usage` section      | Notes                                                                                                               |
+| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `Article`            | `article`            | A compact version (70vh sections, no intro): ids `article-toc`, `article-b`.                                        |
+| `Sticky Sidebar`     | `sticky-sidebar`     | 12 headings instead of 30, `selector="h2"`: ids `sticky-sidebar-toc`, `sticky-sidebar-aside`, `sticky-sidebar-s11`. |
+| `Empty`              | `empty`              | `empty-toc`.                                                                                                        |
+| `Custom Root Margin` | `custom-root-margin` | `root-margin="-64px 0px -80% 0px"`: ids `custom-root-margin-toc`, `custom-root-margin-b`. AC-5.TC14 runs here.      |
+| `RTL`                | `rtl`                | `rtl-toc`, `rtl-b`. The indicator check of AC-5.TCT5 runs here.                                                     |
 
 ### Unit (`tests/navigation/toc-model.unit.ts`)
 

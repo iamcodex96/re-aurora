@@ -2,9 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { axNode } from './helpers/ax';
 import { openModuleFixture } from './helpers/module-fixture';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Navigation/Sidebar Nav';
+
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = ['docs-tree', 'static-sections', 'long-list', 'in-dialog', 'rtl'] as const;
 
 /** The themes of AC-5.SNT1. The dark variants of glass and minimal set the color scheme. */
 const THEMES = [
@@ -14,15 +17,6 @@ const THEMES = [
   { name: 'minimal', theme: 'minimal', scheme: null },
   { name: 'glass dark', theme: 'glass', scheme: 'dark' },
   { name: 'minimal dark', theme: 'minimal', scheme: 'dark' },
-] as const;
-
-const STORIES = [
-  { title: TITLE, name: 'Playground' },
-  { title: TITLE, name: 'Static Sections' },
-  { title: TITLE, name: 'Long List' },
-  { title: TITLE, name: 'In Dialog' },
-  { title: TITLE, name: 'RTL' },
-  { title: 'Navigation/Nav Group', name: 'States' },
 ] as const;
 
 /** FS from the spec: three sibling groups, all closed, no current link, then a link in the sidebar. */
@@ -130,10 +124,9 @@ async function probe(
   );
 }
 
-async function expectNoSeriousViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
+async function expectNoSeriousViolations(page: Page, scope?: string): Promise<void> {
+  const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  const results = await (scope ? builder.include(scope) : builder).analyze();
   expect(
     results.violations.filter((violation) =>
       ['critical', 'serious'].includes(violation.impact ?? ''),
@@ -152,6 +145,10 @@ async function openStory(
   await waitForStoryContent(page, readySelector);
 }
 
+/** The Usage page, ready once `ready` is mounted. Ids inside a section are prefixed with it. */
+const openUsage = (page: Page, request: APIRequestContext, ready: string): Promise<void> =>
+  openStory(page, request, 'Usage', TITLE, ready);
+
 const openFixture = async (page: Page): Promise<void> => {
   await openModuleFixture(page, ['au-sidebar-nav', 'au-nav-group', 'au-nav-link'], FS);
   await frames(page, 2);
@@ -159,7 +156,7 @@ const openFixture = async (page: Page): Promise<void> => {
 
 const showDialog = (page: Page): Promise<void> =>
   page.evaluate(() =>
-    (document.querySelector('#dialog') as HTMLElement & { show(): Promise<void> }).show(),
+    (document.querySelector('#in-dialog-dialog') as HTMLElement & { show(): Promise<void> }).show(),
   );
 
 test.describe('Given au-sidebar-nav in a module fixture (FS)', () => {
@@ -204,22 +201,22 @@ test.describe('Given au-sidebar-nav in a module fixture (FS)', () => {
   });
 });
 
-test.describe('Given the Long List and In Dialog stories', () => {
+test.describe('Given the Long List and In Dialog usage sections', () => {
   test('AC-5.SN12 When Long List loads, Then both groups are open and only the aside scrolled the current link into view', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Long List');
+    await openUsage(page, request, '#long-list-sidebar');
     await frames(page, 2);
 
-    expect(await isOpen(page, '#chapters-group')).toBe(true);
-    expect(await isOpen(page, '#part-group')).toBe(true);
-    const aside = await rect(page.locator('#scroller'));
-    const current = await rect(innerLink(page, '#current-link'));
+    expect(await isOpen(page, '#long-list-chapters-group')).toBe(true);
+    expect(await isOpen(page, '#long-list-part-group')).toBe(true);
+    const aside = await rect(page.locator('#long-list-scroller'));
+    const current = await rect(innerLink(page, '#long-list-current-link'));
     expect(current.top).toBeGreaterThanOrEqual(aside.top);
     expect(current.bottom).toBeLessThanOrEqual(aside.bottom);
     expect(
-      await page.locator('#scroller').evaluate((element) => element.scrollTop),
+      await page.locator('#long-list-scroller').evaluate((element) => element.scrollTop),
     ).toBeGreaterThan(0);
     expect(await scrollY(page)).toBe(0);
   });
@@ -228,20 +225,20 @@ test.describe('Given the Long List and In Dialog stories', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'In Dialog', TITLE, '#open-dialog');
+    await openUsage(page, request, '#in-dialog-open');
     await frames(page, 2);
     expect(await scrollY(page)).toBe(0);
 
     await showDialog(page);
     await frames(page, 2);
     // The list overflows the dialog body, so the reveal has to scroll it.
-    const scroller = page.locator('#dialog [part="body"]');
+    const scroller = page.locator('#in-dialog-dialog [part="body"]');
     expect(
       await scroller.evaluate((element) => element.scrollHeight - element.clientHeight),
     ).toBeGreaterThan(0);
     expect(await scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
     const body = await rect(scroller);
-    const current = await rect(innerLink(page, '#current-link'));
+    const current = await rect(innerLink(page, '#in-dialog-current-link'));
     expect(current.top).toBeGreaterThanOrEqual(body.top);
     expect(current.bottom).toBeLessThanOrEqual(body.bottom);
     expect(await scrollY(page)).toBe(0);
@@ -251,40 +248,38 @@ test.describe('Given the Long List and In Dialog stories', () => {
       await page.keyboard.press('Tab');
       chains.push(await focusChain(page));
     }
-    expect(
-      chains.some((chain) => /^#(intro-group|chapters-group|part-group|[a-z-]*link)\b/.test(chain)),
-    ).toBe(true);
+    expect(chains.some((chain) => /^#[a-z-]*(group|link)\b/.test(chain))).toBe(true);
 
-    await innerLink(page, '#current-link').click();
-    await expect.poll(() => isOpen(page, '#dialog')).toBe(false);
-    expect(await page.evaluate(() => location.hash)).toBe('#topic-45');
+    await innerLink(page, '#in-dialog-current-link').click();
+    await expect.poll(() => isOpen(page, '#in-dialog-dialog')).toBe(false);
+    expect(await page.evaluate(() => location.hash)).toBe('#in-dialog-topic-45');
   });
 
   test('AC-5.SN14 When aria-current moves to a link in another closed group, Then that group opens and the link scrolls into view without moving the page', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Long List');
+    await openUsage(page, request, '#long-list-sidebar');
     await frames(page, 2);
-    expect(await isOpen(page, '#intro-group')).toBe(false);
+    expect(await isOpen(page, '#long-list-intro-group')).toBe(false);
 
     await page.evaluate(() => {
-      document.querySelector('#current-link')?.removeAttribute('aria-current');
-      document.querySelector('#intro-start-link')?.setAttribute('aria-current', 'page');
+      document.querySelector('#long-list-current-link')?.removeAttribute('aria-current');
+      document.querySelector('#long-list-intro-start-link')?.setAttribute('aria-current', 'page');
     });
     await frames(page, 2);
 
-    expect(await isOpen(page, '#intro-group')).toBe(true);
-    const aside = await rect(page.locator('#scroller'));
-    const link = await rect(innerLink(page, '#intro-start-link'));
+    expect(await isOpen(page, '#long-list-intro-group')).toBe(true);
+    const aside = await rect(page.locator('#long-list-scroller'));
+    const link = await rect(innerLink(page, '#long-list-intro-start-link'));
     expect(link.top).toBeGreaterThanOrEqual(aside.top);
     expect(link.bottom).toBeLessThanOrEqual(aside.bottom);
     expect(await scrollY(page)).toBe(0);
   });
 });
 
-test.describe('Given the Playground, RTL and Static Sections stories', () => {
-  test('AC-5.SN15 When Playground loads, Then the current link has an inline-start bar and a heavier weight, and deeper links are indented; RTL mirrors it', async ({
+test.describe('Given the Playground and the RTL and Static Sections usage sections', () => {
+  test('AC-5.SN15 When Playground loads, Then the current link has an inline-start bar and a heavier weight, and deeper links are indented; the RTL section mirrors it', async ({
     page,
     request,
   }) => {
@@ -307,13 +302,13 @@ test.describe('Given the Playground, RTL and Static Sections stories', () => {
     const depth2 = await rect(innerLink(page, '#frames-link'));
     expect(depth2.left).toBeGreaterThan(depth1.left);
 
-    await openStory(page, request, 'RTL');
+    await openUsage(page, request, '#rtl-sidebar');
     await frames(page, 2);
     expect(
-      Number.parseFloat(await linkStyle(page, '#timeline-link', 'border-right-width')),
+      Number.parseFloat(await linkStyle(page, '#rtl-timeline-link', 'border-right-width')),
     ).toBeGreaterThanOrEqual(2);
-    const rtl1 = await rect(innerLink(page, '#intro-link'));
-    const rtl2 = await rect(innerLink(page, '#frames-link'));
+    const rtl1 = await rect(innerLink(page, '#rtl-intro-link'));
+    const rtl2 = await rect(innerLink(page, '#rtl-frames-link'));
     expect(rtl2.right).toBeLessThan(rtl1.right);
   });
 
@@ -321,19 +316,27 @@ test.describe('Given the Playground, RTL and Static Sections stories', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Static Sections');
+    await openUsage(page, request, '#static-sections-sidebar');
+    const section = page.locator('[data-section="static-sections"]');
     for (const name of ['Getting started', 'Reference']) {
-      await expect(page.getByRole('group', { name })).toHaveCount(1);
+      await expect(section.getByRole('group', { name })).toHaveCount(1);
     }
-    const disclosures = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('au-nav-group')).map(
-        (group) => group.shadowRoot?.querySelectorAll('details, summary').length,
-      ),
-    );
+    const disclosures = await section
+      .locator('au-nav-group')
+      .evaluateAll((groups) =>
+        groups.map((group) => group.shadowRoot?.querySelectorAll('details, summary').length),
+      );
     expect(disclosures).toEqual([0, 0]);
 
+    // A probe button right before the sidebar, so Tab starts from a known place.
+    await page.evaluate(() => {
+      const probeButton = document.createElement('button');
+      probeButton.id = 'probe-before';
+      document.querySelector('#static-sections-sidebar')?.before(probeButton);
+      probeButton.focus();
+    });
     await page.keyboard.press('Tab');
-    expect(await focusChain(page)).toBe('#install-link > a');
+    expect(await focusChain(page)).toBe('#static-sections-install-link > a');
   });
 });
 
@@ -466,16 +469,59 @@ test.describe('Given au-sidebar-nav theming, forced colors, reduced motion and a
     expect(allZero(summary), `summary: ${summary}`).toBe(true);
   });
 
-  for (const { title, name } of STORIES) {
-    test(`AC-5.SNT5 When axe runs on ${title} ${name}, Then it reports no serious or critical violations`, async ({
+  test('AC-5.SNT5 When axe runs on the Playground and Variants, Then it reports no serious or critical violations', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Playground');
+    await expect(page.getByRole('navigation').first()).toBeVisible();
+    await expectNoSeriousViolations(page);
+
+    await openStory(page, request, 'Variants', TITLE, '#variant-closed-sidebar');
+    await expect(page.getByRole('navigation').first()).toBeVisible();
+    await expectNoSeriousViolations(page);
+  });
+
+  for (const section of USAGE_SECTIONS) {
+    test(`AC-5.SNT5 When axe runs on the Usage ${section} section, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
-      const ready = name === 'In Dialog' ? '#open-dialog' : '#sidebar';
-      await openStory(page, request, name, title, ready);
-      if (name === 'In Dialog') await showDialog(page);
-      await expect(page.getByRole('navigation').first()).toBeVisible();
-      await expectNoSeriousViolations(page);
+      await openUsage(
+        page,
+        request,
+        section === 'in-dialog' ? '#in-dialog-open' : `[data-section="${section}"] au-sidebar-nav`,
+      );
+      if (section === 'in-dialog') await showDialog(page);
+      await expectNoSeriousViolations(page, `[data-section="${section}"]`);
     });
   }
+});
+
+test.describe('Given the Navigation/Sidebar Nav stories', () => {
+  test('When the Storybook catalogue is read, Then au-sidebar-nav has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Navigation/Sidebar Nav')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-sidebar-nav in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Sidebar Nav', 'Usage'));
+    await waitForStoryContent(page, `[data-section="${USAGE_SECTIONS[0]}"]`);
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    for (const section of USAGE_SECTIONS) {
+      await expect(page.locator(`[data-section="${section}"] code`).first()).toBeVisible();
+    }
+  });
 });

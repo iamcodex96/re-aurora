@@ -2,9 +2,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { axNode } from './helpers/ax';
 import { openModuleFixture } from './helpers/module-fixture';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Navigation/Navbar';
+
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = [
+  'basic',
+  'collapsed',
+  'sticky',
+  'with-actions',
+  'new-tab',
+  'disabled-link',
+  'rtl',
+] as const;
 
 /** The themes of AC-5.NBT1. The dark variants of glass and minimal set the color scheme. */
 const THEMES = [
@@ -14,16 +25,6 @@ const THEMES = [
   { name: 'minimal', theme: 'minimal', scheme: null },
   { name: 'glass dark', theme: 'glass', scheme: 'dark' },
   { name: 'minimal dark', theme: 'minimal', scheme: 'dark' },
-] as const;
-
-const NAVBAR_STORIES = [
-  'Playground',
-  'Collapsed',
-  'Sticky',
-  'With Actions',
-  'New Tab Link',
-  'Disabled Link',
-  'RTL',
 ] as const;
 
 interface RecordedEvent {
@@ -113,10 +114,9 @@ const isOpen = (page: Page): Promise<boolean> =>
   host(page).evaluate((element) => (element as HTMLElement & { open: boolean }).open);
 const hash = (page: Page): Promise<string> => page.evaluate(() => location.hash);
 
-async function expectNoSeriousViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
+async function expectNoSeriousViolations(page: Page, scope?: string): Promise<void> {
+  const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  const results = await (scope ? builder.include(scope) : builder).analyze();
   expect(
     results.violations.filter((violation) =>
       ['critical', 'serious'].includes(violation.impact ?? ''),
@@ -133,6 +133,17 @@ async function openStory(
   await page.goto(await resolveStoryUrl(request, TITLE, name));
   await waitForStoryContent(page, readySelector);
   await expect(page.getByRole('navigation').first()).toBeVisible();
+}
+
+/** The Usage page, ready once the section's navbar is mounted. Ids inside a section are prefixed. */
+async function openUsage(
+  page: Page,
+  request: APIRequestContext,
+  section: (typeof USAGE_SECTIONS)[number],
+): Promise<void> {
+  await page.goto(await resolveStoryUrl(request, TITLE, 'Usage'));
+  await waitForStoryContent(page, `[data-section="${section}"] au-navbar >> nth=0`);
+  await expect(page.locator(`[data-section="${section}"] nav`).first()).toBeVisible();
 }
 
 /** Computed color of a probe styled with the same expression, under the current page state. */
@@ -483,19 +494,24 @@ test.describe('Given au-navbar breakpoints and the collapse rule (module fixture
   });
 });
 
-test.describe('Given au-navbar stories', () => {
-  test('AC-5.NB16 When the Sticky page is scrolled, Then the bar sticks at the offset with the sticky z-index', async ({
+test.describe('Given au-navbar usage sections', () => {
+  test('AC-5.NB16 When the Sticky box is scrolled, Then the bar sticks at the offset with the sticky z-index', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Sticky');
-    await page.evaluate(() => window.scrollTo(0, 1000));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(900);
-    await expect.poll(async () => (await rect(page.locator('#navbar'))).top).toBe(0);
+    await openUsage(page, request, 'sticky');
+    const scroller = page.locator('#sticky-scroller');
+    const navbar = page.locator('#sticky-navbar');
+    await scroller.evaluate((element) => {
+      element.scrollTop = 1000;
+    });
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(900);
+    // The box edge the bar sticks to: the top of the box, inside its border.
+    const edge = async () =>
+      scroller.evaluate((element) => element.getBoundingClientRect().top + element.clientTop);
+    await expect.poll(async () => (await rect(navbar)).top - (await edge())).toBe(0);
 
-    const zIndex = await page
-      .locator('#navbar')
-      .evaluate((element) => getComputedStyle(element).zIndex);
+    const zIndex = await navbar.evaluate((element) => getComputedStyle(element).zIndex);
     const sticky = await page.evaluate(() => {
       const probeElement = document.createElement('div');
       probeElement.style.cssText = 'position: relative; z-index: var(--aurora-z-index-sticky)';
@@ -507,19 +523,19 @@ test.describe('Given au-navbar stories', () => {
     expect(sticky).not.toBe('auto');
     expect(zIndex).toBe(sticky);
 
-    await page
-      .locator('#navbar')
-      .evaluate((element) => element.style.setProperty('--aurora-navbar-sticky-offset', '48px'));
-    await expect.poll(async () => (await rect(page.locator('#navbar'))).top).toBe(48);
+    await navbar.evaluate((element) =>
+      element.style.setProperty('--aurora-navbar-sticky-offset', '48px'),
+    );
+    await expect.poll(async () => (await rect(navbar)).top - (await edge())).toBe(48);
   });
 
-  test('AC-5.NB17 When the page is right to left, Then the bar mirrors and indicators sit on the block end, or the inline start in the open panel', async ({
+  test('AC-5.NB17 When the RTL section is rendered, Then the bar mirrors and indicators sit on the block end, or the inline start in the open panel', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'RTL');
-    const brand = await rect(page.locator('#navbar #brand'));
-    const actions = await rect(page.locator('#navbar #actions-button'));
+    await openUsage(page, request, 'rtl');
+    const brand = await rect(page.locator('#rtl-navbar #rtl-brand'));
+    const actions = await rect(page.locator('#rtl-navbar #rtl-actions-button'));
     expect(brand.left).toBeGreaterThan(actions.left);
 
     const edges = (selector: string) =>
@@ -536,23 +552,25 @@ test.describe('Given au-navbar stories', () => {
         };
       }, selector);
 
-    const current = await edges('#navbar #docs-link');
+    const current = await edges('#rtl-navbar #rtl-docs-link');
     expect(current.bottom).toBeGreaterThanOrEqual(2);
     expect(current.right).toBe(0);
     expect(current.left).toBe(0);
     expect(current.bottomColor).not.toBe('rgba(0, 0, 0, 0)');
 
     await page
-      .locator('#navbar-collapsed')
+      .locator('#rtl-navbar-collapsed')
       .evaluate((element) => ((element as HTMLElement & { open: boolean }).open = true));
-    await expect(page.locator('#navbar-collapsed [part="links"]')).toBeVisible();
+    await expect(page.locator('#rtl-navbar-collapsed [part="links"]')).toBeVisible();
     for (const id of ['docs-link', 'guides-link', 'playground-link']) {
-      const stacked = await edges(`#navbar-collapsed #${id}`);
+      const stacked = await edges(`#rtl-navbar-collapsed #rtl-collapsed-${id}`);
       expect(stacked.right, id).toBeGreaterThanOrEqual(2);
       expect(stacked.left, id).toBe(0);
       expect(stacked.bottom, id).toBe(0);
     }
-    expect((await edges('#navbar-collapsed #docs-link')).rightColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect((await edges('#rtl-navbar-collapsed #rtl-collapsed-docs-link')).rightColor).not.toBe(
+      'rgba(0, 0, 0, 0)',
+    );
   });
 });
 
@@ -625,28 +643,28 @@ test.describe('Given au-navbar theming, forced colors, reduced motion and access
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'Collapsed');
-    const navbar = page.locator('#navbar');
+    await openUsage(page, request, 'collapsed');
+    const navbar = page.locator('#collapsed-navbar');
     await navbar.evaluate((element) => ((element as HTMLElement & { open: boolean }).open = true));
-    await expect(page.locator('#navbar [part="links"]')).toBeVisible();
+    await expect(page.locator('#collapsed-navbar [part="links"]')).toBeVisible();
 
     expect(await partStyle(navbar, 'links', 'border-top-color')).toBe(
       await probe(page, 'border', 'CanvasText'),
     );
     // The open panel stacks its links, so the indicator is on the inline start.
     await expect
-      .poll(() => linkStyle(page, '#docs-link', 'border-inline-start-color'))
+      .poll(() => linkStyle(page, '#collapsed-docs-link', 'border-inline-start-color'))
       .toBe(await probe(page, 'border', 'Highlight'));
     expect(
-      Number.parseFloat(await linkStyle(page, '#docs-link', 'border-inline-start-width')),
+      Number.parseFloat(await linkStyle(page, '#collapsed-docs-link', 'border-inline-start-width')),
     ).toBeGreaterThan(0);
-    expect(await linkStyle(page, '#soon-link', 'color')).toBe(
+    expect(await linkStyle(page, '#collapsed-soon-link', 'color')).toBe(
       await probe(page, 'color', 'GrayText'),
     );
 
-    await page.evaluate(() => (document.querySelector('#brand') as HTMLElement).focus());
+    await page.evaluate(() => (document.querySelector('#collapsed-brand') as HTMLElement).focus());
     await page.keyboard.press('Tab');
-    expect(await focusChain(page)).toBe('#navbar > button');
+    expect(await focusChain(page)).toBe('#collapsed-navbar > button');
     expect(await partStyle(navbar, 'menu-button', 'outline-style')).not.toBe('none');
   });
 
@@ -654,43 +672,92 @@ test.describe('Given au-navbar theming, forced colors, reduced motion and access
     page,
     request,
   }) => {
-    await openStory(page, request, 'Collapsed');
-    const navbar = page.locator('#navbar');
+    await openUsage(page, request, 'collapsed');
+    const navbar = page.locator('#collapsed-navbar');
     await navbar.evaluate((element) =>
       element.style.setProperty('--aurora-nav-link-transition-duration', '300ms'),
     );
     const allZero = (value: string): boolean =>
       value.split(',').every((duration) => duration.trim() === '0s');
-    expect(allZero(await linkStyle(page, '#docs-link', 'transition-duration'))).toBe(false);
+    expect(allZero(await linkStyle(page, '#collapsed-docs-link', 'transition-duration'))).toBe(
+      false,
+    );
     expect(allZero(await partStyle(navbar, 'menu-button', 'transition-duration'))).toBe(false);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
-    const link = await linkStyle(page, '#docs-link', 'transition-duration');
+    const link = await linkStyle(page, '#collapsed-docs-link', 'transition-duration');
     expect(allZero(link), `link: ${link}`).toBe(true);
     const button = await partStyle(navbar, 'menu-button', 'transition-duration');
     expect(allZero(button), `button: ${button}`).toBe(true);
   });
 
-  for (const story of NAVBAR_STORIES) {
-    test(`AC-5.NBT5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
+  test('AC-5.NBT5 When axe runs on the Playground and Variants, Then it reports no serious or critical violations', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Playground');
+    await expectNoSeriousViolations(page);
+
+    await openStory(page, request, 'Variants', '#variant-default-navbar');
+    await expectNoSeriousViolations(page);
+    await page.locator('#variant-collapsed-navbar').evaluate((element) => {
+      (element as HTMLElement & { open: boolean }).open = true;
+    });
+    await expect(page.locator('#variant-collapsed-navbar [part="links"]')).toBeVisible();
+    await expectNoSeriousViolations(page);
+  });
+
+  for (const section of USAGE_SECTIONS) {
+    test(`AC-5.NBT5 When axe runs on the Usage ${section} section, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, story);
-      await expect(page.getByRole('navigation').first()).toBeVisible();
-      await expectNoSeriousViolations(page);
+      await openUsage(page, request, section);
+      const scope = `[data-section="${section}"]`;
+      await expectNoSeriousViolations(page, scope);
 
       const collapsedId =
-        story === 'Collapsed' ? '#navbar' : story === 'RTL' ? '#navbar-collapsed' : null;
+        section === 'collapsed'
+          ? '#collapsed-navbar'
+          : section === 'rtl'
+            ? '#rtl-navbar-collapsed'
+            : null;
       if (collapsedId) {
-        const navbar = page.locator(collapsedId);
-        await navbar.evaluate(
-          (element) => ((element as HTMLElement & { open: boolean }).open = true),
-        );
+        await page
+          .locator(collapsedId)
+          .evaluate((element) => ((element as HTMLElement & { open: boolean }).open = true));
         await expect(page.locator(`${collapsedId} [part="links"]`)).toBeVisible();
-        await expectNoSeriousViolations(page);
+        await expectNoSeriousViolations(page, scope);
       }
     });
   }
+});
+
+test.describe('Given the Navigation/Navbar stories', () => {
+  test('When the Storybook catalogue is read, Then au-navbar has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Navigation/Navbar')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-navbar in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Navbar', 'Usage'));
+    await waitForStoryContent(page, `[data-section="${USAGE_SECTIONS[0]}"]`);
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    for (const section of USAGE_SECTIONS) {
+      await expect(page.locator(`[data-section="${section}"] code`).first()).toBeVisible();
+    }
+  });
 });

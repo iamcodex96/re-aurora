@@ -1,8 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Navigation/Tabs';
+
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = [
+  'basic',
+  'disabled',
+  'vertical',
+  'rtl',
+  'automatic',
+  'install-snippets',
+  'nested',
+  'lazy',
+  'custom-indicator',
+  'overflow',
+] as const;
 
 /** The themes of AC-5.TBT1. The dark variants of glass and minimal set the color scheme. */
 const THEMES = [
@@ -12,18 +26,6 @@ const THEMES = [
   { name: 'minimal', theme: 'minimal', scheme: null },
   { name: 'glass dark', theme: 'glass', scheme: 'dark' },
   { name: 'minimal dark', theme: 'minimal', scheme: 'dark' },
-] as const;
-
-const STORIES = [
-  'Playground',
-  'States',
-  'Vertical and RTL',
-  'Automatic',
-  'Install Snippets',
-  'Nested',
-  'Lazy',
-  'Custom Indicator',
-  'Overflow',
 ] as const;
 
 type TabsHost = HTMLElement & { selected: string | undefined; setFocus(): Promise<void> };
@@ -55,6 +57,21 @@ async function openStory(
   await waitForStoryContent(page, readySelector);
   // The tabs are upgraded and the parent has written their roles and tab stop.
   await expect(page.getByRole('tab').first()).toBeVisible();
+}
+
+/**
+ * The Usage page, ready once the section's tab set is mounted. Tab sets are found by their unique
+ * `aria-label`; ids inside a section are prefixed with it.
+ */
+async function openUsage(
+  page: Page,
+  request: APIRequestContext,
+  section: (typeof USAGE_SECTIONS)[number],
+  readySelector = `[data-section="${section}"] au-tabs >> nth=0`,
+): Promise<void> {
+  await page.goto(await resolveStoryUrl(request, TITLE, 'Usage'));
+  await waitForStoryContent(page, readySelector);
+  await expect(page.locator(`[data-section="${section}"]`).getByRole('tab').first()).toBeVisible();
 }
 
 /** Record `au-tab-change` at the document, with the flags the criteria check. */
@@ -90,6 +107,7 @@ const panel = (page: Page, label: string, value: string): Locator =>
   tabsHost(page, label).locator(`:scope > au-tab-panel[value="${value}"]`);
 
 const PM = 'Package manager';
+const NESTED = 'Nested package manager';
 
 /** Select a tab programmatically (no event) and wait for it to render. */
 async function selectProgrammatically(host: Locator, value: string): Promise<void> {
@@ -298,7 +316,7 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'States');
+    await openUsage(page, request, 'disabled');
     const label = 'Disabled middle tab';
     await tab(page, label, 'npm').focus();
 
@@ -311,7 +329,7 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Automatic');
+    await openUsage(page, request, 'automatic');
     await recordEvents(page);
     await tab(page, 'Automatic', 'npm').focus();
 
@@ -331,7 +349,7 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Automatic');
+    await openUsage(page, request, 'automatic');
     await recordEvents(page);
     await tab(page, 'Automatic', 'npm').focus();
 
@@ -346,7 +364,7 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Vertical and RTL', '#tabs-vertical au-tabs');
+    await openUsage(page, request, 'vertical');
     await tab(page, 'Vertical', 'npm').focus();
 
     await page.keyboard.press('ArrowDown');
@@ -363,7 +381,7 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Vertical and RTL', '#tabs-rtl au-tabs');
+    await openUsage(page, request, 'rtl');
     await tab(page, 'Right to left', 'npm').focus();
 
     await page.keyboard.press('ArrowLeft');
@@ -393,7 +411,7 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'States');
+    await openUsage(page, request, 'disabled');
     await recordEvents(page);
     const label = 'Disabled middle tab';
     const disabled = tab(page, label, 'pnpm');
@@ -410,13 +428,14 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
 
   for (const [story, label] of [
     ['Playground', PM],
-    ['Automatic', 'Automatic'],
+    ['Usage automatic section', 'Automatic'],
   ] as const) {
     test(`AC-5.TB27 When a modifier is held with ArrowRight in ${story}, Then focus and selection do not change and nothing is recorded`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, story);
+      if (story === 'Playground') await openStory(page, request, story);
+      else await openUsage(page, request, 'automatic');
       await recordEvents(page);
       await tab(page, label, 'npm').focus();
 
@@ -482,9 +501,9 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Nested', '#outer-tabs');
-    await tab(page, PM, 'pnpm').click();
-    await expect(panel(page, PM, 'pnpm')).toBeVisible();
+    await openUsage(page, request, 'nested', '#nested-outer-tabs');
+    await tab(page, NESTED, 'pnpm').click();
+    await expect(panel(page, NESTED, 'pnpm')).toBeVisible();
     await recordEvents(page);
     await tab(page, 'pnpm options', 'a').focus();
 
@@ -493,12 +512,12 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
     await page.keyboard.press('Enter');
 
     await expect(tab(page, 'pnpm options', 'b')).toHaveAttribute('aria-selected', 'true');
-    await expect(tab(page, PM, 'pnpm')).toHaveAttribute('aria-selected', 'true');
-    await expect(tab(page, PM, 'pnpm')).toHaveAttribute('tabindex', '0');
+    await expect(tab(page, NESTED, 'pnpm')).toHaveAttribute('aria-selected', 'true');
+    await expect(tab(page, NESTED, 'pnpm')).toHaveAttribute('tabindex', '0');
     expect(await events(page)).toEqual([
       {
         targetTag: 'au-tabs',
-        targetId: 'inner-tabs',
+        targetId: 'nested-inner-tabs',
         value: 'b',
         previousValue: 'a',
         bubbles: true,
@@ -507,9 +526,9 @@ test.describe('Given au-tabs keyboard, focus and events', () => {
       },
     ]);
 
-    await tab(page, PM, 'pnpm').focus();
+    await tab(page, NESTED, 'pnpm').focus();
     await page.keyboard.press('ArrowRight');
-    await expect(tab(page, PM, 'yarn')).toBeFocused();
+    await expect(tab(page, NESTED, 'yarn')).toBeFocused();
     await expect(tab(page, 'pnpm options', 'b')).toHaveAttribute('aria-selected', 'true');
     expect(await events(page)).toHaveLength(1);
   });
@@ -635,7 +654,7 @@ test.describe('Given au-tabs indicator geometry', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Vertical and RTL', '#tabs-vertical au-tabs');
+    await openUsage(page, request, 'vertical');
     const vertical = tabsHost(page, 'Vertical');
     const rtl = tabsHost(page, 'Right to left');
     await withoutTransition(vertical);
@@ -663,12 +682,12 @@ test.describe('Given au-tabs indicator geometry', () => {
       page,
       request,
     }) => {
-      await openStory(page, request, 'Overflow', '#tabs-overflow au-tabs');
+      await openUsage(page, request, 'overflow');
       const host = tabsHost(page, 'Many sections');
       await withoutTransition(host);
       if (direction === 'rtl') {
         await page.evaluate(() => {
-          const wrapper = document.querySelector('#tabs-overflow') as HTMLElement;
+          const wrapper = document.querySelector('#overflow-tabs') as HTMLElement;
           wrapper.dir = 'rtl';
         });
         // A direction change is not observed; selecting another tab re-measures.
@@ -729,14 +748,14 @@ test.describe('Given au-tabs indicator geometry', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Nested', '#outer-tabs');
+    await openUsage(page, request, 'nested', '#nested-outer-tabs');
     const inner = tabsHost(page, 'pnpm options');
     await inner.evaluate((element) =>
       element.style.setProperty('--aurora-tabs-indicator-transition-duration', '10s'),
     );
-    await expect(tab(page, PM, 'npm')).toHaveAttribute('aria-selected', 'true');
+    await expect(tab(page, NESTED, 'npm')).toHaveAttribute('aria-selected', 'true');
 
-    await tabsHost(page, PM).evaluate((element) => {
+    await tabsHost(page, NESTED).evaluate((element) => {
       (element as TabsHost).selected = 'pnpm';
     });
     await page.evaluate(
@@ -757,7 +776,7 @@ test.describe('Given au-tabs indicator geometry', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Custom Indicator');
+    await openUsage(page, request, 'custom-indicator');
     const label = 'Custom indicator';
     const host = tabsHost(page, label);
     const custom = '.custom-indicator';
@@ -784,6 +803,7 @@ test.describe('Given au-tabs indicator geometry', () => {
       .toBeLessThanOrEqual(1);
 
     const results = await new AxeBuilder({ page })
+      .include('[data-section="custom-indicator"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
     expect(
@@ -802,7 +822,7 @@ test.describe('Given lazy au-tab-panel content in a browser', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Lazy');
+    await openUsage(page, request, 'lazy');
     const label = 'Lazy panels';
     const plain = page.locator('.probe-plain');
     const badges = (): Promise<number> =>
@@ -811,8 +831,9 @@ test.describe('Given lazy au-tab-panel content in a browser', () => {
     // Before first selection.
     expect(await plain.evaluate((element) => element.checkVisibility())).toBe(false);
     expect(await plain.evaluate((element) => element.assignedSlot)).toBeNull();
-    await expect(page.getByRole('tabpanel')).toHaveCount(1);
-    await expect(page.getByRole('tabpanel', { name: 'yarn' })).toHaveCount(0);
+    const lazy = page.locator('[data-section="lazy"]');
+    await expect(lazy.getByRole('tabpanel')).toHaveCount(1);
+    await expect(lazy.getByRole('tabpanel', { name: 'yarn' })).toHaveCount(0);
     expect(await badges()).toBe(0);
     const client = await page.context().newCDPSession(page);
     await client.send('Accessibility.enable');
@@ -900,10 +921,15 @@ test.describe('Given au-tabs theming, forced colors, reduced motion and accessib
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'States');
-    await addNeighbours(page);
+    await openUsage(page, request, 'disabled');
     const label = 'Disabled middle tab';
     const host = tabsHost(page, label);
+    await host.evaluate((element) => {
+      const button = document.createElement('button');
+      button.id = 'before';
+      button.textContent = 'before';
+      element.before(button);
+    });
 
     await expect
       .poll(() => shadowStyle(host, 'indicator', 'background-color'))
@@ -920,13 +946,10 @@ test.describe('Given au-tabs theming, forced colors, reduced motion and accessib
 
     await page.locator('#before').focus();
     await page.keyboard.press('Tab');
-    await expect(tabsHost(page, 'Default').locator(':scope > au-tab[tabindex="0"]')).toBeFocused();
-    expect(
-      await computed(
-        tabsHost(page, 'Default').locator(':scope > au-tab[tabindex="0"]'),
-        'outline-style',
-      ),
-    ).not.toBe('none');
+    await expect(host.locator(':scope > au-tab[tabindex="0"]')).toBeFocused();
+    expect(await computed(host.locator(':scope > au-tab[tabindex="0"]'), 'outline-style')).not.toBe(
+      'none',
+    );
   });
 
   test('AC-5.TBT4 When reduced motion is requested, Then the indicator and the tabs have no transition duration', async ({
@@ -951,22 +974,64 @@ test.describe('Given au-tabs theming, forced colors, reduced motion and accessib
     expect(allZero(own), `tab: ${own}`).toBe(true);
   });
 
-  for (const story of STORIES) {
-    test(`AC-5.TBT5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
+  const expectNoSeriousViolations = async (page: Page, scope?: string): Promise<void> => {
+    const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+    const results = await (scope ? builder.include(scope) : builder).analyze();
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
+  };
+
+  test('AC-5.TBT5 When axe runs on the Playground and Variants, Then it reports no serious or critical violations', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Playground');
+    await expect(page.getByRole('tablist').first()).toBeVisible();
+    await expectNoSeriousViolations(page);
+
+    await openStory(page, request, 'Variants');
+    await expect(page.getByRole('tablist')).toHaveCount(5);
+    await expectNoSeriousViolations(page);
+  });
+
+  for (const section of USAGE_SECTIONS) {
+    test(`AC-5.TBT5 When axe runs on the Usage ${section} section, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, story);
-      await expect(page.getByRole('tablist').first()).toBeVisible();
-
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-      expect(
-        results.violations.filter((violation) =>
-          ['critical', 'serious'].includes(violation.impact ?? ''),
-        ),
-      ).toEqual([]);
+      await openUsage(page, request, section);
+      await expectNoSeriousViolations(page, `[data-section="${section}"]`);
     });
   }
+});
+
+test.describe('Given the Navigation/Tabs stories', () => {
+  test('When the Storybook catalogue is read, Then au-tabs has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Navigation/Tabs')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-tabs in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Tabs', 'Usage'));
+    await waitForStoryContent(page, `[data-section="${USAGE_SECTIONS[0]}"]`);
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    for (const section of USAGE_SECTIONS) {
+      await expect(page.locator(`[data-section="${section}"] code`).first()).toBeVisible();
+    }
+  });
 });

@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 import { axSubtreeFlat } from './helpers/navigation';
 import {
   THEMES,
@@ -14,11 +15,19 @@ import {
 const TITLE = 'Navigation/TOC';
 const TOC = '#toc';
 
-const STORIES = ['Article', 'Sticky Sidebar', 'Empty', 'Custom Root Margin', 'RTL'] as const;
-type StoryName = (typeof STORIES)[number];
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = ['article', 'sticky-sidebar', 'empty', 'custom-root-margin', 'rtl'] as const;
 
-const open = (page: Page, request: APIRequestContext, name: StoryName) =>
-  openStoryAt(page, request, TITLE, name, name === 'Empty' ? '#stage' : TOC);
+/** The Playground: one article and its TOC with unprefixed ids (`#toc`, `#article`, `#a`...). */
+const open = (page: Page, request: APIRequestContext) =>
+  openStoryAt(page, request, TITLE, 'Playground', TOC);
+
+/**
+ * The Usage page, ready once `ready` is mounted. Every id inside a section is prefixed with it,
+ * for example `#custom-root-margin-toc` and `#custom-root-margin-b`.
+ */
+const usage = (page: Page, request: APIRequestContext, ready: string) =>
+  openStoryAt(page, request, TITLE, 'Usage', ready);
 
 /** Scrolls so that the heading's top is `top` px from the viewport top. Instant, whatever the CSS. */
 const scrollHeadingTo = (page: Page, id: string, top: number): Promise<void> =>
@@ -50,45 +59,45 @@ const scrollHeadingToFraction = (page: Page, id: string, fraction: number): Prom
   );
 
 /** The `href` of every link of the TOC that has `aria-current`. */
-const currentLinks = (page: Page): Promise<string[]> =>
+const currentLinks = (page: Page, toc = TOC): Promise<string[]> =>
   page.evaluate(
     (selector) =>
       Array.from(
         document.querySelector(selector)?.shadowRoot?.querySelectorAll('a[aria-current]') ?? [],
       ).map((link) => link.getAttribute('href') ?? ''),
-    TOC,
+    toc,
   );
 
 /** A computed property of a TOC link, found by its `href`. */
-const linkStyle = (page: Page, href: string, property: string): Promise<string> =>
+const linkStyle = (page: Page, href: string, property: string, toc = TOC): Promise<string> =>
   page.evaluate(
-    ([target, prop]) => {
+    ([target, prop, host]) => {
       const link = document
-        .querySelector('#toc')
+        .querySelector(host as string)
         ?.shadowRoot?.querySelector(`a[href="${target as string}"]`);
       if (!link) throw new Error(`no TOC link ${target as string}`);
       return getComputedStyle(link).getPropertyValue(prop as string);
     },
-    [href, property] as const,
+    [href, property, toc] as const,
   );
 
 const scrollY = (page: Page): Promise<number> => page.evaluate(() => window.scrollY);
 
-/** Opens `Article` scrolled so section `b` is being read. */
-async function openArticleAtB(page: Page, request: APIRequestContext, name: StoryName = 'Article') {
-  await open(page, request, name);
+/** Opens the Playground scrolled so section `b` is being read. */
+async function openArticleAtB(page: Page, request: APIRequestContext) {
+  await open(page, request);
   await frames(page, 2);
   await scrollHeadingTo(page, 'b', 100);
   await frames(page, 3);
   await expect.poll(() => currentLinks(page)).toEqual(['#b']);
 }
 
-test.describe('Given the Article story', () => {
+test.describe('Given the Playground article', () => {
   test('AC-5.TC9 When the page is scrolled, Then the link of the heading at or above the middle of the viewport is current', async ({
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
     expect(await currentLinks(page)).toEqual([]);
 
@@ -105,7 +114,7 @@ test.describe('Given the Article story', () => {
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
     await page.evaluate(() =>
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
@@ -123,7 +132,7 @@ test.describe('Given the Article story', () => {
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
     await page.evaluate(() => {
       const w = window as unknown as {
@@ -172,7 +181,7 @@ test.describe('Given the Article story', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
 
     await page.locator('#toc a[href="#d"]').click();
@@ -192,7 +201,7 @@ test.describe('Given the Article story', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await open(page, request, 'Article');
+    await open(page, request);
     expect(
       await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),
     ).toBe('smooth');
@@ -202,7 +211,7 @@ test.describe('Given the Article story', () => {
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
     await page.evaluate(() =>
       document.addEventListener('click', (event) => event.preventDefault()),
@@ -222,7 +231,7 @@ test.describe('Given the Article story', () => {
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
     await page.evaluate(() => {
       const article = document.querySelector('#article') as HTMLElement;
@@ -246,7 +255,7 @@ test.describe('Given the Article story', () => {
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
 
     await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(1);
@@ -287,28 +296,30 @@ test.describe('Given the Article story', () => {
   });
 });
 
-test.describe('Given the Custom Root Margin and Sticky Sidebar stories and the Empty story', () => {
+test.describe('Given the Custom Root Margin, Sticky Sidebar and Empty usage sections', () => {
   test('AC-5.TC14 When the activation line is at 20% of the viewport, Then a heading at 30% is not current and one at 15% is', async ({
     page,
     request,
   }) => {
-    await open(page, request, 'Custom Root Margin');
+    await usage(page, request, '#custom-root-margin-toc');
     await frames(page, 2);
 
-    await scrollHeadingToFraction(page, 'b', 0.3);
+    await scrollHeadingToFraction(page, 'custom-root-margin-b', 0.3);
     await frames(page, 3);
-    expect(await currentLinks(page)).not.toContain('#b');
+    expect(await currentLinks(page, '#custom-root-margin-toc')).not.toContain(
+      '#custom-root-margin-b',
+    );
 
-    await scrollHeadingToFraction(page, 'b', 0.15);
+    await scrollHeadingToFraction(page, 'custom-root-margin-b', 0.15);
     await frames(page, 3);
-    expect(await currentLinks(page)).toEqual(['#b']);
+    expect(await currentLinks(page, '#custom-root-margin-toc')).toEqual(['#custom-root-margin-b']);
   });
 
   test('AC-5.TC15 When a far heading becomes current, Then its link is revealed inside the aside and the page is not scrolled by the component', async ({
     page,
     request,
   }) => {
-    await open(page, request, 'Sticky Sidebar');
+    await usage(page, request, '#sticky-sidebar-toc');
     await frames(page, 2);
     await page.evaluate(() => {
       const w = window as unknown as { __calls: string[]; __byTest: boolean };
@@ -339,19 +350,19 @@ test.describe('Given the Custom Root Margin and Sticky Sidebar stories and the E
     });
 
     await page.evaluate(() => {
-      const heading = document.getElementById('s28') as HTMLElement;
+      const heading = document.getElementById('sticky-sidebar-s11') as HTMLElement;
       (window as unknown as { __scroll: (top: number) => void }).__scroll(
         window.scrollY + heading.getBoundingClientRect().top - 100,
       );
     });
     await frames(page, 3);
-    expect(await currentLinks(page)).toEqual(['#s28']);
+    expect(await currentLinks(page, '#sticky-sidebar-toc')).toEqual(['#sticky-sidebar-s11']);
 
     const geometry = await page.evaluate(() => {
-      const aside = document.getElementById('aside') as HTMLElement;
+      const aside = document.getElementById('sticky-sidebar-aside') as HTMLElement;
       const link = document
-        .querySelector('#toc')
-        ?.shadowRoot?.querySelector('a[href="#s28"]') as HTMLElement;
+        .querySelector('#sticky-sidebar-toc')
+        ?.shadowRoot?.querySelector('a[href="#sticky-sidebar-s11"]') as HTMLElement;
       const box = aside.getBoundingClientRect();
       const item = link.getBoundingClientRect();
       return {
@@ -369,15 +380,17 @@ test.describe('Given the Custom Root Margin and Sticky Sidebar stories and the E
     page,
     request,
   }) => {
-    await open(page, request, 'Empty');
+    await usage(page, request, '#empty-stage');
     await frames(page, 2);
-    await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+    await expect(
+      page.locator('[data-section="empty"]').getByRole('navigation', { name: 'On this page' }),
+    ).toHaveCount(0);
     expect(
       await page.evaluate(
-        () => getComputedStyle(document.querySelector('#toc') as Element).display,
+        () => getComputedStyle(document.querySelector('#empty-toc') as Element).display,
       ),
     ).toBe('none');
-    await expect(page.locator('#toc')).toHaveAttribute('empty', '');
+    await expect(page.locator('#empty-toc')).toHaveAttribute('empty', '');
   });
 });
 
@@ -478,7 +491,7 @@ test.describe('Given au-toc theming, forced colors, reduced motion and accessibi
     page,
     request,
   }) => {
-    await open(page, request, 'Article');
+    await open(page, request);
     await frames(page, 2);
     await page
       .locator(TOC)
@@ -501,24 +514,36 @@ test.describe('Given au-toc theming, forced colors, reduced motion and accessibi
     expect(allZero(reduced), reduced.join(' | ')).toBe(true);
   });
 
-  for (const story of STORIES) {
-    test(`AC-5.TCT5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
+  test('AC-5.TCT5 When axe runs on the Playground and Variants, Then it reports no serious or critical violations', async ({
+    page,
+    request,
+  }) => {
+    await openArticleAtB(page, request);
+    await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(1);
+    await expectNoSeriousViolations(page);
+
+    await openStoryAt(page, request, TITLE, 'Variants', '#variant-default-toc');
+    await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(2);
+    await expectNoSeriousViolations(page);
+  });
+
+  for (const section of USAGE_SECTIONS) {
+    test(`AC-5.TCT5 When axe runs on the Usage ${section} section, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
-      if (story === 'Empty') {
-        await open(page, request, story);
-        await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
-      } else if (story === 'Sticky Sidebar') {
-        await open(page, request, story);
+      const toc = `#${section}-toc`;
+      await usage(page, request, section === 'empty' ? '#empty-stage' : toc);
+      if (section === 'sticky-sidebar') {
         await frames(page, 2);
-        await scrollHeadingTo(page, 's3', 100);
+        await scrollHeadingTo(page, 'sticky-sidebar-s3', 100);
         await frames(page, 3);
-        await expect.poll(() => currentLinks(page)).toEqual(['#s3']);
-        await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(1);
-      } else {
-        await openArticleAtB(page, request, story);
-        await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(1);
+        await expect.poll(() => currentLinks(page, toc)).toEqual(['#sticky-sidebar-s3']);
+      } else if (section !== 'empty') {
+        await frames(page, 2);
+        await scrollHeadingTo(page, `${section}-b`, 100);
+        await frames(page, 3);
+        await expect.poll(() => currentLinks(page, toc)).toEqual([`#${section}-b`]);
       }
       await expectNoSeriousViolations(page);
     });
@@ -528,15 +553,65 @@ test.describe('Given au-toc theming, forced colors, reduced motion and accessibi
     page,
     request,
   }) => {
-    await openArticleAtB(page, request, 'RTL');
-    expect(Number.parseFloat(await linkStyle(page, '#b', 'border-right-width'))).toBeGreaterThan(0);
-    expect(Number.parseFloat(await linkStyle(page, '#b', 'border-left-width'))).toBe(0);
+    const toc = '#rtl-toc';
+    await usage(page, request, toc);
+    await frames(page, 2);
+    await scrollHeadingTo(page, 'rtl-b', 100);
+    await frames(page, 3);
+    await expect.poll(() => currentLinks(page, toc)).toEqual(['#rtl-b']);
+
+    expect(
+      Number.parseFloat(await linkStyle(page, '#rtl-b', 'border-right-width', toc)),
+    ).toBeGreaterThan(0);
+    expect(Number.parseFloat(await linkStyle(page, '#rtl-b', 'border-left-width', toc))).toBe(0);
     // The indicator color eases in over the link transition, so wait for it to settle.
     await expect
       .poll(async () => {
-        const bar = await linkStyle(page, '#b', 'border-right-color');
+        const bar = await linkStyle(page, '#rtl-b', 'border-right-color', toc);
         return bar === (await probe(page, 'border', 'var(--aurora-color-primary)'));
       })
       .toBe(true);
+  });
+
+  test('AC-5.TC9 When the Usage article is scrolled, Then only its own list follows and the others stay idle', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, '#article-toc');
+    await frames(page, 2);
+    await scrollHeadingTo(page, 'article-c', 100);
+    await frames(page, 3);
+
+    await expect.poll(() => currentLinks(page, '#article-toc')).toEqual(['#article-c']);
+    expect(await currentLinks(page, '#rtl-toc')).toEqual([]);
+    expect(await currentLinks(page, '#sticky-sidebar-toc')).toEqual([]);
+  });
+});
+
+test.describe('Given the Navigation/TOC stories', () => {
+  test('When the Storybook catalogue is read, Then au-toc has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Navigation/TOC')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-toc in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/TOC', 'Usage'));
+    await waitForStoryContent(page, `[data-section="${USAGE_SECTIONS[0]}"]`);
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    for (const section of USAGE_SECTIONS) {
+      await expect(page.locator(`[data-section="${section}"] code`).first()).toBeVisible();
+    }
   });
 });

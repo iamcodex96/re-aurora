@@ -140,7 +140,18 @@ export function revealInScrollContainer(element: Element, margin?: number): void
 ### Fixtures and stories
 
 - **FS**: `<au-sidebar-nav id="sn">` with group `#g1` (label `Guide`) holding `#l1` (`href="#a"`) and group `#g2` (label `Advanced`) holding `#l2` (`href="#b"`) and `#l3` (`href="#c"`); then group `#g3` (label `API`) holding `#l4` (`href="#d"`); then `#l5` (`href="#e"`) directly in the sidebar. All groups start closed.
-- **Stories** under `Navigation/Sidebar Nav`: `Playground` (docs-like tree with a current link three levels deep), `Static Sections` (non-collapsible groups), `Long List` (60 links in a 300px-high `aside` with `overflow: auto`, current link near the end), `In Dialog` (a modal `au-dialog` with the `Long List` content and the close-on-link recipe), `RTL`.
+  Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"): `Playground`, `Variants` and `Usage`. The earlier per-case stories are folded into numbered `Usage` sections (each with a `data-section`, and every id inside a section prefixed with it, because all sections share one document), so an acceptance criterion below that names an old story runs against the section or story in this table. The rows were not rewritten one by one.
+
+- **`Navigation/Sidebar Nav`.** `Playground` (the docs-like tree with a current link three levels deep; `label` and `no-auto-reveal` as controls; ids `#sidebar`, `#timeline-link`), `Variants` (closed groups, a revealed current link, `no-auto-reveal`, static sections: `variant-<key>-sidebar`) and `Usage`.
+- **`Navigation/Nav Group`.** `Playground` (`open`, `non-collapsible` and the label as controls, inside a sidebar nav), `Variants` (closed, open and static groups) and `Usage` (`collapsible`, `open`, `non-collapsible`, `nested`).
+
+| Old story                                  | `Usage` section   | Notes                                                                                                                                                                                   |
+| ------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Navigation/Sidebar Nav › Static Sections` | `static-sections` | Ids `static-sections-sidebar` and `static-sections-install-link`.                                                                                                                       |
+| `Navigation/Sidebar Nav › Long List`       | `long-list`       | The 300px scroller is `long-list-scroller`. The 3000px page wrapper is gone: the Usage page itself scrolls, so `window.scrollY` stays `0` only if the component never scrolls the page. |
+| `Navigation/Sidebar Nav › In Dialog`       | `in-dialog`       | `in-dialog-open`, `in-dialog-dialog`, `in-dialog-current-link`; the close-on-link recipe is kept.                                                                                       |
+| `Navigation/Sidebar Nav › RTL`             | `rtl`             | Ids `rtl-sidebar`, `rtl-intro-link`, `rtl-timeline-link`.                                                                                                                               |
+| `Navigation/Nav Group › States`            | `Variants`        | The same ids: `#closed-group`, `#open-group`, `#static-group`.                                                                                                                          |
 
 ### Unit (`tests/navigation/reveal.unit.ts`)
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 import { axNode } from './helpers/ax';
 import {
   THEMES,
@@ -17,20 +18,31 @@ import { openModuleFixture } from './helpers/module-fixture';
 const TITLE = 'Navigation/Breadcrumb';
 const READY = '#breadcrumb';
 
-const STORIES = [
-  'Playground',
-  'Custom Separator',
-  'Long Trail',
-  'Truncated',
-  'New Tab',
-  'RTL',
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = [
+  'basic',
+  'custom-separator',
+  'long-trail',
+  'truncated',
+  'new-tab',
+  'rtl',
 ] as const;
 
-const open = (
-  page: Page,
-  request: Parameters<typeof openStoryAt>[1],
-  name: (typeof STORIES)[number],
-) => openStoryAt(page, request, TITLE, name, READY);
+type Request = Parameters<typeof openStoryAt>[1];
+
+/** The Playground, whose ids are unprefixed: `#breadcrumb`, `#docs`, `#core`, `#intro`. */
+const open = (page: Page, request: Request, name: 'Playground' | 'Variants' = 'Playground') =>
+  openStoryAt(
+    page,
+    request,
+    TITLE,
+    name,
+    name === 'Variants' ? '#variant-current-link-breadcrumb' : READY,
+  );
+
+/** The Usage page, ready once the section's breadcrumb is mounted. Ids carry the section name. */
+const usage = (page: Page, request: Request, section: (typeof USAGE_SECTIONS)[number]) =>
+  openStoryAt(page, request, TITLE, 'Usage', `#${section}-breadcrumb`);
 
 /** The inner link of an `au-breadcrumb-item` host. */
 const linkStyle = (page: Page, host: string, property: string): Promise<string> =>
@@ -162,26 +174,28 @@ test.describe('Given the Playground story', () => {
   });
 });
 
-test.describe('Given the Custom Separator, RTL, Long Trail and Truncated stories', () => {
+test.describe('Given the Custom Separator, RTL, Long Trail and Truncated usage sections', () => {
   test('AC-5.BC9 When the separator property is set, Then the separator draws it', async ({
     page,
     request,
   }) => {
-    await open(page, request, 'Custom Separator');
+    await usage(page, request, 'custom-separator');
     await frames(page, 2);
-    expect(await separatorStyle(page, '#core', 'content', '::before')).toContain('›');
+    expect(await separatorStyle(page, '#custom-separator-core', 'content', '::before')).toContain(
+      '›',
+    );
   });
 
   test('AC-5.BC9 When the layout is right-to-left, Then the separator is mirrored and the first item is the rightmost', async ({
     page,
     request,
   }) => {
-    await open(page, request, 'RTL');
+    await usage(page, request, 'rtl');
     await frames(page, 2);
-    expect(await separatorStyle(page, '#core', 'scale')).toBe('-1 1');
+    expect(await separatorStyle(page, '#rtl-core', 'scale')).toBe('-1 1');
 
     const rights = await page.evaluate(() =>
-      ['#docs', '#core', '#intro'].map(
+      ['#rtl-docs', '#rtl-core', '#rtl-intro'].map(
         (selector) => document.querySelector(selector)?.getBoundingClientRect().right ?? 0,
       ),
     );
@@ -193,20 +207,20 @@ test.describe('Given the Custom Separator, RTL, Long Trail and Truncated stories
     page,
     request,
   }) => {
-    await open(page, request, 'Long Trail');
+    await usage(page, request, 'long-trail');
     await frames(page, 2);
 
     const sizes = await page.evaluate(() => {
       const list = document
-        .querySelector('#breadcrumb')
+        .querySelector('#long-trail-breadcrumb')
         ?.shadowRoot?.querySelector('[part="list"]');
       if (!list) throw new Error('no list');
       return { scrollWidth: list.scrollWidth, clientWidth: list.clientWidth };
     });
     expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.clientWidth);
     const tops = await page.evaluate(() => [
-      document.querySelector('#first')?.getBoundingClientRect().top ?? 0,
-      document.querySelector('#last')?.getBoundingClientRect().top ?? 0,
+      document.querySelector('#long-trail-first')?.getBoundingClientRect().top ?? 0,
+      document.querySelector('#long-trail-last')?.getBoundingClientRect().top ?? 0,
     ]);
     expect(tops[1]).toBeGreaterThan(tops[0] as number);
   });
@@ -215,17 +229,17 @@ test.describe('Given the Custom Separator, RTL, Long Trail and Truncated stories
     page,
     request,
   }) => {
-    await open(page, request, 'Truncated');
+    await usage(page, request, 'truncated');
     await frames(page, 2);
 
-    const width = Number.parseFloat(await linkStyle(page, '#long', 'inline-size'));
+    const width = Number.parseFloat(await linkStyle(page, '#truncated-long', 'inline-size'));
     const max = await page.evaluate(
       () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize) * 8,
     );
     expect(width).toBeLessThanOrEqual(max + 0.5);
-    expect(await linkStyle(page, '#long', 'text-overflow')).toBe('ellipsis');
-    const handle = await page.locator('#long a').elementHandle();
-    if (!handle) throw new Error('no inner link in #long');
+    expect(await linkStyle(page, '#truncated-long', 'text-overflow')).toBe('ellipsis');
+    const handle = await page.locator('#truncated-long a').elementHandle();
+    if (!handle) throw new Error('no inner link in #truncated-long');
     expect((await axNode(page, handle)).name).toBe('A very long section title that cannot fit');
   });
 });
@@ -318,14 +332,71 @@ test.describe('Given au-breadcrumb theming, forced colors, reduced motion and ac
     expect(allZero(reduced), reduced).toBe(true);
   });
 
-  for (const story of STORIES) {
-    test(`AC-5.BCT5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
+  test('AC-5.BCT5 When axe runs on the Playground and Variants, Then it reports no serious or critical violations and contrast passes on the canvas', async ({
+    page,
+    request,
+  }) => {
+    await open(page, request, 'Playground');
+    await expect(page.getByRole('navigation').first()).toBeVisible();
+    await expectNoSeriousViolations(page);
+
+    await open(page, request, 'Variants');
+    await expect(page.getByRole('navigation').first()).toBeVisible();
+    await expectNoSeriousViolations(page);
+    await expectNoContrastViolations(page);
+  });
+
+  for (const section of USAGE_SECTIONS) {
+    test(`AC-5.BCT5 When axe runs on the Usage ${section} section, Then it reports no serious or critical violations and contrast passes on the canvas`, async ({
       page,
       request,
     }) => {
-      await open(page, request, story);
-      await expect(page.getByRole('navigation').first()).toBeVisible();
+      await usage(page, request, section);
+      await expect(page.locator(`[data-section="${section}"] nav`).first()).toBeVisible();
       await expectNoSeriousViolations(page);
+      await expectNoContrastViolations(page);
     });
   }
+});
+
+test.describe('Given the Navigation/Breadcrumb stories', () => {
+  test('When the Storybook catalogue is read, Then au-breadcrumb has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Navigation/Breadcrumb')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-breadcrumb in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Breadcrumb', 'Usage'));
+    await waitForStoryContent(page, `[data-section="${USAGE_SECTIONS[0]}"]`);
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    for (const section of USAGE_SECTIONS) {
+      await expect(page.locator(`[data-section="${section}"] code`).first()).toBeVisible();
+    }
+  });
+});
+
+test.describe('Given the Navigation/Breadcrumb Usage new-tab section', () => {
+  test('When a crumb has target _blank, Then its link opens a new tab safely and names it for screen readers', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'new-tab');
+
+    const link = page.locator('#new-tab-external a');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await expect(link).toHaveAttribute('rel', /noreferrer/);
+  });
 });

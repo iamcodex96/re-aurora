@@ -101,7 +101,18 @@ Consumer markup:
 ### Fixtures and stories
 
 - **FB**: `<au-breadcrumb>` with items `#i1` (`href="#docs"`, `Docs`), `#i2` (no `href`, `Core architecture`) and `#i3` (`href="#intro"`, `Introduction`).
-- **Stories** under `Navigation/Breadcrumb`: `Playground` (FB), `Custom Separator` (`›`), `Long Trail` (6 items in a 320px wrapper), `Truncated` (`--aurora-breadcrumb-item-max-inline-size: 8rem`), `New Tab` (an external first item), `RTL`.
+  Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"): `Playground`, `Variants` and `Usage`. The earlier per-case stories are folded into numbered `Usage` sections (each with a `data-section`, and every id inside a section prefixed with it, because all sections share one document), so an acceptance criterion below that names an old story runs against the section or story in this table. The rows were not rewritten one by one.
+
+- **`Navigation/Breadcrumb`.** `Playground` is FB (`#before`, `#breadcrumb`, `#docs`, `#core`, `#intro`, `#after`) with `label` as a control, painted on the themed canvas. `Variants` shows a trail ending in a link, one ending in a text crumb and one with a new-tab crumb (`variant-<key>-breadcrumb`). The `Usage` samples also sit on the themed canvas (`--aurora-color-canvas`), because the component has no surface of its own.
+
+| Old story          | `Usage` section    | Notes                                                                                 |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------- |
+| `Custom Separator` | `custom-separator` | `--aurora-breadcrumb-separator: '›'`; ids `custom-separator-*`.                       |
+| `Long Trail`       | `long-trail`       | Six items in `#long-trail-wrapper` (320px); `long-trail-first` and `long-trail-last`. |
+| `Truncated`        | `truncated`        | `--aurora-breadcrumb-item-max-inline-size: 8rem`; `truncated-long`.                   |
+| `New Tab`          | `new-tab`          | An external first item (`new-tab-external`).                                          |
+| `RTL`              | `rtl`              | `rtl-docs`, `rtl-core`, `rtl-intro`.                                                  |
+| (new)              | `basic`            | The Playground trail with the default `label`.                                        |
 
 ### Spec
 

@@ -1,0 +1,136 @@
+.breadcrumb-usage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.breadcrumb-usage__intro {
+  margin-bottom: 2.5rem;
+  max-width: 54rem;
+}
+
+.breadcrumb-usage__eyebrow,
+.breadcrumb-usage__heading > span {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.breadcrumb-usage__intro h1 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.breadcrumb-usage__intro > p:last-child,
+.breadcrumb-usage__heading p {
+  color: var(--aurora-color-text-muted, #566273);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.breadcrumb-usage__section {
+  border-top: 1px solid var(--aurora-color-border, #d4d9e1);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.breadcrumb-usage__heading {
+  margin-bottom: 1rem;
+  max-width: 52rem;
+}
+
+.breadcrumb-usage__heading h2 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.breadcrumb-usage__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.breadcrumb-usage__sample {
+  align-items: stretch;
+  background: var(--aurora-color-surface, #fff);
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem;
+}
+
+.breadcrumb-usage__stack {
+  display: grid;
+  gap: 1rem;
+  justify-items: stretch;
+}
+
+.breadcrumb-usage__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.breadcrumb-usage code {
+  align-self: flex-start;
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+  .breadcrumb-usage__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.breadcrumb-variants {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  padding: 2rem;
+}
+
+.breadcrumb-variants__item {
+  align-items: stretch;
+  background: var(--aurora-color-surface, #fff);
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem;
+}
+
+.breadcrumb-variants code {
+  align-self: flex-start;
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+}
+
+.breadcrumb-usage__stack {
+  min-width: 0;
+}
+
+/* The breadcrumb has no surface of its own: its samples sit on the themed canvas, so contrast is
+   measured against what a docs page paints. */
+.breadcrumb-usage__sample,
+.breadcrumb-variants__item {
+  background: var(--aurora-color-canvas, transparent);
+}
+
+.breadcrumb-variants {
+  grid-template-columns: minmax(0, 1fr);
+}

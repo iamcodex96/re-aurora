@@ -20,7 +20,7 @@ Evidence: `re;Flux` docs frontend, wishlist row A.1 #2 (P0). The request is a si
 
 - **unit**: `tests/navigation/*.unit.ts` or `tests/shared/navigation/*.unit.ts`, Vitest in Node.
 - **spec**: `src/components/navigation/**/tests/*.spec.tsx`, `@stencil/vitest` with happy-dom. happy-dom has no layout, so every geometry criterion is e2e.
-- **e2e**: Playwright in Chromium, against a `Navigation/Navbar` story or a module fixture (`openModuleFixture`).
+- **e2e**: Playwright in Chromium, against the `Navigation/Navbar` `Playground` and `Usage` sections or a module fixture (`openModuleFixture`).
 
 Every `it` or `test` title starts with its ID.
 
@@ -221,7 +221,20 @@ Consumer markup:
 
 - **FN** (module fixture): `<button id="before">B</button><au-navbar id="nb" style="width: 1000px"><a slot="brand" id="brand" href="#home">Brand</a><au-nav-link slot="links" id="l1" href="#docs" aria-current="page">Docs</au-nav-link><au-nav-link slot="links" id="l2" href="#play">Playground</au-nav-link><button slot="actions" id="act">Theme</button></au-navbar><button id="after">A</button><div id="docs">D</div><div id="play">P</div>`, importing `au-navbar` and `au-nav-link`.
 - **Recorder**: a `document` listener for `au-navbar-toggle` recording `{ targetTag, open, reason, bubbles, composed, cancelable }`.
-- **Stories** under `Navigation/Navbar`: `Playground`, `Collapsed` (`collapse="always"`), `Sticky` (a long page), `With Actions`, `New Tab Link`, `Disabled Link`, `RTL`. Under `Navigation/Nav Link`: `States` (default, current, disabled, new tab, start/end slots).
+  Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"): `Playground`, `Variants` and `Usage`. The earlier per-case stories are folded into numbered `Usage` sections (each with a `data-section`, and every id inside a section prefixed with it, because all sections share one document), so an acceptance criterion below that names an old story runs against the section or story in this table. The rows were not rewritten one by one.
+
+- **`Navigation/Navbar`.** `Playground` (`collapse`, `label`, `menu-label` and `sticky` as controls; ids `#navbar`, `#brand`, `#docs-link`), `Variants` (expanded, disabled link, with actions and collapsed bars: `variant-<key>-navbar`) and `Usage`.
+- **`Navigation/Nav Link`.** `Playground` (`href`, label, `aria-current`, `disabled` and `target` as controls, inside a named `nav`), `Variants` (default, current, disabled, new tab, start/end slots: the ids `#default`, `#current`, `#disabled`, `#new-tab`, `#slots` of the old `States`) and `Usage`.
+
+| Old story                           | `Usage` section | Notes                                                                                                                                 |
+| ----------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Navigation/Navbar › Collapsed`     | `collapsed`     | `collapse="always"` with a disabled link and an actions button. Ids `collapsed-navbar`, `collapsed-docs-link`, `collapsed-soon-link`. |
+| `Navigation/Navbar › Sticky`        | `sticky`        | The long page is a 14rem scroll box (`sticky-scroller`): AC-5.NB16 scrolls it and measures the bar against the box edge.              |
+| `Navigation/Navbar › With Actions`  | `with-actions`  | `au-button` actions in `slot="actions"`.                                                                                              |
+| `Navigation/Navbar › New Tab Link`  | `new-tab`       | A `target="_blank"` link.                                                                                                             |
+| `Navigation/Navbar › Disabled Link` | `disabled-link` | A disabled link.                                                                                                                      |
+| `Navigation/Navbar › RTL`           | `rtl`           | `rtl-navbar` and the collapsed `rtl-navbar-collapsed` (links `rtl-collapsed-*`).                                                      |
+| `Navigation/Nav Link › States`      | `Variants`      | Plus `Usage` sections `basic`, `current`, `disabled`, `new-tab` and `slots`.                                                          |
 
 ### Shared resolver (unit, `tests/shared/navigation/link-state.unit.ts`)
 

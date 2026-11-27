@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { axNode } from './helpers/ax';
 import { openModuleFixture } from './helpers/module-fixture';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const FIXTURE =
   '<button id="before">B</button><au-nav-link id="t" href="#dest">Docs</au-nav-link><button id="after">A</button><div id="dest">D</div>';
@@ -138,12 +138,12 @@ test.describe('Given au-nav-link in a module fixture', () => {
   });
 });
 
-test.describe('Given Navigation/Nav Link › States', () => {
+test.describe('Given Navigation/Nav Link › Variants', () => {
   test('AC-5.NBL11 Then the current link has a block-end indicator and a heavier weight without layout shift, and axe is clean', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'States'));
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'Variants'));
     await waitForStoryContent(page, '#current');
     await expect(page.getByRole('link', { name: 'Current' })).toBeVisible();
 
@@ -218,13 +218,90 @@ test.describe('Given au-nav-link inside a parent that sets the private start pad
 });
 
 test.describe('Given Navigation/Nav Link accessibility', () => {
-  test('AC-5.NBT5 When axe runs on States, Then a link role is present and there are no serious or critical violations', async ({
+  test('AC-5.NBT5 When axe runs on Variants, Then a link role is present and there are no serious or critical violations', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'States'));
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'Variants'));
     await waitForStoryContent(page, '#current');
     await expect(page.getByRole('link', { name: 'Default' })).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
+  });
+});
+
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = ['basic', 'current', 'disabled', 'new-tab', 'slots'] as const;
+
+test.describe('Given the Navigation/Nav Link stories', () => {
+  test('When the Storybook catalogue is read, Then au-nav-link has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Navigation/Nav Link')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-nav-link in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'Usage'));
+    await waitForStoryContent(page, `[data-section="${USAGE_SECTIONS[0]}"]`);
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    for (const section of USAGE_SECTIONS) {
+      await expect(page.locator(`[data-section="${section}"] code`).first()).toBeVisible();
+    }
+  });
+});
+
+test.describe('Given the Navigation/Nav Link Playground and Usage', () => {
+  test('When the Playground is rendered, Then one link sits in a named navigation and its controls drive the host', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'Playground'));
+    await waitForStoryContent(page, '#playground-link');
+
+    await expect(page.getByRole('navigation', { name: 'Nav link playground' })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Docs' })).toBeVisible();
+    expect(await page.locator('#playground-link a').getAttribute('aria-current')).toBeNull();
+  });
+
+  test('When the usage story is rendered, Then every section has unique ids and the current and disabled samples behave', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Navigation/Nav Link', 'Usage'));
+    await waitForStoryContent(page, '[data-section="basic"] au-nav-link');
+
+    const ids = await page.locator('[id]').evaluateAll((elements) => elements.map((e) => e.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    await expect(page.locator('[data-section="current"] au-nav-link a')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.locator('[data-section="disabled"] au-nav-link a')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await expect(page.locator('[data-section="new-tab"] au-nav-link a')).toHaveAttribute(
+      'target',
+      '_blank',
+    );
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

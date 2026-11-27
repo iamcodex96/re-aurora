@@ -18,7 +18,7 @@ Test levels, as in Steps 2 and 4:
 
 - **unit**: `tests/navigation/*.unit.ts`, Vitest in Node.
 - **spec**: `src/components/navigation/**/tests/*.spec.tsx`, `@stencil/vitest` with happy-dom. happy-dom 21 implements named slots, `assignedElements` and `slotchange` (Step 2, AC-2.R13). It has no layout, so **every geometry criterion is e2e**.
-- **e2e**: Playwright in Chromium against a `Navigation/Tabs` story, or a module fixture (`openModuleFixture`) importing the three modules.
+- **e2e**: Playwright in Chromium against the `Navigation/Tabs` `Playground` and `Usage` sections, or a module fixture (`openModuleFixture`) importing the three modules.
 
 Every `it` / `test` title starts with its ID.
 
@@ -155,7 +155,21 @@ Every `it` / `test` title starts with its ID.
 
 - **F3**: `<au-tabs aria-label="Package manager">` with tabs `npm`, `pnpm`, `yarn` (in that order, `slot="tab"`, text equal to the value) and panels `npm`, `pnpm`, `yarn` in the default slot.
 - **Nested**: F3 whose `pnpm` panel contains a second tab set with tabs `a`, `b` and panels `a`, `b`.
-- Stories under `Navigation/Tabs`: `Playground` (F3), `States` (a disabled tab, a disabled selected tab, a tab without panel is **not** in a story), `Vertical and RTL`, `Automatic`, `Install Snippets` (pnpm, npm, yarn, bun), `Nested`, `Lazy` (panel `yarn` holds plain light-DOM content with `.probe-plain`; panel `pnpm` holds a direct `<template>` with an `<au-badge class="probe-template">`), `Custom Indicator`, `Overflow` (12 tabs in a 320px wrapper).
+  Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"): `Playground`, `Variants` and `Usage`. The earlier per-case stories are folded into numbered `Usage` sections (each with a `data-section`, and every id inside a section prefixed with it, because all sections share one document), so an acceptance criterion below that names an old story runs against the section or story in this table. The rows were not rewritten one by one.
+
+- **`Navigation/Tabs`.** `Playground` (F3 with the `orientation` and `activation` controls and the `au-tab-change` recorder output), `Variants` (horizontal, vertical, automatic, a disabled tab and a disabled selected tab, one set each) and `Usage`. The tab sets of the `Usage` page are found by their unique `aria-label`.
+
+| Old story          | `Usage` section      | Notes                                                                                                      |
+| ------------------ | -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `States`           | `disabled`           | `Disabled middle tab` and `Disabled selected tab`. The `Default` set is the `basic` section.               |
+| `Vertical and RTL` | `vertical` and `rtl` | Wrappers `#vertical-tabs` and `#rtl-tabs`; sets `Vertical` and `Right to left`.                            |
+| `Automatic`        | `automatic`          | Set `Automatic`.                                                                                           |
+| `Install Snippets` | `install-snippets`   | pnpm, npm, yarn, bun (the `bun` panel holds a `<template>`).                                               |
+| `Nested`           | `nested`             | Outer set `Nested package manager` (`#nested-outer-tabs`) and inner `pnpm options` (`#nested-inner-tabs`). |
+| `Lazy`             | `lazy`               | Panels `pnpm` (`.probe-template`) and `yarn` (`.probe-plain`); tests scope panel counts to the section.    |
+| `Custom Indicator` | `custom-indicator`   | A slotted `.custom-indicator`, styled in `au-tabs.stories.scss`.                                           |
+| `Overflow`         | `overflow`           | 12 tabs in the 320px wrapper `#overflow-tabs`.                                                             |
+
 - E2E event recorder: a `document` listener for `au-tab-change` recording `{ targetTag, value, previousValue, bubbles, composed, cancelable }`.
 
 ### Unit

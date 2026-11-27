@@ -131,6 +131,14 @@
       "types": "./dist/types/components/forms/au-radio/au-radio.d.ts",
       "import": "./dist/components/au-radio.js"
     },
+    "./forms/au-segmented-control": {
+      "types": "./dist/types/components/forms/au-segmented-control/au-segmented-control.d.ts",
+      "import": "./dist/components/au-segmented-control.js"
+    },
+    "./forms/au-segmented-option": {
+      "types": "./dist/types/components/forms/au-segmented-option/au-segmented-option.d.ts",
+      "import": "./dist/components/au-segmented-option.js"
+    },
     "./forms/au-select": {
       "types": "./dist/types/components/forms/au-select/au-select.d.ts",
       "import": "./dist/components/au-select.js"
@@ -278,6 +286,10 @@
     "./data-display/au-accordion/constants": {
       "types": "./dist/types/components/data-display/au-accordion/au-accordion.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-accordion/au-accordion.constants.js"
+    },
+    "./forms/au-segmented-control/constants": {
+      "types": "./dist/types/components/forms/au-segmented-control/au-segmented-control.constants.d.ts",
+      "import": "./dist/collection/components/forms/au-segmented-control/au-segmented-control.constants.js"
     },
     "./data-display/au-chip/constants": {
       "types": "./dist/types/components/data-display/au-chip/au-chip.constants.d.ts",

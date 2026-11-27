@@ -22,6 +22,7 @@ import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.cons
 import { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
+import { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
 import { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 import { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
@@ -46,6 +47,7 @@ export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.cons
 export { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
+export { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
 export { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 export { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
@@ -873,6 +875,106 @@ export namespace Components {
          */
         "value": string | undefined;
     }
+    interface AuSegmentedControl {
+        /**
+          * Accessible name used when there is no visible label.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Disables every option and excludes the group from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the group and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the group.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the group has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible group label, referenced by the group through `aria-labelledby`.
+         */
+        "label"?: string;
+        /**
+          * Switches to toggle semantics: several options can be selected and the group is a `role="group"` of buttons.
+          * @default false
+         */
+        "multiple": boolean;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Layout. Multiple mode also uses it to choose the arrow keys. Unsupported values fall back to `horizontal`.
+          * @default 'horizontal'
+         */
+        "orientation": SegmentedControlOrientation;
+        /**
+          * Makes a single-mode group without a selection invalid. Ignored in multiple mode.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the tab-stop option (the selected one in single mode, else the first enabled one).
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Density. Unsupported values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size": SegmentedControlSize;
+        /**
+          * Value of the selected option in single mode. Unset means no selection. Updated when the user selects an option.
+          * @default undefined
+         */
+        "value": string | undefined;
+        /**
+          * Values of the selected options in multiple mode. A new array on every user change; never mutate it.
+          * @default []
+         */
+        "values": string[];
+    }
+    interface AuSegmentedOption {
+        /**
+          * Excludes the option from selection and navigation. Owned by the consumer; the group never writes it.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * `radio` (single mode) or `toggle` (multiple mode). Parent-owned: the group writes it, consumers do not set it.
+          * @default 'radio'
+         */
+        "mode": SegmentedOptionMode;
+        /**
+          * Whether the option is selected. Written by the group; a consumer write selects or clears through the group.
+          * @default false
+         */
+        "selected": boolean;
+        /**
+          * Value the group takes when this option is selected.
+          * @default 'on'
+         */
+        "value": string;
+    }
     interface AuSelect {
         /**
           * Accessible name used when no visible label is provided.
@@ -1510,6 +1612,18 @@ declare global {
         prototype: HTMLAuRadioGroupElement;
         new (): HTMLAuRadioGroupElement;
     };
+    interface HTMLAuSegmentedControlElement extends Components.AuSegmentedControl, HTMLStencilElement {
+    }
+    var HTMLAuSegmentedControlElement: {
+        prototype: HTMLAuSegmentedControlElement;
+        new (): HTMLAuSegmentedControlElement;
+    };
+    interface HTMLAuSegmentedOptionElement extends Components.AuSegmentedOption, HTMLStencilElement {
+    }
+    var HTMLAuSegmentedOptionElement: {
+        prototype: HTMLAuSegmentedOptionElement;
+        new (): HTMLAuSegmentedOptionElement;
+    };
     interface HTMLAuSelectElement extends Components.AuSelect, HTMLStencilElement {
     }
     var HTMLAuSelectElement: {
@@ -1622,6 +1736,8 @@ declare global {
         "au-popover": HTMLAuPopoverElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
+        "au-segmented-control": HTMLAuSegmentedControlElement;
+        "au-segmented-option": HTMLAuSegmentedOptionElement;
         "au-select": HTMLAuSelectElement;
         "au-sidebar-nav": HTMLAuSidebarNavElement;
         "au-switch": HTMLAuSwitchElement;
@@ -2463,6 +2579,102 @@ declare namespace LocalJSX {
          */
         "value"?: string | undefined;
     }
+    interface AuSegmentedControl {
+        /**
+          * Accessible name used when there is no visible label.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Disables every option and excludes the group from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the group and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the group.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even when the group has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text. Use it to localize the default message.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible group label, referenced by the group through `aria-labelledby`.
+         */
+        "label"?: string;
+        /**
+          * Switches to toggle semantics: several options can be selected and the group is a `role="group"` of buttons.
+          * @default false
+         */
+        "multiple"?: boolean;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Layout. Multiple mode also uses it to choose the arrow keys. Unsupported values fall back to `horizontal`.
+          * @default 'horizontal'
+         */
+        "orientation"?: SegmentedControlOrientation;
+        /**
+          * Makes a single-mode group without a selection invalid. Ignored in multiple mode.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Density. Unsupported values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size"?: SegmentedControlSize;
+        /**
+          * Value of the selected option in single mode. Unset means no selection. Updated when the user selects an option.
+          * @default undefined
+         */
+        "value"?: string | undefined;
+        /**
+          * Values of the selected options in multiple mode. A new array on every user change; never mutate it.
+          * @default []
+         */
+        "values"?: string[];
+    }
+    interface AuSegmentedOption {
+        /**
+          * Excludes the option from selection and navigation. Owned by the consumer; the group never writes it.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Label text, used when the default slot has no content.
+         */
+        "label"?: string;
+        /**
+          * `radio` (single mode) or `toggle` (multiple mode). Parent-owned: the group writes it, consumers do not set it.
+          * @default 'radio'
+         */
+        "mode"?: SegmentedOptionMode;
+        /**
+          * Whether the option is selected. Written by the group; a consumer write selects or clears through the group.
+          * @default false
+         */
+        "selected"?: boolean;
+        /**
+          * Value the group takes when this option is selected.
+          * @default 'on'
+         */
+        "value"?: string;
+    }
     interface AuSelect {
         /**
           * Accessible name used when no visible label is provided.
@@ -3034,6 +3246,29 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "ariaLabel": string;
     }
+    interface AuSegmentedControlAttributes {
+        "multiple": boolean;
+        "value": string | undefined;
+        "name": string;
+        "form": string;
+        "label": string;
+        "orientation": SegmentedControlOrientation;
+        "size": SegmentedControlSize;
+        "required": boolean;
+        "disabled": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "ariaLabel": string;
+    }
+    interface AuSegmentedOptionAttributes {
+        "value": string;
+        "label": string;
+        "disabled": boolean;
+        "selected": boolean;
+        "mode": SegmentedOptionMode;
+    }
     interface AuSelectAttributes {
         "name": string;
         "form": string;
@@ -3154,6 +3389,8 @@ declare namespace LocalJSX {
         "au-popover": Omit<AuPopover, keyof AuPopoverAttributes> & { [K in keyof AuPopover & keyof AuPopoverAttributes]?: AuPopover[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `attr:${K}`]?: AuPopoverAttributes[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `prop:${K}`]?: AuPopover[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
+        "au-segmented-control": Omit<AuSegmentedControl, keyof AuSegmentedControlAttributes> & { [K in keyof AuSegmentedControl & keyof AuSegmentedControlAttributes]?: AuSegmentedControl[K] } & { [K in keyof AuSegmentedControl & keyof AuSegmentedControlAttributes as `attr:${K}`]?: AuSegmentedControlAttributes[K] } & { [K in keyof AuSegmentedControl & keyof AuSegmentedControlAttributes as `prop:${K}`]?: AuSegmentedControl[K] };
+        "au-segmented-option": Omit<AuSegmentedOption, keyof AuSegmentedOptionAttributes> & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes]?: AuSegmentedOption[K] } & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes as `attr:${K}`]?: AuSegmentedOptionAttributes[K] } & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes as `prop:${K}`]?: AuSegmentedOption[K] };
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-sidebar-nav": Omit<AuSidebarNav, keyof AuSidebarNavAttributes> & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes]?: AuSidebarNav[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `attr:${K}`]?: AuSidebarNavAttributes[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `prop:${K}`]?: AuSidebarNav[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
@@ -3195,6 +3432,8 @@ declare module "@stencil/core" {
             "au-popover": LocalJSX.IntrinsicElements["au-popover"] & JSXBase.HTMLAttributes<HTMLAuPopoverElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
+            "au-segmented-control": LocalJSX.IntrinsicElements["au-segmented-control"] & JSXBase.HTMLAttributes<HTMLAuSegmentedControlElement>;
+            "au-segmented-option": LocalJSX.IntrinsicElements["au-segmented-option"] & JSXBase.HTMLAttributes<HTMLAuSegmentedOptionElement>;
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-sidebar-nav": LocalJSX.IntrinsicElements["au-sidebar-nav"] & JSXBase.HTMLAttributes<HTMLAuSidebarNavElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;

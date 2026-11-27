@@ -240,6 +240,20 @@ const publicConstantExports = [
     },
   ],
   [
+    './forms/au-segmented-control/constants',
+    {
+      import: [
+        'SEGMENTED_CONTROL_ORIENTATION',
+        'SEGMENTED_CONTROL_SIZE',
+        'SEGMENTED_OPTION_MODE',
+        'isSegmentedControlOrientation',
+        'isSegmentedControlSize',
+        'isSegmentedOptionMode',
+      ],
+      types: ['SegmentedControlOrientation', 'SegmentedControlSize', 'SegmentedOptionMode'],
+    },
+  ],
+  [
     './data-display/au-avatar/constants',
     {
       import: ['AVATAR_SIZE', 'AVATAR_SHAPE', 'AVATAR_LOADING', 'AVATAR_DEFAULT_ICON'],

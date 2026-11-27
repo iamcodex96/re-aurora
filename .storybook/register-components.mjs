@@ -23,6 +23,8 @@ import '../dist/components/au-navbar.js';
 import '../dist/components/au-popover.js';
 import '../dist/components/au-radio-group.js';
 import '../dist/components/au-radio.js';
+import '../dist/components/au-segmented-control.js';
+import '../dist/components/au-segmented-option.js';
 import '../dist/components/au-select.js';
 import '../dist/components/au-sidebar-nav.js';
 import '../dist/components/au-switch.js';

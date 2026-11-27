@@ -6,10 +6,10 @@ export type ConstraintTarget = HTMLElement & {
 };
 
 export interface FormControlSnapshot {
-  /** Value to submit; `null` = contribute nothing. */
-  value: string | null;
-  /** Restore state passed as setFormValue's 2nd argument (checkables). Omit for text controls. */
-  state?: string;
+  /** Value to submit; `null` = contribute nothing. A `FormData` submits several entries (segmented control). */
+  value: string | FormData | null;
+  /** Restore state passed as setFormValue's 2nd argument (checkables, multi-value controls). Omit for text controls. */
+  state?: string | FormData;
   /** disabled || formDisabled */
   disabled: boolean;
   /** Barred from constraint validation (readonly text controls). */

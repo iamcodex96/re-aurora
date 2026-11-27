@@ -1,0 +1,166 @@
+.segmented-control-story-stage,
+.segmented-control-story-grid {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+}
+
+.segmented-control-story-stage {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 28rem;
+  padding: 2rem;
+}
+
+.segmented-control-story-grid {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 36rem;
+  padding: 2rem;
+}
+
+.segmented-control-story-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.segmented-control-usage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.segmented-control-usage__intro {
+  margin-bottom: 2.5rem;
+  max-width: 54rem;
+}
+
+.segmented-control-usage__eyebrow,
+.segmented-control-usage__heading > span {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.segmented-control-usage__intro h1 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.segmented-control-usage__intro > p:last-child,
+.segmented-control-usage__heading p {
+  color: var(--aurora-color-text-muted, #566273);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.segmented-control-usage__section {
+  border-top: 1px solid var(--aurora-color-border, #d4d9e1);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.segmented-control-usage__heading {
+  margin-bottom: 1rem;
+  max-width: 52rem;
+}
+
+.segmented-control-usage__heading h2 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.segmented-control-usage__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.segmented-control-usage__sample {
+  align-items: flex-start;
+  background: var(--aurora-color-surface, #fff);
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem;
+}
+
+.segmented-control-usage code {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.segmented-control-usage__stack {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.segmented-control-usage__stack p,
+.segmented-control-usage__form output,
+.segmented-control-usage__stack output {
+  margin: 0;
+}
+
+.segmented-control-usage__row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.segmented-control-usage__form {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+  width: 100%;
+}
+
+.segmented-control-usage__fieldset {
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+}
+
+@media (max-width: 36rem) {
+  .segmented-control-usage__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.segmented-control-usage__sample > :not(code) {
+  align-self: stretch;
+}
+
+.segmented-control-usage__note {
+  background: var(--aurora-color-surface, #fff);
+  border: 1px dashed var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  color: var(--aurora-color-text-muted, #566273);
+  margin: 0;
+  padding: 0.875rem;
+}
+
+.segmented-control-usage__themed {
+  --aurora-segmented-control-background: color-mix(
+    in srgb,
+    var(--aurora-color-primary, #3157a4) 12%,
+    var(--aurora-color-canvas, #f7f8fa)
+  );
+  --aurora-segmented-control-radius: 999px;
+  --aurora-segmented-control-selected-border-color: var(--aurora-color-text, #202733);
+}

@@ -14,7 +14,7 @@ import { CardPadding, CardVariant } from "./components/data-display/au-card/au-c
 import { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 import { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 import { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
-import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
+import { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 import { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
@@ -43,7 +43,7 @@ export { CardPadding, CardVariant } from "./components/data-display/au-card/au-c
 export { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 export { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
 export { ContainerGutter, ContainerMargin, ContainerSize } from "./components/layout/au-container/au-container.types";
-export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
+export { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/overlays/au-dialog/au-dialog.types";
 export { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
@@ -519,6 +519,11 @@ export namespace Components {
           * @default false
          */
         "open": boolean;
+        /**
+          * Where the box sits: the center (a dialog), or attached to an edge (a drawer). `start` and `end` mirror under RTL. Pure presentation: it applies live, calls no native method and fires nothing. Unsupported values render as `center`.
+          * @default 'center'
+         */
+        "placement": DialogPlacement;
         /**
           * Sets `open = true`. Does nothing when the dialog is already open.
          */
@@ -2402,6 +2407,11 @@ declare namespace LocalJSX {
          */
         "open"?: boolean;
         /**
+          * Where the box sits: the center (a dialog), or attached to an edge (a drawer). `start` and `end` mirror under RTL. Pure presentation: it applies live, calls no native method and fires nothing. Unsupported values render as `center`.
+          * @default 'center'
+         */
+        "placement"?: DialogPlacement;
+        /**
           * Maximum inline size. Unsupported values render as `medium`.
           * @default 'medium'
          */
@@ -3463,6 +3473,7 @@ declare namespace LocalJSX {
         "noCloseButton": boolean;
         "lightDismiss": boolean;
         "size": DialogSize;
+        "placement": DialogPlacement;
     }
     interface AuDividerAttributes {
         "orientation": DividerOrientation;

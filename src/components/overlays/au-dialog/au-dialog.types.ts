@@ -1,6 +1,6 @@
-import type { DialogCloseReason, DialogSize } from './au-dialog.constants';
+import type { DialogCloseReason, DialogPlacement, DialogSize } from './au-dialog.constants';
 
-export type { DialogCloseReason, DialogSize };
+export type { DialogCloseReason, DialogPlacement, DialogSize };
 
 /** Reasons for a close that the dialog starts itself. Never `'api'`. */
 export type DialogBeforeCloseReason = Exclude<DialogCloseReason, 'api'>;

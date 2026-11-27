@@ -214,8 +214,14 @@ const publicConstantExports = [
   [
     './overlays/au-dialog/constants',
     {
-      import: ['DIALOG_SIZE', 'DIALOG_SIZES', 'DIALOG_CLOSE_REASON', 'DIALOG_DEFAULT_CLOSE_LABEL'],
-      types: ['DialogSize', 'DialogCloseReason'],
+      import: [
+        'DIALOG_SIZE',
+        'DIALOG_SIZES',
+        'DIALOG_PLACEMENT',
+        'DIALOG_CLOSE_REASON',
+        'DIALOG_DEFAULT_CLOSE_LABEL',
+      ],
+      types: ['DialogSize', 'DialogPlacement', 'DialogCloseReason'],
     },
   ],
   [

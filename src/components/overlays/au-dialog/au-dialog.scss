@@ -94,6 +94,141 @@
   position: fixed;
 }
 
+/*
+ * Drawer placements (DR-D3 to DR-D5). The box is attached to an edge of the viewport and spans the
+ * whole cross axis. `start` and `end` are inline sides; the entry offset is the only physical
+ * value, so it is mirrored under RTL. `size` is ignored for `top` and `bottom`. The surface is
+ * `position: fixed` for the modal and the non-modal drawer alike. Each rule is repeated with the
+ * `:host([non-modal])` prefix so that it outranks the corner rule above (DR-D4).
+ */
+.dialog--placement-start,
+.dialog--placement-end,
+.dialog--placement-top,
+.dialog--placement-bottom,
+:host([non-modal]) .dialog--placement-start,
+:host([non-modal]) .dialog--placement-end,
+:host([non-modal]) .dialog--placement-top,
+:host([non-modal]) .dialog--placement-bottom {
+  margin: 0;
+  opacity: 1;
+  position: fixed;
+  transform: none;
+}
+
+.dialog--placement-start,
+.dialog--placement-end,
+:host([non-modal]) .dialog--placement-start,
+:host([non-modal]) .dialog--placement-end {
+  block-size: 100dvb;
+  inline-size: 100%;
+  inset-block: 0;
+  max-block-size: 100dvb;
+  max-inline-size: min(
+    var(--_dialog-inline-size),
+    calc(100% - var(--aurora-dialog-drawer-gutter, 3rem))
+  );
+}
+
+.dialog--placement-start,
+:host([non-modal]) .dialog--placement-start {
+  --_dialog-drawer-offset: -100%;
+  border-end-start-radius: 0;
+  border-start-start-radius: 0;
+  inset-inline: 0 auto;
+}
+
+.dialog--placement-end,
+:host([non-modal]) .dialog--placement-end {
+  --_dialog-drawer-offset: 100%;
+  border-end-end-radius: 0;
+  border-start-end-radius: 0;
+  inset-inline: auto 0;
+}
+
+:host(:dir(rtl)) .dialog--placement-start {
+  --_dialog-drawer-offset: 100%;
+}
+
+:host(:dir(rtl)) .dialog--placement-end {
+  --_dialog-drawer-offset: -100%;
+}
+
+.dialog--placement-top,
+.dialog--placement-bottom,
+:host([non-modal]) .dialog--placement-top,
+:host([non-modal]) .dialog--placement-bottom {
+  block-size: var(--aurora-dialog-drawer-block-size, min(50dvb, 32rem));
+  inline-size: 100%;
+  inset-inline: 0;
+  max-block-size: 100dvb;
+  max-inline-size: 100%;
+}
+
+.dialog--placement-top,
+:host([non-modal]) .dialog--placement-top {
+  border-start-end-radius: 0;
+  border-start-start-radius: 0;
+  inset-block: 0 auto;
+}
+
+.dialog--placement-bottom,
+:host([non-modal]) .dialog--placement-bottom {
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+  inset-block: auto 0;
+}
+
+/* The entry slides along the placement axis. The closed state (and the start of an entry) is off the edge. */
+.dialog--placement-start:not([open]),
+.dialog--placement-end:not([open]) {
+  translate: var(--_dialog-drawer-offset) 0;
+}
+
+.dialog--placement-top:not([open]) {
+  translate: 0 -100%;
+}
+
+.dialog--placement-bottom:not([open]) {
+  translate: 0 100%;
+}
+
+.dialog--placement-start,
+.dialog--placement-end,
+.dialog--placement-top,
+.dialog--placement-bottom {
+  transition-property: translate, overlay, display;
+}
+
+.dialog--placement-start[open],
+.dialog--placement-end[open],
+.dialog--placement-top[open],
+.dialog--placement-bottom[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .dialog--placement-start[open],
+  .dialog--placement-end[open],
+  .dialog--placement-top[open],
+  .dialog--placement-bottom[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dialog--placement-start[open],
+  .dialog--placement-end[open] {
+    translate: var(--_dialog-drawer-offset) 0;
+  }
+
+  .dialog--placement-top[open] {
+    translate: 0 -100%;
+  }
+
+  .dialog--placement-bottom[open] {
+    translate: 0 100%;
+  }
+}
+
 /* The container is focused by the component (D6 step 3): no ring, except for keyboard focus. */
 .dialog:focus {
   outline: none;

@@ -10,10 +10,13 @@ import {
 } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
 import { ICONS } from '../../../foundations/icons/icon.constants';
+import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
   DIALOG_CLOSE_REASON,
   DIALOG_DEFAULT_CLOSE_LABEL,
+  DIALOG_PLACEMENT,
   DIALOG_SIZE,
+  isDialogPlacement,
   isDialogSize,
 } from './au-dialog.constants';
 import type {
@@ -21,6 +24,7 @@ import type {
   AuDialogCloseDetail,
   DialogBeforeCloseReason,
   DialogCloseReason,
+  DialogPlacement,
   DialogSize,
 } from './au-dialog.types';
 
@@ -60,6 +64,13 @@ export class AuDialog {
 
   /** Maximum inline size. Unsupported values render as `medium`. */
   @Prop({ reflect: true }) size: DialogSize = DIALOG_SIZE.medium;
+
+  /**
+   * Where the box sits: the center (a dialog), or attached to an edge (a drawer). `start` and `end`
+   * mirror under RTL. Pure presentation: it applies live, calls no native method and fires nothing.
+   * Unsupported values render as `center`.
+   */
+  @Prop({ reflect: true }) placement: DialogPlacement = DIALOG_PLACEMENT.center;
 
   // `au-before-close` is dispatched by hand in `dispatchBeforeClose`, not through an emitter: its
   // `cancelable` flag varies per event (a platform-forced Escape is not cancelable), and Stencil
@@ -117,6 +128,11 @@ export class AuDialog {
     this.open = false;
   }
 
+  @Watch('placement')
+  placementChanged(): void {
+    this.checkPlacement();
+  }
+
   @Watch('open')
   openChanged(): void {
     if (this.loaded) this.syncNative();
@@ -138,6 +154,7 @@ export class AuDialog {
 
   componentWillLoad(): void {
     this.syncContent();
+    this.checkPlacement();
   }
 
   componentDidLoad(): void {
@@ -156,6 +173,19 @@ export class AuDialog {
 
   private get safeSize(): DialogSize {
     return isDialogSize(this.size) ? this.size : DIALOG_SIZE.medium;
+  }
+
+  private get safePlacement(): DialogPlacement {
+    return isDialogPlacement(this.placement) ? this.placement : DIALOG_PLACEMENT.center;
+  }
+
+  private checkPlacement(): void {
+    if (isDialogPlacement(this.placement)) return;
+    warnOncePerDocument(
+      this.host.ownerDocument,
+      'au-dialog:placement',
+      `[au-dialog] The placement "${String(this.placement)}" is not supported. Use "center", "start", "end", "top" or "bottom". It renders as "center".`,
+    );
   }
 
   private get accessibleLabel(): string {
@@ -356,7 +386,7 @@ export class AuDialog {
 
     return (
       <dialog
-        class={`dialog dialog--${this.safeSize}${noHeader ? ' dialog--no-header' : ''}${this.hasActions ? '' : ' dialog--no-footer'}`}
+        class={`dialog dialog--${this.safeSize} dialog--placement-${this.safePlacement}${noHeader ? ' dialog--no-header' : ''}${this.hasActions ? '' : ' dialog--no-footer'}`}
         part="dialog"
         tabindex="-1"
         {...nameAttributes}

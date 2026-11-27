@@ -169,6 +169,16 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Marks** are decorative (`aria-hidden`) and carry no semantics.
 - **Contrast, target size, forced colors, motion.** The fill against the track and the thumb border against the canvas are at least 3:1 in the six theme combinations. The thumb is at least 24 by 24 CSS px and the input's box is as tall as the thumb. In forced colors the track is `ButtonText`, the fill `Highlight`, the thumb `ButtonText` on `ButtonFace`, a disabled slider `GrayText`, an invalid one `Mark` with a thicker thumb border, and focus `Highlight`. Thumb transitions are `0s` under `prefers-reduced-motion: reduce`.
 
+### `au-menu` and `au-menu-item` menu button
+
+- **Roles and name.** The menu host is `role="menu"` (written by the component) and its items are `menuitem`, `menuitemcheckbox` or `menuitemradio` with `aria-checked`. The consumer names the menu with `aria-labelledby` pointing at the trigger (or `aria-label`); the menu never writes a name and logs one warning per instance when it has neither. The consumer writes `popovertarget` and `aria-haspopup="menu"` on the trigger, which gives the trigger its expanded state and `haspopup: menu`.
+- **Focus.** Focus moves to the first item when the menu opens (the last item after ArrowUp on the trigger). Every item has `tabindex="-1"`, so the menu is never in the Tab sequence, and Tab or Shift+Tab closes it and moves to the element after or before the trigger (checked in Chromium). Escape and activation return focus to the trigger. A focused item shows a background and a focus ring, so focus is not shown by color alone.
+- **Keyboard.** ArrowDown and ArrowUp (wrapping), Home, End, typeahead (a printable character, case-insensitive, reset after 500 ms), Enter and Space. Space on a checkbox or radio item toggles it and keeps the menu open (APG). ArrowLeft and ArrowRight do nothing (no submenus).
+- **Disabled items** are focusable, carry `aria-disabled="true"`, take part in arrows and typeahead and cannot be activated (APG). This is a documented deviation from the "Grouped components" skip rule.
+- **Checked state is not shown by color alone:** a checkable item renders a check mark (checkbox) or a dot (radio), visible only when checked.
+- **Forced colors, motion, size.** The surface is `Canvas` with a `CanvasText` border, a focused item is `Highlight` / `HighlightText`, a disabled item is `GrayText`. Under `prefers-reduced-motion: reduce` every transition is `0s`. Items are at least 24px high.
+- **Not verified with a screen reader:** the name from the trigger, Tab out of the menu and typeahead are only checked through the Chromium accessibility tree (Phase 6).
+
 ### `au-code-block` code, copy and scroll region
 
 - **Source and reading.** The shadow `pre > code` holds one element per line (`span`, or `mark` for a highlighted line) separated by literal newline text nodes, under `white-space: pre`. The light DOM is never slotted, so the code is not read twice. Highlighted tokens are `span` elements with a `part` and no role: the accessibility tree under `code` holds only `StaticText`, `InlineTextBox` and `mark` (checked in Chromium by `AC-6.CB28`).

@@ -120,6 +120,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-tooltip` is a short plain-text description of a trigger, shown on hover (500 ms) and on keyboard focus, on `popover="hint"` where supported and `popover="manual"` otherwise. The consumer writes `aria-describedby` on the trigger and `for` on the tooltip, and the tooltip only binds listeners and writes nothing on the trigger. It never takes focus and has no events. It is dismissible, hoverable and persistent (WCAG 1.4.13). `au-button` forwards `aria-describedby` to its inner button as an element reference, which is the only supported Aurora trigger in v1. Interactive content belongs in `au-popover`. The spec is `docs/specs/phase5-step4-popover-tooltip.md` (Part C).
 
+### `au-menu` and `au-menu-item` — implemented
+
+`au-menu` is the APG menu button pattern: its own `popover="auto"` host (so it is anchored, in the top layer, and closed by Escape and light dismiss) that carries `role="menu"` and takes focus into an item when it opens. It is admitted in **`overlays`**, not built on `au-popover`, because a menu must move focus, own the arrow keys and typeahead, and close on Tab and on activation, and nesting an `au-popover` in its shadow root would break `popovertarget` scoping. It shares the popover lifecycle with `au-popover` through an internal controller, with no dependency edge. The consumer wires the trigger (`popovertarget` and `aria-haspopup="menu"`) and names the menu (`aria-labelledby` to the trigger, or `aria-label`); the menu only binds ArrowDown and ArrowUp on the trigger. `au-menu-item` is a `menuitem`, `menuitemcheckbox` or `menuitemradio` (`type`, `checked`, `group`, `value`, `disabled`, a `start` and an `end` slot); disabled items stay focusable. The menu dispatches one `au-menu-select` per user activation, plus `au-open` and `au-close` with a reason. Submenus, a menubar and context menus are non-goals. `src/domains/dependencies.json` is unchanged. The spec is `docs/specs/phase5-step7-form-action.md`, section 3.
+
 ## Implemented layout components
 
 ### `au-container` — implemented

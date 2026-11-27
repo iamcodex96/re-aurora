@@ -106,6 +106,8 @@ Tests follow Given/When/Then naming and are written before implementation. Cover
 
 Do not add further stories (`States`, `Composition`, `FormAssociated`, `Nested`, `Placements`, `RTL`...): that material becomes a section of `Usage`. Unit and Playwright tests cover the behavior and target one of the three stories (usually `Playground`) or set up their own fixture. A Playwright spec per component pins the exact story set with `listStoryNames`.
 
+`npm run check` enforces this: `check:stories` (`scripts/check-story-convention.mjs`) fails when any `src/components/**/stories/*.stories.ts` file exports a story other than the three, or lacks one. Foundations stories and child elements with no story file (an empty `stories/` folder) are exempt.
+
 ## Stencil source discovery and runtime entrypoints
 
 Stencil discovers and compiles component implementations from `src/components` under `srcDir: 'src'`. Keep DDD ownership as the first directory below that compiler-owned root, for example `src/components/forms/au-label` and `src/components/actions/au-button`. The parallel `src/domains/<domain>` directories hold domain boundaries, dependency declarations, and domain-level documentation; they are not the decorated-component source root.

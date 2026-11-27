@@ -19,7 +19,7 @@ test.describe('Given the Storybook catalogue', () => {
       { title: 'Data Display/Badge', name: 'Playground' },
       { title: 'Layout/Container', name: 'Playground' },
       { title: 'Primitives/Icon', name: 'Playground' },
-      { title: 'Primitives/Icon', name: 'Catalogue' },
+      { title: 'Primitives/Icon', name: 'Usage' },
       { title: 'Foundations/Design tokens', name: 'Color Tokens' },
       { title: 'Foundations/Typography', name: 'Typography Scale' },
     ]);
@@ -69,6 +69,7 @@ test.describe('Given the Storybook catalogue', () => {
 
     const pagePadding = await page
       .locator('au-container.storybook-typography [part=container]')
+      .first()
       .evaluate((element) => getComputedStyle(element).paddingInline);
     expect(pagePadding).not.toBe('0px');
 
@@ -286,6 +287,62 @@ test.describe('Given au-card', () => {
   });
 });
 
+test.describe('Given the au-button stories', () => {
+  test('When the Storybook catalogue is read, Then the button has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Actions/Button')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the variants story is rendered, Then every variant and the disabled and loading states are shown', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Variants'));
+
+    await expect(page.locator('au-button')).toHaveCount(8);
+    for (const variant of ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger']) {
+      await expect(page.getByRole('button', { name: variant, exact: true })).toHaveCount(1);
+    }
+    await expect(page.locator('au-button[variant="danger"]')).toHaveCount(1);
+    await expect(page.locator('au-button[disabled]')).toHaveCount(1);
+    await expect(page.locator('au-button[loading]')).toHaveCount(1);
+  });
+
+  test('When the usage story is rendered, Then it documents the size scale, states, form association, toggle, menu trigger and links', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Usage'));
+
+    for (const section of ['size', 'states', 'form', 'toggle', 'menu', 'links']) {
+      await expect(page.locator(`[data-section="${section}"]`), section).toHaveCount(1);
+    }
+    for (const size of ['small', 'medium', 'large']) {
+      await expect(page.locator(`[data-section="size"] au-button[size="${size}"]`)).toHaveCount(1);
+    }
+    await expect(page.locator('[data-section="size"] article code').first()).toContainText(
+      'size="small"',
+    );
+    await expect(page.locator('[data-section="states"] au-button[disabled]')).toHaveCount(1);
+    await expect(page.locator('[data-section="states"] au-button[loading]')).toHaveCount(1);
+    await expect(
+      page.locator('[data-section="form"] au-button[type="submit"]').first(),
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-section="toggle"] au-button[aria-pressed]').first(),
+    ).toBeVisible();
+    await expect(page.locator('[data-section="menu"] au-button[aria-haspopup="menu"]')).toHaveCount(
+      1,
+    );
+    await expect(page.locator('[data-section="links"] au-button[href]').first()).toBeVisible();
+  });
+});
+
 test.describe('Given au-button', () => {
   test('When rendered, Then it exposes a native accessible button with a safe default type', async ({
     page,
@@ -304,7 +361,7 @@ test.describe('Given au-button', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'States'));
+    await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Variants'));
 
     const button = page.getByRole('button', { name: 'Saving changes' });
     await expect(button).toBeDisabled();
@@ -461,7 +518,7 @@ test.describe('Given au-button native events', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'States'));
+    await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Variants'));
 
     for (const label of ['Disabled', 'Saving changes']) {
       const host = page.locator('au-button').filter({ hasText: label }).first();

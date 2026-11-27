@@ -19,12 +19,12 @@ declare global {
 const SUBMIT = { name: 'Submit', exact: true } as const;
 const RESET = { name: 'Reset', exact: true } as const;
 
-/** Open the Form Associated story and record every submit and reset event at the document. */
+/** Open the Usage story and record every submit and reset event at the document. */
 async function openStory(
   page: Page,
   request: Parameters<typeof resolveStoryUrl>[0],
 ): Promise<void> {
-  await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Form Associated'));
+  await page.goto(await resolveStoryUrl(request, 'Actions/Button', 'Usage'));
   await waitForStoryContent(page, '#button-main-form');
   await expect(page.getByRole('button', SUBMIT)).toBeVisible();
 
@@ -350,14 +350,15 @@ test.describe('Given au-button type="submit" or "reset" in an ancestor form', ()
     expect(errors).toEqual([]);
   });
 
-  test('AC-1.16 When the Form Associated story is rendered, Then axe reports no serious or critical violations', async ({
+  test('AC-1.16 When the form section of the Usage story is rendered, Then axe reports no serious or critical violations', async ({
     page,
     request,
   }) => {
     await openStory(page, request);
-    await expect(page.locator('au-button')).toHaveCount(4);
+    await expect(page.locator('[data-section="form"] au-button')).toHaveCount(4);
 
     const results = await new AxeBuilder({ page })
+      .include('[data-section="form"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();
 

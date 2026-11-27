@@ -4,6 +4,7 @@ import {
   BUTTON_THEMES,
   applyTheme,
   centreOfLocator,
+  focusByKeyboard,
   focusPath,
   innerAttribute,
   innerControl,
@@ -210,11 +211,11 @@ test.describe('au-button link mode in the browser', () => {
 });
 
 test.describe('au-button link styles', () => {
-  test('AC-5.L19 Given the Links story in the default theme, Then each link matches its button twin and a disabled link is inert', async ({
+  test('AC-5.L19 Given the links section of the Usage story in the default theme, Then each link matches its button twin and a disabled link is inert', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Links', '#button-links');
+    await openStory(page, request, TITLE, 'Usage', '#button-links');
     const properties = [
       'background-color',
       'color',
@@ -249,7 +250,7 @@ test.describe('au-button link styles', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, TITLE, 'Links', '#button-links');
+    await openStory(page, request, TITLE, 'Usage', '#button-links');
 
     expect(await innerStyle(page, '#link-disabled', 'color', 'a')).toBe(
       await probeColor(page, 'color', 'GrayText'),
@@ -259,7 +260,7 @@ test.describe('au-button link styles', () => {
       .evaluate((icon) => getComputedStyle(icon).stroke);
     expect(iconStroke).toBe(await innerStyle(page, '#link-new-tab', 'color', 'a'));
 
-    await page.keyboard.press('Tab');
+    await focusByKeyboard(page, '#link-primary', 'a');
     expect(await focusPath(page)).toEqual(['au-button#link-primary', 'a']);
     expect(await innerStyle(page, '#link-primary', 'outline-color', 'a')).toBe(
       await probeColor(page, 'color', 'Highlight'),
@@ -271,7 +272,7 @@ test.describe('au-button link styles', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openStory(page, request, TITLE, 'Links', '#button-links');
+    await openStory(page, request, TITLE, 'Usage', '#button-links');
 
     const animation = await page
       .locator('#link-loading [part="spinner"]')
@@ -283,7 +284,7 @@ test.describe('au-button link styles', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Links', '#button-links');
+    await openStory(page, request, TITLE, 'Usage', '#button-links');
     const size = await page.evaluate(() => {
       const anchor = document.getElementById('link-new-tab')?.shadowRoot?.querySelector('a');
       const hidden = Array.from(anchor?.querySelectorAll('span') ?? []).find(
@@ -299,15 +300,15 @@ test.describe('au-button link styles', () => {
   });
 
   for (const theme of BUTTON_THEMES) {
-    test(`AC-5.L21 When axe runs on the Links story in the ${theme.name} theme, Then it reports no serious or critical violations`, async ({
+    test(`AC-5.L21 When axe runs on the links section of the Usage story in the ${theme.name} theme, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, TITLE, 'Links', '#button-links');
+      await openStory(page, request, TITLE, 'Usage', '#button-links');
       await applyTheme(page, theme);
       await page.waitForTimeout(300);
 
-      expect(await seriousAxeViolations(page)).toEqual([]);
+      expect(await seriousAxeViolations(page, '[data-section="links"]')).toEqual([]);
     });
   }
 });

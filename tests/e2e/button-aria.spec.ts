@@ -3,6 +3,7 @@ import { axNode } from './helpers/ax';
 import {
   BUTTON_THEMES,
   applyTheme,
+  focusByKeyboard,
   focusPath,
   innerControl,
   innerStyle,
@@ -16,13 +17,8 @@ const TITLE = 'Actions/Button';
 const VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const;
 
 test.describe('au-button ARIA states in the browser', () => {
-  test('Given the Toggle, Menu Trigger and Links stories, Then they are indexed', async ({
-    request,
-  }) => {
-    await expectStoryIndexed(
-      request,
-      ['Toggle', 'Menu Trigger', 'Links'].map((name) => ({ title: TITLE, name })),
-    );
+  test('Given the Usage story, Then it is indexed', async ({ request }) => {
+    await expectStoryIndexed(request, [{ title: TITLE, name: 'Usage' }]);
   });
 
   test('AC-5.A10 Given aria-pressed on the host, When it changes by script, Then the inner button AX node follows true, false and mixed', async ({
@@ -113,11 +109,11 @@ test.describe('au-button ARIA states in the browser', () => {
 
 test.describe('au-button pressed visuals', () => {
   for (const theme of BUTTON_THEMES) {
-    test(`AC-5.A14 When the Toggle story renders in the ${theme.name} theme, Then pressed controls have an inset ring, unpressed none, and mixed differs from both`, async ({
+    test(`AC-5.A14 When the Usage story renders its toggle section in the ${theme.name} theme, Then pressed controls have an inset ring, unpressed none, and mixed differs from both`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, TITLE, 'Toggle', '#button-toggle');
+      await openStory(page, request, TITLE, 'Usage', '#button-toggle');
       await applyTheme(page, theme);
 
       const shadowOf = (id: string) => innerStyle(page, `#${id}`, 'box-shadow');
@@ -137,7 +133,7 @@ test.describe('au-button pressed visuals', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, TITLE, 'Toggle', '#button-toggle');
+    await openStory(page, request, TITLE, 'Usage', '#button-toggle');
     const selectedItem = await probeColor(page, 'color', 'SelectedItem');
     const selectedText = await probeColor(page, 'color', 'SelectedItemText');
 
@@ -154,12 +150,9 @@ test.describe('au-button pressed visuals', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Toggle', '#button-toggle');
+    await openStory(page, request, TITLE, 'Usage', '#button-toggle');
 
-    for (let presses = 0; presses < 4; presses += 1) {
-      await page.keyboard.press('Tab');
-      if ((await focusPath(page))[0] === 'au-button#toggle-primary-on') break;
-    }
+    await focusByKeyboard(page, '#toggle-primary-on');
     expect(await focusPath(page)).toEqual(['au-button#toggle-primary-on', 'button']);
 
     expect(await innerStyle(page, '#toggle-primary-on', 'outline-style')).not.toBe('none');
@@ -169,19 +162,19 @@ test.describe('au-button pressed visuals', () => {
 
 test.describe('au-button ARIA stories accessibility', () => {
   for (const theme of BUTTON_THEMES) {
-    for (const [story, ready] of [
-      ['Toggle', '#button-toggle'],
-      ['Menu Trigger', '#button-menu'],
+    for (const [section, ready] of [
+      ['toggle', '#button-toggle'],
+      ['menu', '#button-menu'],
     ] as const) {
-      test(`AC-5.A15 When axe runs on the ${story} story in the ${theme.name} theme, Then it reports no serious or critical violations`, async ({
+      test(`AC-5.A15 When axe runs on the ${section} section of the Usage story in the ${theme.name} theme, Then it reports no serious or critical violations`, async ({
         page,
         request,
       }) => {
-        await openStory(page, request, TITLE, story, ready);
+        await openStory(page, request, TITLE, 'Usage', ready);
         await applyTheme(page, theme);
         await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 300)));
 
-        expect(await seriousAxeViolations(page)).toEqual([]);
+        expect(await seriousAxeViolations(page, `[data-section="${section}"]`)).toEqual([]);
       });
     }
   }

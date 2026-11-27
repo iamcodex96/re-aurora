@@ -87,6 +87,27 @@ export const innerAttribute = (
     [selector, name, tag] as const,
   );
 
+/**
+ * Reach an `au-button` the way a keyboard user does: focus its inner control, step back one
+ * control and press Tab again, so the page is in keyboard modality and `:focus-visible` applies.
+ */
+export async function focusByKeyboard(
+  page: Page,
+  selector: string,
+  tag: 'button' | 'a' = 'button',
+): Promise<void> {
+  await page.locator(selector).scrollIntoViewIfNeeded();
+  await page.evaluate(
+    ([target, inner]) =>
+      (document.querySelector(target as string) as HTMLElement).shadowRoot
+        ?.querySelector<HTMLElement>(inner as string)
+        ?.focus(),
+    [selector, tag] as const,
+  );
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+}
+
 export interface RecordedClick {
   type: string;
   /** Tag name of the event target as seen at the document. */

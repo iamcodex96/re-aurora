@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { axNode } from './helpers/ax';
 import { openModuleFixture } from './helpers/module-fixture';
-import { expectStoryIndexed } from './helpers/storybook';
+import { listStoryNames } from './helpers/storybook';
 import {
   FORCE,
   THEMES,
@@ -23,14 +23,24 @@ import {
 } from './helpers/overlay';
 
 const TITLE = 'Overlays/Popover';
-const STORIES = [
-  'Playground',
-  'Basic',
-  'Native Trigger',
-  'Autofocus',
-  'Nested',
-  'Placements',
-  'In Dialog',
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = [
+  'basic',
+  'native-trigger',
+  'autofocus',
+  'nested',
+  'placements',
+  'in-dialog',
+] as const;
+const PLACEMENTS = [
+  'top',
+  'top-start',
+  'top-end',
+  'bottom',
+  'bottom-start',
+  'bottom-end',
+  'start',
+  'end',
 ] as const;
 const EVENTS = ['au-open', 'au-close', 'au-before-close'];
 const OFFSET = 8;
@@ -40,6 +50,18 @@ type PopoverElement = HTMLElement & {
   show(): Promise<void>;
   hide(): Promise<void>;
 };
+
+/** The Playground: `#before`, `#trigger`, `#filters`, `#after` and a far `#outside` button. */
+const playground = (page: Page, request: Parameters<typeof openStory>[1]) =>
+  openStory(page, request, TITLE, 'Playground', '#popover-playground');
+
+/**
+ * The Usage page, ready once the named `data-section` is mounted. Every id inside a section is
+ * prefixed with the section, for example `#nested-trigger`, because all sections share one
+ * document.
+ */
+const usage = (page: Page, request: Parameters<typeof openStory>[1], section: string) =>
+  openStory(page, request, TITLE, 'Usage', `[data-section="${section}"]`);
 
 const isOpen = (page: Page, selector = '#filters'): Promise<boolean> =>
   page.evaluate(
@@ -57,20 +79,75 @@ const focusInner = (page: Page, selector: string): Promise<void> =>
   }, selector);
 
 test.describe('au-popover behavior', () => {
-  test('Given the Overlays/Popover stories, Then every story named in the spec is indexed', async ({
+  test('When the Storybook catalogue is read, Then the popover has exactly the Playground, Variants and Usage stories', async ({
     request,
   }) => {
-    await expectStoryIndexed(
-      request,
-      STORIES.map((name) => ({ title: TITLE, name })),
+    expect(await listStoryNames(request, TITLE)).toEqual(['Playground', 'Usage', 'Variants']);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use a popover in its own section', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'basic');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    await expect(page.locator('[data-section="basic"] article code').first()).toContainText(
+      'popovertarget',
     );
+  });
+
+  test('When the usage Basic trigger is activated, Then its own popover opens and no other one does', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'basic');
+
+    await page.locator('#basic-trigger').click();
+
+    await expect(page.locator('#basic-filters')).toBeVisible();
+    await expect(page.locator('au-popover:popover-open')).toHaveCount(1);
+  });
+
+  test('When the variants story is rendered, Then each of the eight placements has its own trigger and popover', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, TITLE, 'Variants', '[data-placement] >> nth=0');
+
+    const placements = await page
+      .locator('[data-placement]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-placement')));
+    expect(placements).toEqual([...PLACEMENTS]);
+    await expect(page.locator('au-popover')).toHaveCount(8);
+
+    await page.locator('#variant-top-end-trigger').click();
+
+    await expect(page.locator('#variant-top-end-popover')).toBeVisible();
+    await expect(page.locator('au-popover:popover-open')).toHaveCount(1);
+    await expect(page.locator('#variant-top-end-popover')).toHaveAttribute('placement', 'top-end');
+  });
+
+  test('When the Playground trigger is activated, Then the popover opens with the control placement', async ({
+    page,
+    request,
+  }) => {
+    await playground(page, request);
+
+    await page.locator('#trigger').click();
+
+    await expect(page.locator('#filters')).toBeVisible();
+    await expect(page.locator('#filters')).toHaveAttribute('placement', 'bottom-start');
   });
 
   test('AC-4.P17 When #trigger is clicked and then Escape is pressed, Then the popover opens anchored with expanded state and closes with typed events', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await recordEvents(page, EVENTS);
     const inner = await innerButton(page, '#trigger');
     await page.locator('#trigger').click();
@@ -103,7 +180,7 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await focusInner(page, '#trigger');
 
     await page.keyboard.press('Enter');
@@ -135,7 +212,7 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await recordEvents(page, EVENTS);
     await countClicks(page, '#outside');
     await page.locator('#trigger').click();
@@ -163,74 +240,80 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Native Trigger', '#popover-native-trigger');
-    const trigger = page.locator('#trigger');
+    await usage(page, request, 'native-trigger');
+    const trigger = page.locator('#native-trigger-trigger');
+    // Keep the trigger near the top, so the popover has room to sit below it.
+    await trigger.evaluate((element) => element.scrollIntoView({ block: 'start' }));
     const handle = (await trigger.elementHandle())!;
     await trigger.click();
 
-    await expect(page.locator('#filters')).toBeVisible();
+    await expect(page.locator('#native-trigger-filters')).toBeVisible();
     expect((await axNode(page, handle)).expanded).toBe(true);
 
     await page.keyboard.press('Escape');
-    await expect(page.locator('#filters')).toBeHidden();
-    await page.evaluate(() => (document.getElementById('filters') as PopoverElement).show());
+    await expect(page.locator('#native-trigger-filters')).toBeHidden();
+    await page.evaluate(() =>
+      (document.getElementById('native-trigger-filters') as PopoverElement).show(),
+    );
 
-    await expect(page.locator('#filters')).toBeVisible();
+    await expect(page.locator('#native-trigger-filters')).toBeVisible();
     const triggerBox = await boxOf(trigger);
-    const popover = await boxOf(page.locator('#filters'));
+    const popover = await boxOf(page.locator('#native-trigger-filters'));
     expect(popover.left).toBeCloseTo(triggerBox.left, 0);
     expect(popover.top).toBeGreaterThan(triggerBox.bottom);
   });
 
-  test('AC-4.P21 When the Autofocus popover opens, Then #name is focused, Escape and hide() return focus to the trigger', async ({
+  test('AC-4.P21 When the Autofocus popover opens, Then #autofocus-name is focused, Escape and hide() return focus to the trigger', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Autofocus', '#popover-autofocus');
-    await page.locator('#trigger').click();
-    await expect(page.locator('#filters')).toBeVisible();
-    expect((await activeInfo(page)).chain).toEqual(['input#name']);
+    await usage(page, request, 'autofocus');
+    await page.locator('#autofocus-trigger').click();
+    await expect(page.locator('#autofocus-filters')).toBeVisible();
+    expect((await activeInfo(page)).chain).toEqual(['input#autofocus-name']);
 
     await page.keyboard.press('Escape');
-    await expect(page.locator('#filters')).toBeHidden();
-    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+    await expect(page.locator('#autofocus-filters')).toBeHidden();
+    expect((await activeInfo(page)).chain).toEqual(['au-button#autofocus-trigger', 'button']);
 
-    await page.locator('#trigger').click();
-    await expect(page.locator('#filters')).toBeVisible();
-    expect((await activeInfo(page)).chain).toEqual(['input#name']);
-    await page.evaluate(() => (document.getElementById('filters') as PopoverElement).hide());
+    await page.locator('#autofocus-trigger').click();
+    await expect(page.locator('#autofocus-filters')).toBeVisible();
+    expect((await activeInfo(page)).chain).toEqual(['input#autofocus-name']);
+    await page.evaluate(() =>
+      (document.getElementById('autofocus-filters') as PopoverElement).hide(),
+    );
 
-    await expect(page.locator('#filters')).toBeHidden();
-    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+    await expect(page.locator('#autofocus-filters')).toBeHidden();
+    expect((await activeInfo(page)).chain).toEqual(['au-button#autofocus-trigger', 'button']);
   });
 
   test('AC-4.P22 When popovers are nested, Then Escape closes only the inner one and an outside click closes the outer one as a light dismiss', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Nested', '#popover-nested');
+    await usage(page, request, 'nested');
     await recordEvents(page, EVENTS);
-    await page.locator('#trigger').click();
-    await expect(page.locator('#outer')).toBeVisible();
-    await page.locator('#inner-trigger').click();
-    await expect(page.locator('#inner')).toBeVisible();
-    await expect(page.locator('#outer')).toBeVisible();
+    await page.locator('#nested-trigger').click();
+    await expect(page.locator('#nested-outer')).toBeVisible();
+    await page.locator('#nested-inner-trigger').click();
+    await expect(page.locator('#nested-inner')).toBeVisible();
+    await expect(page.locator('#nested-outer')).toBeVisible();
 
     await page.keyboard.press('Escape');
 
-    await expect(page.locator('#inner')).toBeHidden();
-    await expect(page.locator('#outer')).toBeVisible();
+    await expect(page.locator('#nested-inner')).toBeHidden();
+    await expect(page.locator('#nested-outer')).toBeVisible();
     await expect
       .poll(async () => (await recorded(page, 'au-close')).map((event) => event.target))
-      .toEqual(['au-popover#inner']);
+      .toEqual(['au-popover#nested-inner']);
     expect((await recorded(page, 'au-close'))[0]?.detail).toEqual({ reason: 'escape' });
 
-    await page.locator('#outside').click();
+    await page.locator('#nested-outside').click();
 
-    await expect(page.locator('#outer')).toBeHidden();
+    await expect(page.locator('#nested-outer')).toBeHidden();
     await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(2);
     const outerClose = (await recorded(page, 'au-close'))[1];
-    expect(outerClose?.target).toBe('au-popover#outer');
+    expect(outerClose?.target).toBe('au-popover#nested-outer');
     expect(outerClose?.detail).toEqual({ reason: 'light-dismiss' });
   });
 
@@ -238,7 +321,7 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await page.evaluate(() => {
       const trigger = document.getElementById('trigger') as HTMLElement;
       trigger.style.cssText = 'position: fixed; left: 40px; bottom: 10px;';
@@ -257,7 +340,7 @@ test.describe('au-popover behavior', () => {
     request,
   }) => {
     await page.addInitScript(FORCE.noAnchorPositioning);
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await page.evaluate(() => {
       document.body.style.minHeight = '3000px';
     });
@@ -301,9 +384,9 @@ test.describe('au-popover behavior', () => {
     request,
   }) => {
     await page.setViewportSize({ width: 1000, height: 700 });
-    await openStory(page, request, TITLE, 'Placements', '#popover-placements');
+    await usage(page, request, 'placements');
     await page.evaluate(() => {
-      (document.getElementById('trigger') as HTMLElement).style.cssText =
+      (document.getElementById('placements-trigger') as HTMLElement).style.cssText =
         'position: fixed; left: 480px; top: 340px;';
     });
 
@@ -336,40 +419,40 @@ test.describe('au-popover behavior', () => {
     ];
     for (const [placement, deltas] of cases) {
       await page.evaluate((value) => {
-        document.getElementById('popover')?.setAttribute('placement', value);
+        document.getElementById('placements-popover')?.setAttribute('placement', value);
       }, placement);
-      await page.locator('#trigger').click();
-      await expect(page.locator('#popover')).toBeVisible();
+      await page.locator('#placements-trigger').click();
+      await expect(page.locator('#placements-popover')).toBeVisible();
       await settle(page);
-      const trigger = await boxOf(page.locator('#trigger'), true);
-      const popover = await boxOf(page.locator('#popover'));
+      const trigger = await boxOf(page.locator('#placements-trigger'), true);
+      const popover = await boxOf(page.locator('#placements-popover'));
       for (const delta of deltas(trigger, popover)) {
         expect(Math.abs(delta), `placement ${placement}`).toBeLessThanOrEqual(1);
       }
       await page.keyboard.press('Escape');
-      await expect(page.locator('#popover')).toBeHidden();
+      await expect(page.locator('#placements-popover')).toBeHidden();
     }
 
     await page.evaluate(() => {
-      document.getElementById('popover')?.setAttribute('placement', 'bogus');
+      document.getElementById('placements-popover')?.setAttribute('placement', 'bogus');
     });
-    await page.locator('#trigger').click();
-    await expect(page.locator('#popover')).toBeVisible();
-    const trigger = await boxOf(page.locator('#trigger'), true);
-    const popover = await boxOf(page.locator('#popover'));
+    await page.locator('#placements-trigger').click();
+    await expect(page.locator('#placements-popover')).toBeVisible();
+    const trigger = await boxOf(page.locator('#placements-trigger'), true);
+    const popover = await boxOf(page.locator('#placements-popover'));
     expect(Math.abs(popover.top - (trigger.bottom + OFFSET))).toBeLessThanOrEqual(1);
     expect(Math.abs(popover.left - trigger.left)).toBeLessThanOrEqual(1);
     await page.keyboard.press('Escape');
-    await expect(page.locator('#popover')).toBeHidden();
+    await expect(page.locator('#placements-popover')).toBeHidden();
 
     await page.evaluate(() => {
-      document.getElementById('popover-placements')?.setAttribute('dir', 'rtl');
-      document.getElementById('popover')?.setAttribute('placement', 'bottom-start');
+      document.querySelector('[data-section="placements"]')?.setAttribute('dir', 'rtl');
+      document.getElementById('placements-popover')?.setAttribute('placement', 'bottom-start');
     });
-    await page.locator('#trigger').click();
-    await expect(page.locator('#popover')).toBeVisible();
-    const rtlTrigger = await boxOf(page.locator('#trigger'), true);
-    const rtlPopover = await boxOf(page.locator('#popover'));
+    await page.locator('#placements-trigger').click();
+    await expect(page.locator('#placements-popover')).toBeVisible();
+    const rtlTrigger = await boxOf(page.locator('#placements-trigger'), true);
+    const rtlPopover = await boxOf(page.locator('#placements-popover'));
     expect(Math.abs(rtlPopover.right - rtlTrigger.right)).toBeLessThanOrEqual(1);
   });
 
@@ -377,7 +460,7 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await page.addStyleTag({ content: 'au-popover { display: flex; }' });
 
     expect(await page.locator('#filters').evaluate((el) => getComputedStyle(el).display)).toBe(
@@ -400,7 +483,7 @@ test.describe('au-popover behavior', () => {
     const warnings = collectWarnings(page);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
 
     expect(await page.locator('#inside-link').boundingBox()).not.toBeNull();
     await expect(page.locator('#filters')).not.toHaveAttribute('popover', /.*/);
@@ -417,7 +500,7 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await recordEvents(page, EVENTS);
     await page.locator('#trigger').click();
     await expect(page.locator('#filters')).toBeVisible();
@@ -453,15 +536,15 @@ test.describe('au-popover behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'In Dialog', '#popover-in-dialog');
-    await page.locator('#dialog-open').click();
+    await usage(page, request, 'in-dialog');
+    await page.locator('#in-dialog-open').click();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 
-    await page.locator('#trigger').click();
+    await page.locator('#in-dialog-trigger').click();
 
-    await expect(page.locator('#filters')).toBeVisible();
+    await expect(page.locator('#in-dialog-filters')).toBeVisible();
     const hit = await page.evaluate(() => {
-      const popover = document.getElementById('filters') as HTMLElement;
+      const popover = document.getElementById('in-dialog-filters') as HTMLElement;
       const rect = popover.getBoundingClientRect();
       const element = document.elementFromPoint(
         rect.left + rect.width / 2,
@@ -472,7 +555,7 @@ test.describe('au-popover behavior', () => {
     expect(hit).toBe(true);
 
     await page.keyboard.press('Escape');
-    await expect(page.locator('#filters')).toBeHidden();
+    await expect(page.locator('#in-dialog-filters')).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 
     await page.keyboard.press('Escape');
@@ -534,7 +617,7 @@ test.describe('au-button forwards with au-popover', () => {
       page,
       request,
     }) => {
-      await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+      await playground(page, request);
       await recordEvents(page, EVENTS);
       await page.evaluate((name) => {
         (document.getElementById('trigger') as HTMLElement).toggleAttribute(name, true);
@@ -557,7 +640,7 @@ test.describe('au-popover theming', () => {
       page,
       request,
     }) => {
-      await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+      await playground(page, request);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-aurora-theme', value);
       }, theme);
@@ -578,7 +661,7 @@ test.describe('au-popover theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await page.evaluate(() => {
       const host = document.getElementById('filters') as HTMLElement;
       host.style.setProperty('--aurora-popover-border-color', 'rgb(4, 5, 6)');
@@ -598,7 +681,7 @@ test.describe('au-popover theming', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await page.locator('#trigger').click();
     await expect(page.locator('#filters')).toBeVisible();
 
@@ -612,7 +695,7 @@ test.describe('au-popover theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+    await playground(page, request);
     await recordEvents(page, EVENTS);
     expect(allZero(await styleOf(page, '#filters', 'transition-duration'))).toBe(false);
 
@@ -629,10 +712,11 @@ test.describe('au-popover theming', () => {
 });
 
 test.describe('au-popover accessibility', () => {
-  const seriousOrCritical = async (page: Page) => {
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
+  /** Scoped to one Usage section when given; an open popover is a descendant of its section. */
+  const seriousOrCritical = async (page: Page, section?: string) => {
+    const builder = new AxeBuilder({ page });
+    if (section) builder.include(`[data-section="${section}"]`);
+    const results = await builder.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     return results.violations.filter((violation) =>
       ['critical', 'serious'].includes(violation.impact ?? ''),
     );
@@ -645,7 +729,7 @@ test.describe('au-popover accessibility', () => {
     }) => {
       // Stabilize colors: they otherwise transition after the theme switch and skew contrast.
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await openStory(page, request, TITLE, 'Basic', '#popover-basic');
+      await playground(page, request);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-aurora-theme', value);
       }, theme);
@@ -656,20 +740,17 @@ test.describe('au-popover accessibility', () => {
     });
   }
 
-  for (const [story, ready] of [
-    ['Native Trigger', '#popover-native-trigger'],
-    ['Autofocus', '#popover-autofocus'],
-  ] as const) {
-    test(`AC-4.P32 When axe runs on ${story} with the popover open, Then it reports no serious or critical violations`, async ({
+  for (const section of ['native-trigger', 'autofocus'] as const) {
+    test(`AC-4.P32 When axe runs on the ${section} section with the popover open, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await openStory(page, request, TITLE, story, ready);
-      await page.locator('#trigger').click();
-      await expect(page.locator('#filters')).toBeVisible();
+      await usage(page, request, section);
+      await page.locator(`#${section}-trigger`).click();
+      await expect(page.locator(`#${section}-filters`)).toBeVisible();
 
-      expect(await seriousOrCritical(page)).toEqual([]);
+      expect(await seriousOrCritical(page, section)).toEqual([]);
     });
   }
 
@@ -678,12 +759,12 @@ test.describe('au-popover accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openStory(page, request, TITLE, 'Nested', '#popover-nested');
-    await page.locator('#trigger').click();
-    await page.locator('#inner-trigger').click();
-    await expect(page.locator('#inner')).toBeVisible();
+    await usage(page, request, 'nested');
+    await page.locator('#nested-trigger').click();
+    await page.locator('#nested-inner-trigger').click();
+    await expect(page.locator('#nested-inner')).toBeVisible();
 
-    expect(await seriousOrCritical(page)).toEqual([]);
+    expect(await seriousOrCritical(page, 'nested')).toEqual([]);
   });
 
   test('AC-4.P32 When axe runs on In Dialog with the popover open, Then it reports no serious or critical violations', async ({
@@ -691,11 +772,11 @@ test.describe('au-popover accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openStory(page, request, TITLE, 'In Dialog', '#popover-in-dialog');
-    await page.locator('#dialog-open').click();
-    await page.locator('#trigger').click();
-    await expect(page.locator('#filters')).toBeVisible();
+    await usage(page, request, 'in-dialog');
+    await page.locator('#in-dialog-open').click();
+    await page.locator('#in-dialog-trigger').click();
+    await expect(page.locator('#in-dialog-filters')).toBeVisible();
 
-    expect(await seriousOrCritical(page)).toEqual([]);
+    expect(await seriousOrCritical(page, 'in-dialog')).toEqual([]);
   });
 });

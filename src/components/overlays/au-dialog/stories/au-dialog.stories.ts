@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
-import type { TemplateResult } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { DIALOG_SIZE } from '../au-dialog.constants';
+import './au-dialog.stories.scss';
 
 interface DialogStoryArgs {
   open: boolean;
@@ -28,26 +28,11 @@ const dialogById = (id: string): DialogElement | null =>
 const showDialog = (id: string) => () => void dialogById(id)?.show();
 const hideDialog = (id: string, value: string) => () => void dialogById(id)?.hide(value);
 
-/**
- * Every story except `Playground` renders: a native button before, the trigger, the dialog(s) and
- * a native button after. End-to-end tests resolve these ids.
- */
-const stage = (stageId: string, dialogs: TemplateResult, trigger?: TemplateResult) => html`
-  <div id=${stageId} style=${STAGE}>
-    <button id="before" type="button">Before</button>
-    ${
-      trigger ??
-      html`<au-button id="trigger" @click=${showDialog('dialog')}>Open dialog</au-button>`
-    }
-    ${dialogs}
-    <button id="after" type="button">After</button>
-  </div>
-`;
-
 const BODY = html`<p>
   This is the dialog body. Read the <a href="#help">help</a> page for more about this action.
 </p>`;
 
+/** Every id in a section is prefixed with the section, because all sections share one document. */
 const deleteActions = (id = 'dialog') => html`
   <au-button slot="actions" @click=${hideDialog(id, 'cancel')}>Cancel</au-button>
   <au-button slot="actions" @click=${hideDialog(id, 'delete')}>Delete</au-button>
@@ -79,6 +64,7 @@ const meta = {
   },
   render: (args: DialogStoryArgs) => html`
     <div id="dialog-playground" style=${STAGE}>
+      <button id="before" type="button">Before</button>
       <au-button id="trigger" @click=${showDialog('dialog')}>Open dialog</au-button>
       <au-dialog
         id="dialog"
@@ -93,13 +79,14 @@ const meta = {
         ${args.title ? html`<h2 slot="title">${args.title}</h2>` : nothing} ${args.message}
         ${deleteActions()}
       </au-dialog>
+      <button id="after" type="button">After</button>
     </div>
   `,
   parameters: {
     docs: {
       description: {
         component:
-          'A dialog on the native `<dialog>` element. Modal by default, with the native top layer, inert background, Escape and focus restore. It adds a deterministic initial focus and typed `au-before-close`, `au-open` and `au-close` events.',
+          'A dialog on the native `<dialog>` element. Modal by default, with the native top layer, inert background, Escape and focus restore. It adds a deterministic initial focus and typed `au-before-close`, `au-open` and `au-close` events. The Playground renders a native button before and after the trigger so focus and the inert background can be seen.',
       },
     },
   },
@@ -110,153 +97,325 @@ type Story = StoryObj<DialogStoryArgs>;
 
 export const Playground: Story = {};
 
-export const Modal: Story = {
-  render: () =>
-    stage(
-      'dialog-modal',
-      html`
-        <au-dialog id="dialog">
-          <h2 slot="title">Delete file</h2>
-          ${BODY} ${deleteActions()}
-        </au-dialog>
-      `,
-    ),
-};
+const sizeLabel = (size: string) => `${size[0]?.toUpperCase()}${size.slice(1)}`;
 
-export const Autofocus: Story = {
-  render: () =>
-    stage(
-      'dialog-autofocus',
-      html`
-        <au-dialog id="dialog">
-          <h2 slot="title">Delete file</h2>
-          ${BODY}
-          <label>Name <input id="name" autofocus /></label>
-          ${deleteActions()}
-        </au-dialog>
-        <au-button id="trigger-aurora" @click=${showDialog('dialog-aurora')}
-          >Open Aurora autofocus dialog</au-button
-        >
-        <au-dialog id="dialog-aurora">
-          <h2 slot="title">Aurora Autofocus</h2>
-          <au-input autofocus label="Name"></au-input>
-          ${deleteActions('dialog-aurora')}
-        </au-dialog>
-      `,
-    ),
-};
+/** Modal and non-modal presentations and each size: one trigger per dialog, none pre-opened. */
+const variantItem = (key: string, label: string, code: string, dialog: unknown) => html`
+  <article class="dialog-variants__item" data-variant=${key}>
+    <au-button id=${`variant-${key}-trigger`} @click=${showDialog(`variant-${key}-dialog`)}
+      >${label}</au-button
+    >
+    ${dialog}
+    <code>${code}</code>
+  </article>
+`;
 
-export const WithoutCloseButton: Story = {
-  name: 'Without Close Button',
-  render: () =>
-    stage(
-      'dialog-without-close-button',
-      html`
-        <au-dialog id="dialog" no-close-button label="Confirm deletion">
-          ${deleteActions()}
-        </au-dialog>
-      `,
-    ),
-};
-
-export const Label: Story = {
-  render: () =>
-    stage(
-      'dialog-label',
-      html`
-        <au-dialog id="dialog" label="Session settings">
-          <p>Your session ends after 30 minutes of inactivity.</p>
-        </au-dialog>
-      `,
-    ),
-};
-
-export const NonModal: Story = {
-  name: 'Non Modal',
-  render: () =>
-    stage(
-      'dialog-non-modal',
-      html`
-        <au-dialog id="dialog" non-modal>
-          <h2 slot="title">Notes</h2>
-          <p>Keep this open while you work on the page.</p>
-        </au-dialog>
-      `,
-    ),
-};
-
-export const LightDismiss: Story = {
-  name: 'Light Dismiss',
-  render: () =>
-    stage(
-      'dialog-light-dismiss',
-      html`
-        <au-dialog id="dialog" light-dismiss>
-          <h2 slot="title">Filters</h2>
-          <p id="light-dismiss-text">Click outside this dialog to close it.</p>
-        </au-dialog>
-      `,
-    ),
-};
-
-export const LongContent: Story = {
-  name: 'Long Content',
-  render: () =>
-    stage(
-      'dialog-long-content',
-      html`
-        <au-dialog id="dialog">
-          <h2 slot="title">Terms</h2>
-          ${Array.from(
-            { length: 60 },
-            (_, index) =>
-              html`<p>
-                Paragraph ${index + 1}. The quick brown fox jumps over the lazy dog, and the body
-                scrolls while the header and the footer stay visible.
-              </p>`,
-          )}
-          ${deleteActions()}
-        </au-dialog>
-      `,
-    ),
-};
-
-export const Nested: Story = {
-  render: () =>
-    stage(
-      'dialog-nested',
-      html`
-        <au-dialog id="outer">
-          <h2 slot="title">Outer</h2>
-          <p>The outer dialog opens another one.</p>
-          <au-button id="inner-trigger" @click=${showDialog('inner')}>Open inner</au-button>
-          <au-dialog id="inner">
-            <h2 slot="title">Inner</h2>
-            <p>The inner dialog stacks above the outer one.</p>
+export const Variants: Story = {
+  render: () => html`
+    <div class="dialog-variants">
+      ${variantItem(
+        'modal',
+        'Open modal',
+        '<au-dialog>',
+        html`
+          <au-dialog id="variant-modal-dialog">
+            <h2 slot="title">Modal dialog</h2>
+            <p>The page behind is inert until the dialog closes.</p>
           </au-dialog>
-        </au-dialog>
-      `,
-      html`<au-button id="trigger" @click=${showDialog('outer')}>Open dialog</au-button>`,
-    ),
-};
-
-export const Sizes: Story = {
-  render: () =>
-    stage(
-      'dialog-sizes',
-      html`
-        ${Object.values(DIALOG_SIZE).map(
-          (size) => html`
-            <au-button id=${`trigger-${size}`} @click=${showDialog(`dialog-${size}`)}
-              >Open ${size}</au-button
-            >
-            <au-dialog id=${`dialog-${size}`} size=${size}>
-              <h2 slot="title">${size} dialog</h2>
+        `,
+      )}
+      ${variantItem(
+        'non-modal',
+        'Open non-modal',
+        '<au-dialog non-modal>',
+        html`
+          <au-dialog id="variant-non-modal-dialog" non-modal>
+            <h2 slot="title">Non-modal dialog</h2>
+            <p>The page behind stays interactive while this is open.</p>
+          </au-dialog>
+        `,
+      )}
+      ${Object.values(DIALOG_SIZE).map((size) =>
+        variantItem(
+          size,
+          `Open ${size}`,
+          `<au-dialog size="${size}">`,
+          html`
+            <au-dialog id=${`variant-${size}-dialog`} size=${size}>
+              <h2 slot="title">${sizeLabel(size)} dialog</h2>
               <p>The maximum inline size follows the size property.</p>
             </au-dialog>
           `,
+        ),
+      )}
+    </div>
+  `,
+};
+
+const usageHeading = (index: string, title: string, description: unknown) => html`
+  <header class="dialog-usage__heading">
+    <span>${index}</span>
+    <h2>${title}</h2>
+    <p>${description}</p>
+  </header>
+`;
+
+const sample = (label: string, content: unknown) => html`
+  <article class="dialog-usage__sample">
+    ${content}
+    <code>${label}</code>
+  </article>
+`;
+
+const opener = (
+  section: string,
+  label = 'Open dialog',
+  id = `${section}-trigger`,
+  dialog = `${section}-dialog`,
+) => html`<au-button id=${id} @click=${showDialog(dialog)}>${label}</au-button>`;
+
+export const Usage: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => html`
+    <main class="dialog-usage">
+      <header class="dialog-usage__intro">
+        <p class="dialog-usage__eyebrow">OVERLAYS / DIALOG</p>
+        <h1>Using dialogs</h1>
+        <p>
+          <code>au-dialog</code> wraps the native <code>dialog</code> element. It is modal by
+          default: it opens in the top layer, makes the page inert, closes on Escape and returns
+          focus to what opened it. Open it with <code>show()</code> from a click handler and close
+          it with <code>hide(returnValue)</code>. Every demo below is live, so use the buttons.
+        </p>
+      </header>
+
+      <section class="dialog-usage__section" data-section="modal">
+        ${usageHeading(
+          '01 / MODAL',
+          'A modal dialog',
+          html`Put a heading in <code>slot="title"</code>, the body in the default slot and buttons
+            in <code>slot="actions"</code>. Initial focus lands on the close button.`,
         )}
-      `,
-      html``,
-    ),
+        <div class="dialog-usage__grid">
+          ${sample(
+            'show() / hide(returnValue)',
+            html`
+              ${opener('modal')}
+              <au-dialog id="modal-dialog">
+                <h2 slot="title">Delete file</h2>
+                ${BODY} ${deleteActions('modal-dialog')}
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="sizes">
+        ${usageHeading(
+          '02 / SIZES',
+          'Choose a size',
+          html`<code>size</code> sets the maximum inline size: <code>small</code>,
+            <code>medium</code> (the default) or <code>large</code>. The dialog never exceeds the
+            viewport.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${Object.values(DIALOG_SIZE).map((size) =>
+            sample(
+              `size="${size}"`,
+              html`
+                ${opener('sizes', `Open ${size}`, `sizes-trigger-${size}`, `sizes-dialog-${size}`)}
+                <au-dialog id=${`sizes-dialog-${size}`} size=${size}>
+                  <h2 slot="title">${size} dialog</h2>
+                  <p>The maximum inline size follows the size property.</p>
+                </au-dialog>
+              `,
+            ),
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="non-modal">
+        ${usageHeading(
+          '03 / NON-MODAL',
+          'Keep the page interactive',
+          html`<code>non-modal</code> opens the dialog without making the page inert, so the buttons
+            around it keep working. Escape closes it only while focus is inside.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            'non-modal',
+            html`
+              <div class="dialog-usage__stage">
+                <button id="non-modal-before" type="button">Before</button>
+                ${opener('non-modal')}
+                <au-dialog id="non-modal-dialog" non-modal>
+                  <h2 slot="title">Notes</h2>
+                  <p>Keep this open while you work on the page.</p>
+                </au-dialog>
+                <button id="non-modal-after" type="button">After</button>
+              </div>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="light-dismiss">
+        ${usageHeading(
+          '04 / LIGHT DISMISS',
+          'Close by clicking outside',
+          html`<code>light-dismiss</code> closes a modal dialog when the backdrop is clicked. A
+            press that starts inside the dialog and ends on the backdrop does not close it.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            'light-dismiss',
+            html`
+              ${opener('light-dismiss')}
+              <au-dialog id="light-dismiss-dialog" light-dismiss>
+                <h2 slot="title">Filters</h2>
+                <p id="light-dismiss-text">Click outside this dialog to close it.</p>
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="autofocus">
+        ${usageHeading(
+          '05 / AUTOFOCUS',
+          'Choose where focus lands',
+          html`A slotted native control with <code>autofocus</code> receives focus when the dialog
+            opens. <code>autofocus</code> on an <code>au-input</code> does not reach the inner
+            input, so focus falls back to the close button.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            '<input autofocus>',
+            html`
+              ${opener('autofocus')}
+              <au-dialog id="autofocus-dialog">
+                <h2 slot="title">Delete file</h2>
+                ${BODY}
+                <label>Name <input id="autofocus-name" autofocus /></label>
+                ${deleteActions('autofocus-dialog')}
+              </au-dialog>
+            `,
+          )}
+          ${sample(
+            '<au-input autofocus>',
+            html`
+              ${opener(
+                'autofocus',
+                'Open Aurora autofocus dialog',
+                'autofocus-trigger-aurora',
+                'autofocus-dialog-aurora',
+              )}
+              <au-dialog id="autofocus-dialog-aurora">
+                <h2 slot="title">Aurora Autofocus</h2>
+                <au-input autofocus label="Name"></au-input>
+                ${deleteActions('autofocus-dialog-aurora')}
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="label">
+        ${usageHeading(
+          '06 / LABEL',
+          'Name a dialog without a title',
+          html`Without a <code>slot="title"</code> heading, set <code>label</code> so the dialog has
+            an accessible name.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            'label="Session settings"',
+            html`
+              ${opener('label')}
+              <au-dialog id="label-dialog" label="Session settings">
+                <p>Your session ends after 30 minutes of inactivity.</p>
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="without-close-button">
+        ${usageHeading(
+          '07 / WITHOUT CLOSE BUTTON',
+          'Force a choice',
+          html`<code>no-close-button</code> hides the corner button, so only the actions you provide
+            close the dialog. Initial focus lands on the dialog itself. Escape still closes it.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            'no-close-button',
+            html`
+              ${opener('without-close-button')}
+              <au-dialog id="without-close-button-dialog" no-close-button label="Confirm deletion">
+                ${deleteActions('without-close-button-dialog')}
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="long-content">
+        ${usageHeading(
+          '08 / LONG CONTENT',
+          'Scroll the body, not the dialog',
+          html`The header and the actions stay visible while the body scrolls. A scrolling body is a
+          keyboard-focusable region.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            'the body scrolls',
+            html`
+              ${opener('long-content')}
+              <au-dialog id="long-content-dialog">
+                <h2 slot="title">Terms</h2>
+                ${Array.from(
+                  { length: 60 },
+                  (_, index) =>
+                    html`<p>
+                      Paragraph ${index + 1}. The quick brown fox jumps over the lazy dog, and the
+                      body scrolls while the header and the footer stay visible.
+                    </p>`,
+                )}
+                ${deleteActions('long-content-dialog')}
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+
+      <section class="dialog-usage__section" data-section="nested">
+        ${usageHeading(
+          '09 / NESTED',
+          'A dialog that opens a dialog',
+          html`Place the inner dialog inside the outer one. Escape closes only the topmost, and
+          focus returns to the control that opened it.`,
+        )}
+        <div class="dialog-usage__grid">
+          ${sample(
+            'dialog inside dialog',
+            html`
+              ${opener('nested', 'Open dialog', 'nested-trigger', 'nested-outer')}
+              <au-dialog id="nested-outer">
+                <h2 slot="title">Outer</h2>
+                <p>The outer dialog opens another one.</p>
+                <au-button id="nested-inner-trigger" @click=${showDialog('nested-inner')}
+                  >Open inner</au-button
+                >
+                <au-dialog id="nested-inner">
+                  <h2 slot="title">Inner</h2>
+                  <p>The inner dialog stacks above the outer one.</p>
+                </au-dialog>
+              </au-dialog>
+            `,
+          )}
+        </div>
+      </section>
+    </main>
+  `,
 };

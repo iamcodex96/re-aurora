@@ -1,21 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { openModuleFixture } from './helpers/module-fixture';
-import { expectStoryIndexed, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Overlays/Dialog';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
-const STORIES = [
-  'Playground',
-  'Modal',
-  'Autofocus',
-  'Without Close Button',
-  'Label',
-  'Non Modal',
-  'Light Dismiss',
-  'Long Content',
-  'Nested',
-  'Sizes',
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = [
+  'modal',
+  'sizes',
+  'non-modal',
+  'light-dismiss',
+  'autofocus',
+  'label',
+  'without-close-button',
+  'long-content',
+  'nested',
 ] as const;
 
 interface RecordedEvent {
@@ -61,6 +61,18 @@ async function openStory(
   await page.goto(await resolveStoryUrl(request, TITLE, name));
   await waitForStoryContent(page, readySelector);
 }
+
+/** The Playground: one modal dialog with `#before`, `#trigger`, `#dialog` and `#after` around it. */
+const playground = (page: Page, request: APIRequestContext) =>
+  openStory(page, request, 'Playground', '#dialog-playground');
+
+/**
+ * The Usage page, ready once the named `data-section` is mounted. Every id inside a section is
+ * prefixed with the section, for example `#light-dismiss-trigger`, because all sections share one
+ * document.
+ */
+const usage = (page: Page, request: APIRequestContext, section: string) =>
+  openStory(page, request, 'Usage', `[data-section="${section}"]`);
 
 /** Record the public events at the document, with the properties the contract documents. */
 async function recordEvents(page: Page): Promise<void> {
@@ -137,20 +149,71 @@ const isOpen = (page: Page, id = 'dialog'): Promise<boolean> =>
   page.evaluate((target) => (document.getElementById(target) as DialogElement).open, id);
 
 test.describe('au-dialog behavior', () => {
-  test('Given the Overlays/Dialog stories, Then every story named in the spec is indexed', async ({
+  test('When the Storybook catalogue is read, Then the dialog has exactly the Playground, Variants and Usage stories', async ({
     request,
   }) => {
-    await expectStoryIndexed(
-      request,
-      STORIES.map((name) => ({ title: TITLE, name })),
+    expect(await listStoryNames(request, TITLE)).toEqual(['Playground', 'Usage', 'Variants']);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use a dialog in its own section', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'modal');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    await expect(page.locator('[data-section="modal"] article code').first()).toContainText(
+      'show()',
     );
+  });
+
+  test('When the variants story is rendered, Then the modal and non-modal presentations and each size open their own dialog', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Variants', '[data-variant] >> nth=0');
+
+    const variants = await page
+      .locator('[data-variant]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-variant')));
+    expect(variants).toEqual(['modal', 'non-modal', 'small', 'medium', 'large']);
+    await expect(page.locator('au-dialog')).toHaveCount(5);
+    await expect(page.locator('au-dialog[non-modal]')).toHaveCount(1);
+
+    await page.locator('#variant-non-modal-trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Non-modal dialog' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Non-modal dialog' })).toBeHidden();
+
+    await page.locator('#variant-modal-trigger').click();
+    await expect(page.getByRole('dialog', { name: 'Modal dialog' })).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        document.querySelector('#variant-modal-dialog')?.hasAttribute('non-modal'),
+      ),
+    ).toBe(false);
+  });
+
+  test('When the Playground trigger is activated, Then the dialog opens with the control values', async ({
+    page,
+    request,
+  }) => {
+    await playground(page, request);
+
+    await page.locator('#trigger').click();
+
+    await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
+    await expect(page.locator('#dialog')).toContainText('This cannot be undone.');
   });
 
   test('AC-4.D18 When #trigger is clicked in the Modal story, Then the named dialog is visible, one au-open fires and the close button is focused', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await recordEvents(page);
 
     await page.locator('#trigger').click();
@@ -166,29 +229,29 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Autofocus', '#dialog-autofocus');
+    await usage(page, request, 'autofocus');
 
-    await page.locator('#trigger').click();
+    await page.locator('#autofocus-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
-    expect((await activeInfo(page)).chain).toEqual(['input#name']);
+    expect((await activeInfo(page)).chain).toEqual(['input#autofocus-name']);
 
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeHidden();
 
-    await page.locator('#trigger-aurora').click();
+    await page.locator('#autofocus-trigger-aurora').click();
     await expect(page.getByRole('dialog', { name: 'Aurora Autofocus' })).toBeVisible();
     const active = await activeInfo(page);
     expect(active.part).toBe('close-button');
-    expect(active.hostId).toBe('dialog-aurora');
+    expect(active.hostId).toBe('autofocus-dialog-aurora');
   });
 
   test('AC-4.D19 When the Without Close Button dialog opens, Then the inner dialog element itself is focused', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Without Close Button', '#dialog-without-close-button');
+    await usage(page, request, 'without-close-button');
 
-    await page.locator('#trigger').click();
+    await page.locator('#without-close-button-trigger').click();
 
     await expect(page.getByRole('dialog', { name: 'Confirm deletion' })).toBeVisible();
     const active = await activeInfo(page);
@@ -201,7 +264,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await page.locator('#trigger').click();
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
 
@@ -225,7 +288,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await recordEvents(page);
     await page.locator('#trigger').click();
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
@@ -257,7 +320,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await recordEvents(page);
     await page.evaluate(() => {
       let canceled = false;
@@ -290,7 +353,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await recordEvents(page);
 
     await page.locator('#before').focus();
@@ -333,7 +396,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await page.locator('#trigger').click();
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
 
@@ -349,7 +412,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await page.evaluate(() => {
       document.addEventListener('au-close', () =>
         document.querySelector<HTMLElement>('#after')?.focus(),
@@ -369,26 +432,26 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Non Modal', '#dialog-non-modal');
+    await usage(page, request, 'non-modal');
     await recordEvents(page);
-    await page.locator('#trigger').click();
+    await page.locator('#non-modal-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Notes' })).toBeVisible();
 
-    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
-    expect((await activeInfo(page)).chain).toEqual(['button#before']);
-    await countClicks(page, '#after');
-    await page.locator('#after').click();
-    expect(await clicksOn(page, '#after')).toBe(1);
+    await page.evaluate(() => document.querySelector<HTMLElement>('#non-modal-before')?.focus());
+    expect((await activeInfo(page)).chain).toEqual(['button#non-modal-before']);
+    await countClicks(page, '#non-modal-after');
+    await page.locator('#non-modal-after').click();
+    expect(await clicksOn(page, '#non-modal-after')).toBe(1);
 
-    await page.locator('#dialog').getByRole('button', { name: 'Close' }).focus();
+    await page.locator('#non-modal-dialog').getByRole('button', { name: 'Close' }).focus();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Notes' })).toBeHidden();
     await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(1);
     expect((await recorded(page, 'au-close'))[0]?.detail).toMatchObject({ reason: 'escape' });
 
-    await page.locator('#trigger').click();
+    await page.locator('#non-modal-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Notes' })).toBeVisible();
-    await page.evaluate(() => document.querySelector<HTMLElement>('#before')?.focus());
+    await page.evaluate(() => document.querySelector<HTMLElement>('#non-modal-before')?.focus());
     await page.keyboard.press('Escape');
     await settle(page);
     await expect(page.getByRole('dialog', { name: 'Notes' })).toBeVisible();
@@ -399,9 +462,9 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Light Dismiss', '#dialog-light-dismiss');
+    await usage(page, request, 'light-dismiss');
     await recordEvents(page);
-    await page.locator('#trigger').click();
+    await page.locator('#light-dismiss-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
 
     await page.mouse.click(2, 2);
@@ -413,9 +476,9 @@ test.describe('au-dialog behavior', () => {
     await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(1);
     expect((await recorded(page, 'au-close'))[0]?.detail).toMatchObject({ reason: 'backdrop' });
 
-    await page.locator('#trigger').click();
+    await page.locator('#light-dismiss-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
-    const box = await page.locator('#dialog [part="dialog"]').boundingBox();
+    const box = await page.locator('#light-dismiss-dialog [part="dialog"]').boundingBox();
     expect(box).not.toBeNull();
     // Inside the border box, in the padding, away from any content.
     await page.mouse.click((box?.x ?? 0) + 3, (box?.y ?? 0) + 3);
@@ -428,7 +491,7 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await recordEvents(page);
     await page.locator('#trigger').click();
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
@@ -444,12 +507,12 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Nested', '#dialog-nested');
+    await usage(page, request, 'nested');
     await recordEvents(page);
     // Record where focus is the moment the inner dialog reports its close (after the native restore).
     await page.evaluate(() => {
       document.addEventListener('au-close', (event) => {
-        if ((event.target as HTMLElement).id !== 'inner') return;
+        if ((event.target as HTMLElement).id !== 'nested-inner') return;
         const chain: string[] = [];
         let element: Element | null = document.activeElement;
         while (element) {
@@ -459,13 +522,13 @@ test.describe('au-dialog behavior', () => {
         window.__focusAtInnerClose = chain;
       });
     });
-    await page.locator('#trigger').click();
+    await page.locator('#nested-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Outer' })).toBeVisible();
-    await page.locator('#inner-trigger').click();
+    await page.locator('#nested-inner-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Inner' })).toBeVisible();
     const active = await activeInfo(page);
     expect(active.part).toBe('close-button');
-    expect(active.hostId).toBe('inner');
+    expect(active.hostId).toBe('nested-inner');
 
     // Nothing may touch the page between the two presses: Playwright's own page calls grant user
     // activation, which would make the outer cancel cancelable whatever the inner close did (see
@@ -479,22 +542,28 @@ test.describe('au-dialog behavior', () => {
     await expect(page.getByRole('dialog', { name: 'Outer' })).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Inner' })).toBeHidden();
     const befores = await recorded(page, 'au-before-close');
-    expect(befores.map((event) => event.target)).toEqual(['au-dialog#inner', 'au-dialog#outer']);
+    expect(befores.map((event) => event.target)).toEqual([
+      'au-dialog#nested-inner',
+      'au-dialog#nested-outer',
+    ]);
     expect(befores.map((event) => event.cancelable)).toEqual([true, true]);
     const closes = await recorded(page, 'au-close');
-    expect(closes.map((event) => event.target)).toEqual(['au-dialog#inner', 'au-dialog#outer']);
+    expect(closes.map((event) => event.target)).toEqual([
+      'au-dialog#nested-inner',
+      'au-dialog#nested-outer',
+    ]);
     expect(await page.evaluate(() => window.__focusAtInnerClose)).toEqual([
-      'au-button#inner-trigger',
+      'au-button#nested-inner-trigger',
       'button',
     ]);
-    expect((await activeInfo(page)).chain).toEqual(['au-button#trigger', 'button']);
+    expect((await activeInfo(page)).chain).toEqual(['au-button#nested-trigger', 'button']);
   });
 
   test('AC-4.D29 When the open Modal dialog is moved in the DOM, Then it stays open and modal and fires nothing', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await page.locator('#trigger').click();
     await expect(page.getByRole('dialog', { name: 'Delete file' })).toBeVisible();
     await recordEvents(page);
@@ -552,9 +621,9 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Light Dismiss', '#dialog-light-dismiss');
+    await usage(page, request, 'light-dismiss');
     await recordEvents(page);
-    await page.locator('#trigger').click();
+    await page.locator('#light-dismiss-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
 
     const text = await page.locator('#light-dismiss-text').boundingBox();
@@ -573,19 +642,19 @@ test.describe('au-dialog behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Light Dismiss', '#dialog-light-dismiss');
+    await usage(page, request, 'light-dismiss');
     await recordEvents(page);
     await page.evaluate(() => {
-      (document.querySelector('#dialog') as DialogElement).nonModal = true;
+      (document.querySelector('#light-dismiss-dialog') as DialogElement).nonModal = true;
     });
-    await page.locator('#trigger').click();
+    await page.locator('#light-dismiss-trigger').click();
     await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
 
     await page.mouse.click(2, 2);
     await settle(page);
 
     await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible();
-    expect(await isOpen(page)).toBe(true);
+    expect(await isOpen(page, 'light-dismiss-dialog')).toBe(true);
     expect(await recorded(page, 'au-before-close')).toHaveLength(0);
   });
 });
@@ -635,8 +704,8 @@ test.describe('au-dialog layout and theming', () => {
     request,
   }) => {
     await page.setViewportSize({ width: 800, height: 600 });
-    await openStory(page, request, 'Long Content', '#dialog-long-content');
-    await openDialog(page, '#trigger', 'Terms');
+    await usage(page, request, 'long-content');
+    await openDialog(page, '#long-content-trigger', 'Terms');
 
     const fits = (box: { x: number; y: number; width: number; height: number }) => {
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -644,19 +713,21 @@ test.describe('au-dialog layout and theming', () => {
       expect(box.x + box.width).toBeLessThanOrEqual(800);
       expect(box.y + box.height).toBeLessThanOrEqual(600);
     };
-    fits(await partBox(page, 'dialog'));
+    fits(await partBox(page, 'dialog', 'long-content-dialog'));
     const scrolls = await page.evaluate(() => {
       const body = document
-        .querySelector('#dialog')
+        .querySelector('#long-content-dialog')
         ?.shadowRoot?.querySelector('[part="body"]') as HTMLElement;
       return body.scrollHeight > body.clientHeight;
     });
     expect(scrolls).toBe(true);
-    fits(await partBox(page, 'header'));
-    fits(await partBox(page, 'footer'));
+    fits(await partBox(page, 'header', 'long-content-dialog'));
+    fits(await partBox(page, 'footer', 'long-content-dialog'));
 
     await page.setViewportSize({ width: 320, height: 600 });
-    await expect.poll(async () => (await partBox(page, 'dialog')).width).toBeLessThanOrEqual(320);
+    await expect
+      .poll(async () => (await partBox(page, 'dialog', 'long-content-dialog')).width)
+      .toBeLessThanOrEqual(320);
   });
 
   // Supports AC-4.D40 (axe: scrollable-region-focusable). Not a spec criterion: it records a design
@@ -666,11 +737,14 @@ test.describe('au-dialog layout and theming', () => {
     request,
   }) => {
     await page.setViewportSize({ width: 800, height: 600 });
-    await openStory(page, request, 'Long Content', '#dialog-long-content');
-    await openDialog(page, '#trigger', 'Terms');
-    await expect(page.locator('#dialog [part="body"]')).toHaveAttribute('tabindex', '0');
+    await usage(page, request, 'long-content');
+    await openDialog(page, '#long-content-trigger', 'Terms');
+    await expect(page.locator('#long-content-dialog [part="body"]')).toHaveAttribute(
+      'tabindex',
+      '0',
+    );
 
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await openDialog(page);
     await expect(page.locator('#dialog [part="body"]')).not.toHaveAttribute('tabindex', /.*/);
   });
@@ -680,12 +754,12 @@ test.describe('au-dialog layout and theming', () => {
     request,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openStory(page, request, 'Sizes', '#dialog-sizes');
+    await usage(page, request, 'sizes');
 
     const widths: number[] = [];
     for (const size of ['small', 'medium', 'large']) {
-      await openDialog(page, `#trigger-${size}`, `${size} dialog`);
-      widths.push((await partBox(page, 'dialog', `dialog-${size}`)).width);
+      await openDialog(page, `#sizes-trigger-${size}`, `${size} dialog`);
+      widths.push((await partBox(page, 'dialog', `sizes-dialog-${size}`)).width);
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog', { name: `${size} dialog` })).toBeHidden();
     }
@@ -698,8 +772,10 @@ test.describe('au-dialog layout and theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
-    await page.evaluate(() => document.querySelector('#dialog-modal')?.setAttribute('dir', 'rtl'));
+    await playground(page, request);
+    await page.evaluate(() =>
+      document.querySelector('#dialog-playground')?.setAttribute('dir', 'rtl'),
+    );
     await openDialog(page);
 
     const close = await partBox(page, 'close-button');
@@ -711,7 +787,7 @@ test.describe('au-dialog layout and theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await page.locator('#before').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
@@ -734,7 +810,7 @@ test.describe('au-dialog layout and theming', () => {
       page,
       request,
     }) => {
-      await openStory(page, request, 'Modal', '#dialog-modal');
+      await playground(page, request);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-aurora-theme', value);
       }, theme);
@@ -758,7 +834,7 @@ test.describe('au-dialog layout and theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await page.evaluate(() => {
       const host = document.querySelector('#dialog') as HTMLElement;
       host.style.setProperty('--aurora-dialog-backdrop', 'rgb(1, 2, 3)');
@@ -784,7 +860,7 @@ test.describe('au-dialog layout and theming', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await openDialog(page);
 
     const canvasText = await probeColor(page, 'border', 'CanvasText');
@@ -797,7 +873,7 @@ test.describe('au-dialog layout and theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Modal', '#dialog-modal');
+    await playground(page, request);
     await recordEvents(page);
     const durations = (target: 'surface' | 'backdrop' | 'close') =>
       page.evaluate((which) => {
@@ -828,10 +904,11 @@ test.describe('au-dialog layout and theming', () => {
 });
 
 test.describe('au-dialog accessibility', () => {
-  const seriousOrCritical = async (page: Page) => {
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
+  /** Scoped to one Usage section: the open dialog is its descendant, so it stays covered. */
+  const seriousOrCritical = async (page: Page, section?: string) => {
+    const builder = new AxeBuilder({ page });
+    if (section) builder.include(`[data-section="${section}"]`);
+    const results = await builder.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     return results.violations.filter((violation) =>
       ['critical', 'serious'].includes(violation.impact ?? ''),
     );
@@ -844,7 +921,7 @@ test.describe('au-dialog accessibility', () => {
     }) => {
       // Stabilize colors: they otherwise transition after the theme switch and skew contrast.
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await openStory(page, request, 'Modal', '#dialog-modal');
+      await playground(page, request);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-aurora-theme', value);
       }, theme);
@@ -854,22 +931,22 @@ test.describe('au-dialog accessibility', () => {
     });
   }
 
-  for (const [story, ready, trigger, name] of [
-    ['Autofocus', '#dialog-autofocus', '#trigger', 'Delete file'],
-    ['Without Close Button', '#dialog-without-close-button', '#trigger', 'Confirm deletion'],
-    ['Label', '#dialog-label', '#trigger', 'Session settings'],
-    ['Non Modal', '#dialog-non-modal', '#trigger', 'Notes'],
-    ['Long Content', '#dialog-long-content', '#trigger', 'Terms'],
+  for (const [section, name] of [
+    ['autofocus', 'Delete file'],
+    ['without-close-button', 'Confirm deletion'],
+    ['label', 'Session settings'],
+    ['non-modal', 'Notes'],
+    ['long-content', 'Terms'],
   ] as const) {
-    test(`AC-4.D40 When axe runs on ${story} with the dialog open, Then it reports no serious or critical violations`, async ({
+    test(`AC-4.D40 When axe runs on the ${section} section with the dialog open, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await openStory(page, request, story, ready);
-      await openDialog(page, trigger, name);
+      await usage(page, request, section);
+      await openDialog(page, `#${section}-trigger`, name);
 
-      expect(await seriousOrCritical(page)).toEqual([]);
+      expect(await seriousOrCritical(page, section)).toEqual([]);
     });
   }
 
@@ -878,9 +955,9 @@ test.describe('au-dialog accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openStory(page, request, 'Nested', '#dialog-nested');
-    await openDialog(page, '#trigger', 'Outer');
+    await usage(page, request, 'nested');
+    await openDialog(page, '#nested-trigger', 'Outer');
 
-    expect(await seriousOrCritical(page)).toEqual([]);
+    expect(await seriousOrCritical(page, 'nested')).toEqual([]);
   });
 });

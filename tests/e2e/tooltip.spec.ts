@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { axNode } from './helpers/ax';
 import { openModuleFixture } from './helpers/module-fixture';
-import { expectStoryIndexed } from './helpers/storybook';
+import { listStoryNames } from './helpers/storybook';
 import {
   FORCE,
   THEMES,
@@ -19,18 +19,41 @@ import {
 } from './helpers/overlay';
 
 const TITLE = 'Overlays/Tooltip';
-const STORIES = [
-  'Playground',
-  'Basic',
-  'Native Trigger',
-  'Icon Button',
-  'Placements',
-  'In Dialog',
+/** The `data-section` of every numbered section of the Usage page, in page order. */
+const USAGE_SECTIONS = [
+  'basic',
+  'native-trigger',
+  'icon-button',
+  'placements',
+  'in-dialog',
+] as const;
+const PLACEMENTS = [
+  'top',
+  'top-start',
+  'top-end',
+  'bottom',
+  'bottom-start',
+  'bottom-end',
+  'start',
+  'end',
 ] as const;
 const OFFSET = 8;
 const TIP = 'Saves the file';
 
 type TooltipElement = HTMLElement & { show(): Promise<void>; hide(): Promise<void> };
+type Request = Parameters<typeof openStory>[1];
+
+/** The Playground: `#before`, `#trigger`, `#tip`, `#after` and a far `#outside` button. */
+const playground = (page: Page, request: Request) =>
+  openStory(page, request, TITLE, 'Playground', '#tooltip-playground');
+
+/**
+ * The Usage page, ready once the named `data-section` is mounted. Every id inside a section is
+ * prefixed with the section, for example `#placements-tip`, because all sections share one
+ * document.
+ */
+const usage = (page: Page, request: Request, section: string) =>
+  openStory(page, request, TITLE, 'Usage', `[data-section="${section}"]`);
 
 const isOpen = (page: Page, selector = '#tip'): Promise<boolean> =>
   page.evaluate(
@@ -70,22 +93,22 @@ async function expectKeyboardEscape(page: Page): Promise<void> {
 }
 
 /** AC-4.T16: inside a modal dialog the tooltip is hoverable, and Escape closes it before the dialog. */
-async function expectInDialog(page: Page, request: Parameters<typeof openStory>[1]): Promise<void> {
-  await openStory(page, request, TITLE, 'In Dialog', '#tooltip-in-dialog');
-  await page.locator('#dialog-open').click();
+async function expectInDialog(page: Page, request: Request): Promise<void> {
+  await usage(page, request, 'in-dialog');
+  await page.locator('#in-dialog-open').click();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 
   for (
     let press = 0;
-    press < 8 && (await activeInfo(page)).chain.join('>') !== 'au-button#dialog-trigger>button';
+    press < 8 && (await activeInfo(page)).chain.join('>') !== 'au-button#in-dialog-trigger>button';
     press += 1
   ) {
     await page.keyboard.press('Tab');
   }
-  expect((await activeInfo(page)).chain).toEqual(['au-button#dialog-trigger', 'button']);
-  await expect(page.locator('#tip')).toBeVisible();
+  expect((await activeInfo(page)).chain).toEqual(['au-button#in-dialog-trigger', 'button']);
+  await expect(page.locator('#in-dialog-tip')).toBeVisible();
   const hit = await page.evaluate(() => {
-    const tip = document.getElementById('tip') as HTMLElement;
+    const tip = document.getElementById('in-dialog-tip') as HTMLElement;
     const rect = tip.getBoundingClientRect();
     const element = document.elementFromPoint(
       rect.left + rect.width / 2,
@@ -96,7 +119,7 @@ async function expectInDialog(page: Page, request: Parameters<typeof openStory>[
   expect(hit).toBe(true);
 
   await page.keyboard.press('Escape');
-  await expect(page.locator('#tip')).toBeHidden();
+  await expect(page.locator('#in-dialog-tip')).toBeHidden();
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 
   await page.keyboard.press('Escape');
@@ -104,20 +127,97 @@ async function expectInDialog(page: Page, request: Parameters<typeof openStory>[
 }
 
 test.describe('au-tooltip behavior', () => {
-  test('Given the Overlays/Tooltip stories, Then every story named in the spec is indexed', async ({
+  test('When the Storybook catalogue is read, Then the tooltip has exactly the Playground, Variants and Usage stories', async ({
     request,
   }) => {
-    await expectStoryIndexed(
-      request,
-      STORIES.map((name) => ({ title: TITLE, name })),
+    expect(await listStoryNames(request, TITLE)).toEqual(['Playground', 'Usage', 'Variants']);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use a tooltip in its own section', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'basic');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    await expect(page.locator('[data-section="basic"] article code').first()).toContainText(
+      'for="basic-trigger"',
     );
+  });
+
+  test('When the usage Basic trigger is focused by keyboard, Then only its own tooltip shows and it describes the trigger', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'basic');
+    await page.locator('#basic-before').focus();
+
+    await page.keyboard.press('Tab');
+
+    await expect(page.locator('#basic-tip')).toBeVisible();
+    await expect(page.locator('au-tooltip:popover-open')).toHaveCount(1);
+    expect((await axNode(page, await innerButton(page, '#basic-trigger'))).description).toBe(TIP);
+  });
+
+  test('When the usage Icon Button section is rendered, Then the icon-only button has the accessible name Save and the tooltip as its description', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'icon-button');
+    const inner = await innerButton(page, '#icon-button-trigger');
+
+    const node = await axNode(page, inner);
+
+    expect(node.name).toBe('Save');
+    expect(node.description).toBe(TIP);
+    await page.locator('#icon-button-before').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#icon-button-tip')).toBeVisible();
+  });
+
+  test('When the variants story is rendered, Then each of the eight placements has its own trigger and tooltip', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, TITLE, 'Variants', '[data-placement] >> nth=0');
+
+    const placements = await page
+      .locator('[data-placement]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-placement')));
+    expect(placements).toEqual([...PLACEMENTS]);
+    await expect(page.locator('au-tooltip')).toHaveCount(8);
+
+    await page.locator('#variant-bottom-end-trigger').scrollIntoViewIfNeeded();
+    await pointAt(page, '#variant-bottom-end-trigger');
+
+    await expect.poll(() => isOpen(page, '#variant-bottom-end-tip'), { timeout: 1500 }).toBe(true);
+    await expect(page.locator('#variant-bottom-end-tip')).toHaveAttribute(
+      'placement',
+      'bottom-end',
+    );
+  });
+
+  test('When the Playground is rendered, Then the tooltip shows the control text for its trigger', async ({
+    page,
+    request,
+  }) => {
+    await playground(page, request);
+
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+
+    await expect(page.locator('#tip')).toHaveText(TIP);
+    await expect(page.locator('#tip')).toBeVisible();
   });
 
   test('AC-4.T12 When the trigger is hovered, Then the tooltip appears after the delay, one offset above, and the description is unchanged', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     const inner = await innerButton(page, '#trigger');
     expect((await axNode(page, inner)).description).toBe(TIP);
 
@@ -139,7 +239,7 @@ test.describe('au-tooltip behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await pointAt(page, '#trigger');
     await expect.poll(() => isOpen(page), { timeout: 1500 }).toBe(true);
 
@@ -156,7 +256,7 @@ test.describe('au-tooltip behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await page.locator('#before').focus();
 
     await page.keyboard.press('Tab');
@@ -178,7 +278,7 @@ test.describe('au-tooltip behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await expectKeyboardEscape(page);
 
     await page.keyboard.press('Shift+Tab');
@@ -190,7 +290,7 @@ test.describe('au-tooltip behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await pointAt(page, '#trigger');
     await expect.poll(() => isOpen(page), { timeout: 1500 }).toBe(true);
 
@@ -213,12 +313,12 @@ test.describe('au-tooltip behavior', () => {
     request,
   }) => {
     await page.addInitScript(FORCE.noHint);
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await expect(page.locator('#tip')).toHaveAttribute('popover', 'manual');
     await expectKeyboardEscape(page);
 
     await expectInDialog(page, request);
-    await expect(page.locator('#tip')).toHaveAttribute('popover', 'manual');
+    await expect(page.locator('#in-dialog-tip')).toHaveAttribute('popover', 'manual');
   });
 
   test('AC-4.T18 When the Popover API is missing, Then the text is visible in flow with role tooltip, the description holds and one warning is logged', async ({
@@ -227,7 +327,7 @@ test.describe('au-tooltip behavior', () => {
   }) => {
     await page.addInitScript(FORCE.noPopoverApi);
     const warnings = collectWarnings(page);
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
 
     await expect(page.locator('#tip')).toBeVisible();
     await expect(page.locator('#tip')).toHaveAttribute('role', 'tooltip');
@@ -243,35 +343,37 @@ test.describe('au-tooltip behavior', () => {
     request,
   }) => {
     await page.addInitScript(FORCE.noAnchorPositioning);
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await page.locator('#before').focus();
     await page.keyboard.press('Tab');
     await expect(page.locator('#tip')).toBeVisible();
     await expect.poll(() => topGeometry(page)).toEqual({ gap: OFFSET, centerDelta: 0 });
 
-    await openStory(page, request, TITLE, 'Placements', '#tooltip-placements');
+    await usage(page, request, 'placements');
     await page.evaluate(() => {
-      (document.getElementById('trigger') as HTMLElement).style.cssText =
+      (document.getElementById('placements-trigger') as HTMLElement).style.cssText =
         'position: fixed; left: 480px; top: 340px;';
     });
     for (const placement of ['bottom', 'start', 'end']) {
       await page.evaluate(async (value) => {
-        const tip = document.getElementById('tip') as TooltipElement;
+        const tip = document.getElementById('placements-tip') as TooltipElement;
         tip.setAttribute('placement', value);
         await tip.show();
       }, placement);
-      await expect(page.locator('#tip')).toBeVisible();
+      await expect(page.locator('#placements-tip')).toBeVisible();
       await expect
         .poll(async () => {
-          const trigger = await boxOf(page.locator('#trigger'), true);
-          const tip = await boxOf(page.locator('#tip'));
+          const trigger = await boxOf(page.locator('#placements-trigger'), true);
+          const tip = await boxOf(page.locator('#placements-tip'));
           if (placement === 'bottom') return Math.round(tip.top - trigger.bottom);
           if (placement === 'start') return Math.round(trigger.left - tip.right);
           return Math.round(tip.left - trigger.right);
         })
         .toBe(OFFSET);
-      await page.evaluate(() => (document.getElementById('tip') as TooltipElement).hide());
-      await expect(page.locator('#tip')).toBeHidden();
+      await page.evaluate(() =>
+        (document.getElementById('placements-tip') as TooltipElement).hide(),
+      );
+      await expect(page.locator('#placements-tip')).toBeHidden();
     }
   });
 
@@ -331,7 +433,7 @@ test.describe('au-tooltip theming', () => {
       page,
       request,
     }) => {
-      await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+      await playground(page, request);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-aurora-theme', value);
       }, theme);
@@ -348,7 +450,7 @@ test.describe('au-tooltip theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await page.evaluate(() => {
       const host = document.getElementById('tip') as HTMLElement;
       host.style.setProperty('--aurora-tooltip-background', 'rgb(1, 2, 3)');
@@ -368,7 +470,7 @@ test.describe('au-tooltip theming', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     await focusTrigger(page);
 
     const canvasText = await probeColor(page, 'border', 'CanvasText');
@@ -381,7 +483,7 @@ test.describe('au-tooltip theming', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+    await playground(page, request);
     expect(allZero(await styleOf(page, '#tip', 'transition-duration'))).toBe(false);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -393,10 +495,11 @@ test.describe('au-tooltip theming', () => {
 });
 
 test.describe('au-tooltip accessibility', () => {
-  const seriousOrCritical = async (page: Page) => {
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
+  /** Scoped to one Usage section when given; a shown tooltip is a descendant of its section. */
+  const seriousOrCritical = async (page: Page, section?: string) => {
+    const builder = new AxeBuilder({ page });
+    if (section) builder.include(`[data-section="${section}"]`);
+    const results = await builder.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     return results.violations.filter((violation) =>
       ['critical', 'serious'].includes(violation.impact ?? ''),
     );
@@ -409,7 +512,7 @@ test.describe('au-tooltip accessibility', () => {
     }) => {
       // Stabilize colors: they otherwise transition after the theme switch and skew contrast.
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await openStory(page, request, TITLE, 'Basic', '#tooltip-basic');
+      await playground(page, request);
       await page.evaluate((value) => {
         document.documentElement.setAttribute('data-aurora-theme', value);
       }, theme);
@@ -424,12 +527,12 @@ test.describe('au-tooltip accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openStory(page, request, TITLE, 'Native Trigger', '#tooltip-native-trigger');
-    await page.locator('#before').focus();
+    await usage(page, request, 'native-trigger');
+    await page.locator('#native-trigger-before').focus();
     await page.keyboard.press('Tab');
-    await expect(page.locator('#tip')).toBeVisible();
+    await expect(page.locator('#native-trigger-tip')).toBeVisible();
 
-    expect(await seriousOrCritical(page)).toEqual([]);
+    expect(await seriousOrCritical(page, 'native-trigger')).toEqual([]);
   });
 
   test('AC-4.T22 When axe runs on In Dialog with the tooltip shown, Then it reports no serious or critical violations', async ({
@@ -437,18 +540,19 @@ test.describe('au-tooltip accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openStory(page, request, TITLE, 'In Dialog', '#tooltip-in-dialog');
-    await page.locator('#dialog-open').click();
+    await usage(page, request, 'in-dialog');
+    await page.locator('#in-dialog-open').click();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
     for (
       let press = 0;
-      press < 8 && (await activeInfo(page)).chain.join('>') !== 'au-button#dialog-trigger>button';
+      press < 8 &&
+      (await activeInfo(page)).chain.join('>') !== 'au-button#in-dialog-trigger>button';
       press += 1
     ) {
       await page.keyboard.press('Tab');
     }
-    await expect(page.locator('#tip')).toBeVisible();
+    await expect(page.locator('#in-dialog-tip')).toBeVisible();
 
-    expect(await seriousOrCritical(page)).toEqual([]);
+    expect(await seriousOrCritical(page, 'in-dialog')).toEqual([]);
   });
 });

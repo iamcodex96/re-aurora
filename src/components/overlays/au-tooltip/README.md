@@ -94,7 +94,7 @@ The tooltip is anchored to its trigger through the platform's implicit anchor (`
 
 ## Inside a modal dialog
 
-A tooltip used inside a modal `au-dialog` must be placed **inside that dialog's content**. A native modal makes everything outside it inert, so a tooltip outside the dialog is shown but cannot be hovered, which fails WCAG 1.4.13. See the `In Dialog` story.
+A tooltip used inside a modal `au-dialog` must be placed **inside that dialog's content**. A native modal makes everything outside it inert, so a tooltip outside the dialog is shown but cannot be hovered, which fails WCAG 1.4.13. See the "In a dialog" section of the `Usage` story.
 
 ## Degraded modes
 

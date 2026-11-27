@@ -12,7 +12,7 @@ Test levels and naming follow the earlier Phase 5 specs:
 
 - **unit**: `*.unit.ts` under `tests/`.
 - **spec**: `*.spec.tsx` under `src/components/overlays/au-dialog/tests/` (Stencil + happy-dom).
-- **e2e**: Playwright in Chromium, against the `Overlays/Dialog` stories or a static module fixture (`tests/e2e/helpers/module-fixture.ts`).
+- **e2e**: Playwright in Chromium, against the `Overlays/Dialog` `Playground` and `Usage` sections, or a static module fixture (`tests/e2e/helpers/module-fixture.ts`).
 
 **AC IDs.** This step uses the prefix `AC-4.D*` for `au-dialog`. Box 2 will use `AC-4.P*` (popover) and `AC-4.T*` (tooltip), and box 3 will use `AC-4.Q*` (toast queue) and `AC-4.N*` (toast item). Start every `it` / `test` title with its ID, for example `AC-4.D9 When the close button is clicked and au-before-close is canceled, Then the dialog stays open`.
 
@@ -279,23 +279,23 @@ The component remembers the reason of the close it started, and reads it when th
 
 ### B.8 Stories (title `Overlays/Dialog`, names stable because e2e resolves them)
 
-Every story except `Playground` renders, in DOM order:
+Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "Tests and stories"): `Playground`, `Variants` and `Usage`. The earlier per-case stories are folded into numbered `Usage` sections, so a criterion below that names an old story (`Modal`, `Autofocus`, ...) runs against the section or story in this table.
 
-1. `<button id="before">Before</button>`
-2. `<au-button id="trigger">Open dialog</au-button>`, which calls `show()` on click
-3. the dialog or dialogs
-4. `<button id="after">After</button>`
+- `Playground`: every prop as a control. It renders, in DOM order, `<button id="before">Before</button>`, `<au-button id="trigger">Open dialog</au-button>` (calls `show()` on click), `<au-dialog id="dialog">` (title `Delete file`, the `message` control, actions `Cancel` and `Delete`) and `<button id="after">After</button>`. It stands in for the old `Modal` story, so the modal criteria (AC-4.D18, D20 to D25, D27 corner, D29, D34 to D40 themes) resolve `#before`, `#trigger`, `#dialog` and `#after` here.
+- `Variants`: one trigger per dialog, none pre-opened: `modal`, `non-modal` and the three sizes (`small`, `medium`, `large`), each in an element with `data-variant`. Ids are `variant-<key>-trigger` and `variant-<key>-dialog`.
+- `Usage`: the documentation page. Every section has a `data-section`, and every id inside a section is prefixed with it (`<section>-trigger`, `<section>-dialog`, ...) because all sections share one document.
 
-- `Playground`: every prop as a control.
-- `Modal`: title `<h2 slot="title">Delete file</h2>`, a body paragraph that contains `<a href="#help">help</a>`, actions `Cancel` (`hide('cancel')`) and `Delete` (`hide('delete')`). No `autofocus`.
-- `Autofocus`: like `Modal`, plus a native `<label>Name <input id="name" autofocus></label>` in the body. Also a second dialog `Aurora Autofocus` (own trigger `#trigger-aurora`) whose body contains `<au-input autofocus label="Name">`, to document D6's fall-through.
-- `Without Close Button`: `no-close-button`, with actions only. No `autofocus`.
-- `Label`: `label="Session settings"` and no title slot.
-- `Non Modal`: `non-modal`, title `Notes`.
-- `Light Dismiss`: `light-dismiss`, title `Filters`.
-- `Long Content`: 60 paragraphs in the body, title `Terms`, and actions.
-- `Nested`: an outer dialog `Outer` whose body contains `<au-button id="inner-trigger">Open inner</au-button>`, and an inner dialog `Inner` placed inside the outer dialog's body.
-- `Sizes`: three triggers, one for each size.
+| Old story              | `Usage` section        | Contents                                                                                                                                                                          |
+| ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Modal`                | `modal`                | Title `Delete file`, a body with `<a href="#help">help</a>`, actions `Cancel` (`hide('cancel')`) and `Delete` (`hide('delete')`).                                                 |
+| `Sizes`                | `sizes`                | Three triggers, one for each size: `sizes-trigger-<size>` and `sizes-dialog-<size>`.                                                                                              |
+| `Non Modal`            | `non-modal`            | `non-modal`, title `Notes`, with `non-modal-before` and `non-modal-after` around the trigger.                                                                                     |
+| `Light Dismiss`        | `light-dismiss`        | `light-dismiss`, title `Filters`, text `light-dismiss-text`.                                                                                                                      |
+| `Autofocus`            | `autofocus`            | A native `<input id="autofocus-name" autofocus>`, and a second dialog `Aurora Autofocus` (`autofocus-trigger-aurora`) with `<au-input autofocus>`, to document D6's fall-through. |
+| `Label`                | `label`                | `label="Session settings"` and no title slot.                                                                                                                                     |
+| `Without Close Button` | `without-close-button` | `no-close-button`, with actions only. No `autofocus`.                                                                                                                             |
+| `Long Content`         | `long-content`         | 60 paragraphs in the body, title `Terms`, and actions.                                                                                                                            |
+| `Nested`               | `nested`               | An outer dialog `Outer` (`nested-outer`) whose body contains `nested-inner-trigger` and the inner dialog `Inner` (`nested-inner`).                                                |
 
 ### B.9 Acceptance criteria: `au-dialog`
 
@@ -390,7 +390,7 @@ Every story except `Playground` renders, in DOM order:
 
    **Done when:** `npm run check:package` passes and `dist/components/au-dialog.js` exists.
 
-5. **Stories.** Add `stories/au-dialog.stories.ts`, titled `Overlays/Dialog`, with exactly the stories in B.8 (Lit templates, constants bound).
+5. **Stories.** Add `stories/au-dialog.stories.ts`, titled `Overlays/Dialog`, with exactly the three stories in B.8 (Lit templates, constants bound).
    **Done when:** Storybook builds and the a11y addon is clean on each story with the dialog open.
 6. **Behavior e2e.** Write `tests/e2e/dialog.spec.ts` for AC-4.D18 to AC-4.D31 and AC-4.D41, and watch them fail. Use `openModuleFixture` for AC-4.D30 and AC-4.D31. Fix the component until they pass.
    **Done when:** AC-4.D18 to AC-4.D31 and AC-4.D41 are green in Chromium.

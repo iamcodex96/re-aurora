@@ -101,7 +101,7 @@ Where CSS anchor positioning is supported, placement is pure CSS (`position-area
 
 ## Inside a modal dialog
 
-A popover used inside a modal `au-dialog` must be placed **inside that dialog's content**. A native modal makes everything outside it inert, so a popover outside the dialog is shown but cannot be hovered or clicked. See the `In Dialog` story.
+A popover used inside a modal `au-dialog` must be placed **inside that dialog's content**. A native modal makes everything outside it inert, so a popover outside the dialog is shown but cannot be hovered or clicked. See the "In a dialog" section of the `Usage` story.
 
 ## Degraded mode: no Popover API
 

@@ -132,7 +132,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [x] Actions and primitives (`au-button`, `au-icon`).
 - [x] Forms (`au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-radio`, `au-radio-group`, `au-switch`, `au-select`).
 - [x] Layout and feedback (`au-container`, `au-alert`, `au-toast`).
-- [ ] Overlays (`au-dialog`, `au-popover`, `au-tooltip`).
+- [x] Overlays (`au-dialog`, `au-popover`, `au-tooltip`).
 - [ ] Navigation (`au-navbar`, `au-nav-link`, `au-nav-group`, `au-sidebar-nav`, `au-breadcrumb`, `au-tabs`, `au-toc`).
 - [ ] Add a lint or `check:storybook` rule that fails when a component has any story other than the three.
 

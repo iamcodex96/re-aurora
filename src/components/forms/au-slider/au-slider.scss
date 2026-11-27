@@ -32,6 +32,12 @@
   width: 100%;
 }
 
+:host([orientation='vertical']) {
+  display: inline-block;
+  vertical-align: top;
+  width: auto;
+}
+
 .slider {
   color: var(--aurora-slider-label-color, var(--aurora-color-text, #202733));
   display: flex;

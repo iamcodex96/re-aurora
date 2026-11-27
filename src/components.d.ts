@@ -18,6 +18,8 @@ import { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog
 import { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+import { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
+import { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
 import { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
@@ -45,6 +47,8 @@ export { AuDialogCloseDetail, DialogSize } from "./components/overlays/au-dialog
 export { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
+export { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
 export { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
@@ -714,6 +718,52 @@ export namespace Components {
           * @default 'medium'
          */
         "size": LabelSize;
+    }
+    interface AuMenu {
+        /**
+          * Sets `open = false`. Does nothing when the menu is already closed.
+         */
+        "hide": () => Promise<void>;
+        /**
+          * Open state. Mutable: the component syncs it from native toggles.
+          * @default false
+         */
+        "open": boolean;
+        /**
+          * Side and alignment relative to the trigger. An unsupported value renders as `bottom-start`.
+          * @default 'bottom-start'
+         */
+        "placement": MenuPlacement;
+        /**
+          * Sets `open = true`. Does nothing when the menu is already open.
+         */
+        "show": () => Promise<void>;
+    }
+    interface AuMenuItem {
+        /**
+          * Checked state of a `checkbox` or `radio` item. The menu writes it on activation; a consumer write dispatches nothing.
+          * @default false
+         */
+        "checked": boolean;
+        /**
+          * Focusable but not activatable. Owned by the consumer; the menu writes `aria-disabled` from it.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Radio exclusivity scope inside one menu.
+          * @default ''
+         */
+        "group": string;
+        /**
+          * `item` (a command), `checkbox` or `radio`. An unsupported value renders as `item`.
+          * @default 'item'
+         */
+        "type": MenuItemType;
+        /**
+          * Value reported by `au-menu-select`. Defaults to the trimmed text of the item.
+         */
+        "value"?: string;
     }
     interface AuNavGroup {
         /**
@@ -1477,6 +1527,10 @@ export interface AuDialogCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuDialogElement;
 }
+export interface AuMenuCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuMenuElement;
+}
 export interface AuNavbarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuNavbarElement;
@@ -1642,6 +1696,31 @@ declare global {
     var HTMLAuLabelElement: {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
+    };
+    interface HTMLAuMenuElementEventMap {
+        "au-open": void;
+        "au-close": AuMenuCloseDetail;
+        "au-menu-select": AuMenuSelectDetail;
+    }
+    interface HTMLAuMenuElement extends Components.AuMenu, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuMenuElementEventMap>(type: K, listener: (this: HTMLAuMenuElement, ev: AuMenuCustomEvent<HTMLAuMenuElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuMenuElementEventMap>(type: K, listener: (this: HTMLAuMenuElement, ev: AuMenuCustomEvent<HTMLAuMenuElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuMenuElement: {
+        prototype: HTMLAuMenuElement;
+        new (): HTMLAuMenuElement;
+    };
+    interface HTMLAuMenuItemElement extends Components.AuMenuItem, HTMLStencilElement {
+    }
+    var HTMLAuMenuItemElement: {
+        prototype: HTMLAuMenuItemElement;
+        new (): HTMLAuMenuItemElement;
     };
     interface HTMLAuNavGroupElement extends Components.AuNavGroup, HTMLStencilElement {
     }
@@ -1826,6 +1905,8 @@ declare global {
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
+        "au-menu": HTMLAuMenuElement;
+        "au-menu-item": HTMLAuMenuItemElement;
         "au-nav-group": HTMLAuNavGroupElement;
         "au-nav-link": HTMLAuNavLinkElement;
         "au-navbar": HTMLAuNavbarElement;
@@ -2511,6 +2592,56 @@ declare namespace LocalJSX {
           * @default 'medium'
          */
         "size"?: LabelSize;
+    }
+    interface AuMenu {
+        /**
+          * Fires at the native `toggle` to closed, with the reason fixed at the closing `beforetoggle`.
+         */
+        "onAu-close"?: (event: AuMenuCustomEvent<AuMenuCloseDetail>) => void;
+        /**
+          * Fires once per user activation of an enabled item, before the menu closes.
+         */
+        "onAu-menu-select"?: (event: AuMenuCustomEvent<AuMenuSelectDetail>) => void;
+        /**
+          * Fires at the native `toggle` to open, for every real open (invoker, trigger key or API).
+         */
+        "onAu-open"?: (event: AuMenuCustomEvent<void>) => void;
+        /**
+          * Open state. Mutable: the component syncs it from native toggles.
+          * @default false
+         */
+        "open"?: boolean;
+        /**
+          * Side and alignment relative to the trigger. An unsupported value renders as `bottom-start`.
+          * @default 'bottom-start'
+         */
+        "placement"?: MenuPlacement;
+    }
+    interface AuMenuItem {
+        /**
+          * Checked state of a `checkbox` or `radio` item. The menu writes it on activation; a consumer write dispatches nothing.
+          * @default false
+         */
+        "checked"?: boolean;
+        /**
+          * Focusable but not activatable. Owned by the consumer; the menu writes `aria-disabled` from it.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Radio exclusivity scope inside one menu.
+          * @default ''
+         */
+        "group"?: string;
+        /**
+          * `item` (a command), `checkbox` or `radio`. An unsupported value renders as `item`.
+          * @default 'item'
+         */
+        "type"?: MenuItemType;
+        /**
+          * Value reported by `au-menu-select`. Defaults to the trimmed text of the item.
+         */
+        "value"?: string;
     }
     interface AuNavGroup {
         /**
@@ -3382,6 +3513,17 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuMenuAttributes {
+        "open": boolean;
+        "placement": MenuPlacement;
+    }
+    interface AuMenuItemAttributes {
+        "type": MenuItemType;
+        "value": string;
+        "checked": boolean;
+        "group": string;
+        "disabled": boolean;
+    }
     interface AuNavGroupAttributes {
         "open": boolean;
         "nonCollapsible": boolean;
@@ -3580,6 +3722,8 @@ declare namespace LocalJSX {
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-menu": Omit<AuMenu, keyof AuMenuAttributes> & { [K in keyof AuMenu & keyof AuMenuAttributes]?: AuMenu[K] } & { [K in keyof AuMenu & keyof AuMenuAttributes as `attr:${K}`]?: AuMenuAttributes[K] } & { [K in keyof AuMenu & keyof AuMenuAttributes as `prop:${K}`]?: AuMenu[K] };
+        "au-menu-item": Omit<AuMenuItem, keyof AuMenuItemAttributes> & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes]?: AuMenuItem[K] } & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes as `attr:${K}`]?: AuMenuItemAttributes[K] } & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes as `prop:${K}`]?: AuMenuItem[K] };
         "au-nav-group": Omit<AuNavGroup, keyof AuNavGroupAttributes> & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes]?: AuNavGroup[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `attr:${K}`]?: AuNavGroupAttributes[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `prop:${K}`]?: AuNavGroup[K] };
         "au-nav-link": Omit<AuNavLink, keyof AuNavLinkAttributes> & { [K in keyof AuNavLink & keyof AuNavLinkAttributes]?: AuNavLink[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `attr:${K}`]?: AuNavLinkAttributes[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `prop:${K}`]?: AuNavLink[K] };
         "au-navbar": Omit<AuNavbar, keyof AuNavbarAttributes> & { [K in keyof AuNavbar & keyof AuNavbarAttributes]?: AuNavbar[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `attr:${K}`]?: AuNavbarAttributes[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `prop:${K}`]?: AuNavbar[K] };
@@ -3624,6 +3768,8 @@ declare module "@stencil/core" {
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            "au-menu": LocalJSX.IntrinsicElements["au-menu"] & JSXBase.HTMLAttributes<HTMLAuMenuElement>;
+            "au-menu-item": LocalJSX.IntrinsicElements["au-menu-item"] & JSXBase.HTMLAttributes<HTMLAuMenuItemElement>;
             "au-nav-group": LocalJSX.IntrinsicElements["au-nav-group"] & JSXBase.HTMLAttributes<HTMLAuNavGroupElement>;
             "au-nav-link": LocalJSX.IntrinsicElements["au-nav-link"] & JSXBase.HTMLAttributes<HTMLAuNavLinkElement>;
             "au-navbar": LocalJSX.IntrinsicElements["au-navbar"] & JSXBase.HTMLAttributes<HTMLAuNavbarElement>;

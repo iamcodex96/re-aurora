@@ -219,6 +219,20 @@ const publicConstantExports = [
     },
   ],
   [
+    './overlays/au-menu/constants',
+    {
+      import: [
+        'MENU_CLOSE_REASON',
+        'MENU_ITEM_TYPE',
+        'MENU_PLACEMENT',
+        'isMenuCloseReason',
+        'isMenuItemType',
+        'isMenuPlacement',
+      ],
+      types: ['MenuCloseReason', 'MenuItemType', 'MenuPlacement'],
+    },
+  ],
+  [
     './overlays/au-popover/constants',
     {
       import: ['POPOVER_PLACEMENT', 'POPOVER_PLACEMENTS', 'POPOVER_CLOSE_REASON'],

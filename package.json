@@ -191,6 +191,14 @@
       "types": "./dist/types/components/overlays/au-dialog/au-dialog.d.ts",
       "import": "./dist/components/au-dialog.js"
     },
+    "./overlays/au-menu": {
+      "types": "./dist/types/components/overlays/au-menu/au-menu.d.ts",
+      "import": "./dist/components/au-menu.js"
+    },
+    "./overlays/au-menu-item": {
+      "types": "./dist/types/components/overlays/au-menu-item/au-menu-item.d.ts",
+      "import": "./dist/components/au-menu-item.js"
+    },
     "./overlays/au-popover": {
       "types": "./dist/types/components/overlays/au-popover/au-popover.d.ts",
       "import": "./dist/components/au-popover.js"
@@ -266,6 +274,10 @@
     "./overlays/au-dialog/constants": {
       "types": "./dist/types/components/overlays/au-dialog/au-dialog.constants.d.ts",
       "import": "./dist/collection/components/overlays/au-dialog/au-dialog.constants.js"
+    },
+    "./overlays/au-menu/constants": {
+      "types": "./dist/types/components/overlays/au-menu/au-menu.constants.d.ts",
+      "import": "./dist/collection/components/overlays/au-menu/au-menu.constants.js"
     },
     "./overlays/au-popover/constants": {
       "types": "./dist/types/components/overlays/au-popover/au-popover.constants.d.ts",

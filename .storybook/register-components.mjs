@@ -17,6 +17,8 @@ import '../dist/components/au-divider.js';
 import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';
 import '../dist/components/au-label.js';
+import '../dist/components/au-menu-item.js';
+import '../dist/components/au-menu.js';
 import '../dist/components/au-nav-group.js';
 import '../dist/components/au-nav-link.js';
 import '../dist/components/au-navbar.js';

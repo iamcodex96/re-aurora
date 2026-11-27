@@ -1,0 +1,85 @@
+@use '../internal/anchored';
+
+:host {
+  --_menu-offset: var(--aurora-menu-offset, 0.25rem);
+  --_menu-transition-duration: var(
+    --aurora-menu-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+}
+
+@include anchored.anchored-structure(var(--_menu-offset));
+
+/*
+ * The host is the surface (no shadow wrapper, no parts). Everything below applies to the open
+ * menu, so a closed host and the degraded mode (no Popover API) keep their own display. The surface
+ * is opaque in every theme (D15): where the surface token is translucent (glass), its channels are
+ * kept and the alpha is forced to 1.
+ */
+:host(:popover-open) {
+  background-color: var(
+    --aurora-menu-background,
+    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+  );
+  border: var(--aurora-menu-border-width, 1px) solid
+    var(--aurora-menu-border-color, var(--aurora-color-border, #d4d9e1));
+  border-radius: var(--aurora-menu-radius, var(--aurora-radius-md, 0.5rem));
+  box-shadow: var(--aurora-menu-shadow, var(--aurora-shadow-lg, 0 8px 24px rgb(15 23 42 / 16%)));
+  color: var(--aurora-menu-color, var(--aurora-color-text, #1f2937));
+  font-family: var(--aurora-font-family-body, Lato, system-ui, sans-serif);
+  font-size: var(--aurora-font-size-md, 1rem);
+  inline-size: max-content;
+  line-height: 1.5;
+  max-block-size: var(--aurora-menu-max-block-size, calc(100dvb - 16px));
+  max-inline-size: var(--aurora-menu-max-inline-size, min(24rem, 100vw - 16px));
+  min-inline-size: var(--aurora-menu-min-inline-size, 10rem);
+  opacity: 1;
+  overflow: auto;
+  padding: var(--aurora-menu-padding, 0.25rem);
+}
+
+:host(:focus) {
+  outline: none;
+}
+
+/* A separator between items: `au-divider`, `hr` or any element with `role="separator"`. */
+::slotted(hr),
+::slotted([role='separator']) {
+  border: 0;
+  border-block-start: 1px solid var(--aurora-menu-border-color, var(--aurora-color-border, #d4d9e1));
+  margin-block: 0.25rem;
+  margin-inline: 0;
+}
+
+/*
+ * Opacity only, and on entry only (the popover reasoning: a transition on `display` or `overlay`
+ * would override the `display: none !important` guard, and a transform would move the box while the
+ * geometry is measured).
+ */
+:host([popover]) {
+  transition-duration: var(--_menu-transition-duration);
+  transition-property: opacity;
+}
+
+@starting-style {
+  :host(:popover-open) {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :host(:popover-open) {
+    background-color: Canvas;
+    border-color: CanvasText;
+    border-width: max(var(--aurora-menu-border-width, 1px), 1px);
+    color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host([popover]) {
+    --_menu-transition-duration: 0s;
+
+    transition-duration: 0s;
+  }
+}

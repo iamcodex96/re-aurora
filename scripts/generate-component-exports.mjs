@@ -70,6 +70,7 @@ const publicConstantEntries = [
   ['layout/au-container/constants', 'au-container.constants'],
   ['layout/au-divider/constants', 'au-divider.constants'],
   ['overlays/au-dialog/constants', 'au-dialog.constants'],
+  ['overlays/au-menu/constants', 'au-menu.constants'],
   ['overlays/au-popover/constants', 'au-popover.constants'],
   ['overlays/au-tooltip/constants', 'au-tooltip.constants'],
 ];

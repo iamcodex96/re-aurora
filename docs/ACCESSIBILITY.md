@@ -107,7 +107,8 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Nesting.** Dialogs stack in the top layer. Escape closes only the topmost, and focus returns to the control inside the outer dialog that opened it.
 - **Teardown.** Removing the host while open removes the native dialog from the top layer. `open` stays `true`, and no event fires. When the host reconnects, the dialog is re-shown without events. Focus is lost on removal, so consumers that move an open dialog should focus the trigger in `au-close`.
 - **Scrolling body.** The body is the scroll container. While it overflows it becomes a keyboard-focusable region (`tabindex="0"`) so keyboard users can scroll it; it is not a tab stop otherwise.
-- **Screen readers.** Name on open, Escape, return focus and nested behavior are checked manually in Phase 6 (NVDA with Firefox and Chrome, VoiceOver with Safari).
+- **Drawer (`placement`).** A drawer is the same dialog with another box, so the role, name, initial focus, containment, Escape, `light-dismiss` and return focus above apply unchanged (checked in Chromium for the `start` drawer, opened from a trigger). The box is opaque in every theme, has a `CanvasText` border in forced colors, and its slide is `0s` under `prefers-reduced-motion: reduce`. A page that shows a sidebar and a drawer copy of it needs distinct `label`s and ids. Scroll lock is a consumer rule (the `au-dialog` README recipe).
+- **Screen readers.** Name on open, Escape, return focus, nested behavior and the drawer are checked manually in Phase 6 (NVDA with Firefox and Chrome, VoiceOver with Safari).
 
 ### `au-toast` and `au-toast-region` announcements, focus and modal behavior
 

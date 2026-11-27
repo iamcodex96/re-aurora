@@ -2,13 +2,17 @@
 
 A themed dialog built on the native `<dialog>` element inside Shadow DOM. Modal by default (`showModal()`: top layer, inert background, native Escape handling, `::backdrop`), or non-modal on request (`show()`). It owns a title, a body, an actions footer and an optional close button. It does not replace the platform's focus model: it keeps the native modal containment and the native focus restore, and adds a deterministic initial focus and typed events.
 
-Status: implemented. Acceptance criteria, decisions and tasks: [`docs/specs/phase5-step4-overlays.md`](../../../../docs/specs/phase5-step4-overlays.md) (Part B).
+Status: implemented. Acceptance criteria, decisions and tasks: [`docs/specs/phase5-step4-overlays.md`](../../../../docs/specs/phase5-step4-overlays.md) (Part B). The drawer presentation (`placement`) is specified in [`docs/specs/phase5-step7-form-action.md`](../../../../docs/specs/phase5-step7-form-action.md), section 4.
 
 ## Usage
 
 ```ts
 import '@re-code/aurora/overlays/au-dialog';
-import { DIALOG_SIZE, DIALOG_CLOSE_REASON } from '@re-code/aurora/overlays/au-dialog/constants';
+import {
+  DIALOG_SIZE,
+  DIALOG_PLACEMENT,
+  DIALOG_CLOSE_REASON,
+} from '@re-code/aurora/overlays/au-dialog/constants';
 ```
 
 ```html
@@ -37,24 +41,26 @@ Framework templates should bind the constants, for example `:size="DIALOG_SIZE.l
 
 ## Properties
 
-| Property / attribute         | Type                       | Default  | Reflected | Description                                                                                                                        |
-| ---------------------------- | -------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `open`                       | `boolean`                  | `false`  | yes       | Open state, and its single source of truth. Mutable: the component sets it to `false` when it closes itself.                       |
-| `non-modal` (`nonModal`)     | `boolean`                  | `false`  | yes       | Opens with `show()` instead of `showModal()`: no backdrop, no inert background, no light dismiss. Read when the dialog opens (D2). |
-| `label`                      | `string`                   | unset    | no        | Accessible name. Trimmed. When it is non-empty it overrides the title slot (D9).                                                   |
-| `close-label` (`closeLabel`) | `string`                   | `Close`  | no        | Accessible name of the close button. Trimmed. An empty or whitespace value falls back to `Close`.                                  |
-| `no-close-button`            | `boolean`                  | `false`  | yes       | Hides the built-in close button. Escape still closes. Use it only when the actions contain an explicit cancel control.             |
-| `light-dismiss`              | `boolean`                  | `false`  | yes       | A click on the backdrop closes a modal dialog (`reason: 'backdrop'`). Ignored when `non-modal` is set (D5).                        |
-| `size`                       | `small \| medium \| large` | `medium` | yes       | Maximum inline size. An invalid value renders as `medium` and stays reflected as written.                                          |
+| Property / attribute         | Type                                      | Default  | Reflected | Description                                                                                                                                                                                                     |
+| ---------------------------- | ----------------------------------------- | -------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`                       | `boolean`                                 | `false`  | yes       | Open state, and its single source of truth. Mutable: the component sets it to `false` when it closes itself.                                                                                                    |
+| `non-modal` (`nonModal`)     | `boolean`                                 | `false`  | yes       | Opens with `show()` instead of `showModal()`: no backdrop, no inert background, no light dismiss. Read when the dialog opens (D2).                                                                              |
+| `label`                      | `string`                                  | unset    | no        | Accessible name. Trimmed. When it is non-empty it overrides the title slot (D9).                                                                                                                                |
+| `close-label` (`closeLabel`) | `string`                                  | `Close`  | no        | Accessible name of the close button. Trimmed. An empty or whitespace value falls back to `Close`.                                                                                                               |
+| `no-close-button`            | `boolean`                                 | `false`  | yes       | Hides the built-in close button. Escape still closes. Use it only when the actions contain an explicit cancel control.                                                                                          |
+| `light-dismiss`              | `boolean`                                 | `false`  | yes       | A click on the backdrop closes a modal dialog (`reason: 'backdrop'`). Ignored when `non-modal` is set (D5).                                                                                                     |
+| `size`                       | `small \| medium \| large`                | `medium` | yes       | Maximum inline size. An invalid value renders as `medium` and stays reflected as written.                                                                                                                       |
+| `placement`                  | `center \| start \| end \| top \| bottom` | `center` | yes       | Where the box sits. `center` is a dialog, the other values attach it to an edge as a drawer (see "Drawer"). An invalid value stays reflected as written, renders as `center` and logs one warning per document. |
 
 There is no `disabled`, `readonly`, `invalid` or `loading` state. A dialog is a container. Those states belong to the controls inside it. It is not form-associated.
 
 Constants (`au-dialog.constants.ts`, published at `./overlays/au-dialog/constants`):
 
 - `DIALOG_SIZE` = `{ small, medium, large }`, plus the plural alias `DIALOG_SIZES`.
+- `DIALOG_PLACEMENT` = `{ center, start, end, top, bottom }`.
 - `DIALOG_CLOSE_REASON` = `{ escape, closeButton: 'close-button', backdrop, api }`.
 - `DIALOG_DEFAULT_CLOSE_LABEL` = `'Close'`.
-- Guards `isDialogSize` and `isDialogCloseReason`, and the derived `DialogSize` and `DialogCloseReason` types.
+- Guards `isDialogSize`, `isDialogPlacement` and `isDialogCloseReason`, and the derived `DialogSize`, `DialogPlacement` and `DialogCloseReason` types.
 
 The detail types `AuDialogBeforeCloseDetail` and `AuDialogCloseDetail` are exported from `au-dialog.types.ts`.
 
@@ -91,20 +97,20 @@ There is no `toggle()` and no `showModal()` method. Modality is the `non-modal` 
 
 ## CSS parts
 
-| Part           | Element                                                                        |
-| -------------- | ------------------------------------------------------------------------------ |
-| `dialog`       | The native `<dialog>` (surface, border, radius, shadow, size).                 |
-| `header`       | Wrapper of the title and the close button. Not displayed when both are absent. |
-| `title`        | Wrapper of the `title` slot, and the `aria-labelledby` target.                 |
-| `close-button` | The native close `<button>`. Not rendered with `no-close-button`.              |
-| `body`         | Wrapper of the default slot (the scroll container).                            |
-| `footer`       | Wrapper of the `actions` slot.                                                 |
+| Part           | Element                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `dialog`       | The native `<dialog>` (surface, border, radius, shadow, size). It carries the internal class `dialog--placement-<value>`. |
+| `header`       | Wrapper of the title and the close button. Not displayed when both are absent.                                            |
+| `title`        | Wrapper of the `title` slot, and the `aria-labelledby` target.                                                            |
+| `close-button` | The native close `<button>`. Not rendered with `no-close-button`.                                                         |
+| `body`         | Wrapper of the default slot (the scroll container).                                                                       |
+| `footer`       | Wrapper of the `actions` slot.                                                                                            |
 
 `::backdrop` cannot be reached through `::part()` reliably. Theme it with `--aurora-dialog-backdrop`.
 
 ## CSS custom properties
 
-`--aurora-dialog-background` (default: opaque `--aurora-color-surface`), `--aurora-dialog-color` (default `--aurora-color-text`), `--aurora-dialog-border-width`, `--aurora-dialog-border-color`, `--aurora-dialog-radius`, `--aurora-dialog-shadow`, `--aurora-dialog-padding`, `--aurora-dialog-gap`, `--aurora-dialog-font-family`, `--aurora-dialog-title-font-size`, `--aurora-dialog-title-font-weight`, `--aurora-dialog-inline-size-small`, `--aurora-dialog-inline-size-medium`, `--aurora-dialog-inline-size-large`, `--aurora-dialog-max-block-size` (default `calc(100dvb - 2 * <gap>)`), `--aurora-dialog-backdrop` (backdrop color), `--aurora-dialog-focus-color` (default `--aurora-color-focus`), `--aurora-dialog-transition-duration`.
+`--aurora-dialog-background` (default: opaque `--aurora-color-surface`), `--aurora-dialog-color` (default `--aurora-color-text`), `--aurora-dialog-border-width`, `--aurora-dialog-border-color`, `--aurora-dialog-radius`, `--aurora-dialog-shadow`, `--aurora-dialog-padding`, `--aurora-dialog-gap`, `--aurora-dialog-font-family`, `--aurora-dialog-title-font-size`, `--aurora-dialog-title-font-weight`, `--aurora-dialog-inline-size-small`, `--aurora-dialog-inline-size-medium`, `--aurora-dialog-inline-size-large`, `--aurora-dialog-max-block-size` (default `calc(100dvb - 2 * <gap>)`), `--aurora-dialog-drawer-gutter` (default `3rem`, the strip of backdrop that a `start` or `end` drawer leaves free), `--aurora-dialog-drawer-block-size` (default `min(50dvb, 32rem)`, the height of a `top` or `bottom` drawer), `--aurora-dialog-backdrop` (backdrop color), `--aurora-dialog-focus-color` (default `--aurora-color-focus`), `--aurora-dialog-transition-duration`.
 
 Defaults come from the shared tokens, with component-level fallbacks. Layout uses logical properties.
 
@@ -130,17 +136,45 @@ Defaults come from the shared tokens, with component-level fallbacks. Layout use
 - Forced colors: `CanvasText` border, `Canvas` background and `CanvasText` text, a `ButtonText` close button with a `Highlight` outline.
 - Reduced motion: every transition of the dialog and its backdrop is `0s`. Events never wait for `transitionend`.
 - The dialog is never larger than the viewport; the body scrolls and the header and footer stay visible. While the body overflows it is a keyboard-focusable region (`tabindex="0"`), so keyboard users can scroll it; it is not a tab stop otherwise. Layout is RTL-aware.
-- A non-modal dialog is not in the top layer. It floats at the block-end, inline-end corner of the viewport (`position: fixed`), so it never covers the page content that stays interactive.
+- A non-modal dialog is not in the top layer. It floats at the block-end, inline-end corner of the viewport (`position: fixed`), so it never covers the page content that stays interactive. With a `placement` it is attached to its edge instead (see "Drawer").
+
+## Drawer (`placement`)
+
+`placement` turns the dialog into a drawer. It is a presentation only: the `<dialog>` element, `showModal()` or `show()`, the focus rules, Escape, `light-dismiss`, the events, the return focus and the accessible name are those of the dialog above. There is no `au-drawer` tag (spec decision X6).
+
+```html
+<au-dialog id="menu-drawer" placement="start" label="Navigation" light-dismiss>
+  <au-sidebar-nav label="Documentation">…</au-sidebar-nav>
+</au-dialog>
+```
+
+| `placement` | Box                                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `center`    | A dialog: centered, `size` is its maximum inline size (the default).                                                        |
+| `start`     | Attached to the inline-start edge (the left in LTR, the right in RTL), the full viewport height, `size` as the inline size. |
+| `end`       | The same at the inline-end edge.                                                                                            |
+| `top`       | Attached to the block-start edge, the full viewport width, `--aurora-dialog-drawer-block-size` high. **`size` is ignored.** |
+| `bottom`    | The same at the block-end edge.                                                                                             |
+
+- **Live.** `placement` is pure CSS: it calls no native method and fires no event, so changing it on an open dialog moves the box at once.
+- **Gutter.** `start` and `end` are clamped to `100% - var(--aurora-dialog-drawer-gutter, 3rem)`, so a strip of backdrop stays tappable on a narrow screen. With `light-dismiss`, a click in that strip closes the drawer with `reason: 'backdrop'`.
+- **Shape.** Only the corners away from the edge are rounded. The header and the footer stay visible and the body scrolls.
+- **Motion.** The box slides in from its edge (the `translate` property, mirrored under RTL for `start` and `end`) with the backdrop fade. Under `prefers-reduced-motion: reduce` every duration is `0s`. The exit uses the transition that the dialog has today, with no placement-specific choreography. Events never wait for a transition.
+- **Non-modal.** `non-modal placement="end"` is a side panel: fixed at its edge with the full cross axis, no backdrop, and the page stays interactive. Escape closes it while focus is inside.
+- **Navigation.** `au-sidebar-nav` inside `placement="start"` with a `label` is the supported drawer navigation (see the [sidebar README](../../navigation/au-sidebar-nav/README.md)). The sidebar reveals its current link inside the drawer body when it opens.
+- **Keep the copies apart.** If the page also shows a desktop copy of a sidebar, give the drawer copy its own `label` and its own ids.
 
 ## Recipes
 
-**Scroll lock.** The component does not lock page scroll. Use:
+**Scroll lock.** The component does not lock page scroll. Use the same rule for a dialog and for every drawer placement:
 
 ```css
 html:has(au-dialog[open]:not([non-modal])) {
   overflow: hidden;
 }
 ```
+
+The dialog body already has `overscroll-behavior: contain`, so scrolling to the end of a drawer's body does not chain to the page. A scripted lock belongs to the focus-management helpers of Step 8.
 
 **`<form method="dialog">` (D11).** A slotted `<form method="dialog">` does **not** close the dialog: the form's DOM ancestors do not include the shadow `<dialog>`. Handle `submit`, call `preventDefault()`, then `hide(value)`:
 
@@ -158,7 +192,8 @@ An `au-button type="submit"` in a slotted form submits that form (it is form-ass
 ## Non-goals
 
 - Page scroll lock (see the recipe above).
-- Drawer or sheet placement, fullscreen size, draggable or resizable dialogs.
+- Fullscreen size, draggable or resizable dialogs.
+- Swipe to close, drag handles, push or overlay layouts that resize the page, a size scale for `top` and `bottom` sheets, and responsive placement (bind `placement` from a media query instead).
 - Custom focus trapping, or a configurable return-focus target.
 - An alert-dialog variant (`role="alertdialog"`).
 - A declarative close attribute, or `<form method="dialog">` support for slotted forms.

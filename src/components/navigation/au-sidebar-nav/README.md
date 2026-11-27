@@ -66,27 +66,30 @@ One writer per attribute and prop.
 
 Without `ResizeObserver` or `MutationObserver` (SSR, old runtimes) nothing throws: groups open on load and on `au-item-update`, and the scroll step is skipped when it cannot be deferred.
 
-## As drawer content (`au-dialog` recipe)
+## As drawer content (`au-dialog placement="start"`)
 
-`au-drawer` is not built yet (Step 7). The sidebar makes no viewport or fixed-position assumptions and no document-level ids, so it works in any container. In a modal `au-dialog`, close the dialog when a link is activated:
+The supported drawer is [`au-dialog`](../../overlays/au-dialog/README.md) with `placement="start"` (there is no `au-drawer` tag). The sidebar makes no viewport or fixed-position assumptions and no document-level ids, so it works in any container. Name the drawer with `label`, and close it when a link is activated:
 
 ```html
-<au-dialog id="nav-dialog" label="Navigation">
-  <au-sidebar-nav label="Documentation">…</au-sidebar-nav>
+<au-dialog id="nav-drawer" placement="start" label="Navigation" light-dismiss>
+  <au-sidebar-nav label="Drawer navigation">…</au-sidebar-nav>
 </au-dialog>
 ```
 
 ```ts
-const dialog = document.getElementById('nav-dialog');
-dialog.addEventListener('click', (event) => {
+const drawer = document.getElementById('nav-drawer');
+drawer.addEventListener('click', (event) => {
   const activated = event
     .composedPath()
     .some((node) => node instanceof HTMLAnchorElement && node.hasAttribute('href'));
-  if (activated) void dialog.hide();
+  if (activated) void drawer.hide();
 });
 ```
 
-The current link is revealed when the dialog first shows it (a deferred reveal), and the sidebar is not inert inside a modal dialog.
+- The current link is revealed inside the drawer body when the drawer first shows it (a deferred reveal), even when its group is closed and far down the list. The sidebar is not inert inside a modal dialog, and the page does not scroll.
+- If the page also shows a desktop sidebar, give the drawer copy a different `label` (axe reports `landmark-unique` otherwise) and different ids (`duplicate-id`). A copy hidden with `display: none` leaves the accessibility tree.
+- The drawer closes with `au-close` and `reason: 'api'` when `hide()` is called from the link listener.
+- For the scroll lock of a modal drawer, see the "Recipes" section of the `au-dialog` README.
 
 ## Router recipe
 
@@ -123,5 +126,5 @@ Custom properties: `--aurora-sidebar-nav-gap`, `-padding`, `-color`, `-backgroun
 
 ## Limits
 
-- No `tree` role, arrow keys or type-ahead; no group header that is also a link; no height animation (Step 8); no inference of the current link from the URL; no persisted group state and no public group-toggle event (v1); no built-in drawer, scroll lock or fixed positioning.
+- No `tree` role, arrow keys or type-ahead; no group header that is also a link; no height animation (Step 8); no inference of the current link from the URL; no persisted group state and no public group-toggle event (v1); no built-in drawer (use `au-dialog placement`), scroll lock or fixed positioning.
 - Before upgrade, an `au-nav-link` shows its text but no link (tracked for the prerender/hydration item).

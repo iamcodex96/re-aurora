@@ -50,16 +50,39 @@ const mediumInlineSize = (page: Page): Promise<number> =>
 async function openDrawer(page: Page, placement: string, section = 'drawer'): Promise<void> {
   await page.locator(`#${section}-trigger-${placement}`).click();
   await expect(page.locator(`#${section}-dialog-${placement}`)).toHaveAttribute('open', '');
-  await entered(page);
+  await entered(page, `${section}-dialog-${placement}`);
 }
 
-/** Wait until the entry transition has ended, so that a box is measured at its resting place. */
-async function entered(page: Page): Promise<void> {
-  await settle(page);
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))),
+/**
+ * Wait until the entry slide of a drawer has ended, so that its box is measured at its resting
+ * place: the box has no running animation and has not moved for three frames.
+ */
+async function entered(page: Page, id: string): Promise<void> {
+  await page.evaluate(
+    (target) =>
+      new Promise<void>((resolve, reject) => {
+        const inner = document.getElementById(target)?.shadowRoot?.querySelector('[part="dialog"]');
+        if (!inner) {
+          reject(new Error(`no dialog in #${target}`));
+          return;
+        }
+        let last = '';
+        let steady = 0;
+        let frames = 0;
+        const step = (): void => {
+          const rect = inner.getBoundingClientRect();
+          const key = `${rect.left},${rect.top},${rect.right},${rect.bottom}`;
+          steady = key === last && inner.getAnimations().length === 0 ? steady + 1 : 0;
+          last = key;
+          frames += 1;
+          if (steady >= 3) resolve();
+          else if (frames > 240) reject(new Error(`#${target} did not settle`));
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+    id,
   );
-  await settle(page);
 }
 
 test.describe('au-dialog drawer catalogue', () => {
@@ -268,7 +291,7 @@ test.describe('au-dialog drawer behavior', () => {
     await usage(page, request, 'drawer-non-modal');
     await page.locator('#drawer-non-modal-trigger').click();
     await expect(page.locator('#drawer-non-modal-dialog')).toHaveAttribute('open', '');
-    await entered(page);
+    await entered(page, 'drawer-non-modal-dialog');
 
     const box = await boxOf(surface(page, 'drawer-non-modal-dialog'));
     expect(box.right).toBe(1280);
@@ -355,7 +378,7 @@ test.describe('au-dialog drawer behavior', () => {
     await page.locator('#drawer-navigation-open').click();
     await expect(page.locator('#drawer-navigation-dialog')).toHaveAttribute('open', '');
     await expect(page.getByRole('navigation', { name: 'Drawer navigation' })).toBeVisible();
-    await entered(page);
+    await entered(page, 'drawer-navigation-dialog');
 
     const group = page.locator('#drawer-navigation-drawer-chapters-group');
     expect(

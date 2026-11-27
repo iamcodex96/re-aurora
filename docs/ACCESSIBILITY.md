@@ -160,6 +160,15 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Not by color alone, contrast, forced colors, motion.** A selected segment has a raised surface, a 2px border and a heavier weight. Label text is at least 4.5:1 and the selected border is at least 3:1 against the group in the six theme combinations. In forced colors a segment is `ButtonText` on `ButtonFace`, a selected one `SelectedItem` / `SelectedItemText`, a disabled one `GrayText` and focus `Highlight`. Every segment is at least 24 by 24 CSS px at `small`. Transitions are `0s` under `prefers-reduced-motion: reduce`.
 - **Screen readers.** Phase 6 checks both modes (the radio and the pressed-button announcements, and the group name).
 
+### `au-slider` range control
+
+- **Role and name.** The native `<input type="range">` is the `slider`, named by its native `<label for>` (or `aria-label` when there is no `label`) and described by the hint and error IDs. `aria-invalid="true"` marks the custom invalid state.
+- **Keyboard.** Native, and the component handles no key: arrows move by `step`, Page Up and Page Down by an engine-defined amount, Home and End go to `min` and `max`. In a horizontal range under `dir="rtl"` ArrowRight decreases the value.
+- **Value text.** Without `formatter` there is no `aria-valuetext` (the browser announces the number). With it, the trimmed result is the input's `aria-valuetext` and the visual readout; the readout is `aria-hidden` and not a live region, so an arrow key press does not announce twice. Chromium's CDP accessibility tree does not report `aria-valuetext` (it reads the numeric text, also for a plain `role="slider"` element), so the tests assert the attribute and a screen-reader check is a Phase 6 item.
+- **Vertical.** `writing-mode: vertical-lr; direction: rtl` makes the native input report `orientation: vertical`, put the minimum at the bottom and make ArrowUp increase the value (measured in Chromium, spec SL-D8a). The component adds no `aria-orientation`.
+- **Marks** are decorative (`aria-hidden`) and carry no semantics.
+- **Contrast, target size, forced colors, motion.** The fill against the track and the thumb border against the canvas are at least 3:1 in the six theme combinations. The thumb is at least 24 by 24 CSS px and the input's box is as tall as the thumb. In forced colors the track is `ButtonText`, the fill `Highlight`, the thumb `ButtonText` on `ButtonFace`, a disabled slider `GrayText`, an invalid one `Mark` with a thicker thumb border, and focus `Highlight`. Thumb transitions are `0s` under `prefers-reduced-motion: reduce`.
+
 ### `au-code-block` code, copy and scroll region
 
 - **Source and reading.** The shadow `pre > code` holds one element per line (`span`, or `mark` for a highlighted line) separated by literal newline text nodes, under `white-space: pre`. The light DOM is never slotted, so the code is not read twice. Highlighted tokens are `span` elements with a `part` and no role: the accessibility tree under `code` holds only `StaticText`, `InlineTextBox` and `mark` (checked in Chromium by `AC-6.CB28`).

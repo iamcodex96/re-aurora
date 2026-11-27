@@ -139,6 +139,10 @@
       "types": "./dist/types/components/forms/au-segmented-option/au-segmented-option.d.ts",
       "import": "./dist/components/au-segmented-option.js"
     },
+    "./forms/au-slider": {
+      "types": "./dist/types/components/forms/au-slider/au-slider.d.ts",
+      "import": "./dist/components/au-slider.js"
+    },
     "./forms/au-select": {
       "types": "./dist/types/components/forms/au-select/au-select.d.ts",
       "import": "./dist/components/au-select.js"
@@ -290,6 +294,10 @@
     "./forms/au-segmented-control/constants": {
       "types": "./dist/types/components/forms/au-segmented-control/au-segmented-control.constants.d.ts",
       "import": "./dist/collection/components/forms/au-segmented-control/au-segmented-control.constants.js"
+    },
+    "./forms/au-slider/constants": {
+      "types": "./dist/types/components/forms/au-slider/au-slider.constants.d.ts",
+      "import": "./dist/collection/components/forms/au-slider/au-slider.constants.js"
     },
     "./data-display/au-chip/constants": {
       "types": "./dist/types/components/data-display/au-chip/au-chip.constants.d.ts",

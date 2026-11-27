@@ -254,6 +254,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './forms/au-slider/constants',
+    {
+      import: ['SLIDER_ORIENTATION', 'isSliderOrientation'],
+      types: ['SliderOrientation'],
+    },
+  ],
+  [
     './data-display/au-avatar/constants',
     {
       import: ['AVATAR_SIZE', 'AVATAR_SHAPE', 'AVATAR_LOADING', 'AVATAR_DEFAULT_ICON'],

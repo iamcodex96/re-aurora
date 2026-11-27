@@ -1,0 +1,313 @@
+@use '../../../foundations/interactions' as interactions;
+
+:host {
+  --_slider-track-size: var(--aurora-slider-track-size, 0.375rem);
+  // The thumb is at least 24 by 24 CSS px (WCAG 2.5.8), whatever the token says.
+  --_slider-thumb-size: max(24px, var(--aurora-slider-thumb-size, 1.5rem));
+  --_slider-track-background: var(
+    --aurora-slider-track-background,
+    var(--aurora-color-border, #cbd2dc)
+  );
+  --_slider-fill-background: var(
+    --aurora-slider-fill-background,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_slider-thumb-background: var(
+    --aurora-slider-thumb-background,
+    var(--aurora-color-surface, #fff)
+  );
+  --_slider-thumb-border: var(--aurora-slider-thumb-border, var(--aurora-color-primary, #3157a4));
+  --_slider-focus-ring-color: var(
+    --aurora-slider-focus-ring-color,
+    var(--aurora-focus-ring-color, var(--aurora-color-focus, Highlight))
+  );
+  --_slider-transition-duration: var(
+    --aurora-slider-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.slider {
+  color: var(--aurora-slider-label-color, var(--aurora-color-text, #202733));
+  display: flex;
+  flex-direction: column;
+  font-family: var(--aurora-font-family, inherit);
+  gap: 0.375rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.slider__header {
+  align-items: baseline;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.slider__label {
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  font-weight: var(--aurora-font-weight-medium, 500);
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+.slider__value {
+  color: var(--aurora-slider-value-color, var(--aurora-color-text-muted, #5b6472));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin-inline-start: auto;
+}
+
+// The control and its marks. Horizontal: the input, then the marks below it.
+.slider__track-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+
+.slider--vertical .slider__track-wrap {
+  align-items: flex-start;
+  flex-direction: row;
+  gap: 0.25rem;
+  inline-size: fit-content;
+}
+
+.slider__control {
+  appearance: none;
+  background: transparent;
+  block-size: var(--_slider-thumb-size);
+  border-radius: var(--aurora-slider-radius, var(--aurora-radius-full, 999px));
+  box-sizing: border-box;
+  cursor: pointer;
+  // The fill direction follows the track: it starts at the minimum end.
+  --_slider-fill-direction: to right;
+  inline-size: 100%;
+  margin: 0;
+  min-inline-size: 0;
+  outline: 0;
+  padding: 0;
+}
+
+.slider__control:dir(rtl) {
+  --_slider-fill-direction: to left;
+}
+
+// A vertical native range: `writing-mode` and `direction` put the minimum at the bottom (SL-D8a).
+.slider__control--vertical,
+.slider__control--vertical:dir(rtl) {
+  --_slider-fill-direction: to top;
+  direction: rtl;
+  inline-size: var(--aurora-slider-vertical-size, 10rem);
+  writing-mode: vertical-lr;
+}
+
+.slider__control:focus-visible {
+  @include interactions.focus-ring;
+  outline-color: var(--_slider-focus-ring-color);
+}
+
+// The track and its fill (SL-D9): a two-stop gradient from the private `--_aurora-slider-fill`.
+.slider__control::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    var(--_slider-fill-direction),
+    var(--_slider-fill-background) var(--_aurora-slider-fill, 0%),
+    var(--_slider-track-background) var(--_aurora-slider-fill, 0%)
+  );
+  block-size: var(--_slider-track-size);
+  border-radius: inherit;
+}
+
+.slider__control::-moz-range-track {
+  background: linear-gradient(
+    var(--_slider-fill-direction),
+    var(--_slider-fill-background) var(--_aurora-slider-fill, 0%),
+    var(--_slider-track-background) var(--_aurora-slider-fill, 0%)
+  );
+  block-size: var(--_slider-track-size);
+  border-radius: inherit;
+}
+
+.slider__control::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--_slider-thumb-background);
+  block-size: var(--_slider-thumb-size);
+  border: 2px solid var(--_slider-thumb-border);
+  border-radius: 50%;
+  box-sizing: border-box;
+  inline-size: var(--_slider-thumb-size);
+  margin-block-start: calc((var(--_slider-track-size) - var(--_slider-thumb-size)) / 2);
+  transition: box-shadow var(--_slider-transition-duration)
+    var(--aurora-motion-easing-standard, ease);
+}
+
+.slider__control::-moz-range-thumb {
+  background: var(--_slider-thumb-background);
+  block-size: var(--_slider-thumb-size);
+  border: 2px solid var(--_slider-thumb-border);
+  border-radius: 50%;
+  box-sizing: border-box;
+  inline-size: var(--_slider-thumb-size);
+  transition: box-shadow var(--_slider-transition-duration)
+    var(--aurora-motion-easing-standard, ease);
+}
+
+.slider__control:not(:disabled):hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_slider-thumb-border), transparent 80%);
+}
+
+.slider__control:not(:disabled):hover::-moz-range-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--_slider-thumb-border), transparent 80%);
+}
+
+// Marks: decorative ticks (and labels) positioned along the thumb's travel. The container is inset by
+// half a thumb at both ends, so a mark's percentage lines up with the thumb centre.
+.slider__marks {
+  block-size: 1.75rem;
+  box-sizing: border-box;
+  color: var(--aurora-slider-mark-color, var(--aurora-color-text-muted, #5b6472));
+  margin-inline: calc(var(--_slider-thumb-size) / 2);
+  pointer-events: none;
+  position: relative;
+}
+
+.slider--vertical .slider__marks {
+  block-size: auto;
+  inline-size: 3rem;
+  margin-block: calc(var(--_slider-thumb-size) / 2);
+  margin-inline: 0;
+  align-self: stretch;
+}
+
+.slider__mark {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  inline-size: 0;
+  inset-block-start: 0;
+  inset-inline-start: var(--_aurora-slider-mark-position, 0%);
+  position: absolute;
+}
+
+.slider__mark::before {
+  background: currentcolor;
+  block-size: 0.375rem;
+  content: '';
+  flex: none;
+  inline-size: 2px;
+}
+
+.slider--vertical .slider__mark {
+  block-size: 0;
+  flex-direction: row;
+  inline-size: auto;
+  inset-block-end: var(--_aurora-slider-mark-position, 0%);
+  inset-block-start: auto;
+  inset-inline-start: 0;
+}
+
+.slider--vertical .slider__mark::before {
+  block-size: 2px;
+  inline-size: 0.375rem;
+}
+
+.slider__mark-label {
+  font-size: var(--aurora-font-size-xs, 0.75rem);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.slider--vertical .slider__mark-label {
+  margin-inline-start: 0.25rem;
+}
+
+.slider__hint,
+.slider__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+}
+
+.slider__hint {
+  color: var(--aurora-slider-hint-color, var(--aurora-color-text-muted, #5b6472));
+}
+
+.slider__error {
+  color: var(--aurora-slider-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.slider--invalid {
+  --_slider-thumb-border: var(--aurora-slider-error-color, var(--aurora-color-danger, #a32635));
+  --_slider-fill-background: var(--aurora-slider-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.slider--disabled {
+  @include interactions.disabled-state;
+  opacity: var(--aurora-slider-disabled-opacity, var(--aurora-disabled-opacity, 0.58));
+}
+
+.slider--disabled .slider__control {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider__control::-webkit-slider-thumb {
+    transition-duration: 0s;
+  }
+
+  .slider__control::-moz-range-thumb {
+    transition-duration: 0s;
+  }
+}
+
+// Forced colors: the track is ButtonText, the fill Highlight, the thumb ButtonText on ButtonFace.
+@media (forced-colors: active) {
+  .slider__control {
+    --_slider-track-background: ButtonText;
+    --_slider-fill-background: Highlight;
+    --_slider-thumb-background: ButtonFace;
+    --_slider-thumb-border: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .slider__control:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .slider__mark {
+    color: ButtonText;
+  }
+
+  .slider--invalid .slider__control {
+    --_slider-fill-background: Mark;
+    --_slider-thumb-border: Mark;
+  }
+
+  .slider--invalid .slider__control::-webkit-slider-thumb,
+  .slider--invalid .slider__control::-moz-range-thumb {
+    border-width: 4px;
+  }
+
+  .slider--disabled {
+    opacity: 1;
+  }
+
+  .slider--disabled .slider__control {
+    --_slider-track-background: GrayText;
+    --_slider-fill-background: GrayText;
+    --_slider-thumb-background: ButtonFace;
+    --_slider-thumb-border: GrayText;
+  }
+
+  .slider--disabled .slider__label,
+  .slider--disabled .slider__value,
+  .slider--disabled .slider__mark {
+    color: GrayText;
+  }
+}

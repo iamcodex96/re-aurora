@@ -24,6 +24,8 @@ import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
+import { SliderOrientation } from "./components/forms/au-slider/au-slider.constants";
+import { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
 import { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 import { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -49,6 +51,8 @@ export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
+export { SliderOrientation } from "./components/forms/au-slider/au-slider.constants";
+export { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
 export { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 export { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -1053,6 +1057,92 @@ export namespace Components {
          */
         "revealCurrent": () => Promise<void>;
     }
+    interface AuSlider {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Reset target. Without it the form resets to the initial value.
+         */
+        "defaultValue"?: number;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * JS only. Formats the readout and the input's `aria-valuetext`.
+         */
+        "formatter"?: SliderFormatter;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even though a range input has no native constraint failure.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label, a native `<label for>` in this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * JS only. Decorative marks along the track.
+          * @default []
+         */
+        "marks": SliderMark[];
+        /**
+          * Upper bound. A non-finite value falls back to `100`.
+          * @default 100
+         */
+        "max": number;
+        /**
+          * Lower bound. A non-finite value falls back to `0`.
+          * @default 0
+         */
+        "min": number;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Layout. Unsupported values render `horizontal`.
+          * @default 'horizontal'
+         */
+        "orientation": SliderOrientation;
+        /**
+          * Focuses the native range input without exposing its Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Shows the visual value readout (hidden from assistive technology).
+          * @default false
+         */
+        "showValue": boolean;
+        /**
+          * A positive step, or `'any'` for no snapping. Anything else means `1`.
+          * @default 1
+         */
+        "step": number | 'any';
+        /**
+          * Current value, sanitized to the range and step. Mutable so user changes stay observable.
+         */
+        "value"?: number;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -1636,6 +1726,12 @@ declare global {
         prototype: HTMLAuSidebarNavElement;
         new (): HTMLAuSidebarNavElement;
     };
+    interface HTMLAuSliderElement extends Components.AuSlider, HTMLStencilElement {
+    }
+    var HTMLAuSliderElement: {
+        prototype: HTMLAuSliderElement;
+        new (): HTMLAuSliderElement;
+    };
     interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
     }
     var HTMLAuSwitchElement: {
@@ -1740,6 +1836,7 @@ declare global {
         "au-segmented-option": HTMLAuSegmentedOptionElement;
         "au-select": HTMLAuSelectElement;
         "au-sidebar-nav": HTMLAuSidebarNavElement;
+        "au-slider": HTMLAuSliderElement;
         "au-switch": HTMLAuSwitchElement;
         "au-tab": HTMLAuTabElement;
         "au-tab-panel": HTMLAuTabPanelElement;
@@ -2745,6 +2842,88 @@ declare namespace LocalJSX {
          */
         "noAutoReveal"?: boolean;
     }
+    interface AuSlider {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Reset target. Without it the form resets to the initial value.
+         */
+        "defaultValue"?: number;
+        /**
+          * Disables the control and excludes it from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * JS only. Formats the readout and the input's `aria-valuetext`.
+         */
+        "formatter"?: SliderFormatter;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Exposes an invalid state even though a range input has no native constraint failure.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label, a native `<label for>` in this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * JS only. Decorative marks along the track.
+          * @default []
+         */
+        "marks"?: SliderMark[];
+        /**
+          * Upper bound. A non-finite value falls back to `100`.
+          * @default 100
+         */
+        "max"?: number;
+        /**
+          * Lower bound. A non-finite value falls back to `0`.
+          * @default 0
+         */
+        "min"?: number;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Layout. Unsupported values render `horizontal`.
+          * @default 'horizontal'
+         */
+        "orientation"?: SliderOrientation;
+        /**
+          * Shows the visual value readout (hidden from assistive technology).
+          * @default false
+         */
+        "showValue"?: boolean;
+        /**
+          * A positive step, or `'any'` for no snapping. Anything else means `1`.
+          * @default 1
+         */
+        "step"?: number | 'any';
+        /**
+          * Current value, sanitized to the range and step. Mutable so user changes stay observable.
+         */
+        "value"?: number;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -3288,6 +3467,24 @@ declare namespace LocalJSX {
         "label": string;
         "noAutoReveal": boolean;
     }
+    interface AuSliderAttributes {
+        "name": string;
+        "form": string;
+        "label": string;
+        "value": number;
+        "defaultValue": number;
+        "min": number;
+        "max": number;
+        "step": string;
+        "orientation": SliderOrientation;
+        "showValue": boolean;
+        "disabled": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "ariaLabel": string;
+    }
     interface AuSwitchAttributes {
         "checked": boolean;
         "value": string;
@@ -3393,6 +3590,7 @@ declare namespace LocalJSX {
         "au-segmented-option": Omit<AuSegmentedOption, keyof AuSegmentedOptionAttributes> & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes]?: AuSegmentedOption[K] } & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes as `attr:${K}`]?: AuSegmentedOptionAttributes[K] } & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes as `prop:${K}`]?: AuSegmentedOption[K] };
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-sidebar-nav": Omit<AuSidebarNav, keyof AuSidebarNavAttributes> & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes]?: AuSidebarNav[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `attr:${K}`]?: AuSidebarNavAttributes[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `prop:${K}`]?: AuSidebarNav[K] };
+        "au-slider": Omit<AuSlider, keyof AuSliderAttributes> & { [K in keyof AuSlider & keyof AuSliderAttributes]?: AuSlider[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `attr:${K}`]?: AuSliderAttributes[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `prop:${K}`]?: AuSlider[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-tab": Omit<AuTab, keyof AuTabAttributes> & { [K in keyof AuTab & keyof AuTabAttributes]?: AuTab[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `attr:${K}`]?: AuTabAttributes[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `prop:${K}`]?: AuTab[K] };
         "au-tab-panel": Omit<AuTabPanel, keyof AuTabPanelAttributes> & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes]?: AuTabPanel[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `attr:${K}`]?: AuTabPanelAttributes[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `prop:${K}`]?: AuTabPanel[K] };
@@ -3436,6 +3634,7 @@ declare module "@stencil/core" {
             "au-segmented-option": LocalJSX.IntrinsicElements["au-segmented-option"] & JSXBase.HTMLAttributes<HTMLAuSegmentedOptionElement>;
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-sidebar-nav": LocalJSX.IntrinsicElements["au-sidebar-nav"] & JSXBase.HTMLAttributes<HTMLAuSidebarNavElement>;
+            "au-slider": LocalJSX.IntrinsicElements["au-slider"] & JSXBase.HTMLAttributes<HTMLAuSliderElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-tab": LocalJSX.IntrinsicElements["au-tab"] & JSXBase.HTMLAttributes<HTMLAuTabElement>;
             "au-tab-panel": LocalJSX.IntrinsicElements["au-tab-panel"] & JSXBase.HTMLAttributes<HTMLAuTabPanelElement>;

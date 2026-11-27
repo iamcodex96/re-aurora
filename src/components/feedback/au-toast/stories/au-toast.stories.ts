@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { TOAST_LIVE, TOAST_REGION_PLACEMENT, TOAST_VARIANT } from '../au-toast.constants';
 import { showToast } from '../au-toast.service';
 import type { ToastLive, ToastRegionPlacement, ToastVariant } from '../au-toast.types';
+import './au-toast.stories.scss';
 
 interface ToastStoryArgs {
   message: string;
@@ -24,9 +25,9 @@ const STAGE = 'display: grid; gap: 1rem; justify-items: start; padding: 2rem;';
 const REGISTRY = Symbol.for('@re-code/aurora/toast-region');
 
 /**
- * Every story renders `#before`, its trigger buttons, `#after` and an `#outside` button. They rely
- * on the region that `showToast()` appends to `body`, unless their description says otherwise.
- * End-to-end tests resolve these ids.
+ * The Playground and Variants stories render `#before`, their trigger, `#after` and an `#outside`
+ * button. They rely on the region that `showToast()` appends to `body`, unless their description
+ * says otherwise. End-to-end tests resolve these ids.
  */
 const stage = (stageId: string, content: TemplateResult) => html`
   <div id=${stageId} style=${STAGE}>
@@ -115,29 +116,6 @@ type Story = StoryObj<ToastStoryArgs>;
 
 export const Playground: Story = {};
 
-export const Basic: Story = {
-  render: () =>
-    stage(
-      'toast-basic',
-      html`
-        ${trigger('save', 'Save', () => showToast(SAVED))}
-        ${trigger('show-two', 'Show two', () => {
-          showToast({ message: 'First persistent toast.', duration: 0 });
-          showToast({ message: 'Second persistent toast.', duration: 0 });
-        })}
-        ${trigger('show-five', 'Show five', () => {
-          for (let index = 1; index <= 5; index += 1) {
-            showToast({ message: `Toast ${index} of 5.` });
-          }
-        })}
-        ${trigger('show-later', 'Show later', () => {
-          setTimeout(() => showToast({ message: 'A toast that appears later.', duration: 0 }), 500);
-        })}
-        <label>Name <input id="name" /></label>
-      `,
-    ),
-};
-
 export const Variants: Story = {
   render: () => html`
     <au-toast-region max-visible="4"></au-toast-region>
@@ -155,153 +133,262 @@ export const Variants: Story = {
   },
 };
 
-export const WithAction: Story = {
-  name: 'With Action',
-  render: () =>
-    stage(
-      'toast-with-action',
-      trigger('show-action', 'Delete message', () =>
-        showToast({
-          message: 'Message deleted.',
-          action: { label: 'Undo', onAction: () => undefined },
-        }),
-      ),
-    ),
+const usageHeading = (index: string, title: string, description: unknown) => html`
+  <header class="toast-usage__heading">
+    <span>${index}</span>
+    <h2>${title}</h2>
+    <p>${description}</p>
+  </header>
+`;
+
+const sample = (label: string, content: unknown) => html`
+  <article class="toast-usage__sample">
+    ${content}
+    <code>${label}</code>
+  </article>
+`;
+
+/** Placement buttons use the region that exists, or create the one `showToast()` would create. */
+const setPlacement = (placement: ToastRegionPlacement) => {
+  let region = document.querySelector('au-toast-region');
+  if (!region) {
+    region = document.createElement('au-toast-region');
+    document.body.append(region);
+  }
+  region.setAttribute('placement', placement);
 };
 
-export const ShortDuration: Story = {
-  name: 'Short Duration',
-  render: () =>
-    stage(
-      'toast-short-duration',
-      trigger('show-short', 'Show short toast', () =>
-        showToast({ message: 'This toast lasts two seconds.', duration: 2000 }),
-      ),
-    ),
-};
-
-export const Placements: Story = {
-  render: (args: ToastStoryArgs) => html`
-    <au-toast-region id="region" placement=${args.placement}></au-toast-region>
-    ${stage(
-      'toast-placements',
-      html`
-        ${trigger('show', 'Show toast', () =>
-          showToast({ message: 'Placed by the region.', duration: 0 }),
-        )}
-        ${Object.values(TOAST_REGION_PLACEMENT).map((placement) =>
-          trigger(`place-${placement}`, placement, () =>
-            document.getElementById('region')?.setAttribute('placement', placement),
-          ),
-        )}
+export const Usage: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => html`
+    <main class="toast-usage">
+      <header class="toast-usage__intro">
+        <p class="toast-usage__eyebrow">FEEDBACK / TOAST</p>
+        <h1>Using toasts</h1>
         <p>
-          The region is in markup. The <code>placement</code> control and the buttons set its
-          <code>placement</code>.
+          A toast is a transient notification shown with the <code>showToast()</code> service. One
+          <code>au-toast-region</code> per document owns the queue, the timers and the live-region
+          announcers; it is created in <code>body</code> on the first call. Every demo below is
+          live, so use the buttons.
         </p>
-      `,
-    )}
-  `,
-};
+      </header>
 
-export const InDialog: Story = {
-  name: 'In Dialog',
-  render: () =>
-    stage(
-      'toast-in-dialog',
-      html`
-        ${trigger('page-toast', 'Page toast', () =>
-          showToast({
-            title: 'On the page',
-            message: 'Shown before the dialog opens.',
-            duration: 0,
-          }),
+      <section class="toast-usage__section" data-section="basic">
+        ${usageHeading(
+          '01 / BASIC',
+          'Show a toast',
+          html`Call <code>showToast({ message })</code>. At most three toasts are visible; the rest
+            wait in the queue. A toast never takes focus, so typing in a field is not interrupted.`,
         )}
-        ${trigger('dialog-open', 'Open dialog', openDialog('dialog'))}
-        <au-dialog id="dialog">
-          <h2 slot="title">Toasts in a modal</h2>
-          <p>Toasts keep working while this dialog is open.</p>
-          <au-button id="dialog-toast" slot="actions" @click=${() => showToast(FROM_DIALOG)}
-            >Show toast</au-button
-          >
-        </au-dialog>
-      `,
-    ),
-};
+        <div class="toast-usage__grid">
+          ${sample(
+            'showToast({ variant, title, message })',
+            trigger('save', 'Save', () => showToast(SAVED)),
+          )}
+          ${sample(
+            'five calls, three visible',
+            trigger('show-five', 'Show five', () => {
+              for (let index = 1; index <= 5; index += 1) {
+                showToast({ message: `Toast ${index} of 5.` });
+              }
+            }),
+          )}
+          ${sample(
+            'called later, focus stays',
+            html`
+              ${trigger('show-later', 'Show later', () => {
+                setTimeout(
+                  () => showToast({ message: 'A toast that appears later.', duration: 0 }),
+                  500,
+                );
+              })}
+              <label>Name <input id="name" /></label>
+            `,
+          )}
+        </div>
+      </section>
 
-export const NestedDialogs: Story = {
-  name: 'Nested Dialogs',
-  render: () =>
-    stage(
-      'toast-nested-dialogs',
-      html`
-        ${trigger('outer-open', 'Open outer', openDialog('outer'))}
-        <au-dialog id="outer">
-          <h2 slot="title">Outer</h2>
-          <p>The outer dialog opens another one.</p>
-          ${trigger('inner-open', 'Open inner', openDialog('inner'))}
-          <au-dialog id="inner">
-            <h2 slot="title">Inner</h2>
-            <p>The inner dialog stacks above the outer one.</p>
-            <au-button
-              id="inner-toast"
-              @click=${() => showToast({ ...FROM_DIALOG, message: 'From the inner dialog.' })}
+      <section class="toast-usage__section" data-section="action">
+        ${usageHeading(
+          '02 / ACTION',
+          'Offer an action',
+          html`Pass <code>action</code> with a label and a handler for a single follow-up such as
+            Undo. Activating it dismisses the toast.`,
+        )}
+        <div class="toast-usage__grid">
+          ${sample(
+            'action: { label, onAction }',
+            trigger('show-action', 'Delete message', () =>
+              showToast({
+                message: 'Message deleted.',
+                action: { label: 'Undo', onAction: () => undefined },
+              }),
+            ),
+          )}
+        </div>
+      </section>
+
+      <section class="toast-usage__section" data-section="duration">
+        ${usageHeading(
+          '03 / DURATION',
+          'Choose how long it stays',
+          html`<code>duration</code> is in milliseconds; <code>0</code> keeps the toast until it is
+            dismissed. The timer pauses while the pointer rests on the toast or focus is in it.`,
+        )}
+        <div class="toast-usage__grid">
+          ${sample(
+            'duration: 2000',
+            trigger('show-short', 'Show short toast', () =>
+              showToast({ message: 'This toast lasts two seconds.', duration: 2000 }),
+            ),
+          )}
+        </div>
+      </section>
+
+      <section class="toast-usage__section" data-section="placement">
+        ${usageHeading(
+          '04 / PLACEMENT',
+          'Place the region',
+          html`The region sets where toasts appear with <code>placement</code>. The default is
+            <code>bottom-end</code>. Show a toast first, then pick a placement.`,
+        )}
+        <div class="toast-usage__stack">
+          ${trigger('show', 'Show toast', () =>
+            showToast({ message: 'Placed by the region.', duration: 0 }),
+          )}
+          <div class="toast-usage__row">
+            ${Object.values(TOAST_REGION_PLACEMENT).map((placement) =>
+              trigger(`place-${placement}`, placement, () => setPlacement(placement)),
+            )}
+          </div>
+          <code>${`<au-toast-region placement="bottom-end">`}</code>
+        </div>
+      </section>
+
+      <section class="toast-usage__section" data-section="in-dialog">
+        ${usageHeading(
+          '05 / IN A DIALOG',
+          'Toasts under a modal dialog',
+          html`While a modal <code>au-dialog</code> is open the region moves into it, so toasts stay
+            visible, announced and clickable. It returns to <code>body</code> when the dialog
+            closes.`,
+        )}
+        <div class="toast-usage__stack">
+          ${trigger('page-toast', 'Page toast', () =>
+            showToast({
+              title: 'On the page',
+              message: 'Shown before the dialog opens.',
+              duration: 0,
+            }),
+          )}
+          ${trigger('dialog-open', 'Open dialog', openDialog('dialog'))}
+          <au-dialog id="dialog">
+            <h2 slot="title">Toasts in a modal</h2>
+            <p>Toasts keep working while this dialog is open.</p>
+            <au-button id="dialog-toast" slot="actions" @click=${() => showToast(FROM_DIALOG)}
               >Show toast</au-button
             >
           </au-dialog>
-        </au-dialog>
-      `,
-    ),
-};
+        </div>
+      </section>
 
-export const NativeDialog: Story = {
-  name: 'Native Dialog',
-  render: () =>
-    stage(
-      'toast-native-dialog',
-      html`
-        <button
-          id="native-open"
-          type="button"
-          @click=${() => (document.getElementById('native') as HTMLDialogElement | null)?.showModal()}
-        >
-          Open native dialog
-        </button>
-        <dialog id="native" aria-label="Native dialog">
-          <p>A light-DOM dialog opened with <code>showModal()</code>.</p>
-          <button
-            id="native-toast"
-            type="button"
-            @click=${() => showToast({ ...FROM_DIALOG, message: 'From the native dialog.' })}
-          >
-            Show toast
-          </button>
-          <button
-            id="native-close"
-            type="button"
-            @click=${() => (document.getElementById('native') as HTMLDialogElement | null)?.close()}
-          >
-            Close
-          </button>
-        </dialog>
-      `,
-    ),
-};
+      <section class="toast-usage__section" data-section="nested-dialogs">
+        ${usageHeading(
+          '06 / NESTED DIALOGS',
+          'The topmost modal wins',
+          html`With dialogs stacked, the region follows the topmost modal and moves back one level
+          at each close.`,
+        )}
+        <div class="toast-usage__stack">
+          ${trigger('outer-open', 'Open outer', openDialog('outer'))}
+          <au-dialog id="outer">
+            <h2 slot="title">Outer</h2>
+            <p>The outer dialog opens another one.</p>
+            ${trigger('inner-open', 'Open inner', openDialog('inner'))}
+            <au-dialog id="inner">
+              <h2 slot="title">Inner</h2>
+              <p>The inner dialog stacks above the outer one.</p>
+              <au-button
+                id="inner-toast"
+                @click=${() => showToast({ ...FROM_DIALOG, message: 'From the inner dialog.' })}
+                >Show toast</au-button
+              >
+            </au-dialog>
+          </au-dialog>
+        </div>
+      </section>
 
-export const NonModalDialog: Story = {
-  name: 'Non Modal Dialog',
-  render: () =>
-    stage(
-      'toast-non-modal-dialog',
-      html`
-        ${trigger('non-modal-open', 'Open dialog', openDialog('non-modal'))}
-        <au-dialog id="non-modal" non-modal label="Notes">
-          <p>A non-modal dialog does not make the page inert.</p>
-          <au-button
-            id="non-modal-toast"
-            @click=${() => showToast({ ...FROM_DIALOG, message: 'Next to a non-modal dialog.' })}
-            >Show toast</au-button
+      <section class="toast-usage__section" data-section="native-dialog">
+        ${usageHeading(
+          '07 / NATIVE DIALOG',
+          'A light-DOM dialog element',
+          html`A native <code>dialog</code> opened with <code>showModal()</code> gets the same
+            treatment as <code>au-dialog</code>.`,
+        )}
+        <div class="toast-usage__stack">
+          <button
+            id="native-open"
+            type="button"
+            @click=${() =>
+              (document.getElementById('native') as HTMLDialogElement | null)?.showModal()}
           >
-        </au-dialog>
-      `,
-    ),
+            Open native dialog
+          </button>
+          <dialog id="native" aria-label="Native dialog">
+            <p>A light-DOM dialog opened with <code>showModal()</code>.</p>
+            <button
+              id="native-toast"
+              type="button"
+              @click=${() => showToast({ ...FROM_DIALOG, message: 'From the native dialog.' })}
+            >
+              Show toast
+            </button>
+            <button
+              id="native-close"
+              type="button"
+              @click=${() => (document.getElementById('native') as HTMLDialogElement | null)?.close()}
+            >
+              Close
+            </button>
+          </dialog>
+        </div>
+      </section>
+
+      <section class="toast-usage__section" data-section="non-modal-dialog">
+        ${usageHeading(
+          '08 / NON-MODAL DIALOG',
+          'The region stays in the page',
+          html`A <code>non-modal</code> dialog does not make the page inert, so the region does not
+            move.`,
+        )}
+        <div class="toast-usage__stack">
+          ${trigger('non-modal-open', 'Open dialog', openDialog('non-modal'))}
+          <au-dialog id="non-modal" non-modal label="Notes">
+            <p>A non-modal dialog does not make the page inert.</p>
+            <au-button
+              id="non-modal-toast"
+              @click=${() => showToast({ ...FROM_DIALOG, message: 'Next to a non-modal dialog.' })}
+              >Show toast</au-button
+            >
+          </au-dialog>
+        </div>
+      </section>
+
+      <section class="toast-usage__section" data-section="focus">
+        ${usageHeading(
+          '09 / FOCUS',
+          'Where focus goes when toasts leave',
+          html`Tab reaches the toasts after the last control on the page. Dismissing the last one
+          returns focus to the control that was focused before the region was entered.`,
+        )}
+        <div class="toast-usage__stack">
+          ${trigger('show-two', 'Show two', () => {
+            showToast({ message: 'First persistent toast.', duration: 0 });
+            showToast({ message: 'Second persistent toast.', duration: 0 });
+          })}
+          <button id="outside" type="button">Outside</button>
+        </div>
+      </section>
+    </main>
+  `,
 };

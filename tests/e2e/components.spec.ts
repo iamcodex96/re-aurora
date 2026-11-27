@@ -153,16 +153,82 @@ test.describe('Given au-badge', () => {
 });
 
 test.describe('Given au-container', () => {
-  test('When the width story is rendered, Then each supported maximum-width preset is available', async ({
+  test('When the Storybook catalogue is read, Then the container has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Layout/Container')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the variants story is rendered, Then each supported maximum-width preset is available', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Layout/Container', 'Widths'));
+    await page.goto(await resolveStoryUrl(request, 'Layout/Container', 'Variants'));
+    await waitForStoryContent(page, 'au-container >> nth=0');
 
     await expect(page.locator('au-container')).toHaveCount(6);
     for (const size of ['small', 'medium', 'large', 'extraLarge', 'wide', 'fluid']) {
       await expect(page.locator(`au-container[size="${size}"]`)).toHaveCount(1);
     }
+  });
+
+  test('When the usage story is rendered, Then it documents width, gutter, margin and centering', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Layout/Container', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['size', 'gutter', 'margin', 'centered']);
+
+    for (const size of ['small', 'medium', 'large', 'extraLarge', 'wide', 'fluid']) {
+      await expect(page.locator(`[data-section="size"] au-container[size="${size}"]`)).toHaveCount(
+        1,
+      );
+    }
+    await expect(page.locator('[data-section="gutter"] au-container')).toHaveCount(7);
+    await expect(page.locator('[data-section="margin"] au-container')).toHaveCount(8);
+    await expect(page.locator('[data-section="centered"] au-container')).toHaveCount(2);
+    await expect(page.locator('[data-section="centered"] au-container[centered]')).toHaveCount(1);
+    await expect(page.locator('[data-section="size"] article code').first()).toContainText(
+      'size="small"',
+    );
+  });
+
+  test('When the usage story is rendered, Then each gutter changes the inline padding and axe reports no serious violations', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Layout/Container', 'Usage'));
+    await waitForStoryContent(page, '[data-section="gutter"] au-container >> nth=0');
+
+    const paddings = await page
+      .locator('[data-section="gutter"] au-container')
+      .evaluateAll((elements) =>
+        elements.map(
+          (element) =>
+            getComputedStyle(element.shadowRoot?.querySelector('[part="container"]') as Element)
+              .paddingInlineStart,
+        ),
+      );
+    expect(paddings[0]).toBe('0px');
+    expect(new Set(paddings).size).toBe(7);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
   });
 
   test('When a centered container is rendered, Then its width wrapper uses the shared spacing tokens', async ({

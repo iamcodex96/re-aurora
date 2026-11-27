@@ -1,18 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { openModuleFixture } from './helpers/module-fixture';
-import { expectStoryIndexed, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Feedback/Alert';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
-const STORIES = [
-  'Playground',
-  'Variants',
-  'Live Regions',
-  'Without Title',
-  'Custom Icon',
-  'Dynamic',
-  'Keyboard',
+const USAGE_SECTIONS = [
+  'variant',
+  'title',
+  'dismissible',
+  'icon',
+  'live',
+  'dynamic',
+  'keyboard',
 ] as const;
 
 interface RecordedDismiss {
@@ -45,9 +45,9 @@ async function openStory(
 const openVariants = (page: Page, request: APIRequestContext) =>
   openStory(page, request, 'Variants', '#alert-variants au-alert >> nth=0');
 const openKeyboard = (page: Page, request: APIRequestContext) =>
-  openStory(page, request, 'Keyboard', '#alert-keyboard au-alert >> nth=0');
+  openStory(page, request, 'Usage', '#alert-keyboard au-alert >> nth=0');
 const openDynamic = (page: Page, request: APIRequestContext) =>
-  openStory(page, request, 'Dynamic', '#alert-dynamic');
+  openStory(page, request, 'Usage', '#alert-dynamic');
 
 /** Record `au-before-dismiss` at the document, with the properties the contract documents. */
 async function recordDismissEvents(page: Page): Promise<void> {
@@ -127,12 +127,30 @@ async function tabUntil(
 }
 
 test.describe('Given the au-alert story catalogue', () => {
-  test('Task 5 When Storybook is indexed, Then every story the alert e2e relies on exists', async ({
+  test('When the Storybook catalogue is read, Then the alert has exactly the Playground, Variants and Usage stories', async ({
     request,
   }) => {
-    await expectStoryIndexed(
-      request,
-      STORIES.map((name) => ({ title: TITLE, name })),
+    expect(await listStoryNames(request, TITLE)).toEqual(['Playground', 'Usage', 'Variants']);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use the alert in its own section', async ({
+    page,
+    request,
+  }) => {
+    await openStory(page, request, 'Usage', '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    await expect(page.locator('[data-section="variant"] au-alert')).toHaveCount(4);
+    await expect(page.locator('[data-section="dismissible"] au-alert[dismissible]')).toHaveCount(1);
+    await expect(page.locator('[data-section="icon"] au-alert au-icon[slot="icon"]')).toHaveCount(
+      1,
+    );
+    await expect(page.locator('[data-section="live"] au-alert')).toHaveCount(3);
+    await expect(page.locator('[data-section="variant"] article code').first()).toContainText(
+      'variant="info"',
     );
   });
 });
@@ -167,14 +185,15 @@ test.describe('Given au-alert semantics', () => {
     }
   });
 
-  test('AC-3.A12 When Live Regions renders, Then live overrides the variant role and off is not a live region', async ({
+  test('AC-3.A12 When the live section of Usage renders, Then live overrides the variant role and off is not a live region', async ({
     page,
     request,
   }) => {
-    await openStory(page, request, 'Live Regions', '#alert-live-regions au-alert >> nth=0');
+    await openStory(page, request, 'Usage', '[data-section="live"] au-alert >> nth=0');
+    const live = page.locator('[data-section="live"]');
 
-    const alertTexts = await regionTexts(page.getByRole('alert'));
-    const statusTexts = await regionTexts(page.getByRole('status'));
+    const alertTexts = await regionTexts(live.getByRole('alert'));
+    const statusTexts = await regionTexts(live.getByRole('status'));
     const has = (texts: string[], needle: string) => texts.some((text) => text.includes(needle));
 
     expect(has(alertTexts, 'This action cannot be undone.')).toBe(false);
@@ -261,12 +280,12 @@ test.describe('Given au-alert empty state and title', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Without Title', '#alert-without-title au-alert >> nth=0');
-    const titles = page.locator('#alert-without-title au-alert [part="title"]');
+    await openStory(page, request, 'Usage', '[data-section="title"] au-alert >> nth=0');
+    const titles = page.locator('[data-section="title"] au-alert [part="title"]');
     await expect(titles.first()).toHaveCSS('display', 'none');
 
     await page
-      .locator('#alert-without-title au-alert')
+      .locator('[data-section="title"] au-alert')
       .first()
       .evaluate((el) => el.insertAdjacentHTML('afterbegin', '<strong slot="title">Added</strong>'));
     await expect(titles.first()).toBeVisible();
@@ -603,17 +622,16 @@ test.describe('Given au-alert accessibility', () => {
     });
   }
 
-  for (const [story, ready] of [
-    ['Live Regions', '#alert-live-regions au-alert >> nth=0'],
-    ['Without Title', '#alert-without-title au-alert >> nth=0'],
-    ['Custom Icon', '#alert-custom-icon au-alert >> nth=0'],
-    ['Keyboard', '#alert-keyboard au-alert >> nth=0'],
-  ] as const) {
-    test(`AC-3.A29 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
+  for (const theme of THEMES) {
+    test(`AC-3.A29 When axe runs on Usage in the ${theme} theme, Then it reports no serious or critical violations`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, story, ready);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openStory(page, request, 'Usage', '[data-section="variant"] au-alert >> nth=0');
+      await page.evaluate((value) => {
+        document.documentElement.setAttribute('data-aurora-theme', value);
+      }, theme);
       await expect(page.locator('au-alert [part="alert"]').first()).toBeVisible();
 
       expect(await seriousOrCritical(page)).toEqual([]);

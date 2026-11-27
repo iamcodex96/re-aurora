@@ -131,7 +131,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 - [x] Data display (`au-badge`, `au-card`).
 - [x] Actions and primitives (`au-button`, `au-icon`).
 - [x] Forms (`au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-radio`, `au-radio-group`, `au-switch`, `au-select`).
-- [ ] Layout and feedback (`au-container`, `au-alert`, `au-toast`).
+- [x] Layout and feedback (`au-container`, `au-alert`, `au-toast`).
 - [ ] Overlays (`au-dialog`, `au-popover`, `au-tooltip`).
 - [ ] Navigation (`au-navbar`, `au-nav-link`, `au-nav-group`, `au-sidebar-nav`, `au-breadcrumb`, `au-tabs`, `au-toc`).
 - [ ] Add a lint or `check:storybook` rule that fails when a component has any story other than the three.
@@ -308,7 +308,7 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 - [ ] Complete accessibility review including manual keyboard and screen-reader workflows.
 - [ ] Measure the toast spikes S14 to S25 (`docs/specs/phase5-step4-toast.md`) in Firefox and WebKit, especially the re-parenting of the region into a modal (R11) and the top-layer re-show (R14).
 - [ ] Screen-reader checks of toast announcements (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari): the first toast after the region is auto-created, a dedupe re-announcement, a `danger` toast, and an announcement right after the region moves into a modal `au-dialog` (R10 settle delay).
-- [ ] Manually check `au-alert` announcements with the `Dynamic` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
+- [ ] Manually check `au-alert` announcements with the `dynamic` section of the `Usage` story (NVDA + Firefox, NVDA + Chrome, VoiceOver + Safari), especially slotted light-DOM content inside a shadow live region under WebKit + VoiceOver; see the manual checks in `docs/specs/phase5-step3-feedback.md`.
 - [ ] Screen-reader check (NVDA + Chrome, NVDA + Firefox, VoiceOver + Safari) of the `au-button` forwarded `pressed`, `expanded`, `haspopup`, `controls` and `current` states, and of the host `generic` artifact (`docs/specs/phase5-step5-button-aria-link.md`, B2). A double announcement there blocks release of this contract (the fallback is non-`aria-` property names, a breaking change).
 - [ ] Measure the `au-button` spikes S1, S4, S5, S7 and S8 (`docs/specs/phase5-step5-button-aria-link.md`) in Firefox and WebKit.
 - [ ] `au-tabs`: screen-reader check, and Firefox and WebKit measurements of the indicator and `<template>` stamping (see the Step 5 `au-tabs` item).

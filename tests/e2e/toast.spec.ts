@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type ElementHandle, type Page } from '@playwright/test';
 import { axNode } from './helpers/ax';
 import { openModuleFixture } from './helpers/module-fixture';
+import { listStoryNames } from './helpers/storybook';
 import {
   FORCE,
   activeInfo,
@@ -33,6 +34,22 @@ const OFFSET = 16;
 const story = (page: Page, request: Parameters<typeof openStory>[1], name: string, ready: string) =>
   openStory(page, request, TITLE, name, ready);
 
+/** The Usage page, ready once the named `data-section` is mounted. */
+const usage = (page: Page, request: Parameters<typeof openStory>[1], section: string) =>
+  story(page, request, 'Usage', `[data-section="${section}"]`);
+
+const USAGE_SECTIONS = [
+  'basic',
+  'action',
+  'duration',
+  'placement',
+  'in-dialog',
+  'nested-dialogs',
+  'native-dialog',
+  'non-modal-dialog',
+  'focus',
+] as const;
+
 /** Focus the inner native button of an `au-button`, as a keyboard user would arrive on it. */
 const focusInner = (page: Page, selector: string) =>
   page.locator(selector).evaluate((host) => {
@@ -45,7 +62,7 @@ const deepFocusChain = async (page: Page): Promise<string[]> => (await activeInf
 async function tabUntil(
   page: Page,
   reached: (chain: string[]) => boolean,
-  limit = 20,
+  limit = 80,
 ): Promise<string[]> {
   let before = await deepFocusChain(page);
   for (let count = 0; count < limit; count += 1) {
@@ -87,12 +104,46 @@ async function waitForHitTest(handle: ElementHandle<Element>): Promise<void> {
   await expect.poll(() => hitTestsAsItself(handle)).toBe(true);
 }
 
+test.describe('Feedback/Toast: story catalogue', () => {
+  test('When the Storybook catalogue is read, Then the toast has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, TITLE)).toEqual(['Playground', 'Usage', 'Variants']);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use toasts in its own section', async ({
+    page,
+    request,
+  }) => {
+    await usage(page, request, 'basic');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual([...USAGE_SECTIONS]);
+    await expect(page.locator('[data-section="basic"] article code').first()).toContainText(
+      'showToast',
+    );
+  });
+
+  test('When the Playground trigger is activated, Then a toast with the control values appears', async ({
+    page,
+    request,
+  }) => {
+    await story(page, request, 'Playground', '#toast-playground');
+
+    await page.locator('#show').click();
+
+    await expect.poll(() => toastTexts(page)).toEqual(['report.pdf was saved.']);
+  });
+});
+
 test.describe('Feedback/Toast: showing a toast', () => {
   test('AC-4.Q23 When #save is activated with Enter, Then the toast is in the block-end inline-end corner, the status announcer is exposed and written, and focus does not move', async ({
     page,
     request,
   }) => {
-    await story(page, request, 'Basic', '#toast-basic');
+    await usage(page, request, 'basic');
     await focusInner(page, '#save');
     const chainBefore = await deepFocusChain(page);
     expect(chainBefore).toEqual(['au-button#save', 'button']);
@@ -117,7 +168,7 @@ test.describe('Feedback/Toast: showing a toast', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Basic', '#toast-basic');
+    await usage(page, request, 'basic');
     await page.locator('#show-later').click();
     await page.locator('#name').click();
 
@@ -135,7 +186,7 @@ test.describe('Feedback/Toast: focus when a toast leaves', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Basic', '#toast-basic');
+    await usage(page, request, 'focus');
     await focusInner(page, '#show-two');
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await toastTexts(page)).length).toBe(2);
@@ -158,7 +209,7 @@ test.describe('Feedback/Toast: focus when a toast leaves', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Basic', '#toast-basic');
+    await usage(page, request, 'focus');
     await page.locator('#show-two').evaluate((host) => {
       (host.shadowRoot?.querySelector('button') as HTMLElement).focus();
     });
@@ -181,7 +232,7 @@ test.describe('Feedback/Toast: queue', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Basic', '#toast-basic');
+    await usage(page, request, 'basic');
     await page.locator('#show-five').click();
     await expect
       .poll(() => toastTexts(page))
@@ -203,7 +254,7 @@ test.describe('Feedback/Toast: queue', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Short Duration', '#toast-short-duration');
+    await usage(page, request, 'duration');
     await page.locator('#show-short').click();
     await expect.poll(async () => (await toastTexts(page)).length).toBe(1);
 
@@ -283,7 +334,7 @@ test.describe('Feedback/Toast: package consumers', () => {
   }) => {
     const warnings = collectWarnings(page);
     await page.addInitScript(FORCE.noPopoverApi);
-    await story(page, request, 'Basic', '#toast-basic');
+    await usage(page, request, 'basic');
 
     await page.locator('#save').click();
 
@@ -307,7 +358,7 @@ test.describe('Feedback/Toast: package consumers', () => {
     request,
   }) => {
     await page.setViewportSize({ width: 1000, height: 700 });
-    await story(page, request, 'Placements', '#toast-placements');
+    await usage(page, request, 'placement');
     await page.locator('#show').click();
     await expect.poll(async () => (await toastTexts(page)).length).toBe(1);
 
@@ -348,7 +399,7 @@ test.describe('Feedback/Toast: package consumers', () => {
     }
 
     await page.evaluate(() =>
-      document.getElementById('region')?.setAttribute('placement', 'bogus'),
+      document.querySelector('au-toast-region')?.setAttribute('placement', 'bogus'),
     );
     const bogus = (await stackBox(page))!;
     expect(bogus.bottom).toBeCloseTo(700 - OFFSET, 0);
@@ -356,7 +407,7 @@ test.describe('Feedback/Toast: package consumers', () => {
 
     await page.evaluate(() => {
       document.documentElement.dir = 'rtl';
-      document.getElementById('region')?.setAttribute('placement', 'bottom-end');
+      document.querySelector('au-toast-region')?.setAttribute('placement', 'bottom-end');
     });
     const rtl = (await stackBox(page))!;
     expect(rtl.left).toBeCloseTo(OFFSET, 0);
@@ -373,7 +424,7 @@ test.describe('Feedback/Toast: the action button', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'With Action', '#toast-with-action');
+    await usage(page, request, 'action');
     await recordEvents(page, ['au-before-dismiss']);
     await focusInner(page, '#show-action');
     await page.keyboard.press('Enter');
@@ -437,7 +488,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'In Dialog', '#toast-in-dialog');
+    await usage(page, request, 'in-dialog');
     await recordEvents(page, ['au-before-dismiss']);
     await page.locator('#dialog-open').click();
     await expect.poll(() => isDialogOpen(page, '#dialog')).toBe(true);
@@ -472,7 +523,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'In Dialog', '#toast-in-dialog');
+    await usage(page, request, 'in-dialog');
     await page.locator('#dialog-open').click();
     await expect.poll(() => isDialogOpen(page, '#dialog')).toBe(true);
     await page.locator('#dialog-toast').click();
@@ -496,7 +547,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'In Dialog', '#toast-in-dialog');
+    await usage(page, request, 'in-dialog');
     await recordEvents(page, ['au-before-dismiss']);
     await page.locator('#page-toast').click();
     await expect.poll(async () => (await toastTexts(page)).length).toBe(1);
@@ -518,7 +569,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Nested Dialogs', '#toast-nested-dialogs');
+    await usage(page, request, 'nested-dialogs');
     await page.locator('#outer-open').click();
     await expect.poll(() => isDialogOpen(page, '#outer')).toBe(true);
     await page.locator('#inner-open').click();
@@ -545,7 +596,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'Native Dialog', '#toast-native-dialog');
+    await usage(page, request, 'native-dialog');
     await page.locator('#native-open').click();
     await expect
       .poll(() =>
@@ -563,7 +614,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     await page.locator('#native-close').click();
     await expect.poll(() => regionParent(page)).toBe('body');
 
-    await story(page, request, 'Non Modal Dialog', '#toast-non-modal-dialog');
+    await usage(page, request, 'non-modal-dialog');
     await page.locator('#non-modal-open').click();
     await expect.poll(() => isDialogOpen(page, '#non-modal')).toBe(true);
     await page.locator('#non-modal-toast').click();
@@ -576,7 +627,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
     page,
     request,
   }) => {
-    await story(page, request, 'In Dialog', '#toast-in-dialog');
+    await usage(page, request, 'in-dialog');
     await page.locator('#dialog-open').click();
     await expect.poll(() => isDialogOpen(page, '#dialog')).toBe(true);
     for (let count = 0; count < 4; count += 1) await page.locator('#dialog-toast').click();
@@ -759,7 +810,7 @@ test.describe('Feedback/Toast: themes, forced colors and motion', () => {
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await story(page, request, 'With Action', '#toast-with-action');
+    await usage(page, request, 'action');
     await page.locator('#show-action').click();
     await expect.poll(async () => (await toastTexts(page)).length).toBe(1);
 
@@ -786,16 +837,16 @@ test.describe('Feedback/Toast: accessibility', () => {
     });
   }
 
-  for (const [name, ready, trigger] of [
-    ['Basic', '#toast-basic', '#save'],
-    ['With Action', '#toast-with-action', '#show-action'],
+  for (const [section, trigger] of [
+    ['basic', '#save'],
+    ['action', '#show-action'],
   ] as const) {
-    test(`AC-4.N9 When axe runs on ${name} with a toast shown, Then there are no serious or critical violations`, async ({
+    test(`AC-4.N9 When axe runs on the ${section} section of Usage with a toast shown, Then there are no serious or critical violations`, async ({
       page,
       request,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await story(page, request, name, ready);
+      await usage(page, request, section);
       await page.locator(trigger).click();
       await expect.poll(async () => (await toastTexts(page)).length).toBe(1);
 
@@ -803,12 +854,12 @@ test.describe('Feedback/Toast: accessibility', () => {
     });
   }
 
-  test('AC-4.N9 When axe runs on In Dialog with the dialog open and a toast shown, Then there are no serious or critical violations', async ({
+  test('AC-4.N9 When axe runs on the in-dialog section of Usage with the dialog open and a toast shown, Then there are no serious or critical violations', async ({
     page,
     request,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await story(page, request, 'In Dialog', '#toast-in-dialog');
+    await usage(page, request, 'in-dialog');
     await page.locator('#dialog-open').click();
     await expect.poll(() => isDialogOpen(page, '#dialog')).toBe(true);
     await page.locator('#dialog-toast').click();

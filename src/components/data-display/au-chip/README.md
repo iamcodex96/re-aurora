@@ -155,6 +155,15 @@ Removing the focused control would drop focus to `<body>`. Before it dispatches 
 - The layout is logical: the check and the start slot sit at the inline start, the remove button at the inline end.
 - Recommended markup: `<ul role="list" aria-label="Filters">` with one `li` per chip.
 
+## Chip row or segmented control
+
+Both look like a row of small choices, so route by behavior:
+
+- A set of **selection-only** chips that needs **one tab stop**, a **group name** or a **form value** is [`au-segmented-control`](../../forms/au-segmented-control/README.md) with `multiple` (toggle semantics, arrow-key navigation, `values`, one `FormData` entry per selected option). `au-chip` is **not** a supported item of that control: the chip's inner native toggle button is its own tab stop and would fight the roving tabindex.
+- A row that **mixes removable and static pills**, or wraps freely as a list of independent filters, stays a list of `au-chip`. Each chip keeps its own tab stop, its own `au-chip-change` and its `au-before-remove`.
+
+The visual family differs (connected segments against free pills). That is accepted: this section routes by behavior. See `docs/specs/phase5-step7-form-action.md`, SG-D13.
+
 ## Known limits and Phase 6 checks
 
 - There is no chip group (no roving focus, no group semantics) and no chip input; a grouped single or multi selection is a later toggle group.

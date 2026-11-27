@@ -111,6 +111,10 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 - **Cancel.** Not cancelable. A cancelable `au-before-toggle` would follow the `au-before-<action>` rule and is an additive later change.
 - **`au-item-update`** is internal (see the grouped-components convention): the item dispatches it after `open` or `disabled` change, and the accordion re-syncs on it.
 
+### Segmented control events: `input` and `change`
+
+`au-segmented-control` has no native control, so, like `au-radio-group`, it dispatches its own composed, bubbling `input` and then `change` from the host, and **only when the user changes the selection** (single mode: arrow keys, Space or a click on an unselected option; multiple mode: Space, Enter or a click, which toggle). Read `value` (single) or `values` (multiple, a new array every time) from the host. Programmatic changes (`value`, `values`, `option.selected`), switching `multiple`, form reset and state restore dispatch nothing, and neither does a click on the already-selected option in single mode. Its `au-segmented-option` items send the internal `au-item-update` to the group; it is not part of the public contract.
+
 ### Clipboard event: `au-copy`
 
 `copyText()` (`@re-code/aurora/clipboard`) is a service, not an element, and it reports every copy with one `au-copy` event. It is an after-event: it reports the result, and nothing can be canceled (`cancelable: false`, `bubbles: true`, `composed: true`). It is built with the document-derived `CustomEvent` constructor.

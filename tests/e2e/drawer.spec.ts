@@ -50,7 +50,15 @@ const mediumInlineSize = (page: Page): Promise<number> =>
 async function openDrawer(page: Page, placement: string, section = 'drawer'): Promise<void> {
   await page.locator(`#${section}-trigger-${placement}`).click();
   await expect(page.locator(`#${section}-dialog-${placement}`)).toHaveAttribute('open', '');
+  await entered(page);
+}
+
+/** Wait until the entry transition has ended, so that a box is measured at its resting place. */
+async function entered(page: Page): Promise<void> {
   await settle(page);
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))),
+  );
   await settle(page);
 }
 
@@ -100,7 +108,8 @@ test.describe('au-dialog drawer catalogue', () => {
 });
 
 test.describe('au-dialog drawer geometry', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
+  // Boxes are measured at rest: the entry slide is covered by AC-7.DR10.
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 
   test('AC-7.DR4 When the start drawer opens at 1280x800, Then it is attached to the left edge, 800px tall and as wide as the medium token', async ({
     page,
@@ -259,8 +268,7 @@ test.describe('au-dialog drawer behavior', () => {
     await usage(page, request, 'drawer-non-modal');
     await page.locator('#drawer-non-modal-trigger').click();
     await expect(page.locator('#drawer-non-modal-dialog')).toHaveAttribute('open', '');
-    await settle(page);
-    await settle(page);
+    await entered(page);
 
     const box = await boxOf(surface(page, 'drawer-non-modal-dialog'));
     expect(box.right).toBe(1280);
@@ -296,15 +304,26 @@ test.describe('au-dialog drawer behavior', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await usage(page, request, 'drawer');
-    await page.evaluate(() => window.scrollTo(0, 120));
-    const before = await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0);
-    expect(before).toBeGreaterThan(0);
+    const pageScroll = () => page.evaluate(() => document.scrollingElement?.scrollTop ?? 0);
     await openDrawer(page, 'start');
+    const before = await pageScroll();
+    expect(before).toBeGreaterThan(0);
 
+    // Without the lock the same wheel does scroll the page, so the check below cannot pass for free.
+    await page.evaluate(() => document.documentElement.style.setProperty('overflow', 'visible'));
     await page.mouse.move(1000, 400);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(pageScroll).not.toBe(before);
+    await page.evaluate(() => {
+      document.documentElement.style.removeProperty('overflow');
+      window.scrollTo(0, 0);
+    });
+    await page.evaluate((top) => window.scrollTo(0, top), before);
+    expect(await pageScroll()).toBe(before);
+
     await page.mouse.wheel(0, 600);
     await settle(page);
-    expect(await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBe(before);
+    expect(await pageScroll()).toBe(before);
 
     const body = page.locator('#drawer-dialog-start [part="body"]');
     expect(
@@ -319,7 +338,7 @@ test.describe('au-dialog drawer behavior', () => {
       await settle(page);
     }
     expect(await body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-    expect(await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBe(before);
+    expect(await pageScroll()).toBe(before);
   });
 
   test('AC-7.DR9 When the drawer navigation opens, Then its current link is revealed inside the body, a link click closes it with reason api, and axe finds no duplicate id or landmark-unique violation', async ({
@@ -331,11 +350,12 @@ test.describe('au-dialog drawer behavior', () => {
     await recordEvents(page, EVENTS);
 
     await expect(page.getByRole('navigation', { name: 'Sidebar' })).toHaveCount(1);
+    await page.locator('#drawer-navigation-open').scrollIntoViewIfNeeded();
+    const pageBefore = await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0);
     await page.locator('#drawer-navigation-open').click();
     await expect(page.locator('#drawer-navigation-dialog')).toHaveAttribute('open', '');
     await expect(page.getByRole('navigation', { name: 'Drawer navigation' })).toBeVisible();
-    await settle(page);
-    await settle(page);
+    await entered(page);
 
     const group = page.locator('#drawer-navigation-drawer-chapters-group');
     expect(
@@ -345,7 +365,7 @@ test.describe('au-dialog drawer behavior', () => {
     const current = await boxOf(page.locator('#drawer-navigation-drawer-current-link a'));
     expect(current.top).toBeGreaterThanOrEqual(body.top);
     expect(current.bottom).toBeLessThanOrEqual(body.bottom);
-    expect(await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBe(0);
+    expect(await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)).toBe(pageBefore);
 
     const results = await new AxeBuilder({ page }).analyze();
     const ids = results.violations.map((violation) => violation.id);

@@ -124,3 +124,11 @@
   color: var(--aurora-color-primary, #3157a4);
   font-size: 0.8rem;
 }
+
+/*
+ * The documented scroll lock (README, "Recipes"), limited to the drawer sections of this page, so the
+ * other sections keep their layout while a modal dialog is open.
+ */
+html:has([data-section^='drawer'] au-dialog[open]:not([non-modal])) {
+  overflow: hidden;
+}

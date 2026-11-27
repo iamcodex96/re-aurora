@@ -594,6 +594,15 @@ test.describe('Given au-slider in every theme', () => {
     const invalid = await read('invalid', [0.2], mark);
     expect(paintedAs(invalid.pixels[0] ?? '', mark, invalid.canvas), 'invalid fill').toBe(true);
     expect(invalid.thumb, 'the invalid thumb is drawn in Mark').not.toBeNull();
+    // The border is thicker than the usual 2px: the thumb fills the 24px box, so the pixel 3px below
+    // its top is inside a 4px border (Mark) and inside the face of a 2px one.
+    const invalidBox = await boxOf(inputOf(slider(page, '[data-variant="invalid"]')));
+    const invalidCenter = ((invalid.thumb?.left ?? 0) + (invalid.thumb?.right ?? 0)) / 2;
+    const [thickBorder] = (await readPixels(page, invalidBox, [[invalidCenter, 3]], mark)).pixels;
+    expect(
+      paintedAs(thickBorder ?? '', mark, invalid.canvas),
+      `invalid thumb border at 3px (${thickBorder})`,
+    ).toBe(true);
 
     await page.keyboard.press('Tab');
     await expect(inputOf(slider(page, '[data-variant="default"]'))).toBeFocused();
@@ -639,11 +648,32 @@ test.describe('Given au-slider in every theme', () => {
       });
     const isZero = (value: string) => /^0(s|ms)$/.test(value.trim());
 
+    // The duration the thumb rules use is a custom property on the host, which `getComputedStyle`
+    // does report: above 0s normally, and 0s under reduced motion, even for a custom token.
+    const token = () =>
+      page.evaluate(() => {
+        const input = document.querySelector('au-slider')?.shadowRoot?.querySelector('input');
+        return input
+          ? getComputedStyle(input).getPropertyValue('--_slider-transition-duration')
+          : '';
+      });
+    const seconds = (value: string): number =>
+      value.trim().endsWith('ms') ? parseFloat(value) / 1000 : parseFloat(value);
+    // A consumer's own duration token must not escape the reduced-motion policy.
+    await page.evaluate(() =>
+      (document.querySelector('au-slider') as HTMLElement | null)?.style.setProperty(
+        '--aurora-slider-transition-duration',
+        '300ms',
+      ),
+    );
+    expect(seconds(await token())).toBeGreaterThan(0);
+
     const normal = await durations();
     expect(normal.length).toBeGreaterThan(0);
     expect(normal.some((value) => !isZero(value))).toBe(true);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(async () => seconds(await token()), POLL).toBe(0);
     await expect
       .poll(async () => {
         const reduced = await durations();

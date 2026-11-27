@@ -263,6 +263,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  // Also beats a consumer's own `--aurora-slider-transition-duration`.
+  :host {
+    --_slider-transition-duration: 0s;
+  }
+
   .slider__control::-webkit-slider-thumb {
     transition-duration: 0s;
   }
@@ -295,7 +300,11 @@
     --_slider-thumb-border: Mark;
   }
 
-  .slider--invalid .slider__control::-webkit-slider-thumb,
+  // One rule per engine: a selector list with a pseudo-element the engine does not know is dropped.
+  .slider--invalid .slider__control::-webkit-slider-thumb {
+    border-width: 4px;
+  }
+
   .slider--invalid .slider__control::-moz-range-thumb {
     border-width: 4px;
   }

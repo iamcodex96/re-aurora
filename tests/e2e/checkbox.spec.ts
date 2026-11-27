@@ -5,7 +5,7 @@ import {
   leaveAndReturnThroughHistory,
   openRestoreFixture,
 } from './helpers/form-restore';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Forms/Checkbox';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
@@ -56,7 +56,7 @@ async function recordEvents(page: Page): Promise<void> {
 
 /** Open Form Associated and start recording. */
 async function openFormStory(page: Page, request: APIRequestContext): Promise<void> {
-  await openStory(page, request, 'Form Associated', '#checkbox-form');
+  await openStory(page, request, 'Usage', '#checkbox-form');
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
   await recordEvents(page);
 }
@@ -186,7 +186,7 @@ test.describe('Given au-checkbox', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'States');
+    await openStory(page, request, 'Variants');
     const checkbox = box(page, 'Indeterminate');
     const indeterminateHost = page.locator('au-checkbox[label="Indeterminate"]');
 
@@ -327,7 +327,7 @@ test.describe('Given au-checkbox theming and accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'States');
+    await openStory(page, request, 'Variants');
 
     await expect
       .poll(() => indicatorStyle(page, 'Checked', 'background-color'))
@@ -376,7 +376,7 @@ test.describe('Given au-checkbox theming and accessibility', () => {
     }
   });
 
-  for (const story of ['Playground', 'States']) {
+  for (const story of ['Playground', 'Variants', 'Usage']) {
     test(`AC-5.T5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
       page,
       request,
@@ -410,5 +410,34 @@ test.describe('Given au-checkbox theming and accessibility', () => {
       (fieldset as HTMLFieldSetElement).disabled = false;
     });
     await expect(checkbox).toBeEnabled();
+  });
+});
+
+test.describe('Given the au-checkbox stories', () => {
+  test('When the Storybook catalogue is read, Then au-checkbox has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Checkbox')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-checkbox in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Checkbox', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['states', 'content', 'validation', 'form']);
+    for (const section of ['states', 'content', 'validation', 'form']) {
+      await expect(page.locator(`[data-section="${section}"] au-checkbox`).first()).toBeVisible();
+    }
+    await expect(page.locator('[data-section] code').first()).toBeVisible();
   });
 });

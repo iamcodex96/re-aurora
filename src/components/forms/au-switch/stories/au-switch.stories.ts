@@ -1,5 +1,6 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import './au-switch.stories.scss';
 
 interface SwitchStoryArgs {
   label: string;
@@ -26,7 +27,7 @@ const meta = {
     disabled: false,
   },
   render: (args: SwitchStoryArgs) => html`
-    <div style="max-width: 28rem; padding: 2rem;">
+    <div class="switch-story-stage">
       <au-switch
         label=${args.label}
         hint=${args.hint}
@@ -51,9 +52,9 @@ type Story = StoryObj<SwitchStoryArgs>;
 
 export const Playground: Story = {};
 
-export const States: Story = {
+export const Variants: Story = {
   render: () => html`
-    <div style="display: grid; gap: 1.25rem; max-width: 28rem; padding: 2rem;">
+    <div class="switch-story-grid">
       <au-switch label="Default"></au-switch>
       <au-switch label="With hint" hint="You can change this later."></au-switch>
       <au-switch label="Required" required></au-switch>
@@ -66,67 +67,146 @@ export const States: Story = {
   `,
 };
 
-export const FormAssociated: Story = {
-  render: () => {
-    const log = (form: HTMLFormElement | null, text: string): void => {
-      const output = form?.querySelector('output');
-      if (output) output.textContent = text;
-    };
+const usageHeading = (index: string, title: string, description: unknown) => html`
+  <header class="switch-usage__heading">
+    <span>${index}</span>
+    <h2>${title}</h2>
+    <p>${description}</p>
+  </header>
+`;
 
-    const handleSubmit = (event: Event): void => {
-      // Keep the Storybook iframe on the story page.
-      event.preventDefault();
-      const form = event.currentTarget as HTMLFormElement;
-      const entries = Array.from(new FormData(form).entries()).map(
-        ([key, value]) => `${key}=${JSON.stringify(String(value))}`,
-      );
-      log(form, `submit: ${entries.join('&')}`);
-    };
-
-    const handleReset = (event: Event): void => {
-      log(event.currentTarget as HTMLFormElement, 'reset');
-    };
-
-    return html`
-      <form
-        id="switch-form"
-        @submit=${handleSubmit}
-        @reset=${handleReset}
-        style="display: grid; gap: 1rem; max-width: 28rem; padding: 2rem;"
-      >
-        <au-switch name="alerts" value="yes" label="Enable alerts" checked required></au-switch>
-        <au-switch name="digest" label="Weekly digest"></au-switch>
-        <au-switch name="plain" label="Default value" checked></au-switch>
-        <au-switch name="disabled-switch" label="Disabled switch" checked disabled></au-switch>
-        <fieldset
-          id="switch-disabled-fieldset"
-          disabled
-          style="display: grid; gap: 0.5rem; border: 1px solid var(--aurora-color-border); padding: 0.75rem;"
-        >
-          <legend>Disabled fieldset</legend>
-          <au-switch name="fieldset-switch" label="Fieldset switch" checked></au-switch>
-        </fieldset>
-        <div style="display: flex; gap: 0.75rem;">
-          <au-button type="submit">Submit</au-button>
-          <au-button type="reset" variant="outline">Reset</au-button>
-        </div>
-        <output aria-live="polite"></output>
-      </form>
-    `;
-  },
+const logFormEvent = (form: HTMLFormElement | null, text: string): void => {
+  const output = form?.querySelector('output');
+  if (output) output.textContent = text;
 };
 
-export const RTL: Story = {
+const handleFormSubmit = (event: Event): void => {
+  // Keep the Storybook iframe on the story page.
+  event.preventDefault();
+  const form = event.currentTarget as HTMLFormElement;
+  const entries = Array.from(new FormData(form).entries()).map(
+    ([key, value]) => `${key}=${JSON.stringify(String(value))}`,
+  );
+  logFormEvent(form, `submit: ${entries.join('&')}`);
+};
+
+const handleFormReset = (event: Event): void => {
+  logFormEvent(event.currentTarget as HTMLFormElement, 'reset');
+};
+
+export const Usage: Story = {
+  parameters: { controls: { disable: true } },
   render: () => html`
-    <div style="display: grid; gap: 1.5rem; max-width: 28rem; padding: 2rem;">
-      <div dir="ltr" style="display: grid; gap: 0.75rem;">
-        <au-switch label="LTR off"></au-switch>
-        <au-switch label="LTR on" checked></au-switch>
-      </div>
-      <div dir="rtl" style="display: grid; gap: 0.75rem;">
-        <au-switch label="RTL off"></au-switch>
-        <au-switch label="RTL on" checked></au-switch>
-      </div>
-    </div>
+    <main class="switch-usage">
+      <header class="switch-usage__intro">
+        <p class="switch-usage__eyebrow">FORMS / SWITCH</p>
+        <h1>Using switches</h1>
+        <p>
+          A switch turns a setting on or off at once. It wraps a native checkbox with
+          <code>role="switch"</code>, so Space, the label click and the <code>change</code> event
+          behave like the platform, and its value is submitted only while it is on.
+        </p>
+      </header>
+
+      <section class="switch-usage__section" data-section="states">
+        ${usageHeading(
+          '01 / STATES',
+          'On, off, disabled and invalid',
+          html`<code>checked</code> is the on state; the thumb sits at the inline end.
+            <code>disabled</code> blocks interaction and removes the value from the form.
+            <code>required</code> keeps the form invalid until the switch is on, and
+            <code>error</code> marks it invalid with a linked message.`,
+        )}
+        <div class="switch-usage__grid">
+          <article class="switch-usage__sample">
+            <au-switch label="Dark mode" checked></au-switch>
+            <code>checked</code>
+          </article>
+          <article class="switch-usage__sample">
+            <au-switch label="Auto-save" disabled></au-switch>
+            <code>disabled</code>
+          </article>
+          <article class="switch-usage__sample">
+            <au-switch label="Share analytics" required></au-switch>
+            <code>required</code>
+          </article>
+          <article class="switch-usage__sample">
+            <au-switch label="Two-factor sign-in" error="This setting must be on."></au-switch>
+            <code>${`error="This setting must be on."`}</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="switch-usage__section" data-section="content">
+        ${usageHeading(
+          '02 / LABEL AND HINT',
+          'Naming the switch',
+          html`<code>label</code> sets the text and <code>hint</code> adds helper text linked to the
+            control. The default slot takes rich label content and replaces <code>label</code>.`,
+        )}
+        <div class="switch-usage__grid">
+          <article class="switch-usage__sample">
+            <au-switch label="Push alerts" hint="Sent to this device only."></au-switch>
+            <code>${`hint="Sent to this device only."`}</code>
+          </article>
+          <article class="switch-usage__sample">
+            <au-switch><strong>Slotted</strong> rich label</au-switch>
+            <code>default slot</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="switch-usage__section" data-section="rtl">
+        ${usageHeading(
+          '03 / RIGHT TO LEFT',
+          'Direction',
+          html`The track and thumb follow the writing direction: with <code>dir="rtl"</code> the on
+            position moves to the inline end on the left.`,
+        )}
+        <div id="switch-rtl" class="switch-usage__grid">
+          <article class="switch-usage__sample" dir="ltr">
+            <au-switch label="LTR off"></au-switch>
+            <au-switch label="LTR on" checked></au-switch>
+            <code>dir="ltr"</code>
+          </article>
+          <article class="switch-usage__sample" dir="rtl">
+            <au-switch label="RTL off"></au-switch>
+            <au-switch label="RTL on" checked></au-switch>
+            <code>dir="rtl"</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="switch-usage__section" data-section="form">
+        ${usageHeading(
+          '04 / FORM ASSOCIATION',
+          'Submit, reset and disabled fieldsets',
+          html`<code>name</code> and <code>value</code> are submitted only while the switch is on;
+            <code>on</code> is the default value. A form reset restores the initial state, and a
+            disabled switch, or one inside a disabled <code>&lt;fieldset&gt;</code>, is not
+            submitted.`,
+        )}
+        <form
+          id="switch-form"
+          class="switch-usage__form"
+          @submit=${handleFormSubmit}
+          @reset=${handleFormReset}
+        >
+          <au-switch name="alerts" value="yes" label="Enable alerts" checked required></au-switch>
+          <au-switch name="digest" label="Weekly digest"></au-switch>
+          <au-switch name="plain" label="Default value" checked></au-switch>
+          <au-switch name="disabled-switch" label="Disabled switch" checked disabled></au-switch>
+          <fieldset id="switch-disabled-fieldset" class="switch-usage__fieldset" disabled>
+            <legend>Disabled fieldset</legend>
+            <au-switch name="fieldset-switch" label="Fieldset switch" checked></au-switch>
+          </fieldset>
+          <div class="switch-usage__row">
+            <au-button type="submit">Submit</au-button>
+            <au-button type="reset" variant="outline">Reset</au-button>
+          </div>
+          <output aria-live="polite"></output>
+        </form>
+      </section>
+    </main>
   `,
 };

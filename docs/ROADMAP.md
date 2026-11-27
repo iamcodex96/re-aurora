@@ -130,7 +130,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 - [x] Data display (`au-badge`, `au-card`).
 - [x] Actions and primitives (`au-button`, `au-icon`).
-- [ ] Forms (`au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-radio`, `au-radio-group`, `au-switch`, `au-select`).
+- [x] Forms (`au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-radio`, `au-radio-group`, `au-switch`, `au-select`).
 - [ ] Layout and feedback (`au-container`, `au-alert`, `au-toast`).
 - [ ] Overlays (`au-dialog`, `au-popover`, `au-tooltip`).
 - [ ] Navigation (`au-navbar`, `au-nav-link`, `au-nav-group`, `au-sidebar-nav`, `au-breadcrumb`, `au-tabs`, `au-toc`).

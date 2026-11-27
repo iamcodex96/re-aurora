@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { resolveStoryUrl } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 test.describe('Given au-input', () => {
   test('When the playground story is rendered, Then its visible label names the native input', async ({
@@ -100,7 +100,7 @@ test.describe('Given au-input', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'States'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Variants'));
     const inputHost = page.locator('au-input').filter({ has: page.getByLabel('Price') });
 
     await expect(page.getByLabel('Price')).toBeVisible();
@@ -112,7 +112,7 @@ test.describe('Given au-input', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'States'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Variants'));
     const input = page.getByLabel('Invalid');
 
     await expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -124,11 +124,11 @@ test.describe('Given au-input', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Usage'));
     const input = page.getByLabel('Email address');
     await expect(input).toHaveValue('person@example.com');
 
-    const formValues = await page.locator('form').evaluate((form) => {
+    const formValues = await page.locator('#input-form').evaluate((form) => {
       const data = new FormData(form as HTMLFormElement);
       return {
         email: data.get('email'),
@@ -149,11 +149,11 @@ test.describe('Given au-input', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Usage'));
     const input = page.getByLabel('Fieldset-disabled value');
 
     await expect(input).toBeDisabled();
-    await page.locator('fieldset').evaluate((fieldset) => {
+    await page.locator('#input-disabled-fieldset').evaluate((fieldset) => {
       (fieldset as HTMLFieldSetElement).disabled = false;
     });
     await expect(input).toBeEnabled();
@@ -163,7 +163,7 @@ test.describe('Given au-input', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Usage'));
     const input = page.getByLabel('Email address');
 
     await input.fill('changed@example.com');
@@ -176,13 +176,13 @@ test.describe('Given au-input', () => {
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Form Associated'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Usage'));
     const input = page.getByLabel('Email address');
     await input.fill('');
     await expect(input).toHaveAttribute('aria-invalid', 'true');
 
     const isValid = await page
-      .locator('form')
+      .locator('#input-form')
       .evaluate((element) => (element as HTMLFormElement).checkValidity());
     expect(isValid).toBe(false);
   });
@@ -203,5 +203,34 @@ test.describe('Given au-input', () => {
         ['critical', 'serious'].includes(violation.impact ?? ''),
       ),
     ).toEqual([]);
+  });
+});
+
+test.describe('Given the au-input stories', () => {
+  test('When the Storybook catalogue is read, Then au-input has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Input')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-input in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Input', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['size', 'states', 'adornments', 'form']);
+    for (const section of ['size', 'states', 'adornments', 'form']) {
+      await expect(page.locator(`[data-section="${section}"] au-input`).first()).toBeVisible();
+    }
+    await expect(page.locator('[data-section] code').first()).toBeVisible();
   });
 });

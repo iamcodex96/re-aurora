@@ -267,15 +267,15 @@ These apply to `au-textarea`, `au-checkbox` and `au-switch`.
 | AC-x.T3 | e2e   | Given `page.emulateMedia({ forcedColors: 'active' })`, When the control is checked (or invalid, for the textarea), Then the indicator or border computes a system-color value and the state stays distinguishable through a non-color cue (a visible check, dash or thumb offset).                                                                    |
 | AC-x.T4 | e2e   | Given `page.emulateMedia({ reducedMotion: 'reduce' })`, When the state toggles, Then the computed `transition-duration` of the animated parts is `0s`.                                                                                                                                                                                                |
 | AC-x.T5 | e2e   | Given `<S> › Playground` and `<S> › States`, When axe runs, Then it reports no serious or critical violations, and the expected control is asserted present first.                                                                                                                                                                                    |
-| AC-x.T6 | e2e   | Given `<S> › Form Associated`, When the disabled fieldset is re-enabled, Then the control becomes enabled.                                                                                                                                                                                                                                            |
+| AC-x.T6 | e2e   | Given the form section of `<S> › Usage`, When the disabled fieldset is re-enabled, Then the control becomes enabled.                                                                                                                                                                                                                                  |
 
 Each component instantiates these as `AC-4.T1…`, `AC-5.T1…` and `AC-6.T1…`.
 
 **Stories (titles are stable; e2e depends on them):**
 
 - `Playground`
-- `States`: default, with hint, required, disabled, invalid with error, plus readonly for the textarea, and checked/indeterminate for the checkbox.
-- `Form Associated`: a form with submit/reset `au-button`s, an `<output>`, a disabled control and a disabled fieldset.
+- `Variants` (originally `States`): default, with hint, required, disabled, invalid with error, plus readonly for the textarea, and checked/indeterminate for the checkbox.
+- `Usage`: a form-association section (originally the `Form Associated` story) with submit/reset `au-button`s, an `<output>`, a disabled control and a disabled fieldset, next to the other numbered sections. Every component has exactly `Playground`, `Variants` and `Usage` (see `docs/COMPONENT_CONVENTIONS.md`).
 - Additional stories are listed per component below.
 
 ---
@@ -328,7 +328,7 @@ Each component instantiates these as `AC-4.T1…`, `AC-5.T1…` and `AC-6.T1…`
 | AC-4.8        | spec  | Given a native `input` event after editing, Then the host `value` updates. Given a native `change`, Then exactly one composed host `change` fires with `target === host`.                                                                                                                          |
 | AC-4.9        | spec  | Given no `label` but `aria-label`, Then the textarea has `aria-label`. Given both, Then `aria-label` is omitted.                                                                                                                                                                                   |
 | AC-4.10       | e2e   | Given `Forms/Textarea › Playground`, When the user types, Then `getByLabel(label)` has the text and the host `value` matches. The native `input` event reaches the host composed.                                                                                                                  |
-| AC-4.11       | e2e   | Given `Form Associated`, When submitted via `au-button type=submit`, Then `FormData` contains the named textarea value, including newlines, and the readonly value. Disabled and fieldset-disabled values are absent.                                                                              |
+| AC-4.11       | e2e   | Given the form section of `Usage`, When submitted via `au-button type=submit`, Then `FormData` contains the named textarea value, including newlines, and the readonly value. Disabled and fieldset-disabled values are absent.                                                                    |
 | AC-4.12       | e2e   | Given edited text, When `au-button type=reset` is clicked, Then the value returns to `default-value`.                                                                                                                                                                                              |
 | AC-4.13       | e2e   | Given a required empty textarea, When `form.checkValidity()` runs, Then it returns `false`. After the user interacts, `aria-invalid="true"` is set.                                                                                                                                                |
 | AC-4.14       | e2e   | Given `maxlength=5`, When typing 8 characters, Then the value length is 5.                                                                                                                                                                                                                         |
@@ -342,7 +342,7 @@ Each component instantiates these as `AC-4.T1…`, `AC-5.T1…` and `AC-6.T1…`
 1. Write the README contract, constants and types, and the package.json export entry. Done when the README is complete before any `.tsx`.
 2. Write the specs AC-4.1 to 4.9. Done when they are RED (the element is undefined or assertions fail).
 3. Implement `au-textarea.tsx` on the shared helper, plus the SCSS. Done when the specs are GREEN.
-4. Write the stories `Playground`, `States`, `Resize` and `Form Associated`, then the e2e tests AC-4.10 to 4.17 and AC-4.T\* in `tests/e2e/textarea.spec.ts`. Done when they go RED and then GREEN.
+4. Write the stories `Playground`, `Variants` and `Usage` (with `size`, `rows`, `resize`, `states` and `form` sections), then the e2e tests AC-4.10 to 4.17 and AC-4.T\* in `tests/e2e/textarea.spec.ts`. Done when they go RED and then GREEN.
 5. Update the catalog and tick box 4. Done when `npm run check` passes.
 
 ---
@@ -395,26 +395,26 @@ Each component instantiates these as `AC-4.T1…`, `AC-5.T1…` and `AC-6.T1…`
 
 ### Acceptance criteria
 
-| ID            | Level | Given / When / Then                                                                                                                                                                                                                    |
-| ------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-5.1        | spec  | Given defaults, Then a native `input[type=checkbox]` renders unchecked, the host `value` is `'on'`, and `[part=indicator]` has `aria-hidden="true"`.                                                                                   |
-| AC-5.2        | spec  | Given `checked`, Then the native input has `checked` and the host reflects `checked`.                                                                                                                                                  |
-| AC-5.3        | spec  | Given `indeterminate`, Then the host reflects the `indeterminate` attribute. The native property and the `mixed` state are verified only in e2e (AC-5.13). Add no test-only DOM markers.                                               |
-| AC-5.4        | spec  | Given `label="Accept"` and no slotted content, Then the label text renders. Given slotted content, Then the slot content is the label.                                                                                                 |
-| AC-5.5        | spec  | Given `hint`/`error`, Then `aria-describedby` and `aria-invalid` are set as in `au-input`.                                                                                                                                             |
-| AC-5.6        | spec  | Given `disabled`, Then the native input has `disabled`. Given `required`, Then it has `required`.                                                                                                                                      |
-| AC-5.7        | spec  | Given a native `change` dispatched on the inner input after its `checked` changed, Then the host `checked` mirrors it and exactly one composed host `change` fires.                                                                    |
-| AC-5.8        | spec  | Given `checked` toggled through `setProps`, Then the recorded `setFormValue` value and state follow: `('on','checked')` when checked, `(null,'unchecked')` when unchecked. Uses the shim recorder from Box 3.                          |
-| AC-5.9        | e2e   | Given `Forms/Checkbox › Playground`, When the checkbox is focused and Space is pressed, Then `getByRole('checkbox', { name })` is checked and one host `change` fires. Press again: unchecked, two changes total.                      |
-| AC-5.10       | e2e   | Given an unchecked checkbox, When its label text is clicked, Then it is checked and exactly one host `change` fires.                                                                                                                   |
-| AC-5.11       | e2e   | Given `Form Associated` with `name="terms"` and `value="yes"` checked, and `name="news"` unchecked, When submitted, Then `FormData.get('terms') === 'yes'` and `FormData.has('news') === false`. With no `value`, the value is `'on'`. |
-| AC-5.12       | e2e   | Given an initially unchecked checkbox that the user checked, When the form resets, Then it is unchecked. Given an initially checked one that the user unchecked, Then reset checks it again.                                           |
-| AC-5.13       | e2e   | Given `indeterminate`, Then `getByRole('checkbox')` reports `checked: 'mixed'`. When it is clicked, Then it is checked, the host `indeterminate` is `false` and the attribute is removed.                                              |
-| AC-5.14       | e2e   | Given `required` and unchecked, Then `form.checkValidity()` returns `false`. When checked, Then it returns `true`.                                                                                                                     |
-| AC-5.15       | e2e   | Given `disabled`, When clicked or when Space is pressed, Then the state is unchanged, it is excluded from `FormData` and no `change` fires. Disabled-fieldset exclusion is covered too.                                                |
-| AC-5.16       | e2e   | Given Tab navigation, Then the checkbox receives focus and the focus ring is visible on `[part=indicator]` (non-`none` outline or box-shadow).                                                                                         |
-| AC-5.17       | e2e   | Given form state restore (as AC-4.17), Then the checked state is restored. Same stop-and-report rule (Q8).                                                                                                                             |
-| AC-5.T1 to T6 | e2e   | Common criteria.                                                                                                                                                                                                                       |
+| ID            | Level | Given / When / Then                                                                                                                                                                                                                              |
+| ------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AC-5.1        | spec  | Given defaults, Then a native `input[type=checkbox]` renders unchecked, the host `value` is `'on'`, and `[part=indicator]` has `aria-hidden="true"`.                                                                                             |
+| AC-5.2        | spec  | Given `checked`, Then the native input has `checked` and the host reflects `checked`.                                                                                                                                                            |
+| AC-5.3        | spec  | Given `indeterminate`, Then the host reflects the `indeterminate` attribute. The native property and the `mixed` state are verified only in e2e (AC-5.13). Add no test-only DOM markers.                                                         |
+| AC-5.4        | spec  | Given `label="Accept"` and no slotted content, Then the label text renders. Given slotted content, Then the slot content is the label.                                                                                                           |
+| AC-5.5        | spec  | Given `hint`/`error`, Then `aria-describedby` and `aria-invalid` are set as in `au-input`.                                                                                                                                                       |
+| AC-5.6        | spec  | Given `disabled`, Then the native input has `disabled`. Given `required`, Then it has `required`.                                                                                                                                                |
+| AC-5.7        | spec  | Given a native `change` dispatched on the inner input after its `checked` changed, Then the host `checked` mirrors it and exactly one composed host `change` fires.                                                                              |
+| AC-5.8        | spec  | Given `checked` toggled through `setProps`, Then the recorded `setFormValue` value and state follow: `('on','checked')` when checked, `(null,'unchecked')` when unchecked. Uses the shim recorder from Box 3.                                    |
+| AC-5.9        | e2e   | Given `Forms/Checkbox › Playground`, When the checkbox is focused and Space is pressed, Then `getByRole('checkbox', { name })` is checked and one host `change` fires. Press again: unchecked, two changes total.                                |
+| AC-5.10       | e2e   | Given an unchecked checkbox, When its label text is clicked, Then it is checked and exactly one host `change` fires.                                                                                                                             |
+| AC-5.11       | e2e   | Given the form section of `Usage` with `name="terms"` and `value="yes"` checked, and `name="news"` unchecked, When submitted, Then `FormData.get('terms') === 'yes'` and `FormData.has('news') === false`. With no `value`, the value is `'on'`. |
+| AC-5.12       | e2e   | Given an initially unchecked checkbox that the user checked, When the form resets, Then it is unchecked. Given an initially checked one that the user unchecked, Then reset checks it again.                                                     |
+| AC-5.13       | e2e   | Given `indeterminate`, Then `getByRole('checkbox')` reports `checked: 'mixed'`. When it is clicked, Then it is checked, the host `indeterminate` is `false` and the attribute is removed.                                                        |
+| AC-5.14       | e2e   | Given `required` and unchecked, Then `form.checkValidity()` returns `false`. When checked, Then it returns `true`.                                                                                                                               |
+| AC-5.15       | e2e   | Given `disabled`, When clicked or when Space is pressed, Then the state is unchanged, it is excluded from `FormData` and no `change` fires. Disabled-fieldset exclusion is covered too.                                                          |
+| AC-5.16       | e2e   | Given Tab navigation, Then the checkbox receives focus and the focus ring is visible on `[part=indicator]` (non-`none` outline or box-shadow).                                                                                                   |
+| AC-5.17       | e2e   | Given form state restore (as AC-4.17), Then the checked state is restored. Same stop-and-report rule (Q8).                                                                                                                                       |
+| AC-5.T1 to T6 | e2e   | Common criteria.                                                                                                                                                                                                                                 |
 
 ### Executer tasks (Box 5)
 
@@ -425,7 +425,7 @@ Each component instantiates these as `AC-4.T1…`, `AC-5.T1…` and `AC-6.T1…`
      They go RED, then GREEN.
 2. Write the README contract, constants and types, and the export entry.
 3. Write the specs AC-5.1 to 5.8 (RED), then implement (GREEN).
-4. Write the stories `Playground`, `States` (including indeterminate) and `Form Associated`, then the e2e tests AC-5.9 to 5.17 and T\* in `tests/e2e/checkbox.spec.ts`.
+4. Write the stories `Playground`, `Variants` (including indeterminate) and `Usage` (with `states`, `content`, `validation` and `form` sections), then the e2e tests AC-5.9 to 5.17 and T\* in `tests/e2e/checkbox.spec.ts`.
 5. Update the catalog and tick box 5. Done when `npm run check` passes.
 
 ---
@@ -469,7 +469,7 @@ The same as `au-checkbox`, minus `indeterminate`.
 
 1. Write the README contract (stating the `aria-checked` rationale), constants and types, and the export entry.
 2. Write the specs AC-6.1 to 6.5 (RED), then implement (GREEN).
-3. Write the stories `Playground`, `States` and `Form Associated` (plus an RTL example), then the e2e tests AC-6.6 to 6.10 and T\* in `tests/e2e/switch.spec.ts`.
+3. Write the stories `Playground`, `Variants` and `Usage` (with `states`, `content`, `rtl` and `form` sections), then the e2e tests AC-6.6 to 6.10 and T\* in `tests/e2e/switch.spec.ts`.
 4. Update the catalog and tick box 6. Done when `npm run check` passes. Commit on `feat/phase5-step1-form-foundation`.
 
 ---

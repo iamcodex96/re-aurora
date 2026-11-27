@@ -13,7 +13,7 @@ test.describe('Given the Storybook catalogue', () => {
   }) => {
     await expectStoryIndexed(request, [
       { title: 'Actions/Button', name: 'Playground' },
-      { title: 'Forms/Label', name: 'Associated Control' },
+      { title: 'Forms/Label', name: 'Playground' },
       { title: 'Forms/Input', name: 'Playground' },
       { title: 'Data Display/Card', name: 'Playground' },
       { title: 'Data Display/Badge', name: 'Playground' },
@@ -406,20 +406,81 @@ test.describe('Given au-button', () => {
 });
 
 test.describe('Given au-label', () => {
+  test('When the Storybook catalogue is read, Then the label has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Label')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents sizes, association, the required marker and inline composition', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['size', 'associated', 'required', 'inline']);
+    await expect(page.locator('[data-section="size"] au-label[size="small"]')).toHaveCount(1);
+    await expect(page.locator('[data-section="size"] au-label[size="large"]')).toHaveCount(1);
+    await expect(page.locator('[data-section="associated"] au-label[for]')).toHaveCount(1);
+    await expect(page.locator('[data-section="required"] au-label[required]')).toHaveCount(1);
+    await expect(page.locator('[data-section="inline"] au-label:not([for])')).toHaveCount(1);
+    await expect(page.locator('[data-section="size"] article code').first()).toContainText(
+      'size="small"',
+    );
+  });
+
+  test('When the usage story is rendered, Then each associated label names its control and axe reports no serious violations', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Usage'));
+    await expect(page.getByLabel('Work email')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      results.violations.filter((violation) =>
+        ['critical', 'serious'].includes(violation.impact ?? ''),
+      ),
+    ).toEqual([]);
+  });
+
+  test('When the variants story is rendered, Then every size and the required marker are shown', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Variants'));
+
+    await expect(page.locator('au-label')).toHaveCount(5);
+    await expect(page.locator('au-label[required]')).toHaveCount(2);
+    for (const size of ['small', 'medium', 'large']) {
+      await expect(page.locator(`au-label[size="${size}"]`).first()).toBeVisible();
+    }
+  });
+
   test('When for references a native control in the same tree scope, Then the control receives its accessible name', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Associated Control'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Playground'));
 
     await expect(page.getByLabel('Email address')).toBeVisible();
   });
 
-  test('When the associated-control story is rendered, Then axe reports no serious accessibility violations', async ({
+  test('When the label playground is rendered, Then axe reports no serious accessibility violations', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Associated Control'));
+    await page.goto(await resolveStoryUrl(request, 'Forms/Label', 'Playground'));
     await expect(page.locator('au-label')).toHaveCount(1);
     await expect(page.locator('input#storybook-email')).toHaveCount(1);
 

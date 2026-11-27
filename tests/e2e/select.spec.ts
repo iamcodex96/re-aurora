@@ -5,7 +5,7 @@ import {
   leaveAndReturnThroughHistory,
   openRestoreFixture,
 } from './helpers/form-restore';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Forms/Select';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
@@ -76,7 +76,7 @@ async function recordEvents(page: Page): Promise<void> {
 }
 
 async function openFormStory(page: Page, request: APIRequestContext): Promise<void> {
-  await openStory(page, request, 'Form Associated', '#select-form');
+  await openStory(page, request, 'Usage', '#select-form');
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
   await recordEvents(page);
 }
@@ -266,8 +266,8 @@ test.describe('Given au-select', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Option Groups', '#select-groups');
-    const combobox = page.getByRole('combobox', { name: 'Country' });
+    await openStory(page, request, 'Usage', '#select-groups');
+    const combobox = page.getByRole('combobox', { name: 'Destination' });
     await expect(combobox).toHaveCount(1);
     await expect(combobox.getByRole('option')).toHaveText([
       'Choose…',
@@ -311,7 +311,7 @@ test.describe('Given au-select', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'States', '#select-states');
+    await openStory(page, request, 'Variants', '#select-variants');
     await expect(control(page, 'Right to left')).toBeVisible();
 
     const boxes = (label: string) =>
@@ -396,7 +396,7 @@ test.describe('Given au-select theming and accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'States', '#select-states');
+    await openStory(page, request, 'Variants', '#select-variants');
     await expect(control(page, 'Default')).toBeVisible();
 
     await expect
@@ -435,9 +435,8 @@ test.describe('Given au-select theming and accessibility', () => {
 
   const AXE_STORIES = [
     ['Playground', '#select-playground'],
-    ['States', '#select-states'],
-    ['Option Groups', '#select-groups'],
-    ['Form Associated', '#select-form'],
+    ['Variants', '#select-variants'],
+    ['Usage', '#select-form'],
   ] as const;
   for (const [story, readySelector] of AXE_STORIES) {
     test(`AC-2.ST5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
@@ -470,5 +469,34 @@ test.describe('Given au-select theming and accessibility', () => {
       (fieldset as HTMLFieldSetElement).disabled = false;
     });
     await expect(select).toBeEnabled();
+  });
+});
+
+test.describe('Given the au-select stories', () => {
+  test('When the Storybook catalogue is read, Then au-select has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Select')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-select in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Select', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['size', 'states', 'groups', 'direction', 'form']);
+    for (const section of ['size', 'states', 'groups', 'direction', 'form']) {
+      await expect(page.locator(`[data-section="${section}"] au-select`).first()).toBeVisible();
+    }
+    await expect(page.locator('[data-section] code').first()).toBeVisible();
   });
 });

@@ -5,7 +5,7 @@ import {
   leaveAndReturnThroughHistory,
   openRestoreFixture,
 } from './helpers/form-restore';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Forms/Radio Group';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
@@ -70,7 +70,7 @@ async function recordEvents(page: Page): Promise<void> {
 }
 
 async function openFormStory(page: Page, request: APIRequestContext): Promise<void> {
-  await openStory(page, request, 'Form Associated', '#radio-form');
+  await openStory(page, request, 'Usage', '#radio-form');
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
   await recordEvents(page);
 }
@@ -223,7 +223,7 @@ test.describe('Given au-radio-group keyboard and pointer behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'States');
+    await openStory(page, request, 'Variants');
     await recordEvents(page);
     const name = 'Disabled radio';
     await radio(page, name, 'Basic').focus();
@@ -248,7 +248,7 @@ test.describe('Given au-radio-group keyboard and pointer behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Horizontal and RTL', '#radio-rtl au-radio-group');
+    await openStory(page, request, 'Usage', '#radio-rtl au-radio-group');
     const name = 'Right to left';
     await radio(page, name, 'Basic').focus();
 
@@ -330,7 +330,7 @@ test.describe('Given au-radio-group keyboard and pointer behavior', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'States');
+    await openStory(page, request, 'Variants');
     await radio(page, 'Default', 'Team').focus();
 
     await page.keyboard.press('ArrowDown');
@@ -571,7 +571,7 @@ test.describe('Given au-radio-group theming and accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'States');
+    await openStory(page, request, 'Variants');
     const checked = radio(page, 'Disabled radio', 'Basic');
     const unchecked = radio(page, 'Disabled radio', 'Team');
     const disabled = radio(page, 'Disabled radio', 'Pro');
@@ -645,12 +645,12 @@ test.describe('Given au-radio-group theming and accessibility', () => {
     expect(outline !== 'none' || shadow !== 'none').toBe(true);
   });
 
-  test('AC-2.RT5 When axe runs on Forms/Radio Label and slot, Then it reports no serious or critical violations', async ({
+  test('AC-2.RT5 When axe runs on Forms/Radio Usage, Then it reports no serious or critical violations', async ({
     page,
     request,
   }) => {
-    await page.goto(await resolveStoryUrl(request, 'Forms/Radio', 'Label and slot'));
-    await waitForStoryContent(page, 'au-radio-group');
+    await page.goto(await resolveStoryUrl(request, 'Forms/Radio', 'Usage'));
+    await waitForStoryContent(page, 'au-radio-group >> nth=0');
     await expect(page.getByRole('radio').first()).toBeVisible();
 
     const results = await new AxeBuilder({ page })
@@ -663,7 +663,7 @@ test.describe('Given au-radio-group theming and accessibility', () => {
     ).toEqual([]);
   });
 
-  for (const story of ['Playground', 'States', 'Horizontal and RTL', 'Form Associated']) {
+  for (const story of ['Playground', 'Variants', 'Usage']) {
     test(`AC-2.RT5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
       page,
       request,
@@ -683,4 +683,84 @@ test.describe('Given au-radio-group theming and accessibility', () => {
       ).toEqual([]);
     });
   }
+});
+
+test.describe('Given the au-radio-group stories', () => {
+  test('When the Storybook catalogue is read, Then au-radio-group has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Radio Group')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-radio-group in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Radio Group', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['orientation', 'states', 'rtl', 'form']);
+    for (const section of ['orientation', 'states', 'rtl', 'form']) {
+      await expect(
+        page.locator(`[data-section="${section}"] au-radio-group`).first(),
+      ).toBeVisible();
+    }
+    await expect(page.locator('[data-section] code').first()).toBeVisible();
+  });
+});
+
+test.describe('Given the au-radio stories', () => {
+  test('When the Storybook catalogue is read, Then au-radio has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Radio')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the radio playground is rendered, Then the radios sit in a group and are driven by the controls', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Radio', 'Playground'));
+    await waitForStoryContent(page, 'au-radio-group >> nth=0');
+
+    await expect(page.getByRole('radio')).toHaveCount(3);
+    await expect(page.getByRole('radio', { name: 'Standard post' })).toBeChecked();
+  });
+
+  test('When the usage story is rendered, Then it documents the label property, the slot and the disabled radio', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Radio', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['label', 'slot', 'states']);
+    await expect(page.locator('[data-section="slot"] au-radio strong').first()).toBeVisible();
+    await expect(page.locator('[data-section="states"] au-radio[disabled]')).toHaveCount(1);
+  });
+
+  test('When the variants story is rendered, Then checked, unchecked and disabled radios are shown', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Radio', 'Variants'));
+    await waitForStoryContent(page, 'au-radio-group >> nth=0');
+
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(2);
+    await expect(page.locator('au-radio[disabled]')).toHaveCount(2);
+  });
 });

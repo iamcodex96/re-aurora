@@ -5,7 +5,7 @@ import {
   leaveAndReturnThroughHistory,
   openRestoreFixture,
 } from './helpers/form-restore';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Forms/Textarea';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
@@ -33,7 +33,7 @@ async function openStory(
 
 /** Open Form Associated and record each submit (with its entries) and reset at the document. */
 async function openFormStory(page: Page, request: APIRequestContext): Promise<void> {
-  await openStory(page, request, 'Form Associated', '#textarea-form');
+  await openStory(page, request, 'Usage', '#textarea-form');
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
   await page.evaluate(() => {
     window.__textareaEvents = [];
@@ -216,7 +216,7 @@ test.describe('Given au-textarea', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'Resize', 'au-textarea >> nth=0');
+    await openStory(page, request, 'Usage', '#textarea-resize');
     expect(await controlStyle(page, 'Resize none', 'resize')).toBe('none');
     expect(await controlStyle(page, 'Resize vertical (default)', 'resize')).toBe('vertical');
     expect(await controlStyle(page, 'Resize horizontal', 'resize')).toBe('horizontal');
@@ -282,7 +282,7 @@ test.describe('Given au-textarea theming and accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'States', 'au-textarea >> nth=0');
+    await openStory(page, request, 'Variants', 'au-textarea >> nth=0');
 
     const invalidColor = () => controlStyle(page, 'Invalid', 'border-top-color');
     await expect.poll(invalidColor).toBe(await probeBorderColor(page, 'Mark'));
@@ -307,7 +307,7 @@ test.describe('Given au-textarea theming and accessibility', () => {
     expect(list.every((value) => value === '0s')).toBe(true);
   });
 
-  for (const story of ['Playground', 'States']) {
+  for (const story of ['Playground', 'Variants', 'Usage']) {
     test(`AC-4.T5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
       page,
       request,
@@ -339,5 +339,34 @@ test.describe('Given au-textarea theming and accessibility', () => {
       (fieldset as HTMLFieldSetElement).disabled = false;
     });
     await expect(textarea).toBeEnabled();
+  });
+});
+
+test.describe('Given the au-textarea stories', () => {
+  test('When the Storybook catalogue is read, Then au-textarea has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Textarea')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-textarea in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Textarea', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['size', 'rows', 'resize', 'states', 'form']);
+    for (const section of ['size', 'rows', 'resize', 'states', 'form']) {
+      await expect(page.locator(`[data-section="${section}"] au-textarea`).first()).toBeVisible();
+    }
+    await expect(page.locator('[data-section] code').first()).toBeVisible();
   });
 });

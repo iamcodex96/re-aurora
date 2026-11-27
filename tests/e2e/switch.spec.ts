@@ -5,7 +5,7 @@ import {
   leaveAndReturnThroughHistory,
   openRestoreFixture,
 } from './helpers/form-restore';
-import { resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
+import { listStoryNames, resolveStoryUrl, waitForStoryContent } from './helpers/storybook';
 
 const TITLE = 'Forms/Switch';
 const THEMES = ['default', 'dark', 'glass', 'minimal'] as const;
@@ -56,7 +56,7 @@ async function recordEvents(page: Page): Promise<void> {
 
 /** Open Form Associated and start recording. */
 async function openFormStory(page: Page, request: APIRequestContext): Promise<void> {
-  await openStory(page, request, 'Form Associated', '#switch-form');
+  await openStory(page, request, 'Usage', '#switch-form');
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
   await recordEvents(page);
 }
@@ -240,7 +240,7 @@ test.describe('Given au-switch', () => {
     page,
     request,
   }) => {
-    await openStory(page, request, 'RTL');
+    await openStory(page, request, 'Usage', '#switch-rtl');
 
     const ltrOff = await thumbOffset(page, 'LTR off');
     const ltrOn = await thumbOffset(page, 'LTR on');
@@ -338,7 +338,7 @@ test.describe('Given au-switch theming and accessibility', () => {
     request,
   }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await openStory(page, request, 'States');
+    await openStory(page, request, 'Variants');
 
     await expect
       .poll(() => partStyle(page, 'On', 'background-color'))
@@ -377,7 +377,7 @@ test.describe('Given au-switch theming and accessibility', () => {
     }
   });
 
-  for (const story of ['Playground', 'States']) {
+  for (const story of ['Playground', 'Variants', 'Usage']) {
     test(`AC-6.T5 When axe runs on ${story}, Then it reports no serious or critical violations`, async ({
       page,
       request,
@@ -411,5 +411,34 @@ test.describe('Given au-switch theming and accessibility', () => {
       (fieldset as HTMLFieldSetElement).disabled = false;
     });
     await expect(toggle).toBeEnabled();
+  });
+});
+
+test.describe('Given the au-switch stories', () => {
+  test('When the Storybook catalogue is read, Then au-switch has exactly the Playground, Variants and Usage stories', async ({
+    request,
+  }) => {
+    expect(await listStoryNames(request, 'Forms/Switch')).toEqual([
+      'Playground',
+      'Usage',
+      'Variants',
+    ]);
+  });
+
+  test('When the usage story is rendered, Then it documents each way to use au-switch in its own section', async ({
+    page,
+    request,
+  }) => {
+    await page.goto(await resolveStoryUrl(request, 'Forms/Switch', 'Usage'));
+    await waitForStoryContent(page, '[data-section] >> nth=0');
+
+    const sections = await page
+      .locator('[data-section]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-section')));
+    expect(sections).toEqual(['states', 'content', 'rtl', 'form']);
+    for (const section of ['states', 'content', 'rtl', 'form']) {
+      await expect(page.locator(`[data-section="${section}"] au-switch`).first()).toBeVisible();
+    }
+    await expect(page.locator('[data-section] code').first()).toBeVisible();
   });
 });

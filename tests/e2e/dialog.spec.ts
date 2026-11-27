@@ -16,6 +16,9 @@ const USAGE_SECTIONS = [
   'without-close-button',
   'long-content',
   'nested',
+  'drawer',
+  'drawer-non-modal',
+  'drawer-navigation',
 ] as const;
 
 interface RecordedEvent {
@@ -179,8 +182,18 @@ test.describe('au-dialog behavior', () => {
     const variants = await page
       .locator('[data-variant]')
       .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-variant')));
-    expect(variants).toEqual(['modal', 'non-modal', 'small', 'medium', 'large']);
-    await expect(page.locator('au-dialog')).toHaveCount(5);
+    expect(variants).toEqual([
+      'modal',
+      'non-modal',
+      'small',
+      'medium',
+      'large',
+      'placement-start',
+      'placement-end',
+      'placement-top',
+      'placement-bottom',
+    ]);
+    await expect(page.locator('au-dialog')).toHaveCount(9);
     await expect(page.locator('au-dialog[non-modal]')).toHaveCount(1);
 
     await page.locator('#variant-non-modal-trigger').click();

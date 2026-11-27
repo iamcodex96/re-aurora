@@ -373,6 +373,7 @@ test.describe('au-menu activation and closing', () => {
 
     await expect(page.locator('#row-actions')).toBeHidden();
     await expect.poll(async () => (await recorded(page, 'au-menu-select')).length).toBe(1);
+    await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(1);
     expect((await recorded(page, 'au-close'))[0]?.detail).toEqual({ reason: 'select' });
   });
 
@@ -522,6 +523,7 @@ test.describe('au-menu Tab and dismissal', () => {
     await page.keyboard.press('Shift+Tab');
 
     await expect(page.locator('#row-actions')).toBeHidden();
+    await expect.poll(async () => (await recorded(page, 'au-close')).length).toBe(2);
     expect((await recorded(page, 'au-close'))[1]?.detail).toEqual({ reason: 'tab' });
     expect((await activeInfo(page)).chain).toEqual(['button#before']);
   });

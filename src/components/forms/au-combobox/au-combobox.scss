@@ -276,7 +276,10 @@
 }
 
 .combobox__option--active::before {
-  background-color: var(--_combobox-border-focus);
+  background-color: var(
+    --aurora-combobox-option-selected-color,
+    var(--aurora-color-primary, #3157a4)
+  );
   border-radius: 1px;
   content: '';
   inline-size: 2px;

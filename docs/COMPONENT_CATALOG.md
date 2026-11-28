@@ -24,7 +24,7 @@ The following domains are responsibility boundaries. Examples are illustrative c
 
 Some interface patterns can belong to different domains depending on their actual contract. For example, a dropdown that selects a value is a form control; a menu that triggers commands is an action/navigation composition. Choose the domain from responsibility, not from its visual appearance or the name used by another library.
 
-Cross-cutting behaviors such as focus management, visibility observation, or form-value utilities are not automatically separate component domains. Extract them into foundations/shared only when multiple real consumers justify a stable shared contract. The first two Step 8 foundations exist: the clipboard service `copyText` (public, `@re-code/aurora/clipboard`) and the document live-region announcer `announce()` (internal), both in `src/shared/` (spec `docs/specs/phase5-step6-foundations.md`).
+Cross-cutting behaviors such as focus management, visibility observation, or form-value utilities are not automatically separate component domains. Extract them into foundations/shared only when multiple real consumers justify a stable shared contract. The first two Step 8 foundations exist: the clipboard service `copyText` (public, `@re-code/aurora/clipboard`) and the document live-region announcer `announce()` (public as `@re-code/aurora/announcer` since Step 8), both in `src/shared/` (spec `docs/specs/phase5-step6-foundations.md`).
 
 ## Implemented data-display components
 
@@ -112,7 +112,7 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 ### `au-toast` and `au-toast-region` — implemented
 
-`au-toast-region` is the per-document outlet for transient notifications, and `au-toast` is one rendered message (icon, optional title, message, optional action, dismiss button). Consumers call `showToast(options)` from `@re-code/aurora/feedback/au-toast/service`: the region owns the FIFO queue (`max-visible`, default 3), dedupe by `key`, the timers (paused by pointer, focus and a hidden page), the always-connected `status` and `alert` announcers, and the placement (six viewport positions). It sits in the top layer through `popover="manual"`, and it moves itself into the topmost modal dialog so toasts keep working while one is open. Dismissal reuses the cancelable `au-before-dismiss` event with `{ reason, id }`. Both live in `feedback`; `src/domains/dependencies.json` is unchanged. Contract: `docs/specs/phase5-step4-toast.md`.
+`au-toast-region` is the per-document outlet for transient notifications, and `au-toast` is one rendered message (icon, optional title, message, optional action, dismiss button). Consumers call `showToast(options)` from `@re-code/aurora/feedback/au-toast/service`: the region owns the FIFO queue (`max-visible`, default 3), dedupe by `key`, the timers (paused by pointer, focus and a hidden page), the announcement of each toast through the document announcer (keyed `au-toast:<id>`, one queue shared with every `announce()` caller), and the placement (six viewport positions). It sits in the top layer through `popover="manual"`, and it moves itself into the topmost modal dialog so toasts keep working while one is open. Dismissal reuses the cancelable `au-before-dismiss` event with `{ reason, id }`. Both live in `feedback`; `src/domains/dependencies.json` is unchanged. Contract: `docs/specs/phase5-step4-toast.md`.
 
 ## Implemented overlays components
 

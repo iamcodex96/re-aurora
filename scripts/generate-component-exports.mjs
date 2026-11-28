@@ -115,6 +115,7 @@ for (const [subpath, basename] of [...publicConstantEntries, ...publicServiceEnt
 const publicSharedEntries = [
   ['clipboard', 'shared/clipboard/clipboard'],
   ['observers', 'shared/observers/index'],
+  ['announcer', 'shared/live-announcer/public'],
   ['theme', 'foundations/themes/theme'],
 ];
 const exists = (path) =>

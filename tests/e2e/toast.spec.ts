@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type ElementHandle, type Page } from '@playwright/test';
 import { axNode } from './helpers/ax';
+import { recordAnnouncements, type AnnouncementRecord } from '../helpers/live-announcer';
 import { openModuleFixture } from './helpers/module-fixture';
 import { listStoryNames } from './helpers/storybook';
+import { ANNOUNCE_INTERVAL } from '../../src/shared/live-announcer/announce-timing';
 import {
   FORCE,
   activeInfo,
@@ -17,6 +19,7 @@ import {
   recordEvents,
   recorded,
 } from './helpers/overlay';
+import { ANNOUNCER_MODULE, hostParent } from './helpers/live-announcer';
 import {
   announcerHandle,
   announcerText,
@@ -139,7 +142,7 @@ test.describe('Feedback/Toast: story catalogue', () => {
 });
 
 test.describe('Feedback/Toast: showing a toast', () => {
-  test('AC-4.Q23 When #save is activated with Enter, Then the toast is in the block-end inline-end corner, the status announcer is exposed and written, and focus does not move', async ({
+  test('AC-4.Q23 (amended AC-8.AN8) When #save is activated with Enter, Then the toast is in the block-end inline-end corner, the document announcer status is exposed and written, and focus does not move', async ({
     page,
     request,
   }) => {
@@ -228,7 +231,7 @@ test.describe('Feedback/Toast: focus when a toast leaves', () => {
 });
 
 test.describe('Feedback/Toast: queue', () => {
-  test('AC-4.Q30 When five toasts are shown, Then three are visible, and a raw click dismissal promotes the fourth and announces it', async ({
+  test('AC-4.Q30 (amended AC-8.AN8) When five toasts are shown, Then three are visible, and a raw click dismissal promotes the fourth and announces it', async ({
     page,
     request,
   }) => {
@@ -326,6 +329,45 @@ test.describe('Feedback/Toast: package consumers', () => {
     });
     await expect.poll(() => toastTexts(page)).toEqual(['Late', 'Later']);
     expect(errors).toEqual([]);
+  });
+
+  test('AC-8.AN8 When a polite toast is shown and announce runs in the same task, Then both texts are written to the status element at least the interval apart', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      [SERVICE_MODULE, 'au-toast-region', ANNOUNCER_MODULE],
+      '<p>Page</p>',
+    );
+
+    await page.evaluate(
+      async ({ service, announcer, source }) => {
+        const record = (0, eval)(`(${source})`) as typeof recordAnnouncements;
+        (window as unknown as { __records: ReturnType<typeof recordAnnouncements> }).__records =
+          record(document, { timestamps: true });
+        const toasts = await import(service);
+        const announcers = await import(announcer);
+        toasts.showToast({ message: 'Saved', variant: 'success' });
+        announcers.announce('Copied');
+      },
+      {
+        service: SERVICE_MODULE,
+        announcer: ANNOUNCER_MODULE,
+        source: recordAnnouncements.toString(),
+      },
+    );
+
+    const records = (): Promise<AnnouncementRecord[]> =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __records: { records: AnnouncementRecord[] } }).__records.records,
+      );
+    await expect.poll(async () => (await records()).length, { timeout: 8000 }).toBe(2);
+    const [first, second] = await records();
+    expect([first?.text, second?.text].sort()).toEqual(['Copied', 'Saved']);
+    expect(first?.politeness).toBe('polite');
+    expect(second?.politeness).toBe('polite');
+    expect((second?.at ?? 0) - (first?.at ?? 0)).toBeGreaterThanOrEqual(ANNOUNCE_INTERVAL);
   });
 
   test('AC-4.Q33 When the Popover API is missing, Then the region has no popover, the toast is in the same corner and one warning names the Popover API', async ({
@@ -484,7 +526,7 @@ const isDialogOpen = (page: Page, selector: string): Promise<boolean> =>
   );
 
 test.describe('Feedback/Toast: under a modal dialog', () => {
-  test('AC-4.Q24 When a toast is shown inside a modal au-dialog, Then the region is in the dialog, exposed, announced, hit-testable and dismissible with a raw click', async ({
+  test('AC-4.Q24 (amended AC-8.AN8) When a toast is shown inside a modal au-dialog, Then the region and the document announcer host are in the dialog, exposed, announced, hit-testable and dismissible with a raw click', async ({
     page,
     request,
   }) => {
@@ -499,6 +541,7 @@ test.describe('Feedback/Toast: under a modal dialog', () => {
       .poll(() => ignoredReasons(page), { message: 'the status announcer must not be ignored' })
       .toEqual({ ignored: false, reasons: [], role: 'status' });
     expect(await regionParent(page)).toBe('au-dialog#dialog');
+    expect(await hostParent(page)).toBe('au-dialog#dialog');
     await expect.poll(() => announcerText(page, 'status')).toBe('Saved. From the dialog.');
 
     const dismiss = await dismissHandle(page);

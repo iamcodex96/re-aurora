@@ -1,6 +1,6 @@
-# Live-region announcer (internal)
+# Live-region announcer
 
-`announce(text, options?, doc?)` writes `text` to a per-document live region. It has **no package export** in this step. The contract is in `docs/specs/phase5-step6-foundations.md`, section 3.
+`announce(text, options?, doc?)` writes `text` to a per-document live region. Its public surface is `@re-code/aurora/announcer` (`announce`, `cancelAnnouncement`, `ANNOUNCE_POLITENESS` and the types `AnnounceOptions` and `AnnouncePoliteness`, from `public.ts`; a `dist/collection` module wired like `./clipboard`, bundlers only). `disposeAnnouncer`, `AnnounceQueue` and the timings stay internal: disposal is test-only. The contract is in `docs/specs/phase5-step6-foundations.md`, section 3, and `docs/specs/phase5-step8-foundations.md`, section 2.
 
 ```ts
 import { announce } from '../../../shared/live-announcer';

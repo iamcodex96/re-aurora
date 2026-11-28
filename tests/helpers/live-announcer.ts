@@ -13,6 +13,8 @@ export interface AnnouncementRecord {
   politeness: AnnouncerPoliteness;
   /** The tag name (lower case) of the host's parent at the moment the text was written. */
   parent: string;
+  /** `Date.now()` when the batch holding the text was delivered. Only with `{ timestamps: true }`. */
+  at?: number;
 }
 
 /** The announcer host of `doc`, if one exists. */
@@ -36,7 +38,10 @@ export function announcerText(doc: Document, politeness: AnnouncerPoliteness): s
  * It is written without closures over module scope so that `recordAnnouncements.toString()` can be
  * injected into a browser page by the e2e helper.
  */
-export function recordAnnouncements(doc: Document): {
+export function recordAnnouncements(
+  doc: Document,
+  options: { timestamps?: boolean } = {},
+): {
   records: AnnouncementRecord[];
   stop(): void;
 } {
@@ -67,11 +72,13 @@ export function recordAnnouncements(doc: Document): {
             : Array.from(mutation.addedNodes, (node) => node.textContent ?? '');
         for (const text of written) {
           if (text === '') continue;
-          records.push({
+          const record: AnnouncementRecord = {
             text,
             politeness: target.getAttribute('role') === 'alert' ? 'assertive' : 'polite',
             parent: host.parentElement?.tagName.toLowerCase() ?? '',
-          });
+          };
+          if (options.timestamps === true) record.at = Date.now();
+          records.push(record);
         }
       }
     });

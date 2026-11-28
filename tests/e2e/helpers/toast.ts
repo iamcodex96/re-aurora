@@ -1,4 +1,5 @@
 import { type ElementHandle, type Page } from '@playwright/test';
+import { announcerContent, announcerElement } from './live-announcer';
 
 /** The registered region of the page (`showToast()` registers it under a global symbol, spec R3). */
 export const regionHandle = async (page: Page): Promise<ElementHandle> => {
@@ -45,28 +46,16 @@ export const toastTexts = (page: Page): Promise<string[]> =>
     );
   });
 
-/** The text of one announcer of the region (`status` or `alert`). Poll it: writes are delayed (R10). */
+/**
+ * The text of one element of the document announcer (`status` or `alert`). The region has no
+ * announcers of its own since spec phase5-step8-foundations AN-D2. Poll it: writes are delayed (R10).
+ */
 export const announcerText = (page: Page, role: 'status' | 'alert'): Promise<string> =>
-  page.evaluate((name) => {
-    const region = (document as unknown as Record<symbol, HTMLElement>)[
-      Symbol.for('@re-code/aurora/toast-region')
-    ];
-    return region?.shadowRoot?.querySelector(`[role="${name}"]`)?.textContent ?? '';
-  }, role);
+  announcerContent(page, role);
 
-/** The announcer element, as a handle for the AX helper. */
-export const announcerHandle = async (
-  page: Page,
-  role: 'status' | 'alert',
-): Promise<ElementHandle> => {
-  const handle = await page.evaluateHandle((name) => {
-    const region = (document as unknown as Record<symbol, HTMLElement>)[
-      Symbol.for('@re-code/aurora/toast-region')
-    ];
-    return region?.shadowRoot?.querySelector(`[role="${name}"]`);
-  }, role);
-  return handle.asElement()!;
-};
+/** The document announcer's element, as a handle for the AX helper. */
+export const announcerHandle = (page: Page, role: 'status' | 'alert'): Promise<ElementHandle> =>
+  announcerElement(page, role);
 
 /** The parent of the region as `tag#id`, for example `au-dialog#dialog` or `body`. */
 export const regionParent = (page: Page): Promise<string> =>

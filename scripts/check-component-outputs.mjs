@@ -178,6 +178,19 @@ if (
 
 const publicConstantExports = [
   [
+    './announcer',
+    {
+      import: ['announce', 'cancelAnnouncement', 'ANNOUNCE_POLITENESS'],
+      types: [
+        'announce',
+        'cancelAnnouncement',
+        'ANNOUNCE_POLITENESS',
+        'AnnounceOptions',
+        'AnnouncePoliteness',
+      ],
+    },
+  ],
+  [
     './observers',
     {
       import: ['observeVisibility', 'observeSize', 'observeMedia', 'observeMutations'],
@@ -413,7 +426,7 @@ const publicConstantExports = [
 ];
 // AC-7.TH3 (package level, DD-46) and AC-8.OB12: the `./theme` and `./observers` runtime and type
 // names are named after their criterion.
-const CRITERIA = { './theme': 'AC-7.TH3', './observers': 'AC-8.OB12' };
+const CRITERIA = { './theme': 'AC-7.TH3', './observers': 'AC-8.OB12', './announcer': 'AC-8.AN9' };
 const criterionOf = (subpath) => (CRITERIA[subpath] ? `${CRITERIA[subpath]}: ` : '');
 for (const [subpath, required] of publicConstantExports) {
   const entry = manifest.exports?.[subpath];
@@ -477,6 +490,13 @@ function runtimeExportNames(source) {
   return names;
 }
 const exactSharedModules = [
+  {
+    subpath: './announcer',
+    criterion: 'AC-8.AN9',
+    import: './dist/collection/shared/live-announcer/public.js',
+    types: './dist/types/shared/live-announcer/public.d.ts',
+    runtime: ['announce', 'cancelAnnouncement', 'ANNOUNCE_POLITENESS'],
+  },
   {
     subpath: './observers',
     criterion: 'AC-8.OB12',

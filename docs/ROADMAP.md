@@ -335,9 +335,9 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 **Part A — in this step's spec (the executer ticks each box when its tasks are green):**
 
 - [x] Observation controllers (P0): subscribe-based `observeVisibility`, `observeSize`, `observeMedia` and `observeMutations` with `AbortSignal` cleanup, public at `@re-code/aurora/observers`, cooperating with the Flux `MotionPreferences` visibility policy through a structural type (no Flux import); `au-toc`, `au-code-block` and `au-navbar` migrated. 33 `IntersectionObserver`, 37 `ResizeObserver` and 9 `matchMedia` hand-written sites in the docs app. Spec section 1.
-- [ ] Live-region announcer (P0): one polite/assertive queue per document shared by `au-toast`, `au-alert`, the copy button and the combobox. About 23 hand-built live regions today.
+- [x] Live-region announcer (P0): one polite/assertive queue per document shared by `au-toast`, `au-alert`, the copy button and the combobox. About 23 hand-built live regions today.
   - [x] Shared queue procedure (`AnnounceQueue`, moved out of the toast) and internal per-document announcer `announce()` in `src/shared/live-announcer/`, modal-aware. Spec: `docs/specs/phase5-step6-foundations.md`.
-  - [ ] Migrate `au-toast-region` onto the document announcer, add `cancelAnnouncement`, then publish the announcer at `@re-code/aurora/announcer` (Step 6 spec Q1: yes). `au-alert` never migrates (its slotted body is the live region). Spec section 2.
+  - [x] Migrate `au-toast-region` onto the document announcer, add `cancelAnnouncement`, then publish the announcer at `@re-code/aurora/announcer` (Step 6 spec Q1: yes). `au-alert` never migrates (its slotted body is the live region). Spec section 2.
   - [ ] Phase 6: screen-reader check of announcer texts (first text, keyed re-announcement, after a move into a modal, toast and `announce()` at once).
 - [x] Clipboard service (P0): `copyText` with permission handling, a fallback and a result event (`au-copy`); public at `@re-code/aurora/clipboard`. Spec: `docs/specs/phase5-step6-foundations.md`.
   - [ ] Phase 6: measure the clipboard in Firefox and WebKit (activation, fallback after rejection, inside a modal, cross-origin iframe) and the unfocused-document `writeText` rejection; check whether the fallback's brief textarea focus is spoken.

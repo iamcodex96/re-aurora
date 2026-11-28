@@ -79,7 +79,7 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Verify generated package export maps and tree-shaking against actual components.
 - [ ] Add a Custom Elements Manifest and check it against public component metadata.
 - [ ] Complete keyboard, forced-colors, reduced-motion, and screen-reader test conventions.
-- [ ] Make component specs robust to new components: after a new component is added, specs time out with `Unknown variable dynamic import: ./p-<hash>.entry.js` until `node_modules/.vitest-cache` is cleared (the cached transform of the Stencil lazy loader keeps the old entry list).
+- [x] Make component specs robust to new components: after a new component is added, specs timed out with `Unknown variable dynamic import: ./p-<hash>.entry.js` until `node_modules/.vitest-cache` was cleared (the cached transform of the Stencil lazy loader keeps the old entry list, because Vitest keys it by content and a rebuild that only adds entries leaves the loader unchanged). Fixed with `lazyEntryCachePlugin()` (`scripts/lib/vitest-lazy-entry-cache.mjs`) on the `component` project, which adds the `*.entry.js` listing to the cache key; `check:vitest-config` (part of `npm test` and `npm run check`) fails when it is not registered. Tests: `AC-4.1` to `AC-4.6` in `tests/foundations/vitest-lazy-entry-cache.unit.ts`.
 
 ## Phase 3 — Initial component selection
 

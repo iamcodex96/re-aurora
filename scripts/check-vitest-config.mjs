@@ -21,4 +21,17 @@ if (!/domEnvironment\s*:\s*['"]happy-dom['"]/.test(source)) {
   throw new Error("Stencil component tests must use domEnvironment: 'happy-dom'.");
 }
 
-console.log('Vitest configuration verified (single ESM config, happy-dom component environment).');
+if (
+  !/plugins\s*:\s*\[\s*lazyEntryCachePlugin\(\)\s*\]\s*,\s*test\s*:\s*\{\s*name\s*:\s*'component'/.test(
+    source,
+  )
+) {
+  throw new Error(
+    "The 'component' project must register lazyEntryCachePlugin() (scripts/lib/vitest-lazy-entry-cache.mjs): " +
+      'without it Vitest reuses a stale Stencil lazy-loader transform after a component is added and specs time out with "Unknown variable dynamic import".',
+  );
+}
+
+console.log(
+  'Vitest configuration verified (single ESM config, happy-dom component environment, lazy-entry cache guard).',
+);

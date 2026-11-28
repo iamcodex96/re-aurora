@@ -34,7 +34,10 @@
   border: var(--aurora-dialog-border-width, 1px) solid
     var(--aurora-dialog-border-color, var(--aurora-color-border, #d4d9e1));
   border-radius: var(--aurora-dialog-radius, var(--aurora-radius-lg, 0.75rem));
-  box-shadow: var(--aurora-dialog-shadow, var(--aurora-shadow-lg, 0 20px 56px rgb(15 23 42 / 16%)));
+  box-shadow: var(
+    --aurora-dialog-shadow,
+    var(--aurora-elevation-overlay, var(--aurora-shadow-lg, 0 20px 56px rgb(15 23 42 / 16%)))
+  );
   box-sizing: border-box;
   color: var(--aurora-dialog-color, var(--aurora-color-text, #1f2937));
   font-family: var(

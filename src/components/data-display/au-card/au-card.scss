@@ -4,7 +4,7 @@
   --_card-border-color: var(--aurora-card-border-color, var(--aurora-color-border, #d4dbe5));
   --_card-shadow: var(
     --aurora-card-shadow,
-    var(--aurora-shadow-sm, 0 0.25rem 1rem rgb(20 32 50 / 6%))
+    var(--aurora-elevation-raised, var(--aurora-shadow-sm, 0 0.25rem 1rem rgb(20 32 50 / 6%)))
   );
   --_card-padding: var(--aurora-card-padding, 1.25rem);
 

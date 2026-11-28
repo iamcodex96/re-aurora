@@ -24,7 +24,10 @@
   border: var(--aurora-menu-border-width, 1px) solid
     var(--aurora-menu-border-color, var(--aurora-color-border, #d4d9e1));
   border-radius: var(--aurora-menu-radius, var(--aurora-radius-md, 0.5rem));
-  box-shadow: var(--aurora-menu-shadow, var(--aurora-shadow-lg, 0 8px 24px rgb(15 23 42 / 16%)));
+  box-shadow: var(
+    --aurora-menu-shadow,
+    var(--aurora-elevation-overlay, var(--aurora-shadow-lg, 0 8px 24px rgb(15 23 42 / 16%)))
+  );
   color: var(--aurora-menu-color, var(--aurora-color-text, #1f2937));
   font-family: var(--aurora-font-family-body, Lato, system-ui, sans-serif);
   font-size: var(--aurora-font-size-md, 1rem);

@@ -170,7 +170,7 @@ const INSTALL_COMMANDS = [
 const MILESTONES = [
   ['Phase 5 component rollout', 'success', 'Shipped'],
   ['Phase 6 release readiness', 'warning', 'Open'],
-  ['First beta', 'neutral', 'Needs owner approval'],
+  ['First release', 'neutral', 'Needs owner approval'],
 ] as const;
 
 const RELEASE_CHANGES = [
@@ -436,7 +436,7 @@ const meta = {
             <h2 id="install-title">Install</h2>
             <p class="aurora-introduction__lede">
               The package <code>@re-code/aurora</code> is not published yet. This is how you will
-              use it once a first beta is released.
+              use it once the first release is published.
             </p>
             <div class="aurora-introduction__steps">
               <div class="aurora-introduction__panel aurora-introduction__step--wide">

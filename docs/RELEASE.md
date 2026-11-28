@@ -19,10 +19,12 @@ organisation of that name, update the three fields in the same commit.
 
 ## Versioning
 
-Semantic Versioning, with pre-releases first:
+Semantic Versioning. The first public release is `0.2.0` (owner decision, 2026-11-28), published on the
+default `latest` tag with no `beta` dist-tag: while the major version is `0`, consumers read it as an early
+release.
 
-- `0.1.0-beta.N` on the npm dist-tag `beta` until the public API is approved. During `0.x` a minor bump may
-  contain breaking changes; they are listed under **Changed** or **Removed** in `CHANGELOG.md`.
+- During `0.x` a minor bump may contain breaking changes; they are listed under **Changed** or **Removed** in
+  `CHANGELOG.md`. A patch bump is a fix only.
 - `1.0.0` once the component APIs, tokens, `exports` map and the accessibility reviews of Phase 6 are done.
   From then on: breaking change = major, new component or option = minor, fix = patch.
 - What counts as public API: the custom element tags, props, events, slots and `part`s; the CSS custom
@@ -41,7 +43,8 @@ Semantic Versioning, with pre-releases first:
 5. Run the manual and cross-browser items of Phase 6 that apply to the release (`docs/ROADMAP.md`,
    `docs/CROSS_BROWSER.md`, `docs/SCREEN_READER_GUIDE.md`) and record the result.
 6. Commit, tag `v<version>`, push the tag. Only the owner publishes:
-   `npm publish --tag beta --access public` for a beta, `npm publish` for a stable release. Use
+   `npm publish --access public` (the `0.x` releases go on `latest`; use `--tag beta` only for a pre-release
+   such as `0.3.0-beta.0`). Use
    `--provenance` from CI when a publishing workflow exists.
 7. Verify from a clean directory: `npm view @re-code/aurora dist-tags`, then install and import it.
 

@@ -115,7 +115,7 @@ const INSTALL_TABS = [
 const MILESTONES = [
   ['Phase 5 component rollout', 'success', 'Shipped'],
   ['Phase 6 release readiness', 'warning', 'Open'],
-  ['First beta', 'neutral', 'Needs owner approval'],
+  ['First release', 'neutral', 'Needs owner approval'],
 ] as const;
 
 /** The ten Tab stops of the showcase, after its controls (spec 2.3). */

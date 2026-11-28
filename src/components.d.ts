@@ -413,9 +413,9 @@ export namespace Components {
     }
     interface AuCodeBlock {
         /**
-          * The source when it is a string (an empty string included); otherwise the light DOM is the source. It is declared `any`, not `string`: Stencil coerces a value into a `string` prop, so a number would arrive as text instead of being rejected. A value that is not a string is read as unset.
+          * The source when it is a string (an empty string included); otherwise the light DOM is the source. It is declared `unknown`, not `string`: Stencil coerces a value into a `string` prop, so a number would arrive as text instead of being rejected. A value that is not a string is read as unset.
          */
-        "code"?: any;
+        "code"?: unknown;
         /**
           * Accessible name of the scroll region when `label` is blank.
           * @default 'Code'
@@ -2581,9 +2581,9 @@ declare namespace LocalJSX {
     }
     interface AuCodeBlock {
         /**
-          * The source when it is a string (an empty string included); otherwise the light DOM is the source. It is declared `any`, not `string`: Stencil coerces a value into a `string` prop, so a number would arrive as text instead of being rejected. A value that is not a string is read as unset.
+          * The source when it is a string (an empty string included); otherwise the light DOM is the source. It is declared `unknown`, not `string`: Stencil coerces a value into a `string` prop, so a number would arrive as text instead of being rejected. A value that is not a string is read as unset.
          */
-        "code"?: any;
+        "code"?: unknown;
         /**
           * Accessible name of the scroll region when `label` is blank.
           * @default 'Code'
@@ -3979,7 +3979,6 @@ declare namespace LocalJSX {
         "variant": ChipVariant;
     }
     interface AuCodeBlockAttributes {
-        "code": string;
         "language": string;
         "label": string;
         "lineNumbers": boolean;

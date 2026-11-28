@@ -43,11 +43,10 @@ export class AuCodeBlock {
 
   /**
    * The source when it is a string (an empty string included); otherwise the light DOM is the
-   * source. It is declared `any`, not `string`: Stencil coerces a value into a `string` prop, so a
+   * source. It is declared `unknown`, not `string`: Stencil coerces a value into a `string` prop, so a
    * number would arrive as text instead of being rejected. A value that is not a string is read as unset.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  @Prop() code?: any;
+  @Prop() code?: unknown;
 
   /** Language name shown in the header and passed to the highlighter. Blank falls back to the light-DOM class. */
   @Prop({ reflect: true }) language?: string;

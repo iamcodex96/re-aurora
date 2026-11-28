@@ -6,6 +6,11 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+The components requested by the `re;Flux` docs frontend rebuild (Step 9). The drawer is not a new tag:
+use `au-dialog placement="start | end | top | bottom"`, which has been available since `0.2.0`.
+
 ### Added
 
 - `au-stat` (`@re-code/aurora/data-display/au-stat`, with a `/constants` sidecar): a metric tile with a

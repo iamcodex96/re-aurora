@@ -1,0 +1,173 @@
+:host {
+  --_splitter-handle-size: var(--aurora-splitter-handle-size, 2px);
+  --_splitter-hit-size: var(--aurora-splitter-hit-size, 1.5rem);
+  --_splitter-handle-color: var(
+    --aurora-splitter-handle-color,
+    var(--aurora-color-text-muted, #566273)
+  );
+  --_splitter-handle-hover-color: var(
+    --aurora-splitter-handle-hover-color,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_splitter-handle-active-color: var(
+    --aurora-splitter-handle-active-color,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_splitter-focus-ring-color: var(
+    --aurora-splitter-focus-ring-color,
+    var(--aurora-color-focus, #2458c6)
+  );
+
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+/*
+ * Three grid tracks: the start pane, a ZERO-size separator track and the end pane. The split sits
+ * under the middle of the separator, whose 24px hit area overflows the zero track on both sides, so
+ * `value` percent of the base is exactly the start pane's size. Grid tracks follow `direction`, so
+ * RTL mirrors the panes without extra rules.
+ */
+.base {
+  block-size: 100%;
+  display: grid;
+  grid-template-columns: var(--_aurora-splitter-start, 50%) 0 minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  inline-size: 100%;
+}
+
+:host([orientation='vertical']) .base {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--_aurora-splitter-start, 50%) 0 minmax(0, 1fr);
+}
+
+.base[data-dragging] {
+  user-select: none;
+}
+
+.pane {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: auto;
+}
+
+.pane--start {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.pane--end {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+:host([orientation='vertical']) .pane--start {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+:host([orientation='vertical']) .pane--end {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.separator {
+  box-sizing: border-box;
+  cursor: col-resize;
+  grid-column: 2;
+  grid-row: 1;
+  inline-size: var(--_splitter-hit-size);
+  justify-self: start;
+  margin-inline-start: calc(var(--_splitter-hit-size) / -2);
+  outline: none;
+  position: relative;
+  touch-action: none;
+  z-index: 1;
+}
+
+:host([orientation='vertical']) .separator {
+  align-self: start;
+  block-size: var(--_splitter-hit-size);
+  cursor: row-resize;
+  grid-column: 1;
+  grid-row: 2;
+  inline-size: auto;
+  justify-self: stretch;
+  margin-block-start: calc(var(--_splitter-hit-size) / -2);
+  margin-inline-start: 0;
+}
+
+/* The visible line is a border, because forced colors erase backgrounds. */
+.separator::before {
+  border-inline-start: var(--_splitter-handle-size) solid var(--_splitter-handle-color);
+  content: '';
+  inline-size: 0;
+  inset-block: 0;
+  inset-inline-start: calc((100% - var(--_splitter-handle-size)) / 2);
+  pointer-events: none;
+  position: absolute;
+  transition: border-color var(--aurora-splitter-transition-duration, 120ms) ease;
+}
+
+:host([orientation='vertical']) .separator::before {
+  block-size: 0;
+  border-block-start: var(--_splitter-handle-size) solid var(--_splitter-handle-color);
+  border-inline-start: 0;
+  inline-size: auto;
+  inset-block: auto;
+  inset-block-start: calc((100% - var(--_splitter-handle-size)) / 2);
+  inset-inline: 0;
+}
+
+.separator:hover::before {
+  border-color: var(--_splitter-handle-hover-color);
+}
+
+.separator:focus-visible::before,
+.base[data-dragging] .separator::before {
+  border-color: var(--_splitter-handle-active-color);
+}
+
+.separator:focus-visible {
+  outline: 2px solid var(--_splitter-focus-ring-color);
+  outline-offset: -2px;
+}
+
+:host([disabled]) .separator {
+  cursor: not-allowed;
+}
+
+:host([disabled]) .separator::before {
+  border-color: var(--_splitter-handle-color);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .separator::before {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .separator::before {
+    border-color: ButtonText;
+  }
+
+  .separator:hover::before,
+  .separator:focus-visible::before,
+  .base[data-dragging] .separator::before {
+    border-color: Highlight;
+  }
+
+  .separator:focus-visible {
+    outline-color: Highlight;
+  }
+
+  :host([disabled]) .separator::before {
+    border-color: GrayText;
+    opacity: 1;
+  }
+}

@@ -364,6 +364,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './layout/au-splitter/constants',
+    {
+      import: ['SPLITTER_ORIENTATION', 'SPLITTER_DEFAULT_LABEL', 'isSplitterOrientation'],
+      types: ['SplitterOrientation'],
+    },
+  ],
+  [
     './layout/au-container/constants',
     {
       import: ['CONTAINER_SIZE', 'CONTAINER_SIZES'],

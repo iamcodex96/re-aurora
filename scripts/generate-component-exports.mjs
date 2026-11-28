@@ -71,6 +71,7 @@ const publicConstantEntries = [
   ['forms/au-number-input/constants', 'au-number-input.constants'],
   ['layout/au-container/constants', 'au-container.constants'],
   ['layout/au-divider/constants', 'au-divider.constants'],
+  ['layout/au-splitter/constants', 'au-splitter.constants'],
   ['overlays/au-dialog/constants', 'au-dialog.constants'],
   ['overlays/au-menu/constants', 'au-menu.constants'],
   ['overlays/au-popover/constants', 'au-popover.constants'],

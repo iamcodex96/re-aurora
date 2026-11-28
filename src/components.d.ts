@@ -31,6 +31,8 @@ import { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode 
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
 import { SliderOrientation } from "./components/forms/au-slider/au-slider.constants";
 import { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
+import { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
+import { AuSplitterChangeDetail } from "./components/layout/au-splitter/au-splitter.types";
 import { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 import { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -63,6 +65,8 @@ export { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode 
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
 export { SliderOrientation } from "./components/forms/au-slider/au-slider.constants";
 export { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
+export { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
+export { AuSplitterChangeDetail } from "./components/layout/au-splitter/au-splitter.types";
 export { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 export { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -1409,6 +1413,43 @@ export namespace Components {
          */
         "value"?: number;
     }
+    interface AuSplitter {
+        /**
+          * The separator is not focusable and ignores keys and pointer.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Accessible name of the separator. Blank falls back to `Resize panes`.
+          * @default 'Resize panes'
+         */
+        "label": string;
+        /**
+          * Highest `value`. A non-finite value means `100`. `min` above `max` swaps the two and warns once.
+          * @default 100
+         */
+        "max": number;
+        /**
+          * Lowest `value`. A non-finite value means `0`.
+          * @default 0
+         */
+        "min": number;
+        /**
+          * Layout of the panes: `horizontal` puts them side by side (the separator is a vertical bar), `vertical` stacks them. Unsupported values render `horizontal` and warn once.
+          * @default 'horizontal'
+         */
+        "orientation": SplitterOrientation;
+        /**
+          * Change of one arrow key, in percent. Anything but a positive number means `5`.
+          * @default 5
+         */
+        "step": number;
+        /**
+          * The start pane's share of the container's main size, in percent, clamped to `[min, max]`. The component writes it while the user resizes.
+          * @default 50
+         */
+        "value": number;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -1755,6 +1796,10 @@ export interface AuPopoverCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuPopoverElement;
 }
+export interface AuSplitterCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuSplitterElement;
+}
 export interface AuTabsCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuTabsElement;
@@ -2045,6 +2090,23 @@ declare global {
         prototype: HTMLAuSliderElement;
         new (): HTMLAuSliderElement;
     };
+    interface HTMLAuSplitterElementEventMap {
+        "au-splitter-change": AuSplitterChangeDetail;
+    }
+    interface HTMLAuSplitterElement extends Components.AuSplitter, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuSplitterElementEventMap>(type: K, listener: (this: HTMLAuSplitterElement, ev: AuSplitterCustomEvent<HTMLAuSplitterElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuSplitterElementEventMap>(type: K, listener: (this: HTMLAuSplitterElement, ev: AuSplitterCustomEvent<HTMLAuSplitterElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuSplitterElement: {
+        prototype: HTMLAuSplitterElement;
+        new (): HTMLAuSplitterElement;
+    };
     interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
     }
     var HTMLAuSwitchElement: {
@@ -2155,6 +2217,7 @@ declare global {
         "au-select": HTMLAuSelectElement;
         "au-sidebar-nav": HTMLAuSidebarNavElement;
         "au-slider": HTMLAuSliderElement;
+        "au-splitter": HTMLAuSplitterElement;
         "au-switch": HTMLAuSwitchElement;
         "au-tab": HTMLAuTabElement;
         "au-tab-panel": HTMLAuTabPanelElement;
@@ -3494,6 +3557,47 @@ declare namespace LocalJSX {
          */
         "value"?: number;
     }
+    interface AuSplitter {
+        /**
+          * The separator is not focusable and ignores keys and pointer.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Accessible name of the separator. Blank falls back to `Resize panes`.
+          * @default 'Resize panes'
+         */
+        "label"?: string;
+        /**
+          * Highest `value`. A non-finite value means `100`. `min` above `max` swaps the two and warns once.
+          * @default 100
+         */
+        "max"?: number;
+        /**
+          * Lowest `value`. A non-finite value means `0`.
+          * @default 0
+         */
+        "min"?: number;
+        /**
+          * Dispatched once per handled key that changed `value`, and once at `pointerup` when a drag changed it. Never per `pointermove` and never for a programmatic write. Not cancelable.
+         */
+        "onAu-splitter-change"?: (event: AuSplitterCustomEvent<AuSplitterChangeDetail>) => void;
+        /**
+          * Layout of the panes: `horizontal` puts them side by side (the separator is a vertical bar), `vertical` stacks them. Unsupported values render `horizontal` and warn once.
+          * @default 'horizontal'
+         */
+        "orientation"?: SplitterOrientation;
+        /**
+          * Change of one arrow key, in percent. Anything but a positive number means `5`.
+          * @default 5
+         */
+        "step"?: number;
+        /**
+          * The start pane's share of the container's main size, in percent, clamped to `[min, max]`. The component writes it while the user resizes.
+          * @default 50
+         */
+        "value"?: number;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -4113,6 +4217,15 @@ declare namespace LocalJSX {
         "invalidMessage": string;
         "ariaLabel": string;
     }
+    interface AuSplitterAttributes {
+        "orientation": SplitterOrientation;
+        "value": number;
+        "min": number;
+        "max": number;
+        "step": number;
+        "label": string;
+        "disabled": boolean;
+    }
     interface AuSwitchAttributes {
         "checked": boolean;
         "value": string;
@@ -4224,6 +4337,7 @@ declare namespace LocalJSX {
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-sidebar-nav": Omit<AuSidebarNav, keyof AuSidebarNavAttributes> & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes]?: AuSidebarNav[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `attr:${K}`]?: AuSidebarNavAttributes[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `prop:${K}`]?: AuSidebarNav[K] };
         "au-slider": Omit<AuSlider, keyof AuSliderAttributes> & { [K in keyof AuSlider & keyof AuSliderAttributes]?: AuSlider[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `attr:${K}`]?: AuSliderAttributes[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `prop:${K}`]?: AuSlider[K] };
+        "au-splitter": Omit<AuSplitter, keyof AuSplitterAttributes> & { [K in keyof AuSplitter & keyof AuSplitterAttributes]?: AuSplitter[K] } & { [K in keyof AuSplitter & keyof AuSplitterAttributes as `attr:${K}`]?: AuSplitterAttributes[K] } & { [K in keyof AuSplitter & keyof AuSplitterAttributes as `prop:${K}`]?: AuSplitter[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-tab": Omit<AuTab, keyof AuTabAttributes> & { [K in keyof AuTab & keyof AuTabAttributes]?: AuTab[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `attr:${K}`]?: AuTabAttributes[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `prop:${K}`]?: AuTab[K] };
         "au-tab-panel": Omit<AuTabPanel, keyof AuTabPanelAttributes> & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes]?: AuTabPanel[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `attr:${K}`]?: AuTabPanelAttributes[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `prop:${K}`]?: AuTabPanel[K] };
@@ -4273,6 +4387,7 @@ declare module "@stencil/core" {
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-sidebar-nav": LocalJSX.IntrinsicElements["au-sidebar-nav"] & JSXBase.HTMLAttributes<HTMLAuSidebarNavElement>;
             "au-slider": LocalJSX.IntrinsicElements["au-slider"] & JSXBase.HTMLAttributes<HTMLAuSliderElement>;
+            "au-splitter": LocalJSX.IntrinsicElements["au-splitter"] & JSXBase.HTMLAttributes<HTMLAuSplitterElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-tab": LocalJSX.IntrinsicElements["au-tab"] & JSXBase.HTMLAttributes<HTMLAuTabElement>;
             "au-tab-panel": LocalJSX.IntrinsicElements["au-tab-panel"] & JSXBase.HTMLAttributes<HTMLAuTabPanelElement>;

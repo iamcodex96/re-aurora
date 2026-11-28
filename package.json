@@ -223,6 +223,10 @@
       "types": "./dist/types/components/layout/au-divider/au-divider.d.ts",
       "import": "./dist/components/au-divider.js"
     },
+    "./layout/au-splitter": {
+      "types": "./dist/types/components/layout/au-splitter/au-splitter.d.ts",
+      "import": "./dist/components/au-splitter.js"
+    },
     "./layout/au-container": {
       "types": "./dist/types/components/layout/au-container/au-container.d.ts",
       "import": "./dist/components/au-container.js"
@@ -342,6 +346,10 @@
     "./layout/au-divider/constants": {
       "types": "./dist/types/components/layout/au-divider/au-divider.constants.d.ts",
       "import": "./dist/collection/components/layout/au-divider/au-divider.constants.js"
+    },
+    "./layout/au-splitter/constants": {
+      "types": "./dist/types/components/layout/au-splitter/au-splitter.constants.d.ts",
+      "import": "./dist/collection/components/layout/au-splitter/au-splitter.constants.js"
     },
     "./layout/au-container/constants": {
       "types": "./dist/types/components/layout/au-container/au-container.constants.d.ts",

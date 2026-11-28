@@ -1,6 +1,6 @@
 # Phase 5, Step 9: `au-kbd` (spec)
 
-Status: **specified, not implemented** (2026-11-28). Scope: a new data-display component (P1), specified from scratch in the Step 9 session on the branch `feat/phase5-step9-flux-components`. It covers single keys and combinations, platform-aware modifier labels with a deterministic override, semantic `<kbd>` nesting, accessible names for symbols, a separator that assistive technology does not read, theming and forced colors.
+Status: **implemented** (2026-11-28). Scope: a new data-display component (P1), specified from scratch in the Step 9 session on the branch `feat/phase5-step9-flux-components`. It covers single keys and combinations, platform-aware modifier labels with a deterministic override, semantic `<kbd>` nesting, accessible names for symbols, a separator that assistive technology does not read, theming and forced colors.
 
 **Verdict: admit `au-kbd` narrowly, in `data-display`.** Criterion 2 ("composition first") **fails for a single key**: `<kbd>K</kbd>` plus CSS is enough, and the README says so. The component is admitted on the contract a native element cannot provide (section 1):
 

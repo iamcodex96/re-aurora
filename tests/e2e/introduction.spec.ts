@@ -193,6 +193,7 @@ const COMPONENT_GROUPS: ReadonlyArray<{ heading: string; links: ReadonlyArray<[s
         ['Card', 'data-display-card--playground'],
         ['Chip', 'data-display-chip--playground'],
         ['Code Block', 'data-display-code-block--playground'],
+        ['Kbd', 'data-display-kbd--playground'],
         ['Stat', 'data-display-stat--playground'],
       ],
     },

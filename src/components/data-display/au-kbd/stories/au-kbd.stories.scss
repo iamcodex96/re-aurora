@@ -1,0 +1,142 @@
+.kbd-story-stage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, inherit);
+  font-family: var(--aurora-font-family-body, sans-serif);
+  padding: 2rem;
+}
+
+.kbd-story-grid {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, inherit);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 2rem;
+}
+
+.kbd-story-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.kbd-story-cell p {
+  margin: 0;
+}
+
+.kbd-story__caption {
+  color: var(--aurora-color-text-muted, #566273);
+  font-family: var(--aurora-font-family-small, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+@media (max-width: 48rem) {
+  .kbd-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}
+
+.kbd-usage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+  font-family: var(--aurora-font-family-body, sans-serif);
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.kbd-usage__intro {
+  margin-bottom: 2.5rem;
+  max-width: 54rem;
+}
+
+.kbd-usage__eyebrow,
+.kbd-usage__heading > span {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.kbd-usage__intro h1 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.kbd-usage__intro > p:last-child,
+.kbd-usage__heading p {
+  color: var(--aurora-color-text-muted, #566273);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.kbd-usage__section {
+  border-top: 1px solid var(--aurora-color-border, #d4d9e1);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.kbd-usage__heading {
+  margin-bottom: 1rem;
+  max-width: 52rem;
+}
+
+.kbd-usage__heading h2 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.kbd-usage__row {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.kbd-usage__sample {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.kbd-usage__sample p {
+  margin: 0;
+}
+
+.kbd-usage code {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+/* A plain native trigger, so the sample shows the pattern and not a component. */
+.kbd-usage__button {
+  align-items: center;
+  background: var(--aurora-color-surface, #ffffff);
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-sm, 0.375rem);
+  color: var(--aurora-color-text, #202733);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.kbd-usage__themed {
+  --aurora-kbd-background: var(--aurora-color-surface, #ffffff);
+  --aurora-kbd-border-bottom-width: 3px;
+  --aurora-kbd-radius: 0.25rem;
+}

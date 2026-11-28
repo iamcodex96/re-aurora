@@ -366,6 +366,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-kbd/constants',
+    {
+      import: ['KBD_PLATFORM', 'KBD_KEY', 'KBD_DEFAULT_NAMES'],
+      types: ['KbdPlatform', 'KbdResolvedPlatform', 'KbdKeyId', 'KbdKeyNames'],
+    },
+  ],
+  [
     './data-display/au-stat/constants',
     {
       import: [

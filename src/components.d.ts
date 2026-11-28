@@ -21,6 +21,7 @@ import { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/o
 import { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+import { KbdKeyNames, KbdPlatform } from "./components/data-display/au-kbd/au-kbd.constants";
 import { LabelSize } from "./components/forms/au-label/au-label.constants";
 import { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
 import { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
@@ -58,6 +59,7 @@ export { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/o
 export { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { KbdKeyNames, KbdPlatform } from "./components/data-display/au-kbd/au-kbd.constants";
 export { LabelSize } from "./components/forms/au-label/au-label.constants";
 export { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
 export { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
@@ -834,6 +836,27 @@ export namespace Components {
           * @default ''
          */
         "value": string;
+    }
+    /**
+     * A keyboard shortcut hint: one key combination drawn as nested native `kbd` elements. The
+     * `Mod` key and the modifier glyphs follow the platform, symbols get a visually hidden name,
+     * and the separator is silent. It presents a shortcut; it never listens for it.
+     */
+    interface AuKbd {
+        /**
+          * JavaScript property only: overrides the visually hidden names (never the glyphs) of known keys, by key id. Blank values are ignored.
+         */
+        "keyNames"?: KbdKeyNames;
+        /**
+          * One key combination written with `+` (`Mod+K`, `Shift+Alt+ArrowUp`, `Ctrl++`). Blank shows the default slot instead.
+          * @default ''
+         */
+        "keys": string;
+        /**
+          * `auto` detects the platform when rendering. `apple` (macOS, iOS, iPadOS) and `other` are deterministic. An unsupported value acts as `auto` and warns once.
+          * @default 'auto'
+         */
+        "platform": KbdPlatform;
     }
     interface AuLabel {
         /**
@@ -2037,6 +2060,17 @@ declare global {
         prototype: HTMLAuInputElement;
         new (): HTMLAuInputElement;
     };
+    /**
+     * A keyboard shortcut hint: one key combination drawn as nested native `kbd` elements. The
+     * `Mod` key and the modifier glyphs follow the platform, symbols get a visually hidden name,
+     * and the separator is silent. It presents a shortcut; it never listens for it.
+     */
+    interface HTMLAuKbdElement extends Components.AuKbd, HTMLStencilElement {
+    }
+    var HTMLAuKbdElement: {
+        prototype: HTMLAuKbdElement;
+        new (): HTMLAuKbdElement;
+    };
     interface HTMLAuLabelElement extends Components.AuLabel, HTMLStencilElement {
     }
     var HTMLAuLabelElement: {
@@ -2287,6 +2321,7 @@ declare global {
         "au-field": HTMLAuFieldElement;
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
+        "au-kbd": HTMLAuKbdElement;
         "au-label": HTMLAuLabelElement;
         "au-menu": HTMLAuMenuElement;
         "au-menu-item": HTMLAuMenuItemElement;
@@ -3074,6 +3109,27 @@ declare namespace LocalJSX {
           * @default ''
          */
         "value"?: string;
+    }
+    /**
+     * A keyboard shortcut hint: one key combination drawn as nested native `kbd` elements. The
+     * `Mod` key and the modifier glyphs follow the platform, symbols get a visually hidden name,
+     * and the separator is silent. It presents a shortcut; it never listens for it.
+     */
+    interface AuKbd {
+        /**
+          * JavaScript property only: overrides the visually hidden names (never the glyphs) of known keys, by key id. Blank values are ignored.
+         */
+        "keyNames"?: KbdKeyNames;
+        /**
+          * One key combination written with `+` (`Mod+K`, `Shift+Alt+ArrowUp`, `Ctrl++`). Blank shows the default slot instead.
+          * @default ''
+         */
+        "keys"?: string;
+        /**
+          * `auto` detects the platform when rendering. `apple` (macOS, iOS, iPadOS) and `other` are deterministic. An unsupported value acts as `auto` and warns once.
+          * @default 'auto'
+         */
+        "platform"?: KbdPlatform;
     }
     interface AuLabel {
         /**
@@ -4228,6 +4284,10 @@ declare namespace LocalJSX {
         "form": string;
         "ariaLabel": string;
     }
+    interface AuKbdAttributes {
+        "keys": string;
+        "platform": KbdPlatform;
+    }
     interface AuLabelAttributes {
         "htmlFor": string;
         "required": boolean;
@@ -4488,6 +4548,7 @@ declare namespace LocalJSX {
         "au-field": AuField;
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
+        "au-kbd": Omit<AuKbd, keyof AuKbdAttributes> & { [K in keyof AuKbd & keyof AuKbdAttributes]?: AuKbd[K] } & { [K in keyof AuKbd & keyof AuKbdAttributes as `attr:${K}`]?: AuKbdAttributes[K] } & { [K in keyof AuKbd & keyof AuKbdAttributes as `prop:${K}`]?: AuKbd[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
         "au-menu": Omit<AuMenu, keyof AuMenuAttributes> & { [K in keyof AuMenu & keyof AuMenuAttributes]?: AuMenu[K] } & { [K in keyof AuMenu & keyof AuMenuAttributes as `attr:${K}`]?: AuMenuAttributes[K] } & { [K in keyof AuMenu & keyof AuMenuAttributes as `prop:${K}`]?: AuMenu[K] };
         "au-menu-item": Omit<AuMenuItem, keyof AuMenuItemAttributes> & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes]?: AuMenuItem[K] } & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes as `attr:${K}`]?: AuMenuItemAttributes[K] } & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes as `prop:${K}`]?: AuMenuItem[K] };
@@ -4539,6 +4600,12 @@ declare module "@stencil/core" {
             "au-field": LocalJSX.IntrinsicElements["au-field"] & JSXBase.HTMLAttributes<HTMLAuFieldElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
+            /**
+             * A keyboard shortcut hint: one key combination drawn as nested native `kbd` elements. The
+             * `Mod` key and the modifier glyphs follow the platform, symbols get a visually hidden name,
+             * and the separator is silent. It presents a shortcut; it never listens for it.
+             */
+            "au-kbd": LocalJSX.IntrinsicElements["au-kbd"] & JSXBase.HTMLAttributes<HTMLAuKbdElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
             "au-menu": LocalJSX.IntrinsicElements["au-menu"] & JSXBase.HTMLAttributes<HTMLAuMenuElement>;
             "au-menu-item": LocalJSX.IntrinsicElements["au-menu-item"] & JSXBase.HTMLAttributes<HTMLAuMenuItemElement>;

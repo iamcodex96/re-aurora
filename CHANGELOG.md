@@ -13,6 +13,12 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
   shown by an icon and a hidden word, and is independent of the good-or-bad `intent`. Values use tabular
   numerals, and `live="polite"` announces changes through the shared announcer (never on first render).
   `trending-up` and `trending-down` join the core icons.
+- `au-kbd` (`@re-code/aurora/data-display/au-kbd`, with a `/constants` sidecar): a keyboard shortcut hint
+  that draws one key combination (`keys="Mod+K"`) as nested native `kbd` elements. `Mod` and the
+  modifier glyphs follow the platform (`platform` is `auto`, `apple` or `other`, a deterministic
+  override for SSR and tests), symbols get a visually hidden name (`⌘` is read "Command", names can
+  be translated with the `keyNames` property), the separator is silent and the keys never run
+  together in the accessibility tree. It presents a shortcut and never listens for it.
 
 ## [0.2.0] - 2026-11-28
 

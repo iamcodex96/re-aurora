@@ -4,7 +4,7 @@ Shared logic for form-associated Aurora components. It is **internal**: it has n
 
 ## Consumers
 
-- `au-input`, `au-textarea`, `au-checkbox`, `au-switch`, `au-radio-group`, `au-select`, `au-segmented-control` (single and multiple mode) `au-slider` (native range input as the constraint target) and `au-combobox` (computed validity: a selection is required, with the input as anchor).
+- `au-input`, `au-textarea`, `au-checkbox`, `au-switch`, `au-radio-group`, `au-select`, `au-segmented-control` (single and multiple mode) `au-slider` (native range input as the constraint target), `au-number-input` (native number input as the constraint target, with `dispatchHostInput` and `dispatchHostChange` for the stepper buttons) and `au-combobox` (computed validity: a selection is required, with the input as anchor).
 
 ## Modules
 

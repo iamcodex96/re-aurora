@@ -2,7 +2,7 @@
 
 Components for entering, selecting, and validating user-provided values. Potential examples include text fields, checkbox, radio, select, switch, slider, textarea, and form composition.
 
-These examples describe the domain's coverage, not a promise to implement every control. The public controls so far are `au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-switch`, `au-radio-group`, `au-radio`, `au-segmented-control`, `au-segmented-option`, `au-slider`, `au-combobox` and `au-select`. Prefer native form controls when their behavior and styling hooks are sufficient.
+These examples describe the domain's coverage, not a promise to implement every control. The public controls so far are `au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-switch`, `au-radio-group`, `au-radio`, `au-segmented-control`, `au-segmented-option`, `au-slider`, `au-combobox`, `au-number-input`, `au-field` and `au-select`. Prefer native form controls when their behavior and styling hooks are sufficient.
 
 ## Boundary rules
 

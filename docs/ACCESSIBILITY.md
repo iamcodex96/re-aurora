@@ -179,6 +179,22 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Not by color alone, contrast, forced colors, motion.** The selected option shows a check mark and a heavier weight; the active option shows a background and a 2px inline-start bar. Active option text is at least 4.5:1 on its background in the six theme combinations and the bar is at least 3:1 against the popup, which is opaque. In forced colors the field border is `FieldText`, the active option `Highlight` on `HighlightText`, disabled `GrayText`, invalid `Mark` with a thicker border, and the popup `CanvasText` on `Canvas`. Under `prefers-reduced-motion: reduce` the popup opens without a transition and the border transitions are `0s`.
 - **Screen readers.** Phase 6 checks the active option, the result announcements, `aria-busy` and the inert popup inside a modal dialog. Only the Chromium accessibility tree was read.
 
+### `au-number-input` number field with steppers
+
+- **Role and name.** The native `<input type="number">` is the `spinbutton` (with its value, minimum and maximum), named by its native `<label for>` (or `aria-label`) and described by the hint and error IDs. `aria-invalid="true"` marks the invalid state.
+- **Steppers.** Two native `button`s named by `decrement-label` and `increment-label` (default `Decrease` and `Increase`), each with a decorative icon. They are `tabindex="-1"`: the arrow keys already step from the input (APG spinbutton), so they are reached by pointer, touch and screen-reader browse mode and are not extra Tab stops. A `pointerdown` on them is canceled so focus stays in the input, and a click focuses the input. A disabled button marks a limit, and both are disabled for `disabled` and `readonly`.
+- **Target size.** Each stepper is at least 24 by 24 CSS px in every size.
+- **Contrast, forced colors, motion.** Text is at least 4.5:1 and the stepper glyph at least 3:1 in the six theme combinations. In forced colors the steppers are `ButtonText` on `ButtonFace` and `GrayText` when disabled, the field border is `FieldText`, invalid `Mark`, and focus `Highlight`. Every transition is `0s` under `prefers-reduced-motion: reduce`. In RTL the decrement button is at the inline start.
+- **Screen readers.** Phase 6 checks the spinbutton value announcement after a stepper click and the stepper buttons in browse mode. Only the Chromium accessibility tree was read.
+
+### `au-field` field wrapper
+
+- **What is wired.** The label (`for` on a `<label>` for a labelable control, `aria-labelledby` on the control otherwise), `aria-describedby` (the consumer's own tokens, then the hint, then the error while it has text) and `aria-invalid="true"` while the error has text. All of it is written on the consumer's own slotted elements, so every ID reference stays in one tree scope. The field owns `aria-describedby` and `aria-invalid` on its control.
+- **Error.** The error slot sits in a polite live region that stays rendered while empty. Chromium's accessibility tree puts the slotted error in the control's description and reports the control `invalid: true` (AC-7.FD5).
+- **Required marker.** A character with `aria-hidden="true"`, shown while the control has `required` or `aria-required="true"`; the control itself is announced as required.
+- **Unsupported.** An Aurora control as the child is not wired (it owns its label, hint and error) and logs one warning.
+- **Screen readers.** Phase 6 checks the descriptions and whether an error slotted into the live region inside the shadow root is announced.
+
 ### `au-menu` and `au-menu-item` menu button
 
 - **Roles and name.** The menu host is `role="menu"` (written by the component) and its items are `menuitem`, `menuitemcheckbox` or `menuitemradio` with `aria-checked`. The consumer names the menu with `aria-labelledby` pointing at the trigger (or `aria-label`); the menu never writes a name and logs one warning per instance when it has neither. The consumer writes `popovertarget` and `aria-haspopup="menu"` on the trigger, which gives the trigger its expanded state and `haspopup: menu`.

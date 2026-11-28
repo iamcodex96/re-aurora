@@ -120,6 +120,12 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 
 `au-slider` wraps a native `<input type="range">`, so, like `au-select`, it keeps the native events. The native `input` is composed: it reaches the host with the host as `target` and is **not** re-dispatched. The native `change` is not composed, so the component forwards **one** composed, bubbling `change` from the host. The host `value` is updated before either reaches a listener, so a listener can read `event.currentTarget.value`. Both fire on user changes only: setting `value` from code, changing `min`, `max` or `step`, form reset and state restore dispatch nothing.
 
+### Number input events: `input` and `change`
+
+`au-number-input` wraps a native `<input type="number">`, so, like `au-input`, it keeps the native events for typing: the native `input` is composed (the host is the `target`, `value` is updated before a listener runs) and is **not** re-dispatched, and the non-composed native `change` is forwarded **once** from the host. A **stepper click** has no native event source (native `stepUp()` dispatches nothing), so the component writes the result and dispatches one host `input` and then one host `change` (`dispatchHostInput`, `dispatchHostChange`), both composed and bubbling, with `value` already updated. A click that would not change the value (a disabled button) dispatches nothing. Setting `value`, `min`, `max` or `step` from code, form reset and state restore dispatch nothing.
+
+`au-field` has no event.
+
 ### Combobox events: `input` and `change`
 
 `au-combobox` has **no custom event**. Typing produces the inner input's native `input`, which is composed: it reaches the host with the host as `target` and is **not** re-dispatched, and `query` is updated before a listener runs (read `host.query`; the async recipe listens to it). A **commit** (Enter on the active option, or a click on an enabled option) dispatches **one** composed, bubbling host `change`, and only when `value` actually changed. Emptying the input and then blurring it or pressing Enter clears the value and dispatches one `change` if it was non-empty. Setting `value`, `query`, `options` or `open` from code, form reset and state restore dispatch nothing, and neither does the revert of the text on blur. There is no open or close event in v1 (`open` is reflected for CSS).

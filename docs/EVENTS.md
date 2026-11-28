@@ -120,6 +120,10 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 
 `au-slider` wraps a native `<input type="range">`, so, like `au-select`, it keeps the native events. The native `input` is composed: it reaches the host with the host as `target` and is **not** re-dispatched. The native `change` is not composed, so the component forwards **one** composed, bubbling `change` from the host. The host `value` is updated before either reaches a listener, so a listener can read `event.currentTarget.value`. Both fire on user changes only: setting `value` from code, changing `min`, `max` or `step`, form reset and state restore dispatch nothing.
 
+### Combobox events: `input` and `change`
+
+`au-combobox` has **no custom event**. Typing produces the inner input's native `input`, which is composed: it reaches the host with the host as `target` and is **not** re-dispatched, and `query` is updated before a listener runs (read `host.query`; the async recipe listens to it). A **commit** (Enter on the active option, or a click on an enabled option) dispatches **one** composed, bubbling host `change`, and only when `value` actually changed. Emptying the input and then blurring it or pressing Enter clears the value and dispatches one `change` if it was non-empty. Setting `value`, `query`, `options` or `open` from code, form reset and state restore dispatch nothing, and neither does the revert of the text on blur. There is no open or close event in v1 (`open` is reflected for CSS).
+
 ### Clipboard event: `au-copy`
 
 `copyText()` (`@re-code/aurora/clipboard`) is a service, not an element, and it reports every copy with one `au-copy` event. It is an after-event: it reports the result, and nothing can be canceled (`cancelable: false`, `bubbles: true`, `composed: true`). It is built with the document-derived `CustomEvent` constructor.

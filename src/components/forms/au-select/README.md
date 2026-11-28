@@ -1,6 +1,6 @@
 # au-select
 
-A themeable, form-associated select component backed by a native `<select>` inside Shadow DOM. It wraps the platform control first: the picker, keyboard behavior and option semantics are the browser's. A custom combobox is deliberately deferred.
+A themeable, form-associated select component backed by a native `<select>` inside Shadow DOM. It wraps the platform control first: the picker, keyboard behavior and option semantics are the browser's. A filterable list with a popup listbox is `au-combobox`; `au-select` stays the choice for short, unfiltered lists.
 
 ## Usage
 

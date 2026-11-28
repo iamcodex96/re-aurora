@@ -88,16 +88,16 @@ While `loading` is true the combobox announces only the loading text. Once it is
 
 ## Keyboard
 
-| Key                              | Behavior                                                                                                    |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| ArrowDown                        | Closed: opens (the active option is the selected one, else the first). Open: next enabled option, wrapping. |
-| ArrowUp                          | Closed: opens on the last enabled option. Open: previous enabled option, wrapping.                          |
-| Alt+ArrowDown, Alt+ArrowUp       | Opens without moving; closes.                                                                               |
-| Enter                            | Open with an active option: commits. Otherwise closes, and applies the clearing rule.                       |
-| Escape                           | Open: closes and is prevented. Closed: not handled and not prevented, so an enclosing dialog receives it.   |
-| Tab                              | Closes without a commit (blur applies the revert and clearing rules).                                       |
-| Home, End, ArrowLeft, ArrowRight | Native caret keys.                                                                                          |
-| Printable characters             | Native typing; the popup opens.                                                                             |
+| Key                              | Behavior                                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ArrowDown                        | Closed: opens (the active option is the selected one, else the first). Open: next enabled option, wrapping.                                                   |
+| ArrowUp                          | Closed: opens on the last enabled option. Open: previous enabled option, wrapping.                                                                            |
+| Alt+ArrowDown, Alt+ArrowUp       | Opens without moving; closes.                                                                                                                                 |
+| Enter                            | An emptied input with a selection clears it and closes (one `change`). Otherwise, open with an active option: commits. Otherwise closes. Closed: not handled. |
+| Escape                           | Open: closes and is prevented. Closed: not handled and not prevented, so an enclosing dialog receives it.                                                     |
+| Tab                              | Closes without a commit (blur applies the revert and clearing rules).                                                                                         |
+| Home, End, ArrowLeft, ArrowRight | Native caret keys.                                                                                                                                            |
+| Printable characters             | Native typing; the popup opens.                                                                                                                               |
 
 A click on the input or the chevron opens the popup. A `pointerdown` inside the popup keeps focus in the input. A click on an enabled option commits it. A `pointerdown` outside closes the popup.
 
@@ -115,7 +115,7 @@ A click on the input or the chevron opens the popup. A `pointerdown` inside the 
 
 Each falls back to the global semantic tokens and then to a literal.
 
-`--aurora-combobox-background`, `-border`, `-border-hover`, `-border-focus`, `-border-invalid`, `-radius`, `-color`, `-font-family`, `-label-color`, `-hint-color`, `-error-color`, `-required-color`, `-chevron-color`, `-popup-background`, `-popup-border-color`, `-popup-shadow`, `-popup-max-block-size`, `-option-padding`, `-option-active-background`, `-option-selected-color`, `-option-description-color`, `-disabled-opacity`, `-focus-ring` and `-transition-duration`.
+`--aurora-combobox-background`, `-border`, `-border-hover`, `-border-focus`, `-border-invalid`, `-radius`, `-color`, `-font-family`, `-label-color`, `-hint-color`, `-error-color`, `-required-color`, `-chevron-color`, `-popup-background`, `-popup-border-color`, `-popup-border-width`, `-popup-offset`, `-popup-shadow`, `-popup-max-block-size`, `-option-padding`, `-option-active-background`, `-option-selected-color` (also the color of the active option's bar), `-option-description-color`, `-disabled-background`, `-disabled-opacity`, `-focus-ring` and `-transition-duration`.
 
 The popup surface is opaque in every theme (a translucent surface token keeps its channels and the alpha is forced to 1).
 

@@ -1,5 +1,6 @@
 {
   "name": "@re-code/aurora",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "A themeable, framework-agnostic Web Components foundation and utility system.",
   "repository": {

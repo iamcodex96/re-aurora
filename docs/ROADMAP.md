@@ -49,7 +49,7 @@ No implementation is written before a failing test exists for it, and tests are 
 - [x] Place decorated component TSX under `src/components` and keep `src/domains` for DDD metadata, with an explicit Stencil `srcDir` and architecture checks for discovery paths.
 - [ ] Generate a real npm lockfile in a networked environment and switch CI to `npm ci`.
 - [ ] Run installation, typecheck, unit tests, Stencil builds, Storybook build, Playwright, and package validation after dependency installation.
-- [ ] Confirm license and repository metadata before public release.
+- [x] Confirm license and repository metadata before public release.
 
 ## Phase 2 — Foundations hardening & developer experience (current)
 
@@ -416,8 +416,8 @@ Spec: `docs/specs/phase5-themes-identity.md`. Tests: `tests/foundations/theme-id
 - [ ] Screen-reader check (NVDA + Chrome, NVDA + Firefox, VoiceOver + Safari) of the `au-button` forwarded `pressed`, `expanded`, `haspopup`, `controls` and `current` states, and of the host `generic` artifact (`docs/specs/phase5-step5-button-aria-link.md`, B2). A double announcement there blocks release of this contract (the fallback is non-`aria-` property names, a breaking change).
 - [ ] Measure the `au-button` spikes S1, S4, S5, S7 and S8 (`docs/specs/phase5-step5-button-aria-link.md`) in Firefox and WebKit.
 - [ ] `au-tabs`: screen-reader check, and Firefox and WebKit measurements of the indicator and `<template>` stamping (see the Step 5 `au-tabs` item).
-- [ ] Confirm the license, add repository metadata, changelog, and release policy. Done: `repository`, `bugs` and `homepage` in `package.json` (from the `origin` remote), `CHANGELOG.md` and `docs/RELEASE.md` (versioning, release checklist). **Owner decision pending:** the licence and the copyright holder (there is no `LICENSE` file and no `license` field; nothing was invented). Do not publish before it is decided.
-- [ ] Publish a first beta to npm **(requires explicit owner approval; not done, blocked on the licence decision above)**. The `re;Flux` docs frontend plans to consume Aurora as a published package, and that repository forbids committing `file:` or `link:` specifiers, so a published beta is a prerequisite for that work.
+- [x] Confirm the license, add repository metadata, changelog, and release policy. Done: `repository`, `bugs` and `homepage` in `package.json` (from the `origin` remote), `CHANGELOG.md` and `docs/RELEASE.md` (versioning, release checklist). Licence decided by the owner on 2026-11-28: MIT, copyright holder `re-code` (`LICENSE`, `license` field, README section).
+- [ ] Publish a first beta to npm **(requires explicit owner approval; not done)**. The `re;Flux` docs frontend plans to consume Aurora as a published package, and that repository forbids committing `file:` or `link:` specifiers, so a published beta is a prerequisite for that work.
 
 ## Phase 7 — Optional ecosystem integrations
 

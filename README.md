@@ -87,3 +87,7 @@ Storybook documents the components using Lit-based Web Component stories. Its pr
 If a ZIP update leaves stale files in the hidden `.storybook` directory, run `npm run repair:storybook-config`. The library build regenerates per-component Storybook registration from the package exports. See [Storybook troubleshooting](docs/STORYBOOK_TROUBLESHOOTING.md).
 
 Event contracts are defined in [docs/EVENTS.md](docs/EVENTS.md).
+
+## Licence
+
+Aurora is released under the [MIT License](LICENSE). Third-party notices: the Lucide icons are ISC licensed.

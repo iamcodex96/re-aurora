@@ -2,18 +2,14 @@
 
 Status: draft for the owner's approval. Nothing here has been published.
 
-## Licence (owner decision pending)
+## Licence
 
-The repository has **no licence file and `package.json` has no `license` field**. The copyright holder and
-the licence are the owner's decision and are not guessed here. Before the first publish:
+Decided by the owner (2026-11-28): **MIT**, copyright holder **re-code**. `LICENSE` is at the repository root,
+`package.json` has `"license": "MIT"` and the README has a Licence section. `files` in `package.json` does not
+list `LICENSE`, but npm always packs it.
 
-1. The owner chooses the licence (for example MIT or Apache-2.0) and the name of the copyright holder.
-2. Add `LICENSE` at the repository root, `"license": "<SPDX id>"` to `package.json`, and a Licence section
-   to `README.md`. `files` in `package.json` does not list `LICENSE`, but npm always packs it.
-3. Third-party notices: the Lucide icons are ISC licensed (the package depends on `@lucide/icons`); the MDI
-   map under `./icons/mdi` lists names only. Re-check this when the icon packaging changes.
-
-Until then the package must not be published: without a licence, consumers have no right to use it.
+Third-party notices: the Lucide icons are ISC licensed (the package depends on `@lucide/icons`); the MDI map
+under `./icons/mdi` lists names only. Re-check this when the icon packaging changes.
 
 ## Repository metadata
 

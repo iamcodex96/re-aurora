@@ -392,6 +392,7 @@ Spec: `docs/specs/phase5-themes-identity.md`. Tests: `tests/foundations/theme-id
 - [x] AA contrast verified for the four themes and both schemes against the worst canvas color, plus reduced transparency.
 - [x] `prefers-reduced-transparency` and `forced-colors` still remove blur and make surfaces opaque.
 - [ ] Phase 6: check the new themes in Firefox and WebKit (`backdrop-filter` with `saturate()`, relative color syntax for the overlay alpha) and with screen readers.
+- [ ] `AC-7.SP5` (`tests/e2e/splitter.spec.ts`, the `ArrowLeft` and the vertical-variant tests) is flaky in Chromium and **predates the themes work**: `--repeat-each=10` of `-g "AC-7.SP5"` (4 tests, 40 runs) failed at least 2 times on `493f8f1` (before the themes commit `4a7375f`) in one run and 0 times in a second run, and 3 times on `c45db4a` (main with the themes). The failure is `toBeCloseTo` receiving `0` where a pane size of 80 was expected, so the pane size is read before the keyboard step has laid out. Not fixed here; find the race (poll the size instead of reading it once) in its own change.
 - [ ] `au-navbar` blurs both the bar and its collapsed panel; nested backdrop filters see only the bar's own content in Chromium, so check the panel against the page in the visual review.
 
 ## Phase 6 — Release readiness

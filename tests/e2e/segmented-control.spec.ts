@@ -776,12 +776,11 @@ test.describe('Given the au-segmented-control stories', () => {
       'theme-switcher',
       'theming',
     ]);
-    for (const section of sections.filter((name) => name !== 'theme-switcher')) {
+    for (const section of sections) {
       await expect(
         page.locator(`[data-section="${section}"] au-segmented-control`).first(),
       ).toBeVisible();
     }
-    await expect(page.locator('[data-section="theme-switcher"]')).toContainText('theme service');
     await expect(page.locator('[data-section] code').first()).toBeVisible();
 
     const disabled = await page.evaluate(() => {

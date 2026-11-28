@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import { applyTheme } from '../../../../foundations/themes/theme';
+import type { Theme } from '../../../../foundations/themes/theme';
 import './au-segmented-control.stories.scss';
 
 interface SegmentedControlStoryArgs {
@@ -166,6 +168,18 @@ const handleFormSubmit = (event: Event): void => {
 
 const handleFormReset = (event: Event): void => {
   logFormEvent(event.currentTarget as HTMLFormElement, 'reset');
+};
+
+/**
+ * The non-persistent theme switcher demo: `applyTheme` writes the attributes on the section's
+ * wrapper only, with no `storageKey`, so the Storybook preview root and `localStorage` stay as they
+ * are.
+ */
+const switchDemoTheme = (event: Event): void => {
+  const control = event.currentTarget as HTMLElement & { value?: string };
+  const wrapper = control.closest<HTMLElement>('[data-theme-demo]');
+  if (!wrapper) return;
+  applyTheme({ theme: (control.value ?? 'system') as Theme | 'system' }, { target: wrapper });
 };
 
 export const Usage: Story = {
@@ -453,12 +467,45 @@ export const Usage: Story = {
         ${usageHeading(
           '10 / THEME SWITCHER',
           'A theme switcher recipe',
-          html`A theme switcher is a segmented control plus a few lines of script.`,
+          html`A theme switcher is a segmented control plus a few lines of script. This demo is
+            <strong>not persistent</strong>: it calls <code>applyTheme</code> from
+            <code>@re-code/aurora/theme</code> with <code>target</code> set to the frame below, so
+            it never changes this page's theme or storage. <code>system</code> removes the theme
+            attributes, so the frame follows its surroundings.`,
         )}
-        <p class="segmented-control-usage__note">
-          The runnable recipe arrives with the theme service (Step 7, Part 7): a non-persistent demo
-          scoped to a wrapper, with the options system, dark, glass and minimal.
-        </p>
+        <div class="segmented-control-usage__grid">
+          <article class="segmented-control-usage__sample">
+            <div class="segmented-control-usage__theme-demo" data-theme-demo>
+              <au-segmented-control aria-label="Theme" value="system" @change=${switchDemoTheme}>
+                <au-segmented-option value="system" label="System"></au-segmented-option>
+                <au-segmented-option value="dark" label="Dark"></au-segmented-option>
+                <au-segmented-option value="glass" label="Glass"></au-segmented-option>
+                <au-segmented-option value="minimal" label="Minimal"></au-segmented-option>
+              </au-segmented-control>
+              <p>Text, surface and border colors in this frame follow the selected theme.</p>
+            </div>
+            <code>applyTheme({ theme: control.value }, { target: frame })</code>
+          </article>
+          <article class="segmented-control-usage__sample">
+            <p class="segmented-control-usage__note">
+              For the whole page, add <code>storageKey</code> and restore the theme before first
+              paint with a render-blocking module script in the head:
+            </p>
+            <pre
+              class="segmented-control-usage__code"
+            ><code>${`<script type="module" blocking="render">
+  import { restoreTheme } from '@re-code/aurora/theme';
+  restoreTheme({ storageKey: 'aurora-theme' });
+</script>
+
+control.addEventListener('change', () =>
+  applyTheme(
+    { theme: control.value },
+    { storageKey: 'aurora-theme' },
+  ),
+);`}</code></pre>
+          </article>
+        </div>
       </section>
 
       <section class="segmented-control-usage__section" data-section="theming">

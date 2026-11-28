@@ -1,8 +1,17 @@
+// Glass: translucent surfaces over a colorful canvas. The canvas effect gives the blur something to
+// blur, the backdrop token is read by every overlay and card, and the shadows carry an inset
+// highlight (the bright edge of the glass). Contrast is verified against the worst canvas color
+// (tests/foundations/theme-identity.unit.ts).
+@mixin -glass-blur {
+  --aurora-effect-surface-backdrop: blur(24px) saturate(1.6);
+  --aurora-effect-glass-backdrop: blur(24px) saturate(1.6);
+}
+
 [data-aurora-theme='glass'] {
   color-scheme: light;
   --aurora-color-canvas: #e8edf5;
-  --aurora-color-surface: rgb(255 255 255 / 78%);
-  --aurora-color-surface-raised: rgb(255 255 255 / 88%);
+  --aurora-color-surface: rgb(255 255 255 / 66%);
+  --aurora-color-surface-raised: rgb(255 255 255 / 78%);
   --aurora-color-surface-muted: #e9edf4;
   --aurora-color-text: #1d2939;
   --aurora-color-text-muted: #475467;
@@ -10,18 +19,27 @@
   --aurora-color-secondary: #625b9a;
   --aurora-color-primary-contrast: #ffffff;
   --aurora-color-border: rgb(255 255 255 / 76%);
-  --aurora-effect-surface-backdrop: blur(18px);
+  @include -glass-blur;
+  --aurora-effect-overlay-alpha: 0.86;
+  --aurora-effect-canvas:
+    radial-gradient(44rem 34rem at 10% 6%, #b9c6ff 0%, transparent 70%),
+    radial-gradient(40rem 32rem at 90% 16%, #ffc4e1 0%, transparent 70%),
+    radial-gradient(48rem 36rem at 48% 104%, #9fe6d8 0%, transparent 70%);
   --aurora-effect-surface-border: rgb(255 255 255 / 76%);
-  --aurora-shadow-sm: 0 1px 3px rgb(30 41 59 / 8%);
-  --aurora-shadow-md: 0 8px 28px rgb(30 41 59 / 12%);
-  --aurora-shadow-lg: 0 20px 56px rgb(30 41 59 / 18%);
+  --aurora-shadow-sm: 0 2px 6px rgb(30 41 59 / 10%), inset 0 1px 0 rgb(255 255 255 / 70%);
+  --aurora-shadow-md:
+    0 10px 32px rgb(30 41 59 / 18%), inset 0 1px 0 rgb(255 255 255 / 80%),
+    inset 0 0 0 1px rgb(255 255 255 / 30%);
+  --aurora-shadow-lg:
+    0 24px 64px rgb(30 41 59 / 26%), inset 0 1px 0 rgb(255 255 255 / 80%),
+    inset 0 0 0 1px rgb(255 255 255 / 30%);
 }
 
 [data-aurora-theme='glass'][data-aurora-color-scheme='dark'] {
   color-scheme: dark;
   --aurora-color-canvas: #101827;
-  --aurora-color-surface: rgb(26 35 50 / 82%);
-  --aurora-color-surface-raised: rgb(34 46 64 / 88%);
+  --aurora-color-surface: rgb(26 35 50 / 70%);
+  --aurora-color-surface-raised: rgb(34 46 64 / 80%);
   --aurora-color-surface-muted: #243044;
   --aurora-color-text: #f4f7fc;
   --aurora-color-text-muted: #c1ccdc;
@@ -29,13 +47,35 @@
   --aurora-color-secondary: #c7c2f3;
   --aurora-color-primary-contrast: #111c39;
   --aurora-color-danger-contrast: #3b0a10;
-  --aurora-color-border: rgb(211 224 245 / 20%);
+  --aurora-color-border: rgb(211 224 245 / 24%);
   --aurora-color-focus: #b6c7ff;
   --aurora-color-danger: #ffb4b9;
   --aurora-color-success: #8ee0b6;
   --aurora-color-warning: #f5d17e;
   --aurora-color-info: #8ec5ff;
-  --aurora-effect-surface-border: rgb(211 224 245 / 20%);
+  --aurora-effect-overlay-alpha: 0.84;
+  --aurora-effect-canvas:
+    radial-gradient(44rem 34rem at 10% 6%, #3b2f8f 0%, transparent 70%),
+    radial-gradient(40rem 32rem at 90% 16%, #8a2f6b 0%, transparent 70%),
+    radial-gradient(48rem 36rem at 48% 104%, #0e6670 0%, transparent 70%);
+  --aurora-effect-surface-border: rgb(211 224 245 / 24%);
+  --aurora-shadow-sm: 0 2px 6px rgb(0 0 0 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%);
+  --aurora-shadow-md:
+    0 10px 32px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 0 0 1px rgb(255 255 255 / 6%);
+  --aurora-shadow-lg:
+    0 24px 64px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 0 0 1px rgb(255 255 255 / 6%);
+}
+
+// The canvas effect is painted wherever the theme is applied; on the root it stays put on scroll.
+[data-aurora-theme='glass'] {
+  background-color: var(--aurora-color-canvas);
+  background-image: var(--aurora-effect-canvas, none);
+}
+
+:root[data-aurora-theme='glass'] {
+  background-attachment: fixed;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -44,6 +84,8 @@
     --aurora-color-surface-raised: #ffffff;
     --aurora-color-border: #d4d9e1;
     --aurora-effect-surface-backdrop: none;
+    --aurora-effect-glass-backdrop: none;
+    --aurora-effect-overlay-alpha: 1;
     --aurora-effect-surface-border: var(--aurora-color-border);
   }
 

@@ -1,7 +1,8 @@
 .storybook-foundation {
   min-height: 100vh;
   padding: clamp(1.5rem, 4vw, 4rem);
-  background: var(--aurora-color-canvas);
+  background-color: var(--aurora-color-canvas);
+  background-image: var(--aurora-effect-canvas, none);
   color: var(--aurora-color-text);
   font-family: var(--aurora-font-family);
 }

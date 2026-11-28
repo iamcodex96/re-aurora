@@ -79,7 +79,8 @@ test.describe('Given a light page with themed subtrees', () => {
     expect(await property(page, '#light', '--aurora-color-code-surface')).not.toBe(darkCanvas);
 
     const glassLarge = await property(page, '#glass', '--aurora-shadow-lg');
-    expect(glassLarge).toBe('0 20px 56px rgb(30 41 59 / 18%)');
+    expect(glassLarge).toContain('0 24px 64px rgb(30 41 59 / 26%)');
+    expect(glassLarge).toContain('inset');
     expect(await property(page, '#glass', '--aurora-elevation-overlay')).toBe(glassLarge);
     expect(await property(page, '#light', '--aurora-elevation-overlay')).not.toBe(glassLarge);
   });

@@ -18,6 +18,22 @@
   --aurora-color-success: #8ee0b6;
   --aurora-color-warning: #f5d17e;
   --aurora-color-info: #8ec5ff;
+
+  // Dark has its own depth: shadows that show on a dark canvas, a top sheen and a soft glow.
+  --aurora-shadow-sm: 0 1px 2px rgb(0 0 0 / 50%);
+  --aurora-shadow-md: 0 8px 24px rgb(0 0 0 / 50%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  --aurora-shadow-lg: 0 24px 56px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --aurora-effect-canvas: radial-gradient(
+    60rem 36rem at 50% -8%,
+    rgb(99 102 241 / 22%) 0%,
+    transparent 70%
+  );
+  background-color: var(--aurora-color-canvas);
+  background-image: var(--aurora-effect-canvas);
+}
+
+:root[data-aurora-theme='dark'] {
+  background-attachment: fixed;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -57,8 +57,15 @@
     var(--aurora-color-surface-raised, rgb(255 255 255 / 78%))
   );
   border-color: var(--aurora-card-glass-border-color, var(--_card-border-color));
-  backdrop-filter: blur(var(--aurora-card-glass-blur, 0.875rem));
-  -webkit-backdrop-filter: blur(var(--aurora-card-glass-blur, 0.875rem));
+  /* The theme sets --aurora-effect-glass-backdrop (a strong blur in glass, none under reduced transparency). */
+  backdrop-filter: var(
+    --aurora-card-glass-backdrop,
+    var(--aurora-effect-glass-backdrop, blur(var(--aurora-card-glass-blur, 0.875rem)))
+  );
+  -webkit-backdrop-filter: var(
+    --aurora-card-glass-backdrop,
+    var(--aurora-effect-glass-backdrop, blur(var(--aurora-card-glass-blur, 0.875rem)))
+  );
 }
 
 .card--padding-none {

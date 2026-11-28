@@ -19,8 +19,10 @@
 :host(:popover-open) {
   background-color: var(
     --aurora-popover-background,
-    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+    rgb(from var(--aurora-color-surface, #fff) r g b / var(--aurora-effect-overlay-alpha, 1))
   );
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   border: var(--aurora-popover-border-width, 1px) solid
     var(--aurora-popover-border-color, var(--aurora-color-border, #d4d9e1));
   border-radius: var(--aurora-popover-radius, var(--aurora-radius-lg, 0.75rem));

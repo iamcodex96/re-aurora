@@ -541,7 +541,7 @@ test.describe('Given au-combobox theming and accessibility', () => {
       await expectNoContrastViolations(page);
     });
 
-    test(`AC-7.CXT2 When the popup is open in the ${name} theme, Then the active option text on its background is at least 4.5:1, the active bar at least 3:1 against the popup, and the popup is opaque`, async ({
+    test(`AC-7.CXT2 When the popup is open in the ${name} theme, Then the active option text on its background is at least 4.5:1, the active bar at least 3:1 against the popup, and the popup has the overlay alpha`, async ({
       page,
       request,
     }) => {
@@ -560,7 +560,14 @@ test.describe('Given au-combobox theming and accessibility', () => {
         4.5,
       );
 
-      expect(alphaOfColor(await style(popupOf(host), 'background-color'))).toBe(1);
+      const overlayAlpha = await page.evaluate(() =>
+        Number(
+          getComputedStyle(document.documentElement)
+            .getPropertyValue('--aurora-effect-overlay-alpha')
+            .trim() || '1',
+        ),
+      );
+      expect(alphaOfColor(await style(popupOf(host), 'background-color'))).toBe(overlayAlpha);
 
       // The 2px bar of the active option is not color alone (a background comes with it), and it
       // still needs 3:1 against the popup surface.

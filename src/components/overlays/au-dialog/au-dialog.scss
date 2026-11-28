@@ -29,8 +29,10 @@
 .dialog {
   background-color: var(
     --aurora-dialog-background,
-    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+    rgb(from var(--aurora-color-surface, #fff) r g b / var(--aurora-effect-overlay-alpha, 1))
   );
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   border: var(--aurora-dialog-border-width, 1px) solid
     var(--aurora-dialog-border-color, var(--aurora-color-border, #d4d9e1));
   border-radius: var(--aurora-dialog-radius, var(--aurora-radius-lg, 0.75rem));

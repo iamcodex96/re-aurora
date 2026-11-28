@@ -3,7 +3,9 @@
 // Collapsed styling keys off the component-owned `collapsed` host attribute only: the bar measures
 // its own inline size, so there is no media or container query that could disagree with it.
 :host {
-  --_navbar-surface: rgb(from var(--aurora-color-surface, #fff) r g b / 1);
+  --_navbar-surface: rgb(
+    from var(--aurora-color-surface, #fff) r g b / var(--aurora-effect-overlay-alpha, 1)
+  );
   --_navbar-border-color: var(--aurora-navbar-border, var(--aurora-color-border, #d4d9e1));
   --_navbar-padding-inline: var(--aurora-navbar-padding-inline, 1rem);
   --_navbar-gap: var(--aurora-navbar-gap, 1rem);
@@ -31,6 +33,8 @@
 .navbar {
   align-items: center;
   background-color: var(--aurora-navbar-background, var(--_navbar-surface));
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   border-block-end: 1px solid var(--_navbar-border-color);
   box-sizing: border-box;
   color: var(--aurora-navbar-color, var(--aurora-color-text, #202733));
@@ -152,6 +156,8 @@
     --aurora-navbar-panel-background,
     var(--aurora-navbar-background, var(--_navbar-surface))
   );
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   border: 1px solid var(--_navbar-border-color);
   box-shadow: var(
     --aurora-navbar-panel-shadow,

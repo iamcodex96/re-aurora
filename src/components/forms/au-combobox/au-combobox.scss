@@ -31,7 +31,7 @@
   // token keeps its channels and the alpha is forced to 1.
   --_combobox-popup-background: var(
     --aurora-combobox-popup-background,
-    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+    rgb(from var(--aurora-color-surface, #fff) r g b / var(--aurora-effect-overlay-alpha, 1))
   );
   --_combobox-active-background: var(
     --aurora-combobox-option-active-background,
@@ -196,6 +196,8 @@
  */
 .combobox__popup {
   background-color: var(--_combobox-popup-background);
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   border: var(--aurora-combobox-popup-border-width, 1px) solid
     var(--aurora-combobox-popup-border-color, var(--aurora-color-border, #d4d9e1));
   border-radius: var(--_combobox-radius);

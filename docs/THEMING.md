@@ -63,6 +63,25 @@ Then scope it:
 
 The default stylesheet is neutral. Glass and minimal can opt into their dark color-scheme variant by adding `data-aurora-color-scheme="dark"` to the same theme boundary. Glass has a reduced-transparency fallback; minimal removes decorative elevation and reduces corner radii.
 
+### What each theme looks like
+
+Each theme has a character of its own, and the tokens that carry it are public (spec: `docs/specs/phase5-themes-identity.md`).
+
+| Theme     | Character                                                                                                                         | Tokens                                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | Neutral and flat.                                                                                                                 | No backdrop, no canvas effect, opaque overlays.                                                                                                                                               |
+| `dark`    | Depth on a dark canvas: shadows that show, a top sheen on raised surfaces and a soft glow at the top of the canvas.               | `--aurora-shadow-*` (strong, with an inset sheen), `--aurora-effect-canvas` (one radial glow).                                                                                                |
+| `glass`   | Translucent surfaces over a colorful canvas: three soft color blobs, a 24px blur with saturation, a bright edge on every surface. | `--aurora-effect-canvas`, `--aurora-effect-surface-backdrop`, `--aurora-effect-glass-backdrop`, `--aurora-effect-overlay-alpha` (`0.86` light, `0.84` dark), shadows with an inset highlight. |
+| `minimal` | Ink on paper: square corners, an ink border, a canvas apart from the surface, no shadows and no blur.                             | `--aurora-radius-{sm,md,lg}: 0`, `--aurora-color-border` (at least 7:1 against the canvas), shadows `none`.                                                                                   |
+
+**One backdrop token.** `au-dialog` (and its drawer placements), `au-popover`, `au-menu`, the `au-combobox` popup, `au-navbar`, `au-sidebar-nav` and `au-toast` set `backdrop-filter: var(--aurora-effect-surface-backdrop, none)`. `au-card` with `variant="glass"` reads `--aurora-card-glass-backdrop`, then `--aurora-effect-glass-backdrop`, then its own `--aurora-card-glass-blur` (`0.875rem`), so the explicit glass variant blurs in every theme. `au-tooltip` is excluded: it is a small inverse surface with nothing to show through.
+
+**Overlay opacity (amends decision D15).** Overlays used to force their surface alpha to `1`. They now use `--aurora-effect-overlay-alpha`, which is `1` in every theme except glass, so overlays stay opaque there. In glass it is below `1` and the blur shows at the edges; contrast is verified against the worst color of the canvas effect (`tests/foundations/theme-identity.unit.ts`, AA for text, muted text, primary, status colors and the text on a primary fill, in the four themes and both schemes).
+
+**Canvas effect.** Wherever `data-aurora-theme="glass"` or `"dark"` is applied, the element paints `--aurora-effect-canvas` over `--aurora-color-canvas` (fixed on the root); `minimal` paints its canvas color. A blur needs something behind it, so glass pages should keep that canvas or put their own colorful content behind glass surfaces.
+
+**Reduced transparency and forced colors.** Under `prefers-reduced-transparency: reduce` glass uses solid surfaces, no backdrop and overlay alpha `1`; under `forced-colors: active` every theme drops the backdrop, the canvas effect and the overlay alpha.
+
 The attribute values are `default`, `dark`, `glass` and `minimal`. **`data-aurora-theme="default"` forces the light theme**: without the attribute, the default theme follows `prefers-color-scheme` (the automatic dark rule matches only `:root:not([data-aurora-theme])`), and with `default` on the root it stays light. On a non-root element `default` cannot reset tokens inherited from a dark ancestor, so wrap with a theme that sets them (or write no attribute).
 
 ## Theme service and switcher

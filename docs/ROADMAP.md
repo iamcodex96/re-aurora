@@ -382,6 +382,18 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 - `au-stack`, `au-grid` and similar wrappers: covered by the flex/grid utilities, so they fail the admission criteria.
 - Date picker, data table: revisit only after forms and overlays are stable. Docs-frontend evidence for the table is recorded in Step 6; the date picker has none. (The combobox left this list in Step 7 and is built.)
 
+## Themes with their own character (between Phase 5 and Phase 6)
+
+Spec: `docs/specs/phase5-themes-identity.md`. Tests: `tests/foundations/theme-identity.unit.ts` (`AC-T1` to `AC-T7`) and `tests/e2e/theme-identity.spec.ts` (`AC-T8`, `AC-T9`).
+
+- [x] Overlays and cards read one backdrop token with a fallback (dialog, popover, menu, combobox, navbar, sidebar-nav, toast, glass card).
+- [x] Glass is clearly visible in light and dark: colorful canvas effect, 24px blur with saturation, translucent overlays (`--aurora-effect-overlay-alpha`, amends D15) and a bright inset edge.
+- [x] `dark` (depth: shadows, sheen, glow) and `minimal` (ink on paper) have a documented character of their own (`docs/THEMING.md`).
+- [x] AA contrast verified for the four themes and both schemes against the worst canvas color, plus reduced transparency.
+- [x] `prefers-reduced-transparency` and `forced-colors` still remove blur and make surfaces opaque.
+- [ ] Phase 6: check the new themes in Firefox and WebKit (`backdrop-filter` with `saturate()`, relative color syntax for the overlay alpha) and with screen readers.
+- [ ] `au-navbar` blurs both the bar and its collapsed panel; nested backdrop filters see only the bar's own content in Chromium, so check the panel against the page in the visual review.
+
 ## Phase 6 — Release readiness
 
 - [ ] Verify npm tarball exports and clean consumer installations.

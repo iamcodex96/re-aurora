@@ -14,8 +14,10 @@
 
   background: var(
     --aurora-sidebar-nav-background,
-    rgb(from var(--aurora-color-surface, #fff) r g b / 1)
+    rgb(from var(--aurora-color-surface, #fff) r g b / var(--aurora-effect-overlay-alpha, 1))
   );
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   box-sizing: border-box;
   color: var(--aurora-sidebar-nav-color, var(--aurora-color-text, #202733));
   font-family: var(--aurora-font-family, inherit);

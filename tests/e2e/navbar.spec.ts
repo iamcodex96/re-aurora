@@ -576,7 +576,7 @@ test.describe('Given au-navbar usage sections', () => {
 
 test.describe('Given au-navbar theming, forced colors, reduced motion and accessibility', () => {
   for (const { name, theme, scheme } of THEMES) {
-    test(`AC-5.NBT1 When the ${name} theme is active, Then the bar is opaque on the surface token with the border and indicator tokens`, async ({
+    test(`AC-5.NBT1 When the ${name} theme is active, Then the bar keeps the surface channels at the overlay alpha, with the border and indicator tokens`, async ({
       page,
       request,
     }) => {
@@ -593,17 +593,17 @@ test.describe('Given au-navbar theming, forced colors, reduced motion and access
       );
       const navbar = page.locator('#navbar');
 
-      // The glass surface token is translucent: the bar keeps its channels with alpha forced to 1.
+      // The glass surface token is translucent: the bar keeps its channels with the overlay alpha
+      // (1 everywhere except glass, where the blur shows through; themes-identity TH-D2).
       await expect
         .poll(async () => {
           const background = await partStyle(navbar, 'base', 'background-color');
           const opaque = await probe(
             page,
             'background',
-            'rgb(from var(--aurora-color-surface) r g b / 1)',
+            'rgb(from var(--aurora-color-surface) r g b / var(--aurora-effect-overlay-alpha, 1))',
           );
-          const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(background)?.[1];
-          return background === opaque && (alpha === undefined ? 1 : Number(alpha)) === 1;
+          return background === opaque;
         })
         .toBe(true);
       await expect

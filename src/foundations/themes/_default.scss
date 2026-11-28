@@ -27,6 +27,9 @@
   --aurora-motion-easing-default: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --aurora-effect-surface-backdrop: none;
+  --aurora-effect-glass-backdrop: blur(0.875rem);
+  --aurora-effect-overlay-alpha: 1;
+  --aurora-effect-canvas: none;
   --aurora-effect-surface-border: var(--aurora-color-border);
 }
 

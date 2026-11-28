@@ -1,18 +1,22 @@
+// Minimal is ink on paper: square corners, an ink border, a canvas apart from the surface, no
+// shadows and no blur. Structure comes from lines, not from depth.
 [data-aurora-theme='minimal'] {
   color-scheme: light;
-  --aurora-color-canvas: #ffffff;
+  --aurora-color-canvas: #f4f4f4;
   --aurora-color-surface: #ffffff;
   --aurora-color-surface-raised: #ffffff;
-  --aurora-color-surface-muted: #f5f5f5;
+  --aurora-color-surface-muted: #ebebeb;
   --aurora-color-text: #171717;
   --aurora-color-text-muted: #525252;
   --aurora-color-primary: #171717;
   --aurora-color-secondary: #525252;
   --aurora-color-primary-contrast: #ffffff;
-  --aurora-color-border: #d4d4d4;
-  --aurora-radius-sm: 0.125rem;
-  --aurora-radius-md: 0.25rem;
-  --aurora-radius-lg: 0.375rem;
+  --aurora-color-border: #262626;
+  // The border is ink now, so a slider track on it would swallow the fill; give the track its own gray.
+  --aurora-slider-track-background: #8a8a8a;
+  --aurora-radius-sm: 0;
+  --aurora-radius-md: 0;
+  --aurora-radius-lg: 0;
   --aurora-shadow-sm: none;
   --aurora-shadow-md: none;
   --aurora-shadow-lg: none;
@@ -21,7 +25,7 @@
 
 [data-aurora-theme='minimal'][data-aurora-color-scheme='dark'] {
   color-scheme: dark;
-  --aurora-color-canvas: #111111;
+  --aurora-color-canvas: #0b0b0b;
   --aurora-color-surface: #171717;
   --aurora-color-surface-raised: #202020;
   --aurora-color-surface-muted: #262626;
@@ -31,7 +35,8 @@
   --aurora-color-secondary: #c4c4c4;
   --aurora-color-primary-contrast: #171717;
   --aurora-color-danger-contrast: #3b0a10;
-  --aurora-color-border: #525252;
+  --aurora-color-border: #a3a3a3;
+  --aurora-slider-track-background: #737373;
   --aurora-color-focus: #93c5fd;
   --aurora-color-danger: #fca5a5;
   --aurora-color-success: #86efac;
@@ -41,4 +46,9 @@
   --aurora-shadow-md: none;
   --aurora-shadow-lg: none;
   --aurora-effect-surface-backdrop: none;
+}
+
+// The theme paints its own canvas wherever it is applied, so it does not depend on the host page.
+[data-aurora-theme='minimal'] {
+  background-color: var(--aurora-color-canvas);
 }

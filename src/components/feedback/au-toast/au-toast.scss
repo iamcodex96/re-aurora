@@ -37,7 +37,12 @@
  */
 .toast {
   align-items: flex-start;
-  background: var(--aurora-toast-background, rgb(from var(--aurora-color-surface, #fff) r g b / 1));
+  background: var(
+    --aurora-toast-background,
+    rgb(from var(--aurora-color-surface, #fff) r g b / var(--aurora-effect-overlay-alpha, 1))
+  );
+  backdrop-filter: var(--aurora-effect-surface-backdrop, none);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop, none);
   border: var(--aurora-toast-border-width, 1px) solid
     var(--aurora-toast-border-color, var(--aurora-color-border, #d4d9e1));
   border-inline-start: 0.25rem solid var(--_toast-accent);

@@ -17,6 +17,8 @@ export const LIVE_ANNOUNCER_KEY: symbol = Symbol.for('@re-code/aurora/live-annou
 interface Registered {
   announce(text: string, options?: AnnounceOptions): void;
   dispose(): void;
+  /** Optional and additive to `@1` (spec phase5-step8-foundations AN-D3): a bundle may lack it. */
+  cancel?(key: string): void;
 }
 
 const HOST_STYLE =
@@ -59,6 +61,11 @@ class DocumentAnnouncer implements Registered {
     else this.waitForBody();
     if (key) (assertive ? this.polite : this.assertive).remove(key);
     (assertive ? this.assertive : this.polite).announce(text, key);
+  }
+
+  cancel(key: string): void {
+    this.polite.remove(key);
+    this.assertive.remove(key);
   }
 
   dispose(): void {
@@ -144,6 +151,21 @@ export function announce(
     registry[LIVE_ANNOUNCER_KEY] = announcer;
   }
   (announcer as Registered).announce(trimmed, options);
+}
+
+/**
+ * Drops a pending (not yet written) text with this key from both queues. A text that was already
+ * written is not affected. A blank or non-string key, a missing document or announcer, and a
+ * registry object without a `cancel` function (another bundle) do nothing. It never creates the
+ * announcer.
+ */
+export function cancelAnnouncement(
+  key: string,
+  doc: Document | undefined = globalThis.document,
+): void {
+  if (!doc || typeof key !== 'string' || key === '') return;
+  const announcer = registryOf(doc)[LIVE_ANNOUNCER_KEY];
+  if (isRegistered(announcer) && typeof announcer.cancel === 'function') announcer.cancel(key);
 }
 
 /**

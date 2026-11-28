@@ -13,6 +13,7 @@ announce('3 results', { politeness: 'assertive' });
 - **Text.** Trimmed. A blank or non-string text, or a missing document, does nothing. A `key` replaces a pending text with the same key (a text already written is announced again).
 - **Timing.** `AnnounceQueue` (`announce-queue.ts`, also the toast region's procedure) with the timings in `announce-timing.ts`: settle 250, gap 100, interval 500, clear 7000 ms.
 - **Placement.** Checked on every `announce()` and before every write: the host is appended to the topmost modal dialog's insertion host (a flat-tree descendant), else `body`. A write waits while the host moves. A modal that cannot hold the host is remembered and then counts as no modal, with one warning.
+- **Cancel.** `cancelAnnouncement(key, doc?)` drops a pending (not yet written) text with that key from both queues. A text already written is not affected, a blank key does nothing, and it never creates the announcer. The registry object `@1` gains an optional `cancel(key)` (additive, the key stays `@1`), so a copy from another bundle without it is skipped.
 - **Disposal.** `disposeAnnouncer(doc)` drops pending texts, clears timers, removes the host and the registry entry. Specs call it in `afterEach`. No component does.
 - **Used by** `au-code-block` (the copy status) and `au-combobox` (polite result counts and the loading text, keyed `au-combobox:<instance id>` so fast typing replaces a pending text).
 - **Not used by** `au-toast-region` (it keeps its own announcers) or `au-alert` (its body is the live region).

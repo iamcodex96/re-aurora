@@ -13,6 +13,8 @@ export interface AxNode {
   pressed: 'true' | 'false' | 'mixed' | undefined;
   /** The `hasPopup` AX property (`aria-haspopup`), for example `menu`. */
   hasPopup: string | undefined;
+  /** The `invalid` AX property (`aria-invalid`, or a native invalid state). `false` when the node is not invalid; undefined when the node has no such property. */
+  invalid: 'true' | 'false' | 'grammar' | 'spelling' | undefined;
   /** True when the node is disabled (`disabled` property, or `aria-disabled`). False otherwise. */
   disabled: boolean;
   /** The ids of the elements the node controls (`aria-controls`, `ariaControlsElements`), from its related nodes. */
@@ -78,6 +80,7 @@ export async function axNode(page: Page, handle: ElementHandle): Promise<AxNode>
     const expanded = property('expanded')?.value;
     const pressed = property('pressed')?.value;
     const hasPopup = property('hasPopup')?.value;
+    const invalid = property('invalid')?.value;
     return {
       role: text(ax.role),
       name: text(ax.name),
@@ -86,6 +89,10 @@ export async function axNode(page: Page, handle: ElementHandle): Promise<AxNode>
       pressed:
         pressed === 'true' || pressed === 'false' || pressed === 'mixed' ? pressed : undefined,
       hasPopup: typeof hasPopup === 'string' ? hasPopup : undefined,
+      invalid:
+        invalid === 'true' || invalid === 'false' || invalid === 'grammar' || invalid === 'spelling'
+          ? invalid
+          : undefined,
       disabled: property('disabled')?.value === true,
       controls: (property('controls')?.relatedNodes ?? []).flatMap((node) =>
         node.idref ? [node.idref] : [],

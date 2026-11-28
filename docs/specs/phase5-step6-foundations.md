@@ -1,6 +1,6 @@
 # Phase 5, Step 6 prerequisite: clipboard service and live-region announcer (spec)
 
-Status: specified, not implemented. These are two Step 8 boxes ("Cross-cutting foundations") pulled forward, because `au-code-block` (Step 6, P0) needs a copy button with a live-region status. Only the minimum `au-code-block` needs is specified here.
+Status: partly implemented. The clipboard service (`copyText`, `au-copy`, public at `@re-code/aurora/clipboard`) and the internal per-document announcer are built; migrating `au-toast-region` onto the announcer and publishing it (Q1) are open Step 8 items. These are two Step 8 boxes ("Cross-cutting foundations") pulled forward, because `au-code-block` (Step 6, P0) needs a copy button with a live-region status. Only the minimum `au-code-block` needs is specified here.
 
 Scope (roadmap Step 8):
 

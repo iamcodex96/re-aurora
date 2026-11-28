@@ -1,6 +1,6 @@
 # Phase 5, Step 4, box 2: `au-popover` and `au-tooltip` (spec addendum, Part C)
 
-Status: specified, not implemented. This is the box 2 addendum announced in `docs/specs/phase5-step4-overlays.md` (Part A, A.3). Part A still applies. Where this addendum changes Part A, it says so in a decision row (C.2) and in the roadmap note. It answers the open questions Q1 (trigger ARIA across shadow roots) and Q7 (the fallback without the Popover API), and the cross-scope anchoring question from A.3 item 4.
+Status: implemented (the implementation deviations are signed off as C18 and C19, decisions DD-6 and DD-7 in [`phase5-design-decisions.md`](phase5-design-decisions.md)). This is the box 2 addendum announced in `docs/specs/phase5-step4-overlays.md` (Part A, A.3). Part A still applies. Where this addendum changes Part A, it says so in a decision row (C.2) and in the roadmap note. It answers the open questions Q1 (trigger ARIA across shadow roots) and Q7 (the fallback without the Popover API), and the cross-scope anchoring question from A.3 item 4.
 
 AC prefixes:
 
@@ -69,6 +69,8 @@ The scripts were throwaway scratchpad scripts. They loaded the built `dist/compo
 | C15 | **Placement API.** One closed union for both components: `top`, `top-start`, `top-end`, `bottom`, `bottom-start`, `bottom-end`, `start`, `end`. `start` and `end` are inline sides (RTL-aware). Defaults: `au-popover` is `bottom-start`, `au-tooltip` is `top`. The attribute is reflected. An invalid value stays reflected as written and renders as the default. CSS mode adds `position-try-fallbacks: flip-block, flip-inline`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Measured mappings (S12). The union is small, and adding a value later is minor.                                                                                                                                                                                                                                                                                                                |
 | C16 | **Placement inside a modal dialog.** A popover or tooltip used inside a modal `au-dialog` must be placed **inside that dialog's content**. One outside it is inert while the modal is open (S10). The README documents this, and the `in-dialog` `Usage` sections show it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Measured in S10. Consistent with Part A's warning about inertness for the toast (A.4 item 10).                                                                                                                                                                                                                                                                                                 |
 | C17 | **Test strategy for ARIA.** Every ARIA assertion that depends on element reflection or invoker-implied state reads Chromium's AX tree through CDP (`DOM.describeNode` followed by `Accessibility.getPartialAXTree`) using a shared e2e helper. Playwright's `toHaveAccessibleDescription`, `ariaSnapshot` and role-based expanded checks must not be used for those assertions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | S7 showed that Playwright's JS engine does not see them, and S8 showed that the CDP route works through shadow roots.                                                                                                                                                                                                                                                                          |
+| C18 | **Placements use the `self-` logical keywords** (amends the C.3 table, signed off 2026-11-28, DD-6). `position-area` values are `self-block-start`, `self-block-end`, `self-inline-start`, `self-inline-end`, `span-self-inline-start` and `span-self-inline-end`, as in the corrected table.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The plain logical keywords resolve against the containing block, which for a top-layer element is the viewport, so a `dir="rtl"` set below `<html>` was ignored. The `self-` forms resolve against the overlay's own direction, which inherits from its tree.                                                                                                                                  |
+| C19 | **Motion of the anchored overlays (amends O13 for `au-popover`, `au-tooltip` and `au-menu`, signed off 2026-11-28, DD-7).** The entry is an `opacity` transition from `@starting-style`. There is **no** `display` or `overlay` transition and therefore **no exit animation**: a closed overlay disappears at once. Under `prefers-reduced-motion: reduce` the duration is `0s`. `au-dialog` keeps O13 as written.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | A transition on `display` sits above important author declarations in the cascade, so it would defeat the C3 `display: none !important` guard and keep a closed popover displayed while it exits. The guard is the harder requirement. An exit animation is a Step 8 (Flux motion) item.                                                                                                       |
 
 ### Support matrix (measured)
 
@@ -141,18 +143,18 @@ The `id` is consumer-provided and is what `popovertarget` refers to. The compone
 - `POPOVER_CLOSE_REASON` = `{ escape: 'escape', lightDismiss: 'light-dismiss', trigger: 'trigger', api: 'api' }`.
 - `isPopoverPlacement`, `isPopoverCloseReason`, and the derived types.
 
-### Placement mapping (CSS mode, measured in S12)
+### Placement mapping (CSS mode, measured in S12; `self-` keywords per C18)
 
-| Placement      | `position-area`                 |
-| -------------- | ------------------------------- |
-| `top`          | `block-start`                   |
-| `top-start`    | `block-start span-inline-end`   |
-| `top-end`      | `block-start span-inline-start` |
-| `bottom`       | `block-end`                     |
-| `bottom-start` | `block-end span-inline-end`     |
-| `bottom-end`   | `block-end span-inline-start`   |
-| `start`        | `inline-start center`           |
-| `end`          | `inline-end center`             |
+| Placement      | `position-area`                           |
+| -------------- | ----------------------------------------- |
+| `top`          | `self-block-start`                        |
+| `top-start`    | `self-block-start span-self-inline-end`   |
+| `top-end`      | `self-block-start span-self-inline-start` |
+| `bottom`       | `self-block-end`                          |
+| `bottom-start` | `self-block-end span-self-inline-end`     |
+| `bottom-end`   | `self-block-end span-self-inline-start`   |
+| `start`        | `self-inline-start center`                |
+| `end`          | `self-inline-end center`                  |
 
 The offset is a margin on the side that faces the anchor (`flip-*` mirrors it). The host also gets `margin: 0` otherwise, `inset: auto`, and the C3 guard. The shared mapping is used by both components. The JS helper (C14) implements the same geometry.
 
@@ -176,7 +178,7 @@ open --(host removed / re-inserted)--> stays open=true, re-shown on reconnect, n
   - Escape closes it, and focus returns to the trigger when it was inside (C12).
 - **Focus ring:** the popover adds no focus ring of its own. Slotted controls keep theirs.
 - **Forced colors:** a `CanvasText` border at least 1px wide, a `Canvas` background and `CanvasText` text.
-- **Reduced motion:** every transition is `0s` (O13). The events are unchanged.
+- **Motion:** an opacity-only entry and no exit animation (C19). Under reduced motion every transition is `0s`. The events are unchanged.
 - **Reflow:** the max inline size is clamped to the viewport, and the content scrolls when it is taller than the viewport (`max-block-size` with a viewport gap, `overflow: auto`).
 - **RTL:** placements are logical (C15).
 
@@ -276,7 +278,7 @@ The tooltip tracks three flags: `hovered`, `focused` and `dismissed`. It also re
 - **Focus:** the tooltip is never focusable and never moves focus. It is not a Tab stop.
 - **Pointer:** the tooltip receives pointer events, so it is hoverable.
 - **Forced colors:** a `CanvasText` border at least 1px wide, a `Canvas` background and `CanvasText` text.
-- **Reduced motion:** transitions are `0s`. The delays are unchanged.
+- **Motion:** an opacity-only entry and no exit animation (C19). Under reduced motion transitions are `0s`. The delays are unchanged.
 - **Touch:** a tap does not show the tooltip, because it is not `:focus-visible` and touch hover is ignored. Information that is essential on touch must not live only in a tooltip. The README says so.
 
 ### Edge cases
@@ -469,7 +471,7 @@ Every component ships exactly three stories (`docs/COMPONENT_CONVENTIONS.md`, "T
 
 8. **Popover theming styles.**
    - Write AC-4.P30 to AC-4.P32 and watch them fail.
-   - Complete `au-popover.scss`: the token custom properties and the opaque surface, `@starting-style` transitions (O13), forced colors and reduced motion.
+   - Complete `au-popover.scss`: the token custom properties and the opaque surface, `@starting-style` opacity entry (O13 as amended by C19), forced colors and reduced motion.
 
    **Done when:** AC-4.P30 to AC-4.P32 are green under every theme, and AC-4.P17 to AC-4.P29 and AC-4.P33 are still green.
 

@@ -1,6 +1,6 @@
 # Phase 5, Step 1: Form foundation (spec)
 
-Status: specified, not implemented. Scope: the six boxes of "Step 1 — Form foundation" in `docs/ROADMAP.md`, in order. Each box is built, tested and kept green (`npm run check`) before the next one starts.
+Status: implemented. Scope: the six boxes of "Step 1 — Form foundation" in `docs/ROADMAP.md`, in order. Each box is built, tested and kept green (`npm run check`) before the next one starts.
 
 Test levels:
 

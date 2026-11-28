@@ -117,7 +117,7 @@ document.addEventListener('click', (event) => {
 
 `sticky` uses native `position: sticky` with `inset-block-start: var(--aurora-navbar-sticky-offset, 0px)` and `z-index: var(--aurora-navbar-z-index, var(--aurora-z-index-sticky, 1100))`. Caveats:
 
-- **The containing block.** A sticky element sticks only inside its parent's box. A `<header>` that wraps only the navbar is exactly as tall as the bar, so the bar scrolls away with it. Make the navbar a child of an element that spans the page (the `Sticky` story does), or give the wrapper `display: contents`.
+- **The containing block.** A sticky element sticks only inside its parent's box. A `<header>` that wraps only the navbar is exactly as tall as the bar, so the bar scrolls away with it. Make the navbar a child of an element that spans the page, such as `body` (the `sticky` section of the `Usage` story does). With a `<header>` wrapper, make the header sticky instead (`header { position: sticky; inset-block-start: 0; z-index: var(--aurora-z-index-sticky); }`) and leave `sticky` off the bar. Do not give the `header` `display: contents`: some engines have dropped its landmark role under it.
 - Sticky fails when an ancestor between the host and the scroll container has `overflow` other than `visible`.
 - Headings that are fragment targets need `scroll-margin-top` equal to the bar height.
 

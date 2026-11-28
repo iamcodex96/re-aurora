@@ -1,6 +1,6 @@
 # Phase 5, Step 2: Grouped form controls (spec)
 
-Status: specified, not implemented. Scope: the three boxes of "Step 2 — Grouped form controls" in `docs/ROADMAP.md`, in order:
+Status: implemented. Scope: the three boxes of "Step 2 — Grouped form controls" in `docs/ROADMAP.md`, in order:
 
 1. The convention, plus its helper.
 2. `au-radio-group` + `au-radio`.

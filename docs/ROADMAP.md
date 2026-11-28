@@ -330,27 +330,42 @@ The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The ow
 
 ### Step 8 — Cross-cutting foundations (requested by the `re;Flux` docs frontend)
 
-Extract only when two real consumers justify a stable contract; the docs app alone has the call-site counts below, which is the evidence the catalogue asks for.
+Extract only when two real consumers justify a stable contract; the docs app alone has the call-site counts below, which is the evidence the catalogue asks for. Spec: `docs/specs/phase5-step8-foundations.md` (measurements in its section 0, tasks in section 11, the disposition of every inline Step 8 item in section 12).
 
-- [ ] Observation controllers (P0): subscribe-based `observeVisibility`, `observeSize` and a `matchMedia` helper with automatic cleanup, cooperating with the Flux `MotionPreferences` visibility policy. 33 `IntersectionObserver`, 37 `ResizeObserver` and 9 `matchMedia` hand-written sites today.
+**Part A — in this step's spec (the executer ticks each box when its tasks are green):**
+
+- [ ] Observation controllers (P0): subscribe-based `observeVisibility`, `observeSize`, `observeMedia` and `observeMutations` with `AbortSignal` cleanup, public at `@re-code/aurora/observers`, cooperating with the Flux `MotionPreferences` visibility policy through a structural type (no Flux import); `au-toc`, `au-code-block` and `au-navbar` migrated. 33 `IntersectionObserver`, 37 `ResizeObserver` and 9 `matchMedia` hand-written sites in the docs app. Spec section 1.
 - [ ] Live-region announcer (P0): one polite/assertive queue per document shared by `au-toast`, `au-alert`, the copy button and the combobox. About 23 hand-built live regions today.
   - [x] Shared queue procedure (`AnnounceQueue`, moved out of the toast) and internal per-document announcer `announce()` in `src/shared/live-announcer/`, modal-aware. Spec: `docs/specs/phase5-step6-foundations.md`.
-  - [ ] Migrate `au-toast-region` onto the document announcer, then publish the announcer (spec Q1). `au-alert` never migrates (its slotted body is the live region).
+  - [ ] Migrate `au-toast-region` onto the document announcer, add `cancelAnnouncement`, then publish the announcer at `@re-code/aurora/announcer` (Step 6 spec Q1: yes). `au-alert` never migrates (its slotted body is the live region). Spec section 2.
   - [ ] Phase 6: screen-reader check of announcer texts (first text, keyed re-announcement, after a move into a modal, toast and `announce()` at once).
 - [x] Clipboard service (P0): `copyText` with permission handling, a fallback and a result event (`au-copy`); public at `@re-code/aurora/clipboard`. Spec: `docs/specs/phase5-step6-foundations.md`.
   - [ ] Phase 6: measure the clipboard in Firefox and WebKit (activation, fallback after rejection, inside a modal, cross-origin iframe) and the unfocused-document `writeText` rejection; check whether the fallback's brief textarea focus is spoken.
-  - [ ] Packaging: `dist/collection` service modules (`./clipboard`, `au-toast/service`) have extensionless relative imports and do not load in plain Node ESM (bundlers are fine); this conflicts with the spec's SSR claim.
-- [ ] Single Flux copy (P0): `@re-code/flux` must not resolve to a second copy when Aurora is used next to Flux (two `FrameCoordinator` singletons mean two animation clocks and animations invisible to Flux metrics). Evaluate an optional peer dependency instead of the pinned dependency, document bundler aliasing, and add a runtime check.
-- [ ] Focus management helpers (trap, restore, `inert`) published as a foundation once two components share them (P1).
-- [ ] Flux motion for components (P1): tab indicator (outputs: `--aurora-tabs-active-*`, see the Step 5 `au-tabs` item), dialog/drawer choreography, accordion height and toast enter/exit through `createFluxAnimation()`, always behind the reduced-motion policy; CSS stays for simple hover and colour transitions.
-- [ ] Prerender/hydration story (P1): Stencil hydrate or declarative shadow DOM, so statically rendered docs pages can include Aurora markup.
-- [ ] Token additions (P1): `--aurora-color-info` (already listed in Phase 2), a code-surface and monospace font token set, elevation and focus-ring tokens.
-- [ ] Custom Elements Manifest plus Vue-friendly type metadata (Volar custom data or `web-types`) so `au-*` tags are typed in `.vue` templates (extends the Phase 2 manifest item).
-- [ ] Lucide mapping for the roughly 70 `mdi-*` icon names the docs use (play, pause, check, stop, copy, restart, refresh, replay, code-braces, arrow-right, …); add any missing names to the icon constants.
-- [ ] `au-icon` build and chunk cost (P1, measure first): the docs analysis points to a chunk of about 20 KB holding the full icon-name list, a name map of about 27 KB, and roughly 2,000 emitted icon chunks. The sizes are inferred from the build output and unconfirmed, so the first step is to measure a consumer that uses ten icons. Aim for a consumer that pays only for the icons it registers or imports, without a global name list.
-- [ ] Selective generation of the Aurora utilities (P1): `utilities.css` is about 36 KB gzip. Generate only the utilities a consumer uses (or ship them as optional layers) from the existing Sass, and keep the documented class names stable.
-- [ ] Small gaps in existing components: an interactive/link card pattern for `au-card` (single link, one accessible name, correct focus ring).
-- [x] A documented mobile/drawer presentation for `au-dialog`: done in Step 7 as `au-dialog placement` (see the `au-drawer` item above and the `au-dialog` README, "Drawer").
+  - [ ] Packaging: `dist/collection` service modules (`./clipboard`, `au-toast/service`) have extensionless relative imports and do not load in plain Node ESM (bundlers are fine); this conflicts with the spec's SSR claim. The new `./observers`, `./announcer` and `./flux` modules share this limit (bundlers only); not in the Step 8 spec.
+- [ ] Single Flux copy (P0): `@re-code/flux` must not resolve to a second copy when Aurora is used next to Flux (two `FrameCoordinator` singletons mean two animation clocks and animations invisible to Flux metrics). Decided: `@re-code/flux` and `rxjs` become optional peer dependencies (dev-pinned for tests), `provideFlux()` at `@re-code/aurora/flux` lets the application hand Aurora its own copy, a runtime check warns once when two `frameCoordinator` objects are seen, and the README documents bundler aliasing. Spec section 3.
+- [ ] Focus management helpers (P1). Decided: trap, restore and `inert` are native in every component today, so none is extracted or published; only `deepActiveElement` moves to the internal `src/shared/focus/` (used by `au-chip`, the clipboard and the toast region). Outside-pointer dismissal is not focus management. Spec section 4.
+- [ ] Token additions (P1): `--aurora-color-info` (done in Phase 2), code-surface and code font tokens, elevation tokens and focus-ring tokens in `tokens.json`, an alias rule that follows subtree themes, the glass-dark focus color, and `au-code-block` and the overlay shadows on the new tokens. Spec section 5.
+- [ ] Custom Elements Manifest plus Vue-friendly type metadata (a `GlobalComponents` augmentation at `@re-code/aurora/vue`) so `au-*` tags are typed in `.vue` templates, checked against the package exports, the public types and the READMEs (extends the Phase 2 manifest item). Spec section 6.
+- [ ] Lucide mapping for the 70 `mdi-*` icon names the docs use, as a separate data module at `@re-code/aurora/icons/mdi`; no alias is needed in the icon constants (69 names have a canonical Lucide target, `github` is a consumer-registered `custom:github`). Spec section 7.
+- [ ] `au-icon` build and chunk cost (P1, measured): a ten-icon consumer emitted 2,000 files, a names object of 17.7 KB gzip in the entry chunk and a 40.7 KB gzip import map. Fix: no global name list, core component icons as their own lazy chunks, opt-in `enableIconAutoload()`, `registerLucideIcons()`, and a consumer-build budget check. Spec section 8.
+- [ ] Selective generation of the Aurora utilities (P1): `utilities.css` is 36,031 B gzip (80 % breakpoint variants). A Sass `generate-utilities($families, $breakpoints, $layer)` API, prebuilt `utilities/base.css` and `utilities/responsive.css` layers, a class-name snapshot and a size budget check; class names unchanged. Spec section 9.
+- [ ] Small gaps in existing components: an interactive/link card pattern for `au-card` (single link, one accessible name, correct focus ring), done as the `aurora-card-link` stretched-link class. Spec section 10.
+- [x] A documented mobile/drawer presentation for `au-dialog`: done in Step 7 as `au-dialog placement` (see the `au-drawer` item above and the `au-dialog` README, "Drawer"). Re-verified for the Step 8 spec (section 10, CD-D5).
+
+**Part B — out of scope for this step (each is its own later step):**
+
+- [ ] Flux motion for components (P1): tab indicator (outputs: `--aurora-tabs-active-*`, see the Step 5 `au-tabs` item), dialog/drawer choreography, accordion height and toast enter/exit through `createFluxAnimation()`, always behind the reduced-motion policy; CSS stays for simple hover and colour transitions. Not designed in Step 8: it needs the optional-peer Flux integration of Part A first, and is a separate step.
+- [ ] Prerender/hydration story (P1): Stencil hydrate or declarative shadow DOM, so statically rendered docs pages can include Aurora markup. Not designed in Step 8: it needs the Stencil hydrate decision first.
+- [ ] Phase 6 browser and screen-reader items raised by Step 8 (the observers, the announcer, the link card and the icon resolution in Firefox and WebKit, with screen readers). Not designed in Step 8: they need the Phase 6 cross-browser and assistive-technology setup; the concrete checks are listed under the follow-ups below and in Phase 6.
+
+**Follow-ups found while specifying Step 8 (not done in it):**
+
+- [ ] Annotate `@slot`, `@part` and `@prop --` JSDoc on every component, then extend the Custom Elements Manifest and its check to slots, parts and CSS custom properties (spec CE-D4).
+- [ ] Migrate the remaining observer sites (`au-tabs`, `au-dialog`, `au-sidebar-nav`, `au-field`, `au-select`, `au-menu`, `au-tooltip`, `shared/anchored/js-positioning.ts`) onto `src/shared/observers/` (spec OB-D8).
+- [ ] A shared outside-pointer dismissal helper for `au-navbar` and `au-combobox`, if a third consumer appears (spec section 4).
+- [ ] `web-types.json` for JetBrains IDEs, if requested (spec CE-D3).
+- [ ] Phase 6: screen-reader check of toasts through the document announcer, including a toast dismissed before its text is written (spec 2.2).
+- [ ] Phase 6: the link card in Firefox and WebKit (the containing block across the shadow boundary, `:focus-visible` on `::after`).
 
 **Suggested order of the requests (by how much of the docs frontend each unblocks):** `au-tabs` and `au-navbar`; `au-sidebar-nav` and `au-breadcrumb`; `au-tooltip`, `au-popover`, `au-toast`; `au-code-block` with the clipboard service and the live-region announcer; then the small data-display and form set (divider, avatar, chip, accordion, segmented control, slider); the P1 items afterwards. The single-Flux guarantee and a published beta (Phase 6) are prerequisites for the frontend work, whatever the order of components.
 

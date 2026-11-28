@@ -85,8 +85,12 @@
   }
 }
 
-/* A non-modal dialog is not in the top layer: float it at the block-end, inline-end corner. */
-:host([non-modal]) .dialog {
+/*
+ * A non-modal dialog is not in the top layer: float it at the block-end, inline-end corner. The
+ * class is rendered from the mode captured when the dialog opened, never from the live `non-modal`
+ * attribute, so toggling it on an open dialog moves nothing (D2, AC-4.D42).
+ */
+.dialog--non-modal {
   inset: auto;
   inset-block-end: var(--_dialog-gap);
   inset-inline-end: var(--_dialog-gap);
@@ -99,16 +103,16 @@
  * whole cross axis. `start` and `end` are inline sides; the entry offset is the only physical
  * value, so it is mirrored under RTL. `size` is ignored for `top` and `bottom`. The surface is
  * `position: fixed` for the modal and the non-modal drawer alike. Each rule is repeated with the
- * `:host([non-modal])` prefix so that it outranks the corner rule above (DR-D4).
+ * `.dialog--non-modal` class so that it outranks the corner rule above (DR-D4).
  */
 .dialog--placement-start,
 .dialog--placement-end,
 .dialog--placement-top,
 .dialog--placement-bottom,
-:host([non-modal]) .dialog--placement-start,
-:host([non-modal]) .dialog--placement-end,
-:host([non-modal]) .dialog--placement-top,
-:host([non-modal]) .dialog--placement-bottom {
+.dialog--non-modal.dialog--placement-start,
+.dialog--non-modal.dialog--placement-end,
+.dialog--non-modal.dialog--placement-top,
+.dialog--non-modal.dialog--placement-bottom {
   margin: 0;
   opacity: 1;
   position: fixed;
@@ -117,8 +121,8 @@
 
 .dialog--placement-start,
 .dialog--placement-end,
-:host([non-modal]) .dialog--placement-start,
-:host([non-modal]) .dialog--placement-end {
+.dialog--non-modal.dialog--placement-start,
+.dialog--non-modal.dialog--placement-end {
   block-size: 100dvb;
   inline-size: 100%;
   inset-block: 0;
@@ -130,7 +134,7 @@
 }
 
 .dialog--placement-start,
-:host([non-modal]) .dialog--placement-start {
+.dialog--non-modal.dialog--placement-start {
   --_dialog-drawer-offset: -100%;
   border-end-start-radius: 0;
   border-start-start-radius: 0;
@@ -138,7 +142,7 @@
 }
 
 .dialog--placement-end,
-:host([non-modal]) .dialog--placement-end {
+.dialog--non-modal.dialog--placement-end {
   --_dialog-drawer-offset: 100%;
   border-end-end-radius: 0;
   border-start-end-radius: 0;
@@ -155,8 +159,8 @@
 
 .dialog--placement-top,
 .dialog--placement-bottom,
-:host([non-modal]) .dialog--placement-top,
-:host([non-modal]) .dialog--placement-bottom {
+.dialog--non-modal.dialog--placement-top,
+.dialog--non-modal.dialog--placement-bottom {
   block-size: var(--aurora-dialog-drawer-block-size, min(50dvb, 32rem));
   inline-size: 100%;
   inset-inline: 0;
@@ -165,14 +169,14 @@
 }
 
 .dialog--placement-top,
-:host([non-modal]) .dialog--placement-top {
+.dialog--non-modal.dialog--placement-top {
   border-start-end-radius: 0;
   border-start-start-radius: 0;
   inset-block: 0 auto;
 }
 
 .dialog--placement-bottom,
-:host([non-modal]) .dialog--placement-bottom {
+.dialog--non-modal.dialog--placement-bottom {
   border-end-end-radius: 0;
   border-end-start-radius: 0;
   inset-block: auto 0;

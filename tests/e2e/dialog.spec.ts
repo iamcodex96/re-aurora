@@ -672,6 +672,94 @@ test.describe('au-dialog behavior', () => {
   });
 });
 
+/** The inner dialog's rectangle and mode, read after its entry and exit transitions have finished. */
+const surfaceRect = (page: Page, id = 'dialog') =>
+  page.evaluate(async (target) => {
+    const surface = document
+      .getElementById(target)
+      ?.shadowRoot?.querySelector('[part="dialog"]') as HTMLElement;
+    await Promise.all(surface.getAnimations().map((animation) => animation.finished));
+    const { top, right, bottom, left } = surface.getBoundingClientRect();
+    return {
+      top,
+      right,
+      bottom,
+      left,
+      modal: surface.matches(':modal'),
+      viewportWidth: document.documentElement.clientWidth,
+      viewportHeight: document.documentElement.clientHeight,
+    };
+  }, id);
+
+const closeAndWait = async (page: Page, id = 'dialog'): Promise<void> => {
+  await page.evaluate((target) => (document.getElementById(target) as DialogElement).hide(), id);
+  await expect.poll(() => isOpen(page, id)).toBe(false);
+  await settle(page);
+};
+
+test.describe('au-dialog mode captured at open', () => {
+  test('AC-4.D42 When non-modal is toggled on an open dialog, Then its geometry and mode change only at the next open', async ({
+    page,
+    request,
+  }) => {
+    await playground(page, request);
+    await recordEvents(page);
+    await page.locator('#trigger').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await settle(page);
+
+    // Setting non-modal on an open modal dialog moves nothing and keeps it modal.
+    const before = await surfaceRect(page);
+    expect(before.modal).toBe(true);
+    await page.evaluate(() => document.getElementById('dialog')?.setAttribute('non-modal', ''));
+    await settle(page);
+    const during = await surfaceRect(page);
+    expect(during.modal).toBe(true);
+    for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(Math.abs(during[edge] - before[edge]), `${edge} edge moved`).toBeLessThanOrEqual(1);
+    }
+    expect(await recorded(page, 'au-close')).toHaveLength(0);
+    expect(await recorded(page, 'au-open')).toHaveLength(1);
+
+    // Closed and reopened, it is non-modal at the block-end, inline-end corner, one gap in.
+    await closeAndWait(page);
+    await page.evaluate(() => (document.getElementById('dialog') as DialogElement).show());
+    await expect.poll(() => isOpen(page)).toBe(true);
+    await settle(page);
+    const gap = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'inline-size: var(--aurora-dialog-gap, 1rem)';
+      document.body.append(probe);
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
+      return width;
+    });
+    const corner = await surfaceRect(page);
+    expect(corner.modal).toBe(false);
+    expect(Math.abs(corner.viewportHeight - corner.bottom - gap)).toBeLessThanOrEqual(1);
+    expect(Math.abs(corner.viewportWidth - corner.right - gap)).toBeLessThanOrEqual(1);
+
+    // Removing non-modal from the open non-modal dialog leaves it at the corner until it closes.
+    await page.evaluate(() => document.getElementById('dialog')?.removeAttribute('non-modal'));
+    await settle(page);
+    const stays = await surfaceRect(page);
+    expect(stays.modal).toBe(false);
+    for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(Math.abs(stays[edge] - corner[edge]), `${edge} edge moved`).toBeLessThanOrEqual(1);
+    }
+
+    // The next open is modal and centered.
+    await closeAndWait(page);
+    await page.evaluate(() => (document.getElementById('dialog') as DialogElement).show());
+    await expect.poll(() => isOpen(page)).toBe(true);
+    await settle(page);
+    const next = await surfaceRect(page);
+    expect(next.modal).toBe(true);
+    expect(Math.abs(next.left + next.right - next.viewportWidth)).toBeLessThanOrEqual(2);
+    expect(Math.abs(next.top + next.bottom - next.viewportHeight)).toBeLessThanOrEqual(2);
+  });
+});
+
 /** Resolve a CSS color (including `var()` and system colors) to its computed `rgb()` form. */
 const probeColor = (page: Page, property: 'color' | 'border', value: string): Promise<string> =>
   page.evaluate(

@@ -103,6 +103,8 @@ export class AuDialog {
   private loaded = false;
   /** True while the component believes the native dialog is shown. It is the single bookkeeping flag. */
   private shown = false;
+  /** The mode captured when the dialog last opened (D2). Only the next open changes it. */
+  private openedNonModal = false;
   /** Reason and return value of a close the component has started and not yet reported. */
   private closeInfo: CloseInfo | undefined;
   /** Reason of a close that the platform performs after a `cancel` it did not let the page stop. */
@@ -232,6 +234,7 @@ export class AuDialog {
     if (this.open && !this.shown) {
       this.closeInfo = undefined;
       this.platformReason = undefined;
+      this.openedNonModal = this.nonModal;
       this.showNative(dialog);
       this.shown = true;
       this.focusInitial(dialog);
@@ -245,7 +248,9 @@ export class AuDialog {
   }
 
   private showNative(dialog: HTMLDialogElement): void {
-    if (this.nonModal) dialog.show();
+    // Set synchronously: the render that follows cannot be waited for, and the layout must not jump.
+    dialog.classList.toggle('dialog--non-modal', this.openedNonModal);
+    if (this.openedNonModal) dialog.show();
     else dialog.showModal();
   }
 
@@ -386,7 +391,7 @@ export class AuDialog {
 
     return (
       <dialog
-        class={`dialog dialog--${this.safeSize} dialog--placement-${this.safePlacement}${noHeader ? ' dialog--no-header' : ''}${this.hasActions ? '' : ' dialog--no-footer'}`}
+        class={`dialog dialog--${this.safeSize} dialog--placement-${this.safePlacement}${this.openedNonModal ? ' dialog--non-modal' : ''}${noHeader ? ' dialog--no-header' : ''}${this.hasActions ? '' : ' dialog--no-footer'}`}
         part="dialog"
         tabindex="-1"
         {...nameAttributes}

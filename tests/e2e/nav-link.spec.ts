@@ -217,6 +217,55 @@ test.describe('Given au-nav-link inside a parent that sets the private start pad
   });
 });
 
+test.describe('Given au-nav-link inside a sidebar and a navbar (edge switches)', () => {
+  const borders = (page: import('@playwright/test').Page, id: string) =>
+    page.evaluate((hostId) => {
+      const link = document.querySelector(`#${hostId}`)?.shadowRoot?.querySelector('a');
+      if (!link) throw new Error(`no link in #${hostId}`);
+      const style = getComputedStyle(link);
+      return { blockEnd: style.borderBlockEndWidth, inlineStart: style.borderInlineStartWidth };
+    }, id);
+
+  test('AC-5.NBL13 When a thickness is set on one link host, Then it wins over the parent context and the edge switches pick the side', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      ['au-sidebar-nav', 'au-navbar', 'au-nav-link'],
+      `<au-sidebar-nav id="sn" label="Docs"><au-nav-link id="s" href="#a" aria-current="page">A</au-nav-link><au-nav-link id="s2" href="#b">B</au-nav-link></au-sidebar-nav>
+<au-navbar id="nb" style="width: 1000px"><a slot="brand" href="#home">Brand</a><au-nav-link slot="links" id="n" href="#a" aria-current="page">A</au-nav-link></au-navbar>
+<au-nav-link id="alone" href="#a" aria-current="page">Alone</au-nav-link>`,
+    );
+
+    // A standalone link has no parent: the default bar is 2px at the block end.
+    expect(await borders(page, 'alone')).toEqual({ blockEnd: '2px', inlineStart: '0px' });
+
+    // The thickness on one host wins in the sidebar (inline start) and in the navbar (block end).
+    await page.evaluate(() => {
+      document
+        .querySelector('#s')
+        ?.setAttribute('style', '--aurora-nav-link-indicator-thickness: 5px');
+    });
+    await expect.poll(() => borders(page, 's')).toEqual({ blockEnd: '0px', inlineStart: '5px' });
+    expect(await borders(page, 's2')).toEqual({ blockEnd: '0px', inlineStart: '2px' });
+
+    await page.evaluate(() => {
+      document
+        .querySelector('#n')
+        ?.setAttribute('style', '--aurora-nav-link-indicator-thickness: 5px');
+    });
+    await expect.poll(() => borders(page, 'n')).toEqual({ blockEnd: '5px', inlineStart: '0px' });
+
+    // A thickness on the sidebar host still reaches every link (AC-5.SNT2).
+    await page.evaluate(() => {
+      document
+        .querySelector('#sn')
+        ?.setAttribute('style', '--aurora-nav-link-indicator-thickness: 4px');
+    });
+    await expect.poll(() => borders(page, 's2')).toEqual({ blockEnd: '0px', inlineStart: '4px' });
+  });
+});
+
 test.describe('Given Navigation/Nav Link accessibility', () => {
   test('AC-5.NBT5 When axe runs on Variants, Then a link role is present and there are no serious or critical violations', async ({
     page,

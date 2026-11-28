@@ -35,10 +35,14 @@
 .link {
   align-items: center;
   // The indicator bar is always drawn, in transparent, so becoming current shifts no layout.
-  // A parent swaps the edge: block end in a bar, inline start in a stacked list.
-  border-block-end: var(--_aurora-nav-link-indicator-block-end, var(--_nav-link-thickness)) solid
-    transparent;
-  border-inline-start: var(--_aurora-nav-link-indicator-inline-start, 0) solid transparent;
+  // A parent swaps the edge with the unitless switches 0 or 1 (block end in a bar, inline start in
+  // a stacked list). The thickness is always this link's own public property, so it wins (N6).
+  border-block-end: calc(var(--_aurora-nav-link-edge-block-end, 1) * var(--_nav-link-thickness))
+    solid transparent;
+  border-inline-start: calc(
+      var(--_aurora-nav-link-edge-inline-start, 0) * var(--_nav-link-thickness)
+    )
+    solid transparent;
   border-radius: var(--_nav-link-radius);
   box-sizing: border-box;
   color: var(--_nav-link-color);

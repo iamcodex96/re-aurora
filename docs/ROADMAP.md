@@ -217,7 +217,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
   - [x] Designer: the muted resting color is accepted. `AC-5.SNT1` now reads "current link = `--aurora-color-text`, non-current link = `--aurora-color-text-muted`" (DD-14), matching the shared `au-nav-link` styling.
   - [x] Test change (DD-14): add the non-current `--aurora-color-text-muted` assertion to `AC-5.SNT1` in `tests/e2e/sidebar-nav.spec.ts`. It passes at once, so prove it with a temporary token mutation.
   - [x] Designer: decided to split "edge on/off" from "thickness" (DD-15). Parents set the private, unitless edge switches `--_aurora-nav-link-edge-block-end` and `--_aurora-nav-link-edge-inline-start`, and the link multiplies them by its own `--aurora-nav-link-indicator-thickness`, so a value on one link host wins (navbar spec L7, N6, sidebar SN10).
-  - [ ] Code change (DD-15): the edge switches in `au-nav-link.scss`, `au-sidebar-nav.scss` and `au-navbar.scss`, replacing `--_aurora-nav-link-indicator-{block-end,inline-start}`. Test first: `AC-5.NBL13` in `tests/e2e/nav-link.spec.ts`.
+  - [x] Code change (DD-15): the edge switches in `au-nav-link.scss`, `au-sidebar-nav.scss` and `au-navbar.scss`, replacing `--_aurora-nav-link-indicator-{block-end,inline-start}`. Test first: `AC-5.NBL13` in `tests/e2e/nav-link.spec.ts`.
   - [x] Designer: `AC-5.NBL12` is added to the navbar spec, worded as the existing test in `tests/e2e/nav-link.spec.ts` (DD-16).
   - [ ] Phase 6: a screen-reader check of `summary` inside a shadow root (it is announced as a disclosure or button with an expanded state in NVDA and VoiceOver), group names and the current link.
   - [ ] Phase 6: measure `findScrollContainer` across slots and the `toggle` sync in Firefox and WebKit.

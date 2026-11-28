@@ -144,8 +144,8 @@
 // The open panel overlays the page below the bar: it never pushes content, and scrolls itself.
 :host([collapsed]) .navbar__links {
   --_aurora-nav-link-display: flex;
-  --_aurora-nav-link-indicator-block-end: 0;
-  --_aurora-nav-link-indicator-inline-start: var(--aurora-nav-link-indicator-thickness, 2px);
+  --_aurora-nav-link-edge-block-end: 0;
+  --_aurora-nav-link-edge-inline-start: 1;
 
   align-items: stretch;
   background-color: var(

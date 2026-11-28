@@ -5,12 +5,12 @@
 }
 
 // Context for the slotted au-nav-link items: stacked, with an inline-start indicator. A consumer's
-// public --aurora-nav-link-* property always wins over these private ones (N6). The indicator
-// thickness reads the public property so that a value set on the sidebar applies to the bar.
+// public --aurora-nav-link-* property always wins over these private ones (N6). The edge switches
+// pick the side of the indicator bar; au-nav-link multiplies them by its own thickness property.
 .sidebar {
   --_aurora-nav-link-display: flex;
-  --_aurora-nav-link-indicator-block-end: 0;
-  --_aurora-nav-link-indicator-inline-start: var(--aurora-nav-link-indicator-thickness, 2px);
+  --_aurora-nav-link-edge-block-end: 0;
+  --_aurora-nav-link-edge-inline-start: 1;
 
   background: var(
     --aurora-sidebar-nav-background,

@@ -49,6 +49,24 @@ if (
     '.storybook/preview.ts must call enableIconAutoload() (AC-8.IC10): the stories render any icon by name.',
   );
 }
+if (
+  !/storySort\s*:\s*\{\s*order\s*:\s*\[\s*['"]Introduction['"]\s*,\s*['"]Foundations['"]\s*,?\s*\]/.test(
+    preview,
+  )
+) {
+  errors.push(
+    ".storybook/preview.ts must set parameters.options.storySort.order to ['Introduction', 'Foundations'] (AC-L1): the landing page is the first sidebar entry.",
+  );
+}
+if (
+  !/colorScheme\s*:\s*\{/.test(preview) ||
+  !/value:\s*['"]light['"]/.test(preview) ||
+  !/value:\s*['"]dark['"]/.test(preview)
+) {
+  errors.push(
+    '.storybook/preview.ts must declare the colorScheme toolbar global with light and dark items (AC-L2).',
+  );
+}
 if (errors.length) {
   console.error('Storybook source configuration check failed:\n- ' + errors.join('\n- '));
   process.exitCode = 1;

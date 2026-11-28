@@ -113,7 +113,7 @@ export const shadowStyle = (
  * axe allows one run at a time, so a test that starts its own run too early gets "Axe is already
  * running". That is a race of the harness, not a finding: wait and run again.
  */
-async function analyze(builder: AxeBuilder): Promise<AxeResults> {
+export async function analyze(builder: AxeBuilder): Promise<AxeResults> {
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await builder.analyze();

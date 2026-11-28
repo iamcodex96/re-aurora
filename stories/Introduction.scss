@@ -1,0 +1,183 @@
+// Storybook landing page. Colors, borders, radii, spacing, fonts and focus come from --aurora-*
+// tokens only (docs/specs/storybook-landing.md, D-L10): no literal colors, no var() fallbacks, no
+// animation. dist/styles.css is always loaded by the preview, so the tokens always resolve.
+
+.aurora-introduction {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: var(--aurora-spacing-extra-large) var(--aurora-spacing-large);
+  background: var(--aurora-color-canvas);
+  color: var(--aurora-color-text);
+  font-family: var(--aurora-font-family-body);
+  line-height: var(--aurora-line-height-relaxed);
+}
+
+.aurora-introduction *,
+.aurora-introduction *::before,
+.aurora-introduction *::after {
+  box-sizing: border-box;
+}
+
+.aurora-introduction__content {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.aurora-introduction h1,
+.aurora-introduction h2,
+.aurora-introduction h3 {
+  margin: 0;
+  font-family: var(--aurora-font-family-heading);
+  line-height: var(--aurora-line-height-tight);
+}
+
+.aurora-introduction h1 {
+  font-size: var(--aurora-font-size-4xl);
+}
+
+.aurora-introduction h2 {
+  font-size: var(--aurora-font-size-2xl);
+}
+
+.aurora-introduction h3 {
+  font-size: var(--aurora-font-size-lg);
+}
+
+.aurora-introduction p {
+  margin: 0;
+  max-width: 48rem;
+}
+
+.aurora-introduction ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aurora-introduction__lede {
+  margin-top: var(--aurora-spacing-small);
+  color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-xl);
+}
+
+.aurora-introduction a {
+  color: var(--aurora-color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.aurora-introduction a:focus-visible {
+  outline: var(--aurora-focus-ring-width) solid var(--aurora-focus-ring-color);
+  outline-offset: var(--aurora-focus-ring-offset);
+}
+
+.aurora-introduction code {
+  padding: 0 var(--aurora-spacing-extra-small);
+  border: var(--aurora-border-width-1) solid var(--aurora-color-border);
+  border-radius: var(--aurora-radius-sm);
+  background: var(--aurora-color-surface-muted);
+  color: var(--aurora-color-text);
+  font-family: var(--aurora-font-family-code);
+  font-size: var(--aurora-font-size-sm);
+}
+
+// On this page
+
+.aurora-introduction__toc {
+  margin-top: var(--aurora-spacing-large);
+  padding-block: var(--aurora-spacing-small);
+  border-block: var(--aurora-border-width-1) solid var(--aurora-color-border);
+}
+
+.aurora-introduction__toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aurora-spacing-small) var(--aurora-spacing-large);
+}
+
+// Sections
+
+.aurora-introduction__section {
+  display: grid;
+  gap: var(--aurora-spacing-medium);
+  margin-top: var(--aurora-spacing-extra-large);
+  scroll-margin-top: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__code {
+  display: grid;
+  gap: var(--aurora-spacing-small);
+  max-width: 48rem;
+}
+
+// Component map: one column at 320px, three or more at 1280px.
+
+.aurora-introduction__map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__group {
+  min-width: 0;
+  padding: var(--aurora-spacing-medium);
+  border: var(--aurora-border-width-1) solid var(--aurora-color-border);
+  border-radius: var(--aurora-radius-md);
+  background: var(--aurora-color-surface);
+}
+
+.aurora-introduction__group ul {
+  display: grid;
+  gap: var(--aurora-spacing-extra-small);
+  margin-top: var(--aurora-spacing-small);
+}
+
+// Themes
+
+.aurora-introduction__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__note {
+  color: var(--aurora-color-text-muted);
+}
+
+.aurora-introduction__demo {
+  max-width: 48rem;
+}
+
+.aurora-introduction__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aurora-spacing-small);
+  margin-bottom: var(--aurora-spacing-medium);
+}
+
+// Principles
+
+.aurora-introduction__principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__principles h3 {
+  margin-bottom: var(--aurora-spacing-small);
+}
+
+// Documentation
+
+.aurora-introduction__docs {
+  display: grid;
+  gap: var(--aurora-spacing-small);
+}
+
+.aurora-introduction__foundations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aurora-spacing-small) var(--aurora-spacing-large);
+}

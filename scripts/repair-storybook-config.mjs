@@ -58,21 +58,44 @@ const preview: Preview = {
         ],
       },
     },
+    colorScheme: {
+      name: 'Color scheme',
+      description: 'Applies to the Glass and Minimal themes.',
+      toolbar: {
+        title: 'Color scheme',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+      },
+    },
   },
   initialGlobals: { theme: 'default' },
   decorators: [
     (Story, context) => {
+      const root = document.documentElement;
       const theme = context.globals.theme;
       if (theme === 'system') {
-        document.documentElement.removeAttribute('data-aurora-theme');
+        root.removeAttribute('data-aurora-theme');
       } else {
-        document.documentElement.setAttribute('data-aurora-theme', String(theme));
+        root.setAttribute('data-aurora-theme', String(theme));
+      }
+      // While the colorScheme global is unset the attribute is not touched, so specs and stories
+      // that set it themselves keep working. Only Glass and Minimal have a dark color scheme.
+      const scheme = context.globals.colorScheme;
+      if (scheme === 'light' || scheme === 'dark') {
+        if (scheme === 'dark' && (theme === 'glass' || theme === 'minimal')) {
+          root.setAttribute('data-aurora-color-scheme', 'dark');
+        } else {
+          root.removeAttribute('data-aurora-color-scheme');
+        }
       }
       return Story();
     },
   ],
   parameters: {
     layout: 'fullscreen',
+    options: { storySort: { order: ['Introduction', 'Foundations'] } },
     controls: { expanded: true },
     a11y: { test: 'error' },
     backgrounds: { disable: true },

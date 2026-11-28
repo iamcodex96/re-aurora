@@ -82,6 +82,10 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Complete keyboard, forced-colors, reduced-motion, and screen-reader test conventions.
 - [x] Make component specs robust to new components: after a new component is added, specs timed out with `Unknown variable dynamic import: ./p-<hash>.entry.js` until `node_modules/.vitest-cache` was cleared (the cached transform of the Stencil lazy loader keeps the old entry list, because Vitest keys it by content and a rebuild that only adds entries leaves the loader unchanged). Fixed with `lazyEntryCachePlugin()` (`scripts/lib/vitest-lazy-entry-cache.mjs`) on the `component` project, which adds the `*.entry.js` listing to the cache key; `check:vitest-config` (part of `npm test` and `npm run check`) fails when it is not registered. Tests: `AC-4.1` to `AC-4.6` in `tests/foundations/vitest-lazy-entry-cache.unit.ts`.
 
+### Storybook landing
+
+- [x] Add a Storybook landing page (`stories/Introduction.stories.ts`, first in the sidebar) with install, component map, a theme and color-scheme preview through toolbar globals, principles, status and docs. Spec: `docs/specs/storybook-landing.md` (AC-L1 to AC-L32).
+
 ## Phase 3 — Initial component selection
 
 - [ ] Review real application UI needs and use the Semantic UI reference to identify coverage gaps, not to create a parity checklist.

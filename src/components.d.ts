@@ -24,6 +24,7 @@ import { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu
 import { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
 import { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
+import { NumberInputSize } from "./components/forms/au-number-input/au-number-input.constants";
 import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
@@ -55,6 +56,7 @@ export { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu
 export { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
 export { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
+export { NumberInputSize } from "./components/forms/au-number-input/au-number-input.constants";
 export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
@@ -946,6 +948,100 @@ export namespace Components {
           * @default false
          */
         "sticky": boolean;
+    }
+    interface AuNumberInput {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Accessible name of the decrement button.
+          * @default 'Decrease'
+         */
+        "decrementLabel": string;
+        /**
+          * Initial value used when `value` is not supplied and when the owning form resets.
+         */
+        "defaultValue"?: string;
+        /**
+          * Disables the field and the steppers and excludes the control from form submission.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Accessible name of the increment button.
+          * @default 'Increase'
+         */
+        "incrementLabel": string;
+        /**
+          * Exposes an invalid state even when the native input has no constraint violation.
+          * @default false
+         */
+        "invalid": boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label, a native `<label for>` in this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Native upper limit.
+         */
+        "max"?: number | string;
+        /**
+          * Native lower limit.
+         */
+        "min"?: number | string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Placeholder shown while the value is empty.
+         */
+        "placeholder"?: string;
+        /**
+          * Prevents editing and stepping while keeping the value available to form submission.
+          * @default false
+         */
+        "readOnly": boolean;
+        /**
+          * Marks the field as required and participates in native constraint validation.
+          * @default false
+         */
+        "required": boolean;
+        /**
+          * Focuses the native input without exposing its Shadow DOM implementation.
+         */
+        "setFocus": (options?: FocusOptions) => Promise<void>;
+        /**
+          * Control density. Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size": NumberInputSize;
+        /**
+          * Native step, or `'any'` (the stepper buttons then step by 1).
+         */
+        "step"?: number | string;
+        /**
+          * Current value as the native number string; `''` when empty. Mutable so user changes stay observable.
+          * @default ''
+         */
+        "value": string;
     }
     interface AuPopover {
         /**
@@ -1875,6 +1971,12 @@ declare global {
         prototype: HTMLAuNavbarElement;
         new (): HTMLAuNavbarElement;
     };
+    interface HTMLAuNumberInputElement extends Components.AuNumberInput, HTMLStencilElement {
+    }
+    var HTMLAuNumberInputElement: {
+        prototype: HTMLAuNumberInputElement;
+        new (): HTMLAuNumberInputElement;
+    };
     interface HTMLAuPopoverElementEventMap {
         "au-open": void;
         "au-close": AuPopoverCloseDetail;
@@ -2035,6 +2137,7 @@ declare global {
         "au-nav-group": HTMLAuNavGroupElement;
         "au-nav-link": HTMLAuNavLinkElement;
         "au-navbar": HTMLAuNavbarElement;
+        "au-number-input": HTMLAuNumberInputElement;
         "au-popover": HTMLAuPopoverElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
@@ -2946,6 +3049,96 @@ declare namespace LocalJSX {
          */
         "sticky"?: boolean;
     }
+    interface AuNumberInput {
+        /**
+          * Accessible name used when no visible label is provided.
+         */
+        "ariaLabel"?: string;
+        /**
+          * Accessible name of the decrement button.
+          * @default 'Decrease'
+         */
+        "decrementLabel"?: string;
+        /**
+          * Initial value used when `value` is not supplied and when the owning form resets.
+         */
+        "defaultValue"?: string;
+        /**
+          * Disables the field and the steppers and excludes the control from form submission.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Error text displayed below the control and exposed to assistive technology.
+         */
+        "error"?: string;
+        /**
+          * Associates this form control with a form by ID when it is not nested inside that form.
+         */
+        "form"?: string;
+        /**
+          * Supporting text displayed below the control.
+         */
+        "hint"?: string;
+        /**
+          * Accessible name of the increment button.
+          * @default 'Increase'
+         */
+        "incrementLabel"?: string;
+        /**
+          * Exposes an invalid state even when the native input has no constraint violation.
+          * @default false
+         */
+        "invalid"?: boolean;
+        /**
+          * Fallback message for the custom invalid state, exposed through constraint validation only. It is not rendered; use `error` for visible text.
+         */
+        "invalidMessage"?: string;
+        /**
+          * Visible label, a native `<label for>` in this component's Shadow DOM.
+         */
+        "label"?: string;
+        /**
+          * Native upper limit.
+         */
+        "max"?: number | string;
+        /**
+          * Native lower limit.
+         */
+        "min"?: number | string;
+        /**
+          * Form field name. The host participates in the surrounding form.
+         */
+        "name"?: string;
+        /**
+          * Placeholder shown while the value is empty.
+         */
+        "placeholder"?: string;
+        /**
+          * Prevents editing and stepping while keeping the value available to form submission.
+          * @default false
+         */
+        "readOnly"?: boolean;
+        /**
+          * Marks the field as required and participates in native constraint validation.
+          * @default false
+         */
+        "required"?: boolean;
+        /**
+          * Control density. Unknown values fall back to `medium`.
+          * @default 'medium'
+         */
+        "size"?: NumberInputSize;
+        /**
+          * Native step, or `'any'` (the stepper buttons then step by 1).
+         */
+        "step"?: number | string;
+        /**
+          * Current value as the native number string; `''` when empty. Mutable so user changes stay observable.
+          * @default ''
+         */
+        "value"?: string;
+    }
     interface AuPopover {
         /**
           * Fires at the native `toggle` to closed, with the reason fixed at the closing `beforetoggle`.
@@ -3803,6 +3996,28 @@ declare namespace LocalJSX {
         "sticky": boolean;
         "menuLabel": string;
     }
+    interface AuNumberInputAttributes {
+        "name": string;
+        "form": string;
+        "label": string;
+        "value": string;
+        "defaultValue": string;
+        "min": string;
+        "max": string;
+        "step": string;
+        "placeholder": string;
+        "required": boolean;
+        "disabled": boolean;
+        "readOnly": boolean;
+        "invalid": boolean;
+        "hint": string;
+        "error": string;
+        "invalidMessage": string;
+        "size": NumberInputSize;
+        "decrementLabel": string;
+        "incrementLabel": string;
+        "ariaLabel": string;
+    }
     interface AuPopoverAttributes {
         "open": boolean;
         "placement": PopoverPlacement;
@@ -3988,6 +4203,7 @@ declare namespace LocalJSX {
         "au-nav-group": Omit<AuNavGroup, keyof AuNavGroupAttributes> & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes]?: AuNavGroup[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `attr:${K}`]?: AuNavGroupAttributes[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `prop:${K}`]?: AuNavGroup[K] };
         "au-nav-link": Omit<AuNavLink, keyof AuNavLinkAttributes> & { [K in keyof AuNavLink & keyof AuNavLinkAttributes]?: AuNavLink[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `attr:${K}`]?: AuNavLinkAttributes[K] } & { [K in keyof AuNavLink & keyof AuNavLinkAttributes as `prop:${K}`]?: AuNavLink[K] };
         "au-navbar": Omit<AuNavbar, keyof AuNavbarAttributes> & { [K in keyof AuNavbar & keyof AuNavbarAttributes]?: AuNavbar[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `attr:${K}`]?: AuNavbarAttributes[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `prop:${K}`]?: AuNavbar[K] };
+        "au-number-input": Omit<AuNumberInput, keyof AuNumberInputAttributes> & { [K in keyof AuNumberInput & keyof AuNumberInputAttributes]?: AuNumberInput[K] } & { [K in keyof AuNumberInput & keyof AuNumberInputAttributes as `attr:${K}`]?: AuNumberInputAttributes[K] } & { [K in keyof AuNumberInput & keyof AuNumberInputAttributes as `prop:${K}`]?: AuNumberInput[K] };
         "au-popover": Omit<AuPopover, keyof AuPopoverAttributes> & { [K in keyof AuPopover & keyof AuPopoverAttributes]?: AuPopover[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `attr:${K}`]?: AuPopoverAttributes[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `prop:${K}`]?: AuPopover[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
@@ -4035,6 +4251,7 @@ declare module "@stencil/core" {
             "au-nav-group": LocalJSX.IntrinsicElements["au-nav-group"] & JSXBase.HTMLAttributes<HTMLAuNavGroupElement>;
             "au-nav-link": LocalJSX.IntrinsicElements["au-nav-link"] & JSXBase.HTMLAttributes<HTMLAuNavLinkElement>;
             "au-navbar": LocalJSX.IntrinsicElements["au-navbar"] & JSXBase.HTMLAttributes<HTMLAuNavbarElement>;
+            "au-number-input": LocalJSX.IntrinsicElements["au-number-input"] & JSXBase.HTMLAttributes<HTMLAuNumberInputElement>;
             "au-popover": LocalJSX.IntrinsicElements["au-popover"] & JSXBase.HTMLAttributes<HTMLAuPopoverElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;

@@ -294,6 +294,18 @@ const publicConstantExports = [
     },
   ],
   [
+    './forms/au-number-input/constants',
+    {
+      import: [
+        'NUMBER_INPUT_DECREMENT_LABEL',
+        'NUMBER_INPUT_INCREMENT_LABEL',
+        'NUMBER_INPUT_SIZE',
+        'isNumberInputSize',
+      ],
+      types: ['NumberInputSize'],
+    },
+  ],
+  [
     './data-display/au-avatar/constants',
     {
       import: ['AVATAR_SIZE', 'AVATAR_SHAPE', 'AVATAR_LOADING', 'AVATAR_DEFAULT_ICON'],

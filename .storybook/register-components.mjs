@@ -23,6 +23,7 @@ import '../dist/components/au-menu.js';
 import '../dist/components/au-nav-group.js';
 import '../dist/components/au-nav-link.js';
 import '../dist/components/au-navbar.js';
+import '../dist/components/au-number-input.js';
 import '../dist/components/au-popover.js';
 import '../dist/components/au-radio-group.js';
 import '../dist/components/au-radio.js';

@@ -2,6 +2,8 @@
 
 A themeable, form-associated text-entry component backed by a native `<input>` inside Shadow DOM.
 
+**Need visible stepper buttons for a number?** `au-input type="number"` has only the browser's tiny, unnamed spin buttons (and none on most touch devices). Use `au-number-input` for a touch-sized, named, themeable stepper that also dispatches `input` and `change` when it steps.
+
 ## Usage
 
 ```html

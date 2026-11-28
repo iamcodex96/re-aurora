@@ -194,3 +194,115 @@ describe('Given Aurora Sass foundations', () => {
     expect(result.css).toContain('opacity: var(--aurora-disabled-opacity, 0.58)');
   });
 });
+
+/** Splits expanded CSS into its top-level rules, and the rules inside a single `@media` block. */
+function splitTopLevel(css: string): string[] {
+  const chunks: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < css.length; index += 1) {
+    const char = css[index];
+    if (char === '{') depth += 1;
+    if (char === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        chunks.push(css.slice(start, index + 1).trim());
+        start = index + 1;
+      }
+    }
+  }
+  return chunks.filter(Boolean);
+}
+
+function ruleSet(css: string): { base: string[]; media: string[][] } {
+  const base: string[] = [];
+  const media: string[][] = [];
+  for (const chunk of splitTopLevel(css)) {
+    if (chunk.startsWith('@media')) {
+      media.push(splitTopLevel(chunk.slice(chunk.indexOf('{') + 1, chunk.lastIndexOf('}'))));
+    } else {
+      base.push(chunk);
+    }
+  }
+  return { base, media };
+}
+
+function compileUtilities(include: string): string {
+  return compileString(`@use "src/scss/index" as aurora;\n${include}`, {
+    loadPaths: [process.cwd()],
+  }).css;
+}
+
+describe('Given the Aurora utilities Sass API (Step 8 section 9)', () => {
+  it('AC-8.UT1 Given a family and breakpoint selection, When generate-utilities is compiled, Then every rule occurs byte-identically in the full output, no rule of another family occurs, and every base rule precedes the single @media block', () => {
+    const full = compileUtilities('@include aurora.generate-utilities();');
+    const selected = compileUtilities(
+      '@include aurora.generate-utilities($families: (spacing, flex), $breakpoints: (md: 768px));',
+    );
+    const fullRules = new Set([
+      ...ruleSet(full).base,
+      ...ruleSet(full).media.flatMap((rules) => rules),
+    ]);
+    const { base, media } = ruleSet(selected);
+
+    expect(base.length).toBeGreaterThan(0);
+    expect(media).toHaveLength(1);
+    // Every rule of the selection appears byte-identically in the full output.
+    for (const rule of [...base, ...media[0]]) expect(fullRules.has(rule)).toBe(true);
+    // The selection is exactly the two families' base rules, then their md variants.
+    const spacingBase = ruleSet(compileUtilities('@include aurora.generate-spacing-utilities();'));
+    const flexBase = ruleSet(compileUtilities('@include aurora.generate-flex-utilities();'));
+    expect(base).toEqual([...spacingBase.base, ...flexBase.base]);
+    const spacingMd = ruleSet(
+      compileUtilities('@include aurora.generate-spacing-utilities($breakpoint: md);'),
+    );
+    const flexMd = ruleSet(
+      compileUtilities('@include aurora.generate-flex-utilities($breakpoint: md);'),
+    );
+    // The variants sit inside @media, so compare without indentation.
+    const unindent = (rules: string[]) => rules.map((rule) => rule.replace(/\n\s+/g, '\n'));
+    expect(unindent(media[0])).toEqual(unindent([...spacingMd.base, ...flexMd.base]));
+    // No rule of another family occurs (sizing and grid are not selected).
+    const foreign = [
+      ...ruleSet(compileUtilities('@include aurora.generate-sizing-utilities();')).base,
+      ...ruleSet(compileUtilities('@include aurora.generate-grid-utilities();')).base,
+    ];
+    const selectedRules = new Set(unindent([...base, ...media[0]]));
+    for (const rule of unindent(foreign)) expect(selectedRules.has(rule)).toBe(false);
+    // Base rules precede the single @media block in the raw text.
+    expect(selected.lastIndexOf('}\n\n@media')).toBeGreaterThan(selected.indexOf('.p-1 {'));
+    expect(selected.indexOf('@media')).toBeGreaterThan(selected.lastIndexOf('.d-flex {'));
+    expect(selected.match(/@media/g)).toHaveLength(1);
+  });
+
+  it('AC-8.UT2 Given an empty breakpoint map or an unknown family, When it is compiled, Then base only is emitted, or compilation fails naming the family', () => {
+    const baseOnly = compileUtilities('@include aurora.generate-utilities($breakpoints: ());');
+
+    expect(baseOnly).toContain('.d-flex');
+    expect(baseOnly).not.toContain('@media');
+    expect(() =>
+      compileUtilities('@include aurora.generate-utilities($families: (nope));'),
+    ).toThrow(/Unknown utility famil(y|ies).*nope/s);
+  });
+
+  it('AC-8.UT3 Given a layer name, When it is compiled, Then the whole output is one @layer block, and by default there is no @layer', () => {
+    const layered = compileUtilities(
+      '@include aurora.generate-utilities($families: (flex), $layer: aurora-utilities);',
+    );
+    const plain = compileUtilities('@include aurora.generate-utilities($families: (flex));');
+
+    expect(splitTopLevel(layered)).toHaveLength(1);
+    expect(layered.startsWith('@layer aurora-utilities {')).toBe(true);
+    expect(layered).toContain('.d-flex');
+    expect(layered).toContain('@media');
+    expect(plain).not.toContain('@layer');
+  });
+
+  it('AC-8.UT4 Given generate-all-utilities and generate-utilities, When both are compiled, Then the CSS is byte-identical', () => {
+    const all = compileUtilities('@include aurora.generate-all-utilities();');
+    const generated = compileUtilities('@include aurora.generate-utilities();');
+
+    expect(generated.length).toBeGreaterThan(300000);
+    expect(generated).toBe(all);
+  });
+});

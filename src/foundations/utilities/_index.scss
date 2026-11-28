@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'spacing' as spacing;
 @use 'sizing' as sizing;
 @use 'typography' as typography;
@@ -18,26 +19,74 @@
 @forward 'colors' show generate-color-utilities;
 @forward 'positioning' show generate-positioning-utilities;
 
-@mixin _generate-utility-set($breakpoint: null) {
-  @include spacing.generate-spacing-utilities($breakpoint: $breakpoint);
-  @include sizing.generate-sizing-utilities($breakpoint: $breakpoint);
-  @include typography.generate-typography-utilities($breakpoint: $breakpoint);
-  @include flex.generate-flex-utilities($breakpoint: $breakpoint);
-  @include grid.generate-grid-utilities($breakpoint: $breakpoint);
-  @include borders.generate-border-utilities($breakpoint: $breakpoint);
-  @include colors.generate-color-utilities($breakpoint: $breakpoint);
-  @include positioning.generate-positioning-utilities($breakpoint: $breakpoint);
+/// Utility families in their canonical output order.
+$_families: (spacing, sizing, typography, flex, grid, borders, colors, positioning);
+
+@mixin _generate-family($family, $breakpoint: null) {
+  @if $family == spacing {
+    @include spacing.generate-spacing-utilities($breakpoint: $breakpoint);
+  } @else if $family == sizing {
+    @include sizing.generate-sizing-utilities($breakpoint: $breakpoint);
+  } @else if $family == typography {
+    @include typography.generate-typography-utilities($breakpoint: $breakpoint);
+  } @else if $family == flex {
+    @include flex.generate-flex-utilities($breakpoint: $breakpoint);
+  } @else if $family == grid {
+    @include grid.generate-grid-utilities($breakpoint: $breakpoint);
+  } @else if $family == borders {
+    @include borders.generate-border-utilities($breakpoint: $breakpoint);
+  } @else if $family == colors {
+    @include colors.generate-color-utilities($breakpoint: $breakpoint);
+  } @else if $family == positioning {
+    @include positioning.generate-positioning-utilities($breakpoint: $breakpoint);
+  }
 }
 
-/// Emits base utilities and mobile-first variants for every non-zero breakpoint.
-@mixin generate-all-utilities($breakpoints: tokens.$breakpoints) {
-  @include _generate-utility-set();
+@mixin _generate-utility-set($families, $breakpoint: null) {
+  @each $family in $_families {
+    @if $families == all or list.index($families, $family) {
+      @include _generate-family($family, $breakpoint);
+    }
+  }
+}
+
+@mixin _generate-selection($families, $breakpoints) {
+  @include _generate-utility-set($families);
 
   @each $name, $minimum in $breakpoints {
     @if $minimum > 0 {
       @include responsive.media-breakpoint-up($name, $breakpoints) {
-        @include _generate-utility-set($name);
+        @include _generate-utility-set($families, $name);
       }
     }
   }
+}
+
+/// Emits the chosen utility families, then a mobile-first variant block for every chosen
+/// breakpoint with a non-zero minimum, in the order of the full stylesheet.
+/// - `$families`: `all`, or a list drawn from spacing, sizing, typography, flex, grid, borders,
+///   colors and positioning. An unknown family is an error.
+/// - `$breakpoints`: a map of name to minimum width. `()` emits base rules only.
+/// - `$layer`: a name wraps the output in `@layer <name> { ... }`. The default has no layer.
+@mixin generate-utilities($families: all, $breakpoints: tokens.$breakpoints, $layer: null) {
+  @if $families != all {
+    @each $family in $families {
+      @if not list.index($_families, $family) {
+        @error 'Unknown utility family "#{$family}". Use one of: #{$_families}.';
+      }
+    }
+  }
+
+  @if $layer {
+    @layer #{$layer} {
+      @include _generate-selection($families, $breakpoints);
+    }
+  } @else {
+    @include _generate-selection($families, $breakpoints);
+  }
+}
+
+/// Emits base utilities and mobile-first variants for every non-zero breakpoint.
+@mixin generate-all-utilities($breakpoints: tokens.$breakpoints) {
+  @include generate-utilities($breakpoints: $breakpoints);
 }

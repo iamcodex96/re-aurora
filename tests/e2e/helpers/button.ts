@@ -13,7 +13,9 @@ export const BUTTON_THEMES = [
 export const DANGER_THEMES = [
   { name: 'default', theme: null, scheme: null },
   { name: 'dark', theme: 'dark', scheme: null },
+  { name: 'glass', theme: 'glass', scheme: null },
   { name: 'glass dark', theme: 'glass', scheme: 'dark' },
+  { name: 'minimal', theme: 'minimal', scheme: null },
   { name: 'minimal dark', theme: 'minimal', scheme: 'dark' },
 ] as const;
 

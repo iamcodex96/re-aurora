@@ -20,5 +20,12 @@ export const config: Config = {
       externalRuntime: false,
       // Use Stencil's default dist/components directory for predictable exports.
     },
+    {
+      // The Custom Elements Manifest (AC-8.CE1). It is generated from the decorators, never edited, and
+      // checked against the package exports, the public types and the READMEs by
+      // scripts/check-custom-elements.mjs.
+      type: 'docs-custom-elements-manifest',
+      file: 'dist/custom-elements.json',
+    },
   ],
 };

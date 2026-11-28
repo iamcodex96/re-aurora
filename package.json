@@ -21,6 +21,7 @@
   "main": "./dist/index.cjs.js",
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
+  "customElements": "./dist/custom-elements.json",
   "collection": "./dist/collection/collection-manifest.json",
   "files": [
     "dist/",
@@ -37,6 +38,7 @@
       "import": "./loader/index.js",
       "require": "./loader/index.cjs.js"
     },
+    "./custom-elements.json": "./dist/custom-elements.json",
     "./styles.css": "./dist/styles.css",
     "./utilities.css": "./dist/utilities.css",
     "./themes/glass.css": "./dist/themes/glass.css",
@@ -395,7 +397,7 @@
     "test:e2e:cross-browser": "node scripts/test-cross-browser.mjs",
     "test:e2e:ui": "playwright test --ui",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "check:package": "npm run build:lib && node scripts/check-package.mjs && node scripts/check-consumer-builds.mjs",
+    "check:package": "npm run build:lib && node scripts/check-package.mjs && node scripts/check-custom-elements.mjs && node scripts/check-consumer-builds.mjs",
     "check": "npm run repair:vitest-config && npm run check:vitest-config && npm run lint && npm run format:check && npm run typecheck && npm run check:tokens && npm run check:architecture && npm run check:stories && npm test && npm run check:package",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

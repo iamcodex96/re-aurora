@@ -33,7 +33,7 @@ import '@re-code/aurora/forms/au-input';
 | `name`                   | `string`                   | —               | Form field name.                                                        |
 | `label`                  | `string`                   | —               | Visible, programmatically associated label.                             |
 | `value`                  | `string`                   | `''`            | Mutable current value.                                                  |
-| `defaultValue`           | `string`                   | —               | Initial value when `value` is absent and reset target.                  |
+| `defaultValue`           | `string`                   | —               | Attribute `default-value`. Initial value (no `value`) and reset target. |
 | `placeholder`            | `string`                   | —               | Empty-value hint.                                                       |
 | `required`               | `boolean`                  | `false`         | Enables native required validation.                                     |
 | `disabled`               | `boolean`                  | `false`         | Disables and excludes the field from submission.                        |

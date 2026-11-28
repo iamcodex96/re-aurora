@@ -15,6 +15,7 @@ import '../dist/components/au-combobox.js';
 import '../dist/components/au-container.js';
 import '../dist/components/au-dialog.js';
 import '../dist/components/au-divider.js';
+import '../dist/components/au-field.js';
 import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';
 import '../dist/components/au-label.js';

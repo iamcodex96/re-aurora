@@ -1,0 +1,83 @@
+:host {
+  --_field-gap: var(--aurora-field-gap, 0.375rem);
+  --_field-label-color: var(--aurora-field-label-color, var(--aurora-color-text, #202733));
+  --_field-hint-color: var(--aurora-field-hint-color, var(--aurora-color-text-muted, #707987));
+  --_field-error-color: var(--aurora-field-error-color, var(--aurora-color-danger, #a32635));
+  --_field-required-color: var(--aurora-field-required-color, var(--aurora-color-danger, #a32635));
+
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.field {
+  color: var(--aurora-color-text, #202733);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--aurora-font-family, inherit);
+  min-width: 0;
+}
+
+// Colors are set on the part wrappers and inherited by the slotted elements, so a consumer's own
+// color on a slotted element still wins.
+.field__label {
+  align-items: baseline;
+  color: var(--_field-label-color);
+  display: flex;
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  font-weight: var(--aurora-font-weight-medium, 500);
+  gap: 0.25rem;
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin-block-end: var(--_field-gap);
+}
+
+.field__label--empty {
+  margin-block-end: 0;
+}
+
+.field__required {
+  color: var(--_field-required-color);
+  font-weight: var(--aurora-font-weight-bold, 700);
+}
+
+.field__control {
+  min-width: 0;
+}
+
+.field__control ::slotted(*) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.field__hint,
+.field__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-font-size-sm, 0.875rem);
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+.field__hint {
+  color: var(--_field-hint-color);
+  margin-block-start: var(--_field-gap);
+}
+
+.field__hint--empty {
+  margin-block-start: 0;
+}
+
+// The live region stays rendered while it is empty, because a region that appears with its text is
+// not announced reliably. An empty block has no height, so it costs no space.
+.field__error {
+  color: var(--_field-error-color);
+  margin-block-start: var(--_field-gap);
+}
+
+.field__error--empty {
+  margin-block-start: 0;
+}
+
+@media (forced-colors: active) {
+  .field__error {
+    color: Mark;
+  }
+}

@@ -670,6 +670,8 @@ export namespace Components {
          */
         "orientation": DividerOrientation;
     }
+    interface AuField {
+    }
     interface AuIcon {
         /**
           * Accessible name for a meaningful standalone icon.
@@ -1899,6 +1901,12 @@ declare global {
         prototype: HTMLAuDividerElement;
         new (): HTMLAuDividerElement;
     };
+    interface HTMLAuFieldElement extends Components.AuField, HTMLStencilElement {
+    }
+    var HTMLAuFieldElement: {
+        prototype: HTMLAuFieldElement;
+        new (): HTMLAuFieldElement;
+    };
     interface HTMLAuIconElement extends Components.AuIcon, HTMLStencilElement {
     }
     var HTMLAuIconElement: {
@@ -2129,6 +2137,7 @@ declare global {
         "au-container": HTMLAuContainerElement;
         "au-dialog": HTMLAuDialogElement;
         "au-divider": HTMLAuDividerElement;
+        "au-field": HTMLAuFieldElement;
         "au-icon": HTMLAuIconElement;
         "au-input": HTMLAuInputElement;
         "au-label": HTMLAuLabelElement;
@@ -2765,6 +2774,8 @@ declare namespace LocalJSX {
           * @default 'horizontal'
          */
         "orientation"?: DividerOrientation;
+    }
+    interface AuField {
     }
     interface AuIcon {
         /**
@@ -4195,6 +4206,7 @@ declare namespace LocalJSX {
         "au-container": Omit<AuContainer, keyof AuContainerAttributes> & { [K in keyof AuContainer & keyof AuContainerAttributes]?: AuContainer[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `attr:${K}`]?: AuContainerAttributes[K] } & { [K in keyof AuContainer & keyof AuContainerAttributes as `prop:${K}`]?: AuContainer[K] };
         "au-dialog": Omit<AuDialog, keyof AuDialogAttributes> & { [K in keyof AuDialog & keyof AuDialogAttributes]?: AuDialog[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `attr:${K}`]?: AuDialogAttributes[K] } & { [K in keyof AuDialog & keyof AuDialogAttributes as `prop:${K}`]?: AuDialog[K] };
         "au-divider": Omit<AuDivider, keyof AuDividerAttributes> & { [K in keyof AuDivider & keyof AuDividerAttributes]?: AuDivider[K] } & { [K in keyof AuDivider & keyof AuDividerAttributes as `attr:${K}`]?: AuDividerAttributes[K] } & { [K in keyof AuDivider & keyof AuDividerAttributes as `prop:${K}`]?: AuDivider[K] };
+        "au-field": AuField;
         "au-icon": Omit<AuIcon, keyof AuIconAttributes> & { [K in keyof AuIcon & keyof AuIconAttributes]?: AuIcon[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `attr:${K}`]?: AuIconAttributes[K] } & { [K in keyof AuIcon & keyof AuIconAttributes as `prop:${K}`]?: AuIcon[K] };
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
@@ -4243,6 +4255,7 @@ declare module "@stencil/core" {
             "au-container": LocalJSX.IntrinsicElements["au-container"] & JSXBase.HTMLAttributes<HTMLAuContainerElement>;
             "au-dialog": LocalJSX.IntrinsicElements["au-dialog"] & JSXBase.HTMLAttributes<HTMLAuDialogElement>;
             "au-divider": LocalJSX.IntrinsicElements["au-divider"] & JSXBase.HTMLAttributes<HTMLAuDividerElement>;
+            "au-field": LocalJSX.IntrinsicElements["au-field"] & JSXBase.HTMLAttributes<HTMLAuFieldElement>;
             "au-icon": LocalJSX.IntrinsicElements["au-icon"] & JSXBase.HTMLAttributes<HTMLAuIconElement>;
             "au-input": LocalJSX.IntrinsicElements["au-input"] & JSXBase.HTMLAttributes<HTMLAuInputElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;

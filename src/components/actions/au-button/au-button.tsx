@@ -40,7 +40,7 @@ const sameElements = (current: Element[] | null, next: Element[] | null): boolea
 @Component({
   tag: 'au-button',
   styleUrl: 'au-button.scss',
-  shadow: true,
+  shadow: { delegatesFocus: true },
   formAssociated: true,
 })
 export class AuButton {

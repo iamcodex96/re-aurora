@@ -62,6 +62,8 @@ The native `input` event bubbles and crosses the Shadow DOM boundary; its `targe
 
 - `setFocus(options?: FocusOptions): Promise<void>` focuses the internal native input.
 
+`au-input` also attaches its shadow root with `delegatesFocus: true`, so `input.focus()` and the `autofocus` attribute reach the inner input, and the host adds no tab stop. A disabled input takes no focus.
+
 ## Form behavior
 
 `au-input` is a form-associated custom element. Its `name` and `value` participate in `FormData`; `required`, `min`, `max`, `step`, `minlength`, `maxlength`, and `pattern` participate in constraint validation. It supports form reset and browser form-state restoration. `disabled` and disabled fieldsets exclude the component from submission; `readonly` keeps its value submitted but bars constraint validation.

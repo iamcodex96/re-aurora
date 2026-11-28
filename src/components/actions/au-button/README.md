@@ -194,6 +194,10 @@ document.addEventListener('click', (event) => {
 
 Not supported (each can be added later): `download`, `hreflang`, `referrerpolicy` and `ping`, URL sanitization, cross-origin detection, a slotted-anchor mode, focusable disabled links, and a visual style for `aria-current`.
 
+## Focus
+
+`au-button` attaches its shadow root with `delegatesFocus: true`: it has one focusable element (the inner `button`, or the `a` in link mode). `button.focus()` and the `autofocus` attribute focus that control, a click on the host's own box focuses it, and the host adds no tab stop. A disabled button or an unavailable link takes no focus.
+
 ## Composition and states
 
 Loading is owned by `au-button`; it does not create a second view or depend on a separate skeleton component. The content stays rendered while the indicator is shown, preserving the button's accessible name and reducing layout shift.

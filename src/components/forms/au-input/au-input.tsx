@@ -33,7 +33,7 @@ import {
 @Component({
   tag: 'au-input',
   styleUrl: 'au-input.scss',
-  shadow: true,
+  shadow: { delegatesFocus: true },
   formAssociated: true,
 })
 export class AuInput {

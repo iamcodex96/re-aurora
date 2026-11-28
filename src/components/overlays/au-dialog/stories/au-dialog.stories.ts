@@ -356,9 +356,10 @@ export const Usage: Story = {
         ${usageHeading(
           '05 / AUTOFOCUS',
           'Choose where focus lands',
-          html`A slotted native control with <code>autofocus</code> receives focus when the dialog
-            opens. <code>autofocus</code> on an <code>au-input</code> does not reach the inner
-            input, so focus falls back to the close button.`,
+          html`A slotted control with <code>autofocus</code> receives focus when the dialog opens.
+            <code>au-button</code> and <code>au-input</code> delegate focus, so
+            <code>autofocus</code> on them focuses their inner control. Without any
+            <code>autofocus</code>, focus lands on the close button.`,
         )}
         <div class="dialog-usage__grid">
           ${sample(

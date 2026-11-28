@@ -117,7 +117,7 @@ Defaults come from the shared tokens, with component-level fallbacks. Layout use
 ## Focus and keyboard
 
 - **Initial focus (D6)**, applied right after the dialog opens and before `au-open`:
-  1. the first light-DOM descendant of the host with the `autofocus` attribute, in document order, skipping those inside a nested `au-dialog`. Only natively focusable elements are supported targets. Aurora hosts (`au-button`, `au-input`) do not delegate focus today, so `autofocus` on them falls through to step 2;
+  1. the first light-DOM descendant of the host with the `autofocus` attribute, in document order, skipping those inside a nested `au-dialog`. Supported targets are natively focusable elements and the Aurora hosts that delegate focus (`au-button`, `au-input`), so `autofocus` on them focuses their inner control. An `autofocus` element whose `.focus()` moves no focus (for example a disabled control) falls through to step 2;
   2. otherwise the built-in close button;
   3. otherwise the inner `<dialog>` element itself, which renders `tabindex="-1"`.
 - **Containment (D7).** In modal mode the inert background and containment are native (`showModal()`). There is no custom Tab wrapping, and Tab can leave to the browser UI and come back. That is platform behavior.
@@ -187,7 +187,7 @@ form.addEventListener('submit', (event) => {
 
 An `au-button type="submit"` in a slotted form submits that form (it is form-associated); close the dialog in the `submit` handler. There is no declarative close attribute in v1.
 
-**Safe action focus.** For confirmations, put `autofocus` on a native `<button>` for the least destructive action (`autofocus` on an Aurora host falls through to the close button).
+**Safe action focus.** For confirmations, put `autofocus` on a native `<button>` for the least destructive action (`autofocus` on `au-button` works too, because it delegates focus).
 
 ## Non-goals
 

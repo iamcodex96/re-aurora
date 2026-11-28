@@ -136,6 +136,15 @@ Component JavaScript is emitted to `dist/components/<tag>.js`; component declara
 - Keep event names and listener examples framework-neutral in component documentation. Follow the shared [event conventions](EVENTS.md): `addEventListener` is the platform baseline; framework listener syntax is only an adapter.
 - Disabled and loading controls must not dispatch activation events when the underlying native control is disabled.
 
+## Focus delegation
+
+A component whose shadow root holds **exactly one** focusable element, its control, attaches the shadow root with `shadow: { delegatesFocus: true }`. In v1 that is `au-button` (the inner `button`, or the `a` in link mode) and `au-input` (the inner `input`). Then `host.focus()`, the `autofocus` attribute (including the first-focus step of `au-dialog`, D6) and a click on the host's own box reach the control, for every consumer and not only for `au-dialog`.
+
+- The host gets no `tabindex`, so the Tab order is unchanged: one stop, on the control.
+- A disabled or unavailable control takes no focus, so `host.focus()` does nothing.
+- Do **not** delegate in a host with several focusable elements (`au-chip`, `au-number-input` with its steppers, `au-code-block`, `au-dialog`), or for grouped items under roving focus (the parent moves focus with `item.focus()`, see below).
+- Evaluate any other single-control component on its own before adding it. A test per delegating component asserts `shadowRoot.delegatesFocus` and the focused inner element (`tests/e2e/focus-delegation.spec.ts`, spec `phase5-step4-overlays.md`, B.11).
+
 ## Grouped components: parent/child contract and roving focus
 
 This applies to every parent element that owns a set of child items with one keyboard tab stop. That means `au-radio-group` / `au-radio` (Step 2) and `au-tabs` / `au-tab` / `au-tab-panel` (Step 5), plus any later listbox or toolbar. Changing it later breaks public markup, so new grouped components must follow it. If they cannot, they document the deviation.

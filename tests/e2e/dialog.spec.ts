@@ -238,7 +238,7 @@ test.describe('au-dialog behavior', () => {
     expect(active.hostTag).toBe('au-dialog');
   });
 
-  test('AC-4.D19 When the Autofocus dialog opens, Then the slotted native input is focused, and an au-input autofocus falls through to the close button', async ({
+  test('AC-4.D19 When the Autofocus dialog opens, Then the slotted native input is focused, and an au-input autofocus focuses its inner input', async ({
     page,
     request,
   }) => {
@@ -253,9 +253,13 @@ test.describe('au-dialog behavior', () => {
 
     await page.locator('#autofocus-trigger-aurora').click();
     await expect(page.getByRole('dialog', { name: 'Aurora Autofocus' })).toBeVisible();
+    // D6 step 1 with a delegating host (Q6, DD-5): the au-input's inner input, not the close button.
     const active = await activeInfo(page);
-    expect(active.part).toBe('close-button');
-    expect(active.hostId).toBe('autofocus-dialog-aurora');
+    expect(active.chain[0]).toBe('au-input');
+    expect(active.chain).toHaveLength(2);
+    expect(active.deepTag).toBe('input');
+    expect(active.hostTag).toBe('au-input');
+    expect(active.part).not.toBe('close-button');
   });
 
   test('AC-4.D19 When the Without Close Button dialog opens, Then the inner dialog element itself is focused', async ({

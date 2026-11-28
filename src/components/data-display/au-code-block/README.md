@@ -102,26 +102,26 @@ au-code-block::part(token-keyword) {
 
 ### CSS custom properties
 
-Every value falls back to an existing semantic token. There are no new global tokens.
+Every value falls back to a global code token, and that token aliases an existing semantic token (`--aurora-color-code-surface` is `--aurora-color-canvas`, and so on). The code tokens are redeclared at every theme root, so a themed subtree follows its own values. Set a code token on `:root` to restyle every block, or a `--aurora-code-block-*` property to restyle one.
 
-| Property                                   | Fallback                                                                      |
-| ------------------------------------------ | ----------------------------------------------------------------------------- |
-| `--aurora-code-block-background`           | `--aurora-color-canvas` (opaque in every theme)                               |
-| `--aurora-code-block-color`                | `--aurora-color-text`                                                         |
-| `--aurora-code-block-border-color`         | `--aurora-color-border`                                                       |
-| `--aurora-code-block-radius`               | `--aurora-radius-md`                                                          |
-| `--aurora-code-block-font-family`          | `--aurora-font-family-mono`, then `ui-monospace, monospace`                   |
-| `--aurora-code-block-font-size`            | `--aurora-font-size-sm`                                                       |
-| `--aurora-code-block-line-height`          | `--aurora-line-height-normal`                                                 |
-| `--aurora-code-block-tab-size`             | `2`                                                                           |
-| `--aurora-code-block-padding`              | `--aurora-spacing-medium`                                                     |
-| `--aurora-code-block-max-block-size`       | `none`                                                                        |
-| `--aurora-code-block-header-background`    | the code background                                                           |
-| `--aurora-code-block-header-color`         | `--aurora-color-text-muted`                                                   |
-| `--aurora-code-block-line-number-color`    | `--aurora-color-text-muted`                                                   |
-| `--aurora-code-block-highlight-background` | 8% `--aurora-color-primary` mixed into the code background                    |
-| `--aurora-code-block-highlight-bar-color`  | `--aurora-color-primary`                                                      |
-| `--aurora-code-block-token-<scope>`        | The default palette below. A scope without a default inherits the code color. |
+| Property                                   | Fallback                                                                                  |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `--aurora-code-block-background`           | `--aurora-color-code-surface` (`--aurora-color-canvas`, opaque in every theme)            |
+| `--aurora-code-block-color`                | `--aurora-color-code-text` (`--aurora-color-text`)                                        |
+| `--aurora-code-block-border-color`         | `--aurora-color-code-border` (`--aurora-color-border`)                                    |
+| `--aurora-code-block-radius`               | `--aurora-radius-md`                                                                      |
+| `--aurora-code-block-font-family`          | `--aurora-font-family-code` (`--aurora-font-family-mono`), then `ui-monospace, monospace` |
+| `--aurora-code-block-font-size`            | `--aurora-font-size-code` (`--aurora-font-size-sm`)                                       |
+| `--aurora-code-block-line-height`          | `--aurora-line-height-normal`                                                             |
+| `--aurora-code-block-tab-size`             | `2`                                                                                       |
+| `--aurora-code-block-padding`              | `--aurora-spacing-medium`                                                                 |
+| `--aurora-code-block-max-block-size`       | `none`                                                                                    |
+| `--aurora-code-block-header-background`    | the code background                                                                       |
+| `--aurora-code-block-header-color`         | `--aurora-color-code-muted` (`--aurora-color-text-muted`)                                 |
+| `--aurora-code-block-line-number-color`    | `--aurora-color-code-muted` (`--aurora-color-text-muted`)                                 |
+| `--aurora-code-block-highlight-background` | 8% `--aurora-color-primary` mixed into the code background                                |
+| `--aurora-code-block-highlight-bar-color`  | `--aurora-color-primary`                                                                  |
+| `--aurora-code-block-token-<scope>`        | The default palette below. A scope without a default inherits the code color.             |
 
 ### Token palette
 

@@ -877,6 +877,49 @@ test.describe('Given au-code-block theming and packaging', () => {
   });
 });
 
+test.describe('Given the global code tokens (Step 8, TK-D6)', () => {
+  const STYLES = '<link rel="stylesheet" href="/dist/styles.css">';
+  const BLOCK = '<au-code-block id="b" code="const a = 1;"></au-code-block>';
+
+  test('AC-8.TK6 When the code surface and code font tokens are set on the root, Then the block base and code font follow them', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      ['au-code-block'],
+      `${STYLES}<style>:root { --aurora-color-code-surface: rgb(1, 2, 3); --aurora-font-family-code: monospace; }</style>${BLOCK}`,
+    );
+    expect(await shadowStyle(page, '#b', '[part="base"]', 'background-color')).toBe('rgb(1, 2, 3)');
+    expect(await shadowStyle(page, '#b', '[part="pre"]', 'font-family')).toBe('monospace');
+  });
+
+  test('AC-8.TK6 When the text, border, muted and size code tokens are set on the root, Then the block follows each of them', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      ['au-code-block'],
+      `${STYLES}<style>:root { --aurora-color-code-text: rgb(2, 3, 4); --aurora-color-code-border: rgb(5, 6, 7); --aurora-color-code-muted: rgb(8, 9, 10); --aurora-font-size-code: 11px; }</style>${BLOCK}`,
+    );
+    expect(await shadowStyle(page, '#b', '[part="base"]', 'color')).toBe('rgb(2, 3, 4)');
+    expect(await shadowStyle(page, '#b', '[part="base"]', 'border-top-color')).toBe('rgb(5, 6, 7)');
+    expect(await shadowStyle(page, '#b', '[part="header"]', 'color')).toBe('rgb(8, 9, 10)');
+    expect(await shadowStyle(page, '#b', '[part="pre"]', 'font-size')).toBe('11px');
+  });
+
+  test('AC-8.TK6 When a component property is also set on the host, Then the host value wins', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      ['au-code-block'],
+      `${STYLES}<style>:root { --aurora-color-code-surface: rgb(1, 2, 3); --aurora-font-family-code: monospace; }</style><au-code-block id="b" code="const a = 1;" style="--aurora-code-block-background: rgb(4, 5, 6); --aurora-code-block-font-family: serif"></au-code-block>`,
+    );
+    expect(await shadowStyle(page, '#b', '[part="base"]', 'background-color')).toBe('rgb(4, 5, 6)');
+    expect(await shadowStyle(page, '#b', '[part="pre"]', 'font-family')).toBe('serif');
+  });
+});
+
 test.describe('Given the au-code-block stories', () => {
   test('AC-6.CB36 When the catalogue is read, Then there are exactly the Playground, Variants and Usage stories and Usage has every section', async ({
     page,

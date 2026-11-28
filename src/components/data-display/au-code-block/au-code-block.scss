@@ -1,13 +1,23 @@
 /*
- * Every value is a component-level --aurora-code-block-* property with a fallback to an existing
- * semantic token (spec D10). No global token is added in this step.
+ * Every value is a component-level --aurora-code-block-* property first. It falls back to the global
+ * code token (--aurora-color-code-*, --aurora-font-family-code, --aurora-font-size-code; Step 8,
+ * TK-D6), then to the semantic token the code token aliases, then to a literal (spec D10).
  */
 :host {
-  --_background: var(--aurora-code-block-background, var(--aurora-color-canvas, #fff));
-  --_color: var(--aurora-code-block-color, var(--aurora-color-text, #1f2937));
-  --_border-color: var(--aurora-code-block-border-color, var(--aurora-color-border, #d4d9e1));
+  --_background: var(
+    --aurora-code-block-background,
+    var(--aurora-color-code-surface, var(--aurora-color-canvas, #fff))
+  );
+  --_color: var(
+    --aurora-code-block-color,
+    var(--aurora-color-code-text, var(--aurora-color-text, #1f2937))
+  );
+  --_border-color: var(
+    --aurora-code-block-border-color,
+    var(--aurora-color-code-border, var(--aurora-color-border, #d4d9e1))
+  );
   --_padding: var(--aurora-code-block-padding, var(--aurora-spacing-medium, 1rem));
-  --_muted: var(--aurora-color-text-muted, #5b6472);
+  --_muted: var(--aurora-color-code-muted, var(--aurora-color-text-muted, #5b6472));
   --_header-color: var(--aurora-code-block-header-color, var(--_muted));
   --_highlight-background: var(
     --aurora-code-block-highlight-background,
@@ -122,9 +132,12 @@
   box-sizing: border-box;
   font-family: var(
     --aurora-code-block-font-family,
-    var(--aurora-font-family-mono, ui-monospace, monospace)
+    var(--aurora-font-family-code, var(--aurora-font-family-mono, ui-monospace, monospace))
   );
-  font-size: var(--aurora-code-block-font-size, var(--aurora-font-size-sm, 0.875rem));
+  font-size: var(
+    --aurora-code-block-font-size,
+    var(--aurora-font-size-code, var(--aurora-font-size-sm, 0.875rem))
+  );
   background: var(--_background);
   inline-size: max-content;
   line-height: var(--aurora-code-block-line-height, var(--aurora-line-height-normal, 1.5));

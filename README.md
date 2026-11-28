@@ -1,6 +1,6 @@
 # `@re-code/aurora`
 
-**Status: component implementation phase. Not published. Current components: `au-button`, `au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-switch`, `au-radio-group`, `au-radio`, `au-select`, `au-card`, `au-badge`, `au-container`, and `au-icon`.**
+**Status: component implementation phase. Published on npm as `@re-code/aurora`. Current components: `au-button`, `au-label`, `au-input`, `au-textarea`, `au-checkbox`, `au-switch`, `au-radio-group`, `au-radio`, `au-select`, `au-card`, `au-badge`, `au-container`, and `au-icon`.**
 
 Aurora is a themeable, framework-agnostic Web Components library and design-system foundation. It offers reusable UI capabilities without imposing a visual identity or a framework runtime.
 

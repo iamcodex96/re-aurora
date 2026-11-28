@@ -170,7 +170,7 @@ const INSTALL_COMMANDS = [
 const MILESTONES = [
   ['Phase 5 component rollout', 'success', 'Shipped'],
   ['Phase 6 release readiness', 'warning', 'Open'],
-  ['First release', 'neutral', 'Needs owner approval'],
+  ['First release', 'success', 'Published'],
 ] as const;
 
 const RELEASE_CHANGES = [
@@ -435,8 +435,8 @@ const meta = {
           >
             <h2 id="install-title">Install</h2>
             <p class="aurora-introduction__lede">
-              The package <code>@re-code/aurora</code> is not published yet. This is how you will
-              use it once the first release is published.
+              The package <code>@re-code/aurora</code> is published on npm. This is how you install
+              and use it.
             </p>
             <div class="aurora-introduction__steps">
               <div class="aurora-introduction__panel aurora-introduction__step--wide">
@@ -517,7 +517,7 @@ const meta = {
           <section id="status" class="aurora-introduction__section" aria-labelledby="status-title">
             <h2 id="status-title">Project status</h2>
             <p class="aurora-introduction__lede">
-              Version <strong>${packageJson.version}</strong>, not published yet.
+              Version <strong>${packageJson.version}</strong>, published on npm.
             </p>
             <ol class="aurora-introduction__panel aurora-introduction__timeline">
               ${MILESTONES.map(

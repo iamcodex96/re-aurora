@@ -115,7 +115,7 @@ const INSTALL_TABS = [
 const MILESTONES = [
   ['Phase 5 component rollout', 'success', 'Shipped'],
   ['Phase 6 release readiness', 'warning', 'Open'],
-  ['First release', 'neutral', 'Needs owner approval'],
+  ['First release', 'success', 'Published'],
 ] as const;
 
 /** The ten Tab stops of the showcase, after its controls (spec 2.3). */
@@ -655,13 +655,13 @@ test.describe('Given the landing page content', () => {
     await expect(links.first()).toBeFocused();
   });
 
-  test('AC-L9 When the install section is read, Then it says the package is not published yet and its code blocks hold the four install commands, the import lines and the markup', async ({
+  test('AC-L9 When the install section is read, Then it says the package is published on npm and its code blocks hold the four install commands, the import lines and the markup', async ({
     page,
     request,
   }) => {
     await openLanding(page, request);
     const install = page.locator('section#install');
-    await expect(install).toContainText(/not published yet/i);
+    await expect(install).toContainText(/published on npm/i);
     const blocks = install.locator('au-code-block');
     // Four terminal blocks (one per package manager, in the install tabs), main.ts and index.html.
     await expect(blocks).toHaveCount(INSTALL_TABS.length + 2);
@@ -813,14 +813,14 @@ test.describe('Given the landing page content', () => {
     ]);
   });
 
-  test('AC-L15 When the status section is read, Then it shows the package version, "not published yet" and Phase 6', async ({
+  test('AC-L15 When the status section is read, Then it shows the package version, "published on npm" and Phase 6', async ({
     page,
     request,
   }) => {
     await openLanding(page, request);
     const status = page.locator('section#status');
     await expect(status).toContainText(packageJson.version);
-    await expect(status).toContainText('not published yet');
+    await expect(status).toContainText('published on npm');
     await expect(status).toContainText('Phase 6');
   });
 });

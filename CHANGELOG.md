@@ -6,10 +6,10 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
 
 ## [Unreleased]
 
-Nothing has been published to npm yet. The first public release is `0.2.0`, published on the default
-`latest` tag (no `beta` tag: while the version is below `1.0.0` it is understood as an early release). It
-needs the owner's explicit approval (see `docs/ROADMAP.md`, Phase 6). The release date is added here when it
-is published.
+## [0.2.0] - 2026-11-28
+
+The first public release, published by the owner on the default `latest` tag (no `beta` tag: while the
+version is below `1.0.0` it is understood as an early release).
 
 ### Added
 

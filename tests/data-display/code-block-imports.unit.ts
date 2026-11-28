@@ -10,6 +10,7 @@ const componentDirectory = join(root, 'src/components/data-display/au-code-block
 const ALLOWED_TARGETS = [
   join(root, 'src/shared/clipboard') + sep,
   join(root, 'src/shared/live-announcer') + sep,
+  join(root, 'src/shared/observers') + sep,
   join(root, 'src/shared/warn-once.ts'),
   join(root, 'src/foundations/icons') + sep,
 ];
@@ -69,7 +70,7 @@ const isTestOrStory = (path: string): boolean =>
   path.split(sep).some((part) => part === 'tests' || part === 'stories');
 
 describe('Given the au-code-block module graph (spec phase5-step6-code-block, admission criterion 6)', () => {
-  it('AC-6.CBU7 When the component source is read, Then it imports only Stencil, itself, the shared clipboard, announcer and warn-once, and icons', () => {
+  it('AC-6.CBU7 When the component source is read, Then it imports only Stencil, itself, the shared clipboard, announcer, observers and warn-once, and icons', () => {
     const files = sourceFiles(componentDirectory, isTestOrStory);
     expect(files.length).toBeGreaterThan(5);
     for (const file of files) {
@@ -86,6 +87,7 @@ describe('Given the au-code-block module graph (spec phase5-step6-code-block, ad
     expect(flagged("const load = () => import('./stories/demo-highlighter');")).toHaveLength(1);
     expect(flagged("import { copyText } from '../../../shared/clipboard/clipboard';")).toEqual([]);
     expect(flagged("import { announce } from '../../../shared/live-announcer';")).toEqual([]);
+    expect(flagged("import { observeSize } from '../../../shared/observers';")).toEqual([]);
     expect(flagged("import { warnOncePerDocument } from '../../../shared/warn-once';")).toEqual([]);
     expect(flagged("import { ICONS } from '../../../foundations/icons/icon.constants';")).toEqual(
       [],

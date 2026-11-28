@@ -7,7 +7,7 @@ describe('Given toHighlightedLines (spec phase5-step6-code-block, section 3.2)',
       [{ text: 'a\nb', scope: 'keyword' }, { text: '' }, { text: 'c', scope: 'Key.Word' }],
       'a\nbc',
     );
-    expect(outcome).toEqual({
+    expect(outcome).toStrictEqual({
       ok: true,
       lines: [[{ text: 'a', scope: 'keyword' }], [{ text: 'b', scope: 'keyword' }, { text: 'c' }]],
     });
@@ -19,28 +19,28 @@ describe('Given toHighlightedLines (spec phase5-step6-code-block, section 3.2)',
       if (!outcome.ok) throw new Error(`rejected: ${outcome.reason}`);
       return outcome.lines[0]?.[0];
     };
-    expect(scoped('class-name')).toEqual({ text: 'x', scope: 'class-name' });
-    expect(scoped('a1')).toEqual({ text: 'x', scope: 'a1' });
+    expect(scoped('class-name')).toStrictEqual({ text: 'x', scope: 'class-name' });
+    expect(scoped('a1')).toStrictEqual({ text: 'x', scope: 'a1' });
     for (const bad of ['', '1a', 'key word', 'a'.repeat(33), 7, {}]) {
-      expect(scoped(bad)).toEqual({ text: 'x' });
-      expect(scoped(bad)?.scope).toBeUndefined();
+      expect(scoped(bad)).toStrictEqual({ text: 'x' });
     }
-    expect(scoped('a'.repeat(32))).toEqual({ text: 'x', scope: 'a'.repeat(32) });
+    expect(scoped('a'.repeat(32))).toStrictEqual({ text: 'x', scope: 'a'.repeat(32) });
   });
 
-  it('AC-6.CBU4 When a token has no scope or an invalid one, Then the segments differ only by an own scope key', () => {
-    const own = (scope: unknown): boolean => {
+  it('AC-6.CBU4 When a token has no scope or an invalid one, Then the segments are strictly equal and carry no scope key', () => {
+    const segment = (scope: unknown): unknown => {
       const outcome = toHighlightedLines(
         scope === 'absent' ? [{ text: 'x' }] : [{ text: 'x', scope }],
         'x',
       );
       if (!outcome.ok) throw new Error(`rejected: ${outcome.reason}`);
-      return Object.prototype.hasOwnProperty.call(outcome.lines[0]?.[0], 'scope');
+      return outcome.lines[0]?.[0];
     };
-    // No scope at all (absent, undefined or null) is a plain text segment.
-    for (const none of ['absent', undefined, null]) expect(own(none)).toBe(false);
-    // A scope that was given but is invalid keeps the token element, with part "token" only.
-    for (const bad of ['', 'Key.Word', 7, {}]) expect(own(bad)).toBe(true);
+    // An invalid scope is the same as an absent one: a plain text segment with no scope key.
+    for (const none of ['absent', undefined, null, '', 'Key.Word', 7, {}]) {
+      expect(segment(none)).toStrictEqual({ text: 'x' });
+      expect(Object.prototype.hasOwnProperty.call(segment(none), 'scope')).toBe(false);
+    }
   });
 
   it('AC-6.CBU4 When a line has no tokens, Then it is an empty line in the result', () => {

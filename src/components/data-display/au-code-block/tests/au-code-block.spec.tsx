@@ -442,7 +442,7 @@ describe('Given au-code-block with a highlighter', () => {
     expect(hasHighlighted(root)).toBe(false);
   });
 
-  it('AC-6.CB11 When a token holds markup text and an unsafe scope, Then it renders as literal text in a plain token span', async () => {
+  it('AC-6.CB11 When a token holds markup text and an unsafe scope, Then it renders as one literal text node and creates no element', async () => {
     const markup = '<img src=x onerror="window.__xss=1">';
     const { root, waitForChanges } = await renderBlock('<au-code-block></au-code-block>');
     root.code = markup;
@@ -454,9 +454,13 @@ describe('Given au-code-block with a highlighter', () => {
     expect(code.querySelector('img')).toBeNull();
     expect(code.querySelector('b')).toBeNull();
     expect(code.textContent).toBe(markup);
-    const tokens = code.querySelectorAll('[part~="token"]');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0]).toHaveAttribute('part', 'token');
+    expect(code.querySelectorAll('[part~="token"]')).toHaveLength(0);
+    const line = code.querySelector('[part~="line"]');
+    expect(line).not.toBeNull();
+    expect(line?.children).toHaveLength(0);
+    expect(line?.childNodes).toHaveLength(1);
+    expect(line?.firstChild?.nodeType).toBe(Node.TEXT_NODE);
+    expect(line?.firstChild?.nodeValue).toBe(markup);
     expect((window as unknown as { __xss?: unknown }).__xss).toBeUndefined();
   });
 

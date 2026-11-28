@@ -335,10 +335,8 @@ export class AuCodeBlock {
       const segments = lines?.[index];
       const content = segments
         ? segments.map((segment) =>
-            'scope' in segment ? (
-              <span part={segment.scope ? `token token-${segment.scope}` : 'token'}>
-                {segment.text}
-              </span>
+            segment.scope !== undefined ? (
+              <span part={`token token-${segment.scope}`}>{segment.text}</span>
             ) : (
               segment.text
             ),

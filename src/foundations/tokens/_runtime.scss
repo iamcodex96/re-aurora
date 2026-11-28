@@ -73,5 +73,30 @@
     @each $name, $value in tokens.$z-index {
       --aurora-z-index-#{$name}: #{$value};
     }
+
+    @each $name, $value in tokens.$focus-ring {
+      --aurora-focus-ring-#{$name}: #{$value};
+    }
+  }
+}
+
+// The alias properties name other tokens, so each one is declared again at every theme root: a
+// `var()` in a custom property resolves where it is declared, and a subtree theme (applyTheme with
+// a `target`) would otherwise inherit the value resolved at :root. `:where()` keeps the specificity
+// at zero, so a theme or a consumer override always wins.
+@mixin emit-alias-properties($selector: ':where(:root, [data-aurora-theme])') {
+  #{$selector} {
+    --aurora-focus-ring-color: var(--aurora-color-focus);
+
+    @each $role, $shadow in tokens.$elevation-roles {
+      --aurora-elevation-#{$role}: var(--aurora-shadow-#{$shadow});
+    }
+
+    @each $name, $color in tokens.$code-surface {
+      --aurora-color-code-#{$name}: var(--aurora-color-#{$color});
+    }
+
+    --aurora-font-family-code: var(--aurora-font-family-#{map.get(tokens.$code-font, family)});
+    --aurora-font-size-code: var(--aurora-font-size-#{map.get(tokens.$code-font, size)});
   }
 }

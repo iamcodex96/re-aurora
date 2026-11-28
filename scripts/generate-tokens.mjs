@@ -24,6 +24,10 @@ const expectedTokenGroups = [
   'motionEasings',
   'breakpoints',
   'zIndex',
+  'focusRing',
+  'elevation',
+  'codeSurface',
+  'codeFont',
 ];
 for (const group of expectedTokenGroups) {
   const values = source[group];
@@ -75,6 +79,21 @@ if (spacingScaleKeys.join(',') !== expectedSpacingScaleKeys.join(',')) {
 }
 if (source.spacingScale['0'] !== '0') throw new Error('Spacing utility step 0 must equal 0.');
 
+// Alias groups name other tokens: an elevation names a `shadows` key, the code font names a
+// `fontFamilies` and a `fontSizes` key. A code surface names an `--aurora-color-*` suffix, which the
+// themes (not this file) define.
+for (const [role, shadow] of Object.entries(source.elevation)) {
+  if (!Object.hasOwn(source.shadows, shadow)) {
+    throw new Error(`Elevation "${role}" names the unknown shadow "${shadow}".`);
+  }
+}
+if (!Object.hasOwn(source.fontFamilies, source.codeFont.family)) {
+  throw new Error(`The code font family "${source.codeFont.family}" is not a fontFamilies key.`);
+}
+if (!Object.hasOwn(source.fontSizes, source.codeFont.size)) {
+  throw new Error(`The code font size "${source.codeFont.size}" is not a fontSizes key.`);
+}
+
 const sassNames = {
   spacing: 'spacing',
   spacingScale: 'spacing-scale',
@@ -92,6 +111,11 @@ const sassNames = {
   motionEasings: 'motion-easings',
   breakpoints: 'breakpoints',
   zIndex: 'z-index',
+  focusRing: 'focus-ring',
+  // `$elevation` is already the semantic constants vocabulary forwarded beside this config.
+  elevation: 'elevation-roles',
+  codeSurface: 'code-surface',
+  codeFont: 'code-font',
 };
 const tsNames = {
   spacing: 'SPACING',
@@ -110,6 +134,10 @@ const tsNames = {
   motionEasings: 'MOTION_EASINGS',
   breakpoints: 'BREAKPOINTS',
   zIndex: 'Z_INDEX',
+  focusRing: 'FOCUS_RING',
+  elevation: 'ELEVATION_ROLES',
+  codeSurface: 'CODE_SURFACE',
+  codeFont: 'CODE_FONT',
 };
 const typeNames = {
   spacing: 'SpacingToken',
@@ -128,6 +156,10 @@ const typeNames = {
   motionEasings: 'MotionEasingToken',
   breakpoints: 'BreakpointToken',
   zIndex: 'ZIndexToken',
+  focusRing: 'FocusRingToken',
+  elevation: 'ElevationRoleToken',
+  codeSurface: 'CodeSurfaceToken',
+  codeFont: 'CodeFontToken',
 };
 
 function sassValue(value, group) {

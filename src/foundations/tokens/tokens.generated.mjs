@@ -144,6 +144,29 @@ export const WIDTHS = Object.freeze({
   "auto": "auto"
 });
 
+export const FOCUS_RING = Object.freeze({
+  "width": "2px",
+  "offset": "2px"
+});
+
+export const ELEVATION_ROLES = Object.freeze({
+  "raised": "sm",
+  "floating": "md",
+  "overlay": "lg"
+});
+
+export const CODE_SURFACE = Object.freeze({
+  "surface": "canvas",
+  "text": "text",
+  "border": "border",
+  "muted": "text-muted"
+});
+
+export const CODE_FONT = Object.freeze({
+  "family": "mono",
+  "size": "sm"
+});
+
 /** @deprecated Use SIZE for semantic component sizes, or SPACING for CSS dimensions. */
 export const SIZES = Object.freeze({
   extraSmall: SPACING.extraSmall,

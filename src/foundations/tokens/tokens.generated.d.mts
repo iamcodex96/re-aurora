@@ -160,6 +160,33 @@ export declare const WIDTHS: Readonly<{
 }>;
 export type WidthToken = keyof typeof WIDTHS;
 
+export declare const FOCUS_RING: Readonly<{
+  readonly "width": "2px";
+  readonly "offset": "2px";
+}>;
+export type FocusRingToken = keyof typeof FOCUS_RING;
+
+export declare const ELEVATION_ROLES: Readonly<{
+  readonly "raised": "sm";
+  readonly "floating": "md";
+  readonly "overlay": "lg";
+}>;
+export type ElevationRoleToken = keyof typeof ELEVATION_ROLES;
+
+export declare const CODE_SURFACE: Readonly<{
+  readonly "surface": "canvas";
+  readonly "text": "text";
+  readonly "border": "border";
+  readonly "muted": "text-muted";
+}>;
+export type CodeSurfaceToken = keyof typeof CODE_SURFACE;
+
+export declare const CODE_FONT: Readonly<{
+  readonly "family": "mono";
+  readonly "size": "sm";
+}>;
+export type CodeFontToken = keyof typeof CODE_FONT;
+
 /** @deprecated Use SIZE for semantic component sizes, or SPACING for CSS dimensions. */
 export declare const SIZES: Readonly<{
   readonly extraSmall: typeof SPACING.extraSmall;

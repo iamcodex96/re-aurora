@@ -9,7 +9,6 @@ const requiredRules = [
   '--aurora-color-text',
   '--aurora-focus-ring-width: 2px',
   '--aurora-focus-ring-offset: 2px',
-  '--aurora-focus-ring-color: var(--aurora-color-focus)',
   '--aurora-disabled-opacity: 0.58',
   '--aurora-disabled-cursor: not-allowed',
   '--aurora-motion-duration-long: 1000ms',
@@ -88,6 +87,51 @@ const missingUtilities = requiredUtilityRules.filter((rule) => !utilities.includ
 if (missingUtilities.length > 0) {
   throw new Error(
     `Utility stylesheet is missing required responsive utility rules:\n- ${missingUtilities.join('\n- ')}`,
+  );
+}
+
+// AC-8.TK2 (package level): the alias rule redeclares the aliases at every theme root, so a subtree
+// theme re-resolves them (TK-D3); the focus ring width and offset have one source (TK-D2).
+const ALIAS_SELECTOR = ':where(:root, [data-aurora-theme])';
+const requiredAliases = [
+  '--aurora-focus-ring-color: var(--aurora-color-focus)',
+  '--aurora-elevation-raised: var(--aurora-shadow-sm)',
+  '--aurora-elevation-floating: var(--aurora-shadow-md)',
+  '--aurora-elevation-overlay: var(--aurora-shadow-lg)',
+  '--aurora-color-code-surface: var(--aurora-color-canvas)',
+  '--aurora-color-code-text: var(--aurora-color-text)',
+  '--aurora-color-code-border: var(--aurora-color-border)',
+  '--aurora-color-code-muted: var(--aurora-color-text-muted)',
+  '--aurora-font-family-code: var(--aurora-font-family-mono)',
+  '--aurora-font-size-code: var(--aurora-font-size-sm)',
+];
+const aliasStart = css.indexOf(`${ALIAS_SELECTOR} {`);
+const aliasBlock = aliasStart === -1 ? '' : css.slice(aliasStart, css.indexOf('}', aliasStart) + 1);
+const missingAliases = requiredAliases.filter((declaration) => !aliasBlock.includes(declaration));
+if (aliasStart === -1 || missingAliases.length > 0) {
+  throw new Error(
+    `AC-8.TK2: dist/styles.css must contain a "${ALIAS_SELECTOR}" rule with every alias declaration. Missing:\n- ${
+      aliasStart === -1 ? ALIAS_SELECTOR : missingAliases.join('\n- ')
+    }`,
+  );
+}
+if (
+  !css.includes('--aurora-focus-ring-width: 2px') ||
+  !css.includes('--aurora-focus-ring-offset: 2px')
+) {
+  throw new Error(
+    'AC-8.TK2: dist/styles.css must declare --aurora-focus-ring-width and --aurora-focus-ring-offset as 2px.',
+  );
+}
+const defaultTheme = await readFile(resolve(root, 'src/foundations/themes/_default.scss'), 'utf8');
+const stillDeclared = [
+  '--aurora-focus-ring-width',
+  '--aurora-focus-ring-offset',
+  '--aurora-focus-ring-color',
+].filter((name) => defaultTheme.includes(`${name}:`));
+if (stillDeclared.length > 0) {
+  throw new Error(
+    `AC-8.TK2: src/foundations/themes/_default.scss must not declare ${stillDeclared.join(', ')} (one source: the token generators).`,
   );
 }
 

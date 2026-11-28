@@ -15,9 +15,6 @@
   --aurora-color-border: #d4d9e1;
   --aurora-color-focus: #2458c6;
 
-  --aurora-focus-ring-width: 2px;
-  --aurora-focus-ring-offset: 2px;
-  --aurora-focus-ring-color: var(--aurora-color-focus);
   --aurora-disabled-opacity: 0.58;
   --aurora-disabled-cursor: not-allowed;
   --aurora-color-danger: #a32635;
@@ -34,3 +31,4 @@
 }
 
 @include tokens.emit-runtime-properties();
+@include tokens.emit-alias-properties();

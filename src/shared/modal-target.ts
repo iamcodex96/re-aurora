@@ -5,6 +5,8 @@
  * `assignedSlot` and shadow hosts), so it works with any dialog and imports nothing from `overlays`.
  */
 
+import { deepActiveElement } from './focus';
+
 const isDialog = (element: Element | null): element is HTMLDialogElement =>
   element?.tagName === 'DIALOG';
 
@@ -16,12 +18,8 @@ const matchesModal = (element: Element): boolean => {
   }
 };
 
-/** The focused element, through open shadow roots. */
-export function deepActiveElement(doc: Document): Element | null {
-  let active: Element | null = doc.activeElement;
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-  return active;
-}
+// The function moved to shared/focus (spec phase5-step8-foundations, FC-D1); importers keep this path.
+export { deepActiveElement };
 
 /** The next element up the flat tree: the assigned slot, else the parent, else the shadow host. */
 export function flatParent(element: Element): Element | null {

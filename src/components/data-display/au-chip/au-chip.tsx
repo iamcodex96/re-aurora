@@ -1,6 +1,7 @@
 import { Component, Element, Event, Host, Prop, h } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
 import { ICONS } from '../../../foundations/icons/icon.constants';
+import { deepActiveElement } from '../../../shared/focus';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
   CHIP_DEFAULT_REMOVE_LABEL,
@@ -129,13 +130,6 @@ export class AuChip {
     this.startRemoval(CHIP_REMOVE_REASON.keyboard);
   };
 
-  /** The deepest active element of the document, through open shadow roots. */
-  private deepActiveElement(): Element | null {
-    let element: Element | null = this.host.ownerDocument.activeElement;
-    while (element?.shadowRoot?.activeElement) element = element.shadowRoot.activeElement;
-    return element;
-  }
-
   private button(name: 'button' | 'remove-button'): HTMLElement | null {
     return this.host.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`) ?? null;
   }
@@ -148,7 +142,7 @@ export class AuChip {
   private startRemoval(reason: ChipRemoveReason): void {
     if (!this.removable || this.disabled || this.removed) return;
 
-    const active = this.deepActiveElement();
+    const active = deepActiveElement(this.host.ownerDocument);
     const triggerRemove = active !== null && active === this.button('remove-button');
     const focusWasInside = triggerRemove || (active !== null && active === this.button('button'));
     const neighbor = focusWasInside ? findNeighborChip(this.host) : null;
@@ -158,7 +152,7 @@ export class AuChip {
     this.removed = true;
 
     if (!neighbor) return;
-    const now = this.deepActiveElement();
+    const now = deepActiveElement(this.host.ownerDocument);
     const doc = this.host.ownerDocument;
     const stillInside =
       now !== null && (now === this.button('button') || now === this.button('remove-button'));

@@ -6,9 +6,13 @@ import { describe, expect, it } from 'vitest';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const componentDirectory = join(root, 'src/components/data-display/au-chip');
 
-/** Where `au-chip` may reach outside itself (spec phase5-step6-chip, AC-6.CHU3): the warning helper and the icon foundations. */
+/**
+ * Where `au-chip` may reach outside itself (spec phase5-step6-chip, AC-6.CHU3): the warning helper,
+ * the icon foundations and, since Step 8 (AC-8.FC2), the shared focus helper.
+ */
 const ALLOWED_TARGETS = [
   join(root, 'src/shared/warn-once.ts'),
+  join(root, 'src/shared/focus') + sep,
   join(root, 'src/foundations/icons') + sep,
 ];
 

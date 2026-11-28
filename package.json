@@ -271,6 +271,10 @@
       "types": "./dist/types/components/navigation/au-toc/au-toc.d.ts",
       "import": "./dist/components/au-toc.js"
     },
+    "./actions/au-button/constants": {
+      "types": "./dist/types/components/actions/au-button/au-button.constants.d.ts",
+      "import": "./dist/collection/components/actions/au-button/au-button.constants.js"
+    },
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"
@@ -367,7 +371,7 @@
     "tokens:generate": "node scripts/generate-tokens.mjs && node scripts/generate-constants.mjs",
     "check:tokens": "node scripts/generate-tokens.mjs --check && node --check src/foundations/tokens/tokens.generated.mjs && node scripts/generate-constants.mjs --check && node --check src/foundations/constants/constants.generated.mjs",
     "build:styles": "node scripts/build-styles.mjs",
-    "build:lib": "npm run icons:legacy:clean && npm run icons:names:generate && npm run check:architecture && npm run tokens:generate && stencil build && npm run build:styles && npm run package:tokens:generate && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
+    "build:lib": "npm run icons:legacy:clean && npm run icons:names:generate && npm run check:architecture && npm run tokens:generate && stencil build && npm run package:foundations:copy && npm run build:styles && npm run package:tokens:generate && npm run check:styles && npm run package:types:generate && npm run components:exports:generate && npm run icons:build && npm run storybook:registration && npm run check:component-outputs && npm run check:icons",
     "storybook:serve": "npm run repair:storybook-config && npm run check:storybook:config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6006",
     "storybook": "npm run storybook:serve",
     "build-storybook": "npm run repair:storybook-config && npm run check:storybook:config && npm run build:lib && npm run check:storybook && storybook build",
@@ -389,6 +393,7 @@
     "check:component-outputs": "node scripts/check-component-outputs.mjs",
     "storybook:registration": "node scripts/generate-storybook-registration.mjs",
     "repair:storybook-config": "node scripts/repair-storybook-config.mjs",
+    "package:foundations:copy": "node scripts/copy-generated-foundations.mjs",
     "package:types:generate": "node scripts/generate-package-types.mjs",
     "components:exports:generate": "node scripts/generate-component-exports.mjs",
     "check:storybook:config": "node scripts/check-storybook-config.mjs",

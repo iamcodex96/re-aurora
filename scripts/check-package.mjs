@@ -60,11 +60,20 @@ const forbidden = pack.files
   .map(({ path }) => path)
   .filter((path) => /^(src|tests|stories|\.storybook|\.github)\//.test(path));
 
-// Public service modules (for example `./feedback/au-toast/service`) must ship in the tarball and
-// must not pull in a decorated component. A top-level grep is not enough, so every relative import
-// is followed transitively. A file counts as a component when it declares `static get is()` or
-// defines a custom element.
-const publicServiceModules = ['./feedback/au-toast/service', './clipboard', './theme'];
+// Public modules that are plain modules (not decorated components) must ship in the tarball and must
+// not pull in a decorated component: the `./*/constants` sidecars, the public services (for example
+// `./feedback/au-toast/service`) and the shared modules. A top-level grep is not enough, so every
+// relative import is followed transitively, in the runtime graph and in the type graph (a `.mjs`
+// specifier resolves to a `.d.mts` declaration). A file counts as a component when it declares
+// `static get is()` or defines a custom element.
+const publicModuleSubpaths = [
+  ...new Set([
+    './feedback/au-toast/service',
+    './clipboard',
+    './theme',
+    ...Object.keys(manifest.exports ?? {}).filter((subpath) => /^\.\/.+\/constants$/.test(subpath)),
+  ]),
+];
 const componentMarkers = [
   /static\s+get\s+is\s*\(/,
   /customElements\s*\.\s*define\s*\(/,
@@ -72,13 +81,17 @@ const componentMarkers = [
 ];
 const importPattern =
   /(?:^|\n)\s*(?:import|export)\s[^;]*?\bfrom\s*['"](\.[^'"]+)['"]|(?:^|\n)\s*import\s*['"](\.[^'"]+)['"]|import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+// A specifier names a file (`./x.js`, `./x.mjs`), a module without extension (`./x`) or a directory (`./x`).
+const runtimeCandidates = (target) =>
+  /\.[cm]?js$/.test(target) ? [target] : [`${target}.js`, `${target}/index.js`];
+const declarationCandidates = (target) => {
+  if (/\.mjs$/.test(target)) return [target.replace(/\.mjs$/, '.d.mts')];
+  if (/\.cjs$/.test(target)) return [target.replace(/\.cjs$/, '.d.cts')];
+  if (/\.js$/.test(target)) return [target.replace(/\.js$/, '.d.ts')];
+  return [`${target}.d.ts`, `${target}/index.d.ts`];
+};
 const serviceProblems = [];
-for (const subpath of publicServiceModules) {
-  const entry = manifest.exports?.[subpath]?.import;
-  if (typeof entry !== 'string') {
-    serviceProblems.push(`${subpath} is not exported from package.json.`);
-    continue;
-  }
+async function walkModuleGraph(subpath, kind, entry, candidatesOf) {
   const queue = [entry.replace(/^\.\//, '')];
   const seen = new Set();
   while (queue.length > 0) {
@@ -86,26 +99,34 @@ for (const subpath of publicServiceModules) {
     if (seen.has(file)) continue;
     seen.add(file);
     if (!included.has(file)) {
-      serviceProblems.push(`${subpath} reaches ${file}, which is not in the tarball.`);
+      serviceProblems.push(`${subpath} (${kind}) reaches ${file}, which is not in the tarball.`);
       continue;
     }
     const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
-    if (componentMarkers.some((marker) => marker.test(source))) {
+    if (kind === 'import' && componentMarkers.some((marker) => marker.test(source))) {
       serviceProblems.push(`${subpath} reaches a decorated component through ${file}.`);
     }
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[1] ?? match[2] ?? match[3];
       const target = posix.normalize(posix.join(posix.dirname(file), specifier));
-      // A specifier names a file (`./x.js`, `./x.mjs`), a module without extension (`./x`) or a directory (`./x`).
-      const candidates = /\.[cm]?js$/.test(target)
-        ? [target]
-        : [`${target}.js`, `${target}/index.js`];
+      const candidates = candidatesOf(target);
       queue.push(candidates.find((candidate) => included.has(candidate)) ?? candidates[0]);
     }
   }
 }
+for (const subpath of publicModuleSubpaths) {
+  const exported = manifest.exports?.[subpath];
+  const entry = exported?.import;
+  if (typeof entry !== 'string') {
+    serviceProblems.push(`${subpath} is not exported from package.json.`);
+    continue;
+  }
+  await walkModuleGraph(subpath, 'import', entry, runtimeCandidates);
+  if (typeof exported.types === 'string')
+    await walkModuleGraph(subpath, 'types', exported.types, declarationCandidates);
+}
 if (serviceProblems.length > 0) {
-  console.error(`Public service module problems:\n- ${serviceProblems.join('\n- ')}`);
+  console.error(`Public module problems:\n- ${serviceProblems.join('\n- ')}`);
   process.exitCode = 1;
 }
 

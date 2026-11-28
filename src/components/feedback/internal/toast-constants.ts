@@ -1,14 +1,16 @@
+import { COLOR } from '../../../foundations/constants';
+
 /**
  * The four `au-alert` variants, value for value (`tests/feedback/au-toast.constants.unit.ts`
- * pins the equality). They are literals, not `COLOR.*`: the service module is published from
- * `dist/collection`, and `foundations/constants` imports a generated `.mjs` file that Stencil does
- * not emit there, so importing it would make the service unloadable.
+ * pins the equality). They come from the shared `COLOR` constants, as `au-alert` does:
+ * `scripts/copy-generated-foundations.mjs` ships the generated module that `foundations/constants`
+ * re-exports from, and `scripts/check-package.mjs` follows the service's imports to it.
  */
 export const TOAST_VARIANT = {
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  danger: 'danger',
+  info: COLOR.info,
+  success: COLOR.success,
+  warning: COLOR.warning,
+  danger: COLOR.danger,
 } as const;
 
 /** Overrides of the announcer a toast is written to. When unset, the variant decides (R8). */

@@ -1680,7 +1680,7 @@ export namespace Components {
         "dismissLabel": string;
         /**
           * Colors and the default icon. Unsupported values render as `info`.
-          * @default 'info'
+          * @default TOAST_VARIANT.info
          */
         "variant": ToastVariant;
     }
@@ -3820,7 +3820,7 @@ declare namespace LocalJSX {
         "dismissLabel"?: string;
         /**
           * Colors and the default icon. Unsupported values render as `info`.
-          * @default 'info'
+          * @default TOAST_VARIANT.info
          */
         "variant"?: ToastVariant;
     }

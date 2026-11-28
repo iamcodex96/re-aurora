@@ -54,6 +54,8 @@ The component supports `--aurora-badge-radius`, `--aurora-badge-font-family`, `-
 
 The `warning` text color is `--aurora-badge-warning-color`, which falls back to the theme's `--aurora-color-warning` (and to `#795300` when no theme token exists). It used to fall back to a fixed amber that was 4.19:1 on a light surface and about 2:1 on a dark one, so it follows the theme now, like `info` and `success`. Override `--aurora-badge-warning-color` to set another color; you then own its contrast.
 
+The `danger` text color follows the theme the same way: `--aurora-badge-danger-color`, then `--aurora-color-danger` (it used the fixed `#a63838`, about 2.1:1 on a dark surface). The neutral solid text color is `--aurora-badge-neutral-solid-color`, then `--aurora-color-primary-contrast`, so it stays readable on the light gray fill of the dark themes. The `secondary` token is `#5a6478` in the default theme and `#58518f` in glass, so its soft badge keeps 4.5:1 on its own tint. `tests/e2e/contrast-sweep.spec.ts` checks every color variant in the four themes and both schemes.
+
 ## Accessibility
 
 The component does not add an ARIA role, live-region behavior, or interactive semantics. Use native text and surrounding context to communicate meaning; never rely on color alone.

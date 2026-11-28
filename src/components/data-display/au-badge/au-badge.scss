@@ -54,15 +54,15 @@
 .badge--color-secondary {
   --_badge-color: var(
     --aurora-badge-secondary-color,
-    var(--aurora-color-secondary, var(--aurora-color-text-muted, #667085))
+    var(--aurora-color-secondary, var(--aurora-color-text-muted, #5a6478))
   );
   --_badge-background: var(
     --aurora-badge-secondary-background,
-    color-mix(in srgb, var(--aurora-color-secondary, #667085) 13%, transparent)
+    color-mix(in srgb, var(--aurora-color-secondary, #5a6478) 13%, transparent)
   );
   --_badge-border: var(
     --aurora-badge-secondary-border,
-    color-mix(in srgb, var(--aurora-color-secondary, #667085) 35%, transparent)
+    color-mix(in srgb, var(--aurora-color-secondary, #5a6478) 35%, transparent)
   );
 }
 
@@ -103,7 +103,7 @@
 }
 
 .badge--color-danger {
-  --_badge-color: var(--aurora-badge-danger-color, #a63838);
+  --_badge-color: var(--aurora-badge-danger-color, var(--aurora-color-danger, #a32635));
   --_badge-background: var(
     --aurora-badge-danger-background,
     color-mix(in srgb, var(--aurora-color-danger, #c44848) 13%, transparent)
@@ -138,7 +138,7 @@
     --aurora-badge-neutral-solid-background,
     var(--aurora-color-text-muted, #596579)
   );
-  color: var(--aurora-badge-neutral-solid-color, #fff);
+  color: var(--aurora-badge-neutral-solid-color, var(--aurora-color-primary-contrast, #fff));
 }
 
 .badge--pill {

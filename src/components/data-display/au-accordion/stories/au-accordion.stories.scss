@@ -123,9 +123,9 @@
 }
 
 .accordion-usage__themed {
-  --aurora-accordion-border-color: #94a3b8;
-  --aurora-accordion-summary-color: #0f172a;
-  --aurora-accordion-summary-hover-background: #e2e8f0;
+  --aurora-accordion-border-color: var(--aurora-color-border);
+  --aurora-accordion-summary-color: var(--aurora-color-text);
+  --aurora-accordion-summary-hover-background: var(--aurora-color-surface-muted);
   --aurora-accordion-heading-font-size: 1.125rem;
   --aurora-accordion-heading-font-weight: 700;
   --aurora-accordion-content-padding: 1.5rem;

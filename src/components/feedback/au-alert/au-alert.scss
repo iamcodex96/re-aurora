@@ -38,7 +38,7 @@
     --aurora-alert-success-border,
     color-mix(in srgb, var(--aurora-color-success, #26945e) 45%, var(--aurora-color-surface, #fff))
   );
-  --_alert-icon-color: var(--aurora-alert-success-icon-color, var(--aurora-color-success, #237a50));
+  --_alert-icon-color: var(--aurora-alert-success-icon-color, var(--aurora-color-success, #176b48));
 }
 
 .alert--warning {
@@ -50,7 +50,7 @@
     --aurora-alert-warning-border,
     color-mix(in srgb, var(--aurora-color-warning, #c48a18) 45%, var(--aurora-color-surface, #fff))
   );
-  --_alert-icon-color: var(--aurora-alert-warning-icon-color, var(--aurora-color-warning, #93620b));
+  --_alert-icon-color: var(--aurora-alert-warning-icon-color, var(--aurora-color-warning, #795300));
 }
 
 .alert--danger {
@@ -62,7 +62,7 @@
     --aurora-alert-danger-border,
     color-mix(in srgb, var(--aurora-color-danger, #c44848) 45%, var(--aurora-color-surface, #fff))
   );
-  --_alert-icon-color: var(--aurora-alert-danger-icon-color, var(--aurora-color-danger, #a63838));
+  --_alert-icon-color: var(--aurora-alert-danger-icon-color, var(--aurora-color-danger, #a32635));
 }
 
 .alert {

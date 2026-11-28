@@ -10,24 +10,24 @@
 }
 
 /*
- * Variant accents: the icon color and the inline-start border. There is no global info token yet,
- * so info uses the same component-level fallback as au-alert and au-badge. The text color never
- * depends on the variant, so contrast does not either.
+ * Variant accents: the icon color and the inline-start border. Every accent follows its theme token
+ * (`--aurora-color-info`, `-success`, `-warning`, `-danger`) so it keeps 3:1 against the surface in
+ * every theme. The text color never depends on the variant, so contrast does not either.
  */
 .toast--info {
-  --_toast-accent: var(--aurora-toast-info-accent, #2563a6);
+  --_toast-accent: var(--aurora-toast-info-accent, var(--aurora-color-info, #205a9a));
 }
 
 .toast--success {
-  --_toast-accent: var(--aurora-toast-success-accent, var(--aurora-color-success, #237a50));
+  --_toast-accent: var(--aurora-toast-success-accent, var(--aurora-color-success, #176b48));
 }
 
 .toast--warning {
-  --_toast-accent: var(--aurora-toast-warning-accent, var(--aurora-color-warning, #93620b));
+  --_toast-accent: var(--aurora-toast-warning-accent, var(--aurora-color-warning, #795300));
 }
 
 .toast--danger {
-  --_toast-accent: var(--aurora-toast-danger-accent, var(--aurora-color-danger, #a63838));
+  --_toast-accent: var(--aurora-toast-danger-accent, var(--aurora-color-danger, #a32635));
 }
 
 /*

@@ -86,7 +86,7 @@ The public event is **`au-before-dismiss`**, reused from `au-alert` and dispatch
 
 ## CSS custom properties
 
-`--aurora-toast-background` (opaque in every theme, including glass), `--aurora-toast-color`, `--aurora-toast-border-width`, `--aurora-toast-border-color`, `--aurora-toast-radius`, `--aurora-toast-shadow`, `--aurora-toast-padding`, `--aurora-toast-font-family`, `--aurora-toast-focus-color` (default `--aurora-color-focus`), `--aurora-toast-transition-duration`, and per variant `--aurora-toast-{info|success|warning|danger}-accent` (the icon color and the inline-start border, with fallbacks as in `au-alert`). The properties are inherited through the region, so a consumer sets them on `au-toast-region`.
+`--aurora-toast-background` (opaque in every theme, including glass), `--aurora-toast-color`, `--aurora-toast-border-width`, `--aurora-toast-border-color`, `--aurora-toast-radius`, `--aurora-toast-shadow`, `--aurora-toast-padding`, `--aurora-toast-font-family`, `--aurora-toast-focus-color` (default `--aurora-color-focus`), `--aurora-toast-transition-duration`, and per variant `--aurora-toast-{info|success|warning|danger}-accent` (the icon color and the inline-start border; each falls back to `--aurora-color-info`, `-success`, `-warning` or `-danger`, as in `au-alert`, so the accent keeps 3:1 against the surface in every theme: `tests/e2e/toast-accent-contrast.spec.ts`). The properties are inherited through the region, so a consumer sets them on `au-toast-region`.
 
 ## Accessibility
 

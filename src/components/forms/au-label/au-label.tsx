@@ -1,7 +1,5 @@
 import { Component, Prop, h } from '@stencil/core';
-import { isLabelSize, LABEL_SIZES } from './au-label.constants';
-
-type LabelSize = (typeof LABEL_SIZES)[keyof typeof LABEL_SIZES];
+import { isLabelSize, LABEL_SIZES, type LabelSize } from './au-label.constants';
 
 @Component({
   tag: 'au-label',

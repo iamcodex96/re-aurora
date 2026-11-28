@@ -28,7 +28,7 @@ describe('Given the published constants sidecars', () => {
 
   it('AC-2.2 When the library is built, Then the generated foundation modules are copied into dist/collection and dist/types', () => {
     expect(manifest.scripts['build:lib']).toMatch(
-      /stencil build && npm run package:foundations:copy && /,
+      /stencil build && npm run package:collection:resolve && npm run package:foundations:copy && /,
     );
     const copy = read('scripts/copy-generated-foundations.mjs');
     for (const file of ['constants/constants.generated', 'tokens/tokens.generated'])

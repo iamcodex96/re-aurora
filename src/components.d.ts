@@ -10,6 +10,7 @@ import { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert
 import { IconName } from "./foundations/icons/icon.constants";
 import { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
 import { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
+import { ButtonSize, ButtonType, ButtonVariant } from "./components/actions/au-button/au-button.constants";
 import { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 import { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 import { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
@@ -20,6 +21,7 @@ import { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/o
 import { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+import { LabelSize } from "./components/forms/au-label/au-label.constants";
 import { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
 import { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
@@ -44,6 +46,7 @@ export { AlertLive, AlertVariant } from "./components/feedback/au-alert/au-alert
 export { IconName } from "./foundations/icons/icon.constants";
 export { AvatarLoading, AvatarShape, AvatarSize } from "./components/data-display/au-avatar/au-avatar.types";
 export { BadgeColor, BadgeSize, BadgeVariant } from "./components/data-display/au-badge/au-badge.types";
+export { ButtonSize, ButtonType, ButtonVariant } from "./components/actions/au-button/au-button.constants";
 export { CardPadding, CardVariant } from "./components/data-display/au-card/au-card.types";
 export { AuChipChangeDetail, ChipSize, ChipVariant } from "./components/data-display/au-chip/au-chip.types";
 export { CodeHighlighter } from "./components/data-display/au-code-block/au-code-block.types";
@@ -54,6 +57,7 @@ export { AuDialogCloseDetail, DialogPlacement, DialogSize } from "./components/o
 export { DividerAlign, DividerInset, DividerOrientation } from "./components/layout/au-divider/au-divider.types";
 export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
+export { LabelSize } from "./components/forms/au-label/au-label.constants";
 export { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
 export { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";

@@ -12,14 +12,13 @@ import {
   BUTTON_VARIANTS,
   isButtonType,
   isButtonVariant,
+  type ButtonSize,
+  type ButtonType,
+  type ButtonVariant,
   normalizeAriaExpanded,
   normalizeAriaHasPopup,
   normalizeAriaPressed,
 } from './au-button.constants';
-
-type ButtonVariant = (typeof BUTTON_VARIANTS)[keyof typeof BUTTON_VARIANTS];
-type ButtonSize = (typeof BUTTON_SIZES)[keyof typeof BUTTON_SIZES];
-type ButtonType = (typeof BUTTON_TYPES)[keyof typeof BUTTON_TYPES];
 
 /** The inner control (`<button>` or `<a>`) with the element-reference properties that are forwarded. */
 type ForwardedControl = HTMLElement & {

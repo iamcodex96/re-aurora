@@ -71,7 +71,7 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [ ] Add utility CSS size and token-synchronization checks once the public utility catalogue stabilizes. Size and class-name stability are done in Step 8 (gzip budgets for `utilities.css`, `utilities/base.css` and `utilities/responsive.css` in `scripts/check-utility-size.mjs`, `AC-8.UT7`; the class-name snapshot `tests/foundations/utility-classes.snapshot.txt`, `AC-8.UT6`). Token synchronization of the utilities is still open (`check:tokens` covers the generated token files only).
 - [x] Add a semantic `--aurora-color-info` token (with default, dark, glass and minimal values), then point `au-badge` and `au-alert` at it instead of their component-level info fallbacks. Done: `#205a9a` (default, glass and minimal; the earlier `#2563a6` fell to 4.4:1 on the glass canvas), `#8ec5ff` (dark and glass dark), `#93c5fd` (minimal dark); the `COLORS.info` utility value in `constants.json` is now `var(--aurora-color-info)` (it was the primary color), so `.text-info`, `.bg-info` and `.border-info` follow the token. Tests: `AC-3.I1` to `AC-3.I3` in `tests/e2e/color-tokens.spec.ts`.
 - [ ] `au-toast` still keeps its info accent as a component-level literal (`#2563a6` in `au-toast.scss`); point it at `--aurora-color-info` like `au-badge` and `au-alert` (found while adding the token, outside that item).
-- [ ] Add a `visually-hidden` utility class (`.aurora-visually-hidden`, and a Sass mixin that components reuse instead of private copies such as `.button__visually-hidden`), documented with the new-tab link pattern from `docs/specs/phase5-step5-link.md`.
+- [ ] Add a `visually-hidden` utility class (more evidence from Step 9: the `au-skeleton` and `au-progress` READMEs need it for status text, and private copies sit in `au-button`, `au-navbar`, `au-nav-link` and `au-breadcrumb-item`) (`.aurora-visually-hidden`, and a Sass mixin that components reuse instead of private copies such as `.button__visually-hidden`), documented with the new-tab link pattern from `docs/specs/phase5-step5-link.md`.
 
 ### Platform and packaging hardening
 
@@ -104,7 +104,7 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 - [x] Implement the first behavior and themeable styles for `au-label` and `au-button`.
 - [x] Keep component-owned states (loading, disabled, pressed, invalid, etc.) within the component unless an independently reusable component is justified.
 - [x] Add initial Storybook stories and Playwright consumer checks for `au-label` and `au-button`; extend coverage for each new public component.
-- [x] Add `au-icon` as the first shared primitive with typed identifiers, explicit custom registration, inline SVG rendering, theming, lazy loading of Lucide icons, and accessibility tests. Updated in Step 8: the lazy loading of any built-in name is now **opt-in** (`enableIconAutoload()` from `@re-code/aurora/icons/autoload`); without it, `au-icon` resolves the registry and twelve core icon chunks (the icons the components use), and shows the default slot plus one `au-icon:unregistered` warning for anything else. Migration note: `docs/ICONS.md`.
+- [x] Add `au-icon` as the first shared primitive with typed identifiers, explicit custom registration, inline SVG rendering, theming, lazy loading of Lucide icons, and accessibility tests. Updated in Step 8: the lazy loading of any built-in name is now **opt-in** (`enableIconAutoload()` from `@re-code/aurora/icons/autoload`); without it, `au-icon` resolves the registry and fourteen core icon chunks (the icons the components use), and shows the default slot plus one `au-icon:unregistered` warning for anything else. Migration note: `docs/ICONS.md`.
 - [x] Replace per-icon generated source modules and the Tabler outline/filled catalogues with a Lucide names-only constants map and on-demand icon imports.
 - [x] Keep the previous `au-icon` `name` property and `outline:` identifiers as compatibility aliases while introducing the preferred `icon` property.
 - [x] Define native-vs-custom event conventions and verify `au-button` click propagation through Shadow DOM, including disabled/loading suppression.
@@ -177,7 +177,7 @@ Work top to bottom. Do not start a step until the previous one is green (`npm ru
 
 - [x] `au-alert`: info, success, warning, danger; `role="status"` or `role="alert"` as appropriate; optional dismiss.
 - [ ] `au-spinner` and `au-progress`: only if a standalone need appears beyond the button's own loading state. **Deferred, not built:** no standalone need appeared (the button owns its loading state and native `<progress>` covers progress); see `docs/specs/phase5-step3-feedback.md` for the verdict and the conditions to revisit.
-- [ ] Revisit `au-spinner` / `au-progress` against the spec's conditions with new evidence from the `re;Flux` docs frontend (3 `UiProgressLinear` uses plus benchmark-run and lazy-route loading states). The verdict stays with this repository's admission criteria.
+- [x] Revisit `au-spinner` / `au-progress` against the spec's conditions with new evidence from the `re;Flux` docs frontend (3 `UiProgressLinear` uses plus benchmark-run and lazy-route loading states). The verdict stays with this repository's admission criteria. Done in Step 9: `au-progress` built, `au-spinner` stays deferred (`docs/specs/phase5-step9-progress-spinner.md`).
 
 ### Step 4 — Overlays
 
@@ -279,10 +279,10 @@ The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The ow
   - Done as `au-accordion` and `au-accordion-item` (native `<details>`/`<summary>` per item with a real heading inside `summary`; single mode enforced by the parent because native `name` grouping does not cross shadow roots; the generic after-event `au-toggle`; CSS-only `::details-content` height animation behind reduced motion). The Flux-driven height stays in Step 8. Spec: `docs/specs/phase5-step6-accordion.md`.
   - [x] Designer: all three accepted (DD-30 to DD-32). D12 now describes literals pinned to `internal/accordion.ts` by AC-6.ADU1 (a literals-only file loads in plain Node ESM, an extensionless re-export does not yet). D5 is clarified: `au-toggle` fires on every real change after the first render, and the initial state is never reported. The `stories/.gitkeep` is listed.
   - [ ] Phase 6: screen-reader check of the heading inside `summary` (fallback: APG `h3 > button`), Firefox/WebKit measurements, real find-in-page. Step 8: Flux accordion height, `au-nav-group` parity (`au-toggle`, CSS animation).
-- [ ] `au-stat` (P1): label + value + trend/delta slot, tabular numerals, optional live region, unit. Listed as "statistic" in the catalogue examples; metric tiles are repeated by hand across the Visual Lab and benchmarks.
-- [ ] `au-list` / `au-list-item` (P1, 3 uses): semantic list with leading/trailing slots and an interactive variant.
-- [ ] `au-table` (P1, 5 uses) — currently under "Not now": semantic styling, sortable headers (`aria-sort`), sticky header, responsive overflow wrapper, no virtualization. Revisit when forms and overlays are stable.
-- [ ] `au-skeleton` (P2): reduced-motion-safe placeholder with `aria-busy` guidance.
+- [x] `au-stat` (P1): label + value + trend/delta slot, tabular numerals, optional live region, unit. Listed as "statistic" in the catalogue examples; metric tiles are repeated by hand across the Visual Lab and benchmarks. Done in Step 9 (`docs/specs/phase5-step9-stat.md`).
+- [x] `au-list` / `au-list-item` (P1, 3 uses): semantic list with leading/trailing slots and an interactive variant. Done in Step 9, admitted for the link row only (`docs/specs/phase5-step9-list.md`).
+- [x] `au-table` (P1, 5 uses), done in Step 9 as an enhancer of a consumer `<table>` (`docs/specs/phase5-step9-table.md`); was under "Not now": semantic styling, sortable headers (`aria-sort`), sticky header, responsive overflow wrapper, no virtualization. Revisit when forms and overlays are stable.
+- [x] `au-skeleton` (P2): reduced-motion-safe placeholder with `aria-busy` guidance. Done in Step 9, admitted narrowly (`docs/specs/phase5-step9-skeleton.md`).
 
 ### Step 7 — Form and action additions (requested by the `re;Flux` docs frontend)
 
@@ -390,16 +390,18 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 
 `re;Flux` will rebuild its docs frontend on Aurora 0.2.0 and listed what is missing (`roadmap/design/aurora-basics-wishlist.md` and `frontend-design-proposal.md` in that repository, read only). Each item passed the admission criteria of `docs/COMPONENT_CATALOG.md` with a spec first, one commit per component, on the branch `feat/phase5-step9-flux-components`. No version change and no release: entries go under `[Unreleased]` in the changelog. Firefox, WebKit and screen-reader checks stay in Phase 6.
 
-- [ ] `au-stat` (P1, closes the Step 6 item): spec `docs/specs/phase5-step9-stat.md` (`AC-9.STU1` to `ST21`).
-- [ ] `au-kbd` (P1, new, narrowly admitted for key combinations): spec `docs/specs/phase5-step9-kbd.md` (`AC-9.KBU1` to `KB22`).
-- [ ] `au-list` and `au-list-item` (P1, closes the Step 6 item; admitted for the link row only): spec `docs/specs/phase5-step9-list.md` (`AC-9.LSU1` to `LS22`).
-- [ ] `au-table` (P1, lifted from "Not now"; an enhancer of a consumer `<table>`: sort, overflow scroller, sticky header): spec `docs/specs/phase5-step9-table.md` (`AC-9.TBU1` to `TB22`).
-- [ ] `au-skeleton` (P2, closes the Step 6 item; Flux has no call sites, admitted on catalogue grounds): spec `docs/specs/phase5-step9-skeleton.md` (`AC-9.SKU1` to `SK16`).
-- [ ] `au-progress` (P1): **built.** The Step 3 revisit condition is met (five Flux sites with hand-rolled themed progress). Spec `docs/specs/phase5-step9-progress-spinner.md` (`AC-9.PGU1` to `PG18`).
+- [x] `au-stat` (P1, closes the Step 6 item): spec `docs/specs/phase5-step9-stat.md` (`AC-9.STU1` to `ST21`).
+- [x] `au-kbd` (P1, new, narrowly admitted for key combinations): spec `docs/specs/phase5-step9-kbd.md` (`AC-9.KBU1` to `KB22`).
+- [x] `au-list` and `au-list-item` (P1, closes the Step 6 item; admitted for the link row only): spec `docs/specs/phase5-step9-list.md` (`AC-9.LSU1` to `LS22`).
+- [x] `au-table` (P1, lifted from "Not now"; an enhancer of a consumer `<table>`: sort, overflow scroller, sticky header): spec `docs/specs/phase5-step9-table.md` (`AC-9.TBU1` to `TB22`).
+- [x] `au-skeleton` (P2, closes the Step 6 item; Flux has no call sites, admitted on catalogue grounds): spec `docs/specs/phase5-step9-skeleton.md` (`AC-9.SKU1` to `SK16`).
+- [x] `au-progress` (P1): **built.** The Step 3 revisit condition is met (five Flux sites with hand-rolled themed progress). Spec `docs/specs/phase5-step9-progress-spinner.md` (`AC-9.PGU1` to `PG18`).
 - **`au-spinner`: stays deferred.** No second Aurora consumer and no region-level loader that `aria-busy` plus text cannot express; the one Flux spinner sits in a button, which `au-button loading` covers. Verdict and revisit conditions: the spec above.
 - **`au-link`: stays deferred.** Gates G1 and G3 are not met and G2's preconditions are false (hydration is open, the `.aurora-visually-hidden` utility does not exist). Verdict: `docs/specs/phase5-step9-link-verdict.md`. The Phase 2 `visually-hidden` utility item is now the cheapest, widest fix for the new-tab pattern.
 - **`au-drawer`: not built, answer to Flux.** It already exists as `au-dialog placement="start | end | top | bottom"` (decision X6, Step 7).
-- [ ] Phase 6: screen-reader checks (NVDA + Chrome, NVDA + Firefox, VoiceOver + Safari) and Firefox/WebKit measurements for every Step 9 component (the per-spec lists).
+- [ ] Phase 6: screen-reader checks (NVDA + Chrome, NVDA + Firefox, VoiceOver + Safari) and Firefox/WebKit measurements for every Step 9 component (the per-spec lists). Includes: the `au-stat` announcements and the direction word, the `au-kbd` names and spaces between keys (Chromium needs a generated `::after` space, see below), the `au-list` link row, the `au-table` name, headers, spoken `aria-sort` and scroller group, sticky cells in the shadow scroller, the `au-skeleton` `:not(:defined)` rule and RTL shimmer, and the `au-progress` value text (`::-webkit-*`/`::-moz-*` pseudo-elements must stay in separate rules).
+- [ ] Designer: amend the Step 9 specs where the build measured something else: `au-stat` ST-D5 (Chromium drops the whitespace-only text node between the direction word and the delta), `au-kbd` KD-D5/KD-D6 (a `.kbd__name::after` generated space is needed so keys do not read as "CommandK"), `au-table` TB10 (the scroller is reached before the sort buttons) and TB14 (indicator first on numeric headers), `au-table` invalid `sort-direction` rewritten to `ascending`.
+- [ ] Test notes: `introduction.spec` AC-L27 is flaky in Chromium and **predates Step 9** (reports `au-code-block.hydrated` with empty `animationName`/`transitionDuration`: a read-timing race; it failed 5 of 6 runs against a manual Storybook on `main` at `150ca81`). Poll the styles instead of reading once. Under heavy machine load several e2e tests (AC-L3, L5, L13, L19 to L22, L43) time out and pass on rerun.
 - [ ] `au-button` does not forward `aria-keyshortcuts` (found by the `au-kbd` spec, Q6); decide and add a criterion first.
 
 ### Not now

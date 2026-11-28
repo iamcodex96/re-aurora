@@ -395,7 +395,7 @@
     "test:e2e:cross-browser": "node scripts/test-cross-browser.mjs",
     "test:e2e:ui": "playwright test --ui",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "check:package": "npm run build:lib && node scripts/check-package.mjs",
+    "check:package": "npm run build:lib && node scripts/check-package.mjs && node scripts/check-consumer-builds.mjs",
     "check": "npm run repair:vitest-config && npm run check:vitest-config && npm run lint && npm run format:check && npm run typecheck && npm run check:tokens && npm run check:architecture && npm run check:stories && npm test && npm run check:package",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

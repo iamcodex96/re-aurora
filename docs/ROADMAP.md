@@ -386,10 +386,26 @@ Extract only when two real consumers justify a stable contract; the docs app alo
 
 **Suggested order of the requests (by how much of the docs frontend each unblocks):** `au-tabs` and `au-navbar`; `au-sidebar-nav` and `au-breadcrumb`; `au-tooltip`, `au-popover`, `au-toast`; `au-code-block` with the clipboard service and the live-region announcer; then the small data-display and form set (divider, avatar, chip, accordion, segmented control, slider); the P1 items afterwards. The single-Flux guarantee and a published beta (Phase 6) are prerequisites for the frontend work, whatever the order of components.
 
+### Step 9 — Components requested by the `re;Flux` docs frontend rebuild (2026-11-28)
+
+`re;Flux` will rebuild its docs frontend on Aurora 0.2.0 and listed what is missing (`roadmap/design/aurora-basics-wishlist.md` and `frontend-design-proposal.md` in that repository, read only). Each item passed the admission criteria of `docs/COMPONENT_CATALOG.md` with a spec first, one commit per component, on the branch `feat/phase5-step9-flux-components`. No version change and no release: entries go under `[Unreleased]` in the changelog. Firefox, WebKit and screen-reader checks stay in Phase 6.
+
+- [ ] `au-stat` (P1, closes the Step 6 item): spec `docs/specs/phase5-step9-stat.md` (`AC-9.STU1` to `ST21`).
+- [ ] `au-kbd` (P1, new, narrowly admitted for key combinations): spec `docs/specs/phase5-step9-kbd.md` (`AC-9.KBU1` to `KB22`).
+- [ ] `au-list` and `au-list-item` (P1, closes the Step 6 item; admitted for the link row only): spec `docs/specs/phase5-step9-list.md` (`AC-9.LSU1` to `LS22`).
+- [ ] `au-table` (P1, lifted from "Not now"; an enhancer of a consumer `<table>`: sort, overflow scroller, sticky header): spec `docs/specs/phase5-step9-table.md` (`AC-9.TBU1` to `TB22`).
+- [ ] `au-skeleton` (P2, closes the Step 6 item; Flux has no call sites, admitted on catalogue grounds): spec `docs/specs/phase5-step9-skeleton.md` (`AC-9.SKU1` to `SK16`).
+- [ ] `au-progress` (P1): **built.** The Step 3 revisit condition is met (five Flux sites with hand-rolled themed progress). Spec `docs/specs/phase5-step9-progress-spinner.md` (`AC-9.PGU1` to `PG18`).
+- **`au-spinner`: stays deferred.** No second Aurora consumer and no region-level loader that `aria-busy` plus text cannot express; the one Flux spinner sits in a button, which `au-button loading` covers. Verdict and revisit conditions: the spec above.
+- **`au-link`: stays deferred.** Gates G1 and G3 are not met and G2's preconditions are false (hydration is open, the `.aurora-visually-hidden` utility does not exist). Verdict: `docs/specs/phase5-step9-link-verdict.md`. The Phase 2 `visually-hidden` utility item is now the cheapest, widest fix for the new-tab pattern.
+- **`au-drawer`: not built, answer to Flux.** It already exists as `au-dialog placement="start | end | top | bottom"` (decision X6, Step 7).
+- [ ] Phase 6: screen-reader checks (NVDA + Chrome, NVDA + Firefox, VoiceOver + Safari) and Firefox/WebKit measurements for every Step 9 component (the per-spec lists).
+- [ ] `au-button` does not forward `aria-keyshortcuts` (found by the `au-kbd` spec, Q6); decide and add a criterion first.
+
 ### Not now
 
 - `au-stack`, `au-grid` and similar wrappers: covered by the flex/grid utilities, so they fail the admission criteria.
-- Date picker, data table: revisit only after forms and overlays are stable. Docs-frontend evidence for the table is recorded in Step 6; the date picker has none. (The combobox left this list in Step 7 and is built.)
+- Date picker: revisit only after forms and overlays are stable; it has no docs-frontend evidence. (The combobox left this list in Step 7 and is built; the table moved to Step 9.)
 
 ## Themes with their own character (between Phase 5 and Phase 6)
 

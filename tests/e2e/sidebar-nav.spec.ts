@@ -383,6 +383,12 @@ test.describe('Given au-sidebar-nav theming, forced colors, reduced motion and a
           return text === (await probe(page, 'color', 'var(--aurora-color-text)'));
         })
         .toBe(true);
+      await expect
+        .poll(async () => {
+          const text = await linkStyle(page, '#profiling-link', 'color');
+          return text === (await probe(page, 'color', 'var(--aurora-color-text-muted)'));
+        })
+        .toBe(true);
     });
   }
 

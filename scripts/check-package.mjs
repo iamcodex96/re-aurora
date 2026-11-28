@@ -161,6 +161,24 @@ if (serviceProblems.length > 0) {
   process.exitCode = 1;
 }
 
+// AC-8.UT8: the packed tarball resolves the utility layers and the Sass entry, and `./utilities.css`
+// keeps its target (the full file, base plus responsive).
+const UTILITY_EXPORTS = {
+  './utilities.css': 'dist/utilities.css',
+  './utilities/base.css': 'dist/utilities/base.css',
+  './utilities/responsive.css': 'dist/utilities/responsive.css',
+  './scss/utilities': 'dist/scss/utilities/_index.scss',
+};
+for (const [subpath, file] of Object.entries(UTILITY_EXPORTS)) {
+  const exported = manifest.exports?.[subpath];
+  const target = typeof exported === 'string' ? exported : exported?.sass;
+  if (target?.replace(/^\.\//, '') !== file) {
+    missing.push(`AC-8.UT8: ${subpath} must export ${file} (found ${JSON.stringify(exported)}).`);
+  } else if (!included.has(file)) {
+    missing.push(`AC-8.UT8: ${file} (${subpath}) is not in the tarball.`);
+  }
+}
+
 if (missing.length > 0 || forbidden.length > 0) {
   if (missing.length > 0) console.error(`Missing package targets:\n- ${missing.join('\n- ')}`);
   if (forbidden.length > 0)

@@ -244,11 +244,12 @@ describe('Given the Aurora utilities Sass API (Step 8 section 9)', () => {
       ...ruleSet(full).media.flatMap((rules) => rules),
     ]);
     const { base, media } = ruleSet(selected);
+    const variants = media[0] ?? [];
 
     expect(base.length).toBeGreaterThan(0);
     expect(media).toHaveLength(1);
     // Every rule of the selection appears byte-identically in the full output.
-    for (const rule of [...base, ...media[0]]) expect(fullRules.has(rule)).toBe(true);
+    for (const rule of [...base, ...variants]) expect(fullRules.has(rule)).toBe(true);
     // The selection is exactly the two families' base rules, then their md variants.
     const spacingBase = ruleSet(compileUtilities('@include aurora.generate-spacing-utilities();'));
     const flexBase = ruleSet(compileUtilities('@include aurora.generate-flex-utilities();'));
@@ -261,13 +262,13 @@ describe('Given the Aurora utilities Sass API (Step 8 section 9)', () => {
     );
     // The variants sit inside @media, so compare without indentation.
     const unindent = (rules: string[]) => rules.map((rule) => rule.replace(/\n\s+/g, '\n'));
-    expect(unindent(media[0])).toEqual(unindent([...spacingMd.base, ...flexMd.base]));
+    expect(unindent(variants)).toEqual(unindent([...spacingMd.base, ...flexMd.base]));
     // No rule of another family occurs (sizing and grid are not selected).
     const foreign = [
       ...ruleSet(compileUtilities('@include aurora.generate-sizing-utilities();')).base,
       ...ruleSet(compileUtilities('@include aurora.generate-grid-utilities();')).base,
     ];
-    const selectedRules = new Set(unindent([...base, ...media[0]]));
+    const selectedRules = new Set(unindent([...base, ...variants]));
     for (const rule of unindent(foreign)) expect(selectedRules.has(rule)).toBe(false);
     // Base rules precede the single @media block in the raw text.
     expect(selected.lastIndexOf('}\n\n@media')).toBeGreaterThan(selected.indexOf('.p-1 {'));

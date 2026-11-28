@@ -44,6 +44,8 @@
     },
     "./styles.css": "./dist/styles.css",
     "./utilities.css": "./dist/utilities.css",
+    "./utilities/base.css": "./dist/utilities/base.css",
+    "./utilities/responsive.css": "./dist/utilities/responsive.css",
     "./themes/glass.css": "./dist/themes/glass.css",
     "./themes/minimal.css": "./dist/themes/minimal.css",
     "./tokens": {
@@ -56,6 +58,9 @@
     },
     "./scss/tokens": {
       "sass": "./dist/scss/tokens.scss"
+    },
+    "./scss/utilities": {
+      "sass": "./dist/scss/utilities/_index.scss"
     },
     "./scss/utilities/spacing.scss": {
       "sass": "./dist/scss/utilities/spacing.scss"
@@ -429,7 +434,7 @@
     "repair:vitest-config": "node scripts/repair-vitest-config.mjs",
     "check:vitest-config": "node scripts/check-vitest-config.mjs",
     "storybook:e2e": "npm run repair:storybook-config && npm run check:storybook:config && npm run build:lib && npm run check:storybook && storybook dev --ci --host 127.0.0.1 --port 6106",
-    "check:styles": "node scripts/check-styles.mjs",
+    "check:styles": "node scripts/check-styles.mjs && node scripts/check-utility-size.mjs",
     "icons:legacy:clean": "node scripts/clean-legacy-icon-catalogues.mjs",
     "icons:names:generate": "node scripts/generate-lucide-icon-names.mjs",
     "icons:names:check": "node scripts/generate-lucide-icon-names.mjs --check",

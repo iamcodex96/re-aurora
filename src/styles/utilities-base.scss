@@ -1,0 +1,8 @@
+@use '../foundations/tokens' as tokens;
+@use '../foundations/utilities' as utilities;
+
+// The tokens plus every family's base rules, with no breakpoint variants (dist/utilities/base.css).
+// `utilities.css` starts with exactly this output (scripts/build-styles.mjs checks it).
+@include tokens.emit-runtime-properties();
+
+@include utilities.generate-utilities($breakpoints: ());

@@ -1,6 +1,11 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  checkLayerSplit,
+  compareClassSnapshot,
+  extractClassSelectors,
+} from './lib/utility-checks.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const requiredRules = [
@@ -87,6 +92,51 @@ const missingUtilities = requiredUtilityRules.filter((rule) => !utilities.includ
 if (missingUtilities.length > 0) {
   throw new Error(
     `Utility stylesheet is missing required responsive utility rules:\n- ${missingUtilities.join('\n- ')}`,
+  );
+}
+
+// AC-8.UT5 (package level): the prebuilt layers split the full file exactly (UT-D3).
+const readBuilt = async (path) => {
+  try {
+    return await readFile(resolve(root, path), 'utf8');
+  } catch {
+    throw new Error(`AC-8.UT5: ${path} is missing. Run npm run build:styles first.`);
+  }
+};
+const baseLayer = await readBuilt('dist/utilities/base.css');
+const responsiveLayer = await readBuilt('dist/utilities/responsive.css');
+const layerProblems = checkLayerSplit(utilities, baseLayer, responsiveLayer);
+if (layerProblems.length > 0) throw new Error(layerProblems.join('\n'));
+
+// AC-8.UT6 (package level): the class names of utilities.css are stable (UT-D5). A removed or renamed
+// class fails; an added class needs a deliberate snapshot update:
+// `node scripts/check-styles.mjs --update-utility-snapshot`.
+const snapshotPath = resolve(root, 'tests/foundations/utility-classes.snapshot.txt');
+const classNames = extractClassSelectors(utilities);
+if (process.argv.includes('--update-utility-snapshot')) {
+  await writeFile(snapshotPath, `${classNames.join('\n')}\n`, 'utf8');
+  console.log(`Updated ${snapshotPath} (${classNames.length} classes).`);
+}
+let snapshotText;
+try {
+  snapshotText = await readFile(snapshotPath, 'utf8');
+} catch {
+  throw new Error(
+    'AC-8.UT6: tests/foundations/utility-classes.snapshot.txt is missing. Run node scripts/check-styles.mjs --update-utility-snapshot.',
+  );
+}
+const { removed, added } = compareClassSnapshot(classNames, snapshotText);
+if (removed.length > 0 || added.length > 0) {
+  throw new Error(
+    `AC-8.UT6: the utility class names changed.${
+      removed.length > 0
+        ? `\nRemoved or renamed (a breaking change):\n- .${removed.join('\n- .')}`
+        : ''
+    }${
+      added.length > 0
+        ? `\nAdded (update the snapshot deliberately with --update-utility-snapshot):\n- .${added.join('\n- .')}`
+        : ''
+    }`,
   );
 }
 

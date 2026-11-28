@@ -1,0 +1,5 @@
+// Public Sass entry of the utility generator: `@use '@re-code/aurora/scss/utilities'`.
+// `generate-utilities($families, $breakpoints, $layer)` selects families and breakpoints;
+// `generate-all-utilities()` is `generate-utilities()`.
+@forward '../../foundations/utilities';
+@forward '../../foundations/tokens/runtime' show emit-runtime-properties;

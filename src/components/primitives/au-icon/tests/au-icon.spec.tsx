@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, h, it, render } from '@stencil/vitest';
+import { afterEach, describe, expect, h, it, render, vi } from '@stencil/vitest';
 import { ICONS, normalizeIconName } from '../../../../foundations/icons/icon.constants';
 import {
   getRegisteredIcon,
@@ -83,11 +83,13 @@ afterEach(() => {
     ICONS.outline.search,
     ICONS.outline.plus,
     ICONS.outline.house,
+    'play',
   );
 });
 
 describe('Given au-icon', () => {
-  it('When the preferred icon property is used, Then a single Lucide icon is lazy-loaded and registered automatically', async () => {
+  it('When the preferred icon property is used, Then a single Lucide icon is lazy-loaded and registered automatically (amended AC-8.IC4)', async () => {
+    enableIconAutoload();
     expect(ICONS.outline.home).toBe('house');
     expect(getRegisteredIcon(ICONS.outline.search)).toBeUndefined();
 
@@ -100,7 +102,8 @@ describe('Given au-icon', () => {
     expect(root.shadowRoot?.querySelector('svg')).toHaveAttribute('viewBox', '0 0 24 24');
   });
 
-  it('When a legacy namespaced name is provided, Then it resolves to the matching Lucide slug', async () => {
+  it('When a legacy namespaced name is provided, Then it resolves to the matching Lucide slug (amended AC-8.IC4)', async () => {
+    enableIconAutoload();
     expect(normalizeIconName('outline:home')).toBe('house');
     const { root } = await render(h('au-icon', { name: 'outline:home' }));
     await waitForRegisteredIcon('house');
@@ -110,7 +113,8 @@ describe('Given au-icon', () => {
     expect(getRegisteredIcon('outline:home')).toBeDefined();
   });
 
-  it('When the icon changes after connection, Then the new built-in icon is loaded', async () => {
+  it('When the icon changes after connection, Then the new built-in icon is loaded (amended AC-8.IC4)', async () => {
+    enableIconAutoload();
     unregisterIcons(ICONS.outline.plus);
     const { root, setProps } = await render(h('au-icon', { icon: 'custom:not-registered' }));
     expect(root.shadowRoot?.querySelector('svg')).toBeNull();
@@ -123,7 +127,8 @@ describe('Given au-icon', () => {
     expect(root.shadowRoot?.querySelector('svg')).not.toBeNull();
   });
 
-  it('When both icon and deprecated name are provided, Then icon takes precedence', async () => {
+  it('When both icon and deprecated name are provided, Then icon takes precedence (amended AC-8.IC4)', async () => {
+    enableIconAutoload();
     const { root } = await render(
       h('au-icon', { icon: ICONS.outline.search, name: 'outline:home' }),
     );
@@ -135,7 +140,8 @@ describe('Given au-icon', () => {
     expect(getRegisteredIcon(ICONS.outline.house)).toBeUndefined();
   });
 
-  it('When an explicit registration races with a built-in lazy load, Then the explicit registration takes precedence', async () => {
+  it('When an explicit registration races with a built-in lazy load, Then the explicit registration takes precedence (amended AC-8.IC4)', async () => {
+    enableIconAutoload();
     const explicitRegistration = {
       name: ICONS.outline.search,
       data: {
@@ -278,5 +284,60 @@ describe('Given au-icon', () => {
 
     expect(hook).toBeDefined();
     expect(autoloadScope[AUTOLOAD_KEY]).toBe(hook);
+  });
+
+  it('AC-8.IC3 Given no autoload hook and a registered custom:demo, When au-icon renders it, Then it shows its SVG', async () => {
+    expect(autoloadScope[AUTOLOAD_KEY]).toBeUndefined();
+    registerIcons({ name: 'custom:demo', data: infoRegistration.data });
+    try {
+      const { root } = await render(h('au-icon', { icon: 'custom:demo' }));
+      expect(root.shadowRoot?.querySelector('svg')).not.toBeNull();
+    } finally {
+      unregisterIcons('custom:demo');
+    }
+  });
+
+  it('AC-8.IC3 Given no autoload hook, When two au-icon icon="play" (unregistered) render in one document, Then the default slot is shown and exactly one au-icon:unregistered warning names play', async () => {
+    expect(autoloadScope[AUTOLOAD_KEY]).toBeUndefined();
+    expect(getRegisteredIcon('play')).toBeUndefined();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const { root } = await render(
+        h(
+          'div',
+          null,
+          h('au-icon', { icon: 'play' }, 'first fallback'),
+          h('au-icon', { icon: 'play' }, 'second fallback'),
+        ),
+      );
+      await waitForScheduledUpdate();
+      // Give a lazy load time to finish, so that a regression to autoloading by default is caught.
+      await new Promise<void>((resolve) => setTimeout(resolve, 100));
+      await waitForScheduledUpdate();
+
+      const icons = root.querySelectorAll('au-icon');
+      expect(icons).toHaveLength(2);
+      for (const icon of icons) {
+        expect(icon.shadowRoot?.querySelector('svg')).toBeNull();
+        expect(icon.shadowRoot?.querySelector('slot')).not.toBeNull();
+      }
+      const messages = warn.mock.calls.map((call) => call.join(' '));
+      const unregistered = messages.filter((message) => message.includes('au-icon:unregistered'));
+      expect(unregistered).toHaveLength(1);
+      expect(unregistered[0]).toContain('play');
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('AC-8.IC3 Given a name that is not a Lucide slug (custom:missing), When it renders unregistered, Then no warning is logged (it may be registered later)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      await render(h('au-icon', { icon: 'custom:missing' }, 'fallback'));
+      await waitForScheduledUpdate();
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

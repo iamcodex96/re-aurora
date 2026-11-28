@@ -9,7 +9,7 @@ import {
   h,
 } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
   DIALOG_CLOSE_REASON,
@@ -27,6 +27,8 @@ import type {
   DialogPlacement,
   DialogSize,
 } from './au-dialog.types';
+
+const CLOSE_ICON = 'x' satisfies BuiltInIconName;
 
 let instanceCounter = 0;
 
@@ -419,7 +421,7 @@ export class AuDialog {
               }}
               onClick={this.handleCloseButtonClick}
             >
-              <au-icon icon={ICONS.outline.x} decorative />
+              <au-icon icon={CLOSE_ICON} decorative />
             </button>
           )}
         </div>

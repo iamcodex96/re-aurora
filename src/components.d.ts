@@ -694,7 +694,7 @@ export namespace Components {
          */
         "fill"?: string;
         /**
-          * Preferred Lucide icon slug, normally supplied through ICONS.outline.*.
+          * Preferred Lucide icon slug. It renders once registered, or loaded (core icons, or the autoload opt-in).
          */
         "icon"?: IconName;
         /**
@@ -2860,7 +2860,7 @@ declare namespace LocalJSX {
          */
         "fill"?: string;
         /**
-          * Preferred Lucide icon slug, normally supplied through ICONS.outline.*.
+          * Preferred Lucide icon slug. It renders once registered, or loaded (core icons, or the autoload opt-in).
          */
         "icon"?: IconName;
         /**

@@ -1,6 +1,6 @@
 import { Component, Element, Event, Prop, State, h } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import {
   ALERT_DEFAULT_DISMISS_LABEL,
   ALERT_LIVE,
@@ -10,13 +10,15 @@ import {
 } from './au-alert.constants';
 import type { AlertLive, AlertVariant } from './au-alert.types';
 
+const CLOSE_ICON = 'x' satisfies BuiltInIconName;
+
 type AlertRole = 'status' | 'alert';
 
 const DEFAULT_ICONS = {
-  [ALERT_VARIANT.info]: ICONS.outline.info,
-  [ALERT_VARIANT.success]: ICONS.outline.circleCheck,
-  [ALERT_VARIANT.warning]: ICONS.outline.triangleAlert,
-  [ALERT_VARIANT.danger]: ICONS.outline.octagonAlert,
+  [ALERT_VARIANT.info]: 'info' satisfies BuiltInIconName,
+  [ALERT_VARIANT.success]: 'circle-check' satisfies BuiltInIconName,
+  [ALERT_VARIANT.warning]: 'triangle-alert' satisfies BuiltInIconName,
+  [ALERT_VARIANT.danger]: 'octagon-alert' satisfies BuiltInIconName,
 } as const;
 
 @Component({
@@ -140,7 +142,7 @@ export class AuAlert {
             aria-label={this.safeDismissLabel}
             onClick={this.handleDismiss}
           >
-            <au-icon icon={ICONS.outline.x} decorative />
+            <au-icon icon={CLOSE_ICON} decorative />
           </button>
         )}
       </div>

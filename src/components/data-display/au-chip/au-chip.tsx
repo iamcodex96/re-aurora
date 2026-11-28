@@ -1,6 +1,6 @@
 import { Component, Element, Event, Host, Prop, h } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import { deepActiveElement } from '../../../shared/focus';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
@@ -20,6 +20,9 @@ import type {
 } from './au-chip.types';
 import { findNeighborChip } from './internal/neighbor';
 import { isRemoveKey } from './internal/remove-key';
+
+const CHECK_ICON = 'check' satisfies BuiltInIconName;
+const REMOVE_ICON = 'x' satisfies BuiltInIconName;
 
 @Component({
   tag: 'au-chip',
@@ -192,9 +195,7 @@ export class AuChip {
     const selected = selectable && this.selected;
 
     const body = [
-      selected && (
-        <au-icon part="check" class="chip__check" icon={ICONS.outline.check} decorative />
-      ),
+      selected && <au-icon part="check" class="chip__check" icon={CHECK_ICON} decorative />,
       <span part="start" class="chip__start">
         <slot name="start" />
       </span>,
@@ -244,7 +245,7 @@ export class AuChip {
               onClick={this.handleRemoveClick}
               onKeyDown={this.handleKeydown}
             >
-              <au-icon icon={ICONS.outline.x} decorative />
+              <au-icon icon={REMOVE_ICON} decorative />
             </button>
           )}
           {this.removable && (

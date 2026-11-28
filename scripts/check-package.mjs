@@ -58,7 +58,12 @@ for (const path of expandedRequired) {
 }
 const forbidden = pack.files
   .map(({ path }) => path)
-  .filter((path) => /^(src|tests|stories|\.storybook|\.github)\//.test(path));
+  // The internal ambient declaration for Lucide's untyped per-icon subpath is not public (IC-D2).
+  .filter(
+    (path) =>
+      /^(src|tests|stories|\.storybook|\.github)\//.test(path) ||
+      /(^|\/)lucide-icon-modules[^/]*$/.test(path),
+  );
 
 // Public modules that are plain modules (not decorated components) must ship in the tarball and must
 // not pull in a decorated component: the `./*/constants` sidecars, the public services (for example

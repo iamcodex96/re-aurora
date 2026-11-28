@@ -49,7 +49,7 @@ Current product components include `au-button`, `au-label`, `au-input`, `au-text
 
 ## Icons
 
-See [Icon system](docs/ICONS.md) for the Lucide names-only constants, on-demand SVG loading, color API and custom icon registration.
+See [Icon system](docs/ICONS.md) for the Lucide names-only constants, core icons, opt-in loading by name (`enableIconAutoload()`), `registerLucideIcons()`, color API and custom icon registration.
 
 ## Testing
 

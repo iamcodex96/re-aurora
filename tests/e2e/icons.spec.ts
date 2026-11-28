@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { openModuleFixture } from './helpers/module-fixture';
 import { listStoryNames, resolveStoryUrl } from './helpers/storybook';
 import { ICONS } from '../../src/foundations/icons/icon.constants';
 
@@ -119,5 +120,46 @@ test.describe('Given au-icon', () => {
         ['critical', 'serious'].includes(violation.impact ?? ''),
       ),
     ).toEqual([]);
+  });
+});
+
+test.describe('Given a page with no registration and no autoload', () => {
+  test('AC-8.IC5 When an open au-dialog, an au-alert variant="success" and an au-code-block render, Then each of their icons renders an svg with a path within 2000 ms', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      ['au-dialog', 'au-alert', 'au-code-block'],
+      [
+        '<au-dialog id="d" open label="Welcome">Hello</au-dialog>',
+        '<au-alert id="a" variant="success">Saved</au-alert>',
+        '<au-code-block id="c" code="npm i x"></au-code-block>',
+      ].join(''),
+    );
+    expect(
+      await page.evaluate(() => Symbol.for('@re-code/aurora/icon-autoload@1') in globalThis),
+    ).toBe(false);
+
+    // The icon sits in the shadow root of the host (the dialog's close button, the alert's variant
+    // icon, the code block's copy button), so the search descends through open shadow roots.
+    const iconPaths = (selector: string) =>
+      page.evaluate((host) => {
+        const find = (node: Element | ShadowRoot): Element | null => {
+          for (const child of Array.from(node.querySelectorAll('*'))) {
+            if (child.localName === 'au-icon') return child;
+            const nested = child.shadowRoot ? find(child.shadowRoot) : null;
+            if (nested) return nested;
+          }
+          return null;
+        };
+        const element = document.querySelector(host);
+        const icon = element?.shadowRoot ? find(element.shadowRoot) : null;
+        return icon?.shadowRoot?.querySelectorAll('svg path').length ?? 0;
+      }, selector);
+    for (const selector of ['#d', '#a', '#c']) {
+      await expect
+        .poll(() => iconPaths(selector), { timeout: 2000, message: selector })
+        .toBeGreaterThan(0);
+    }
   });
 });

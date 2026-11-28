@@ -1,5 +1,5 @@
 import { Component, Element, Host, Prop, State, forceUpdate, h } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import { copyText } from '../../../shared/clipboard/clipboard';
 import { announce } from '../../../shared/live-announcer';
 import { observeMutations, observeSize, type Unobserve } from '../../../shared/observers';
@@ -19,6 +19,10 @@ import { toHighlightedLines } from './internal/highlight-result';
 import type { HighlightFailure, LineSegment } from './internal/highlight-result';
 import { normalizeCode } from './internal/normalize-code';
 import { readLightSource } from './internal/light-source';
+
+const COPY_ICON = 'copy' satisfies BuiltInIconName;
+const COPIED_ICON = 'copy-check' satisfies BuiltInIconName;
+const COPY_FAILED_ICON = 'circle-x' satisfies BuiltInIconName;
 
 const LABEL_ID = 'label';
 
@@ -367,11 +371,7 @@ export class AuCodeBlock {
           ? textOr(this.copyFailedLabel, CODE_BLOCK_DEFAULT_COPY_FAILED_LABEL)
           : '';
     const icon =
-      state === 'copied'
-        ? ICONS.outline.copyCheck
-        : state === 'failed'
-          ? ICONS.outline.circleX
-          : ICONS.outline.copy;
+      state === 'copied' ? COPIED_ICON : state === 'failed' ? COPY_FAILED_ICON : COPY_ICON;
 
     return (
       <Host

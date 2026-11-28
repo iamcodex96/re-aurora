@@ -1,3 +1,5 @@
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants.js';
+
 /** The shared size names written as literals: no import of the generated constants (AV-D6). */
 export const AVATAR_SIZE = {
   extraSmall: 'extraSmall',
@@ -17,8 +19,8 @@ export const AVATAR_LOADING = {
   eager: 'eager',
 } as const;
 
-/** The icon shown when there is neither an image nor initials. A literal, so the module stays standalone. */
-export const AVATAR_DEFAULT_ICON = 'user-round';
+/** The icon shown when there is neither an image nor initials. A literal (typed, not imported at runtime), so the module stays standalone. */
+export const AVATAR_DEFAULT_ICON = 'user-round' satisfies BuiltInIconName;
 
 /** The most graphemes an explicit `initials` keeps. */
 export const AVATAR_MAX_INITIALS = 3;

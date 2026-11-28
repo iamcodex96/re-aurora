@@ -1,6 +1,6 @@
 # au-icon
 
-`au-icon` renders an inline SVG from the official Lucide icon catalogue. Consumers pass a stable kebab-case icon name through the `ICONS` constants; Aurora loads only the requested icon's async module and caches its definition for other instances.
+`au-icon` renders an inline SVG from the official Lucide icon catalogue. Consumers pass a stable kebab-case icon name; the icon renders once it is registered (`registerLucideIcons()`), is one of Aurora's twelve core icons, or the application opted in to loading by name with `enableIconAutoload()`. Otherwise the default slot is shown and one `au-icon:unregistered` warning is logged per document and name.
 
 ## Usage
 
@@ -21,7 +21,28 @@ In Vue or another framework with property binding:
 <au-icon :icon="ICONS.outline.search" decorative />
 ```
 
-`ICONS.outline` is generated from the names exposed by the pinned `@lucide/icons` dynamic import map. Values are Lucide's original kebab-case slugs, not Aurora-specific file paths. The icon data itself is loaded through Lucide's per-icon dynamic import functions; Aurora does not generate or commit thousands of icon TypeScript modules.
+`ICONS.outline` is generated from the names exposed by the pinned `@lucide/icons` dynamic import map. Values are Lucide's original kebab-case slugs, not Aurora-specific file paths. `ICONS` is a large object (about 18 KB gzip), so for a static name prefer the string literal typed with `BuiltInIconName`, which costs nothing at runtime. Aurora does not generate or commit thousands of icon TypeScript modules.
+
+## Loading icons
+
+Register the icons the application uses, from the typed root entry of `@lucide/icons` (a bundler keeps only what is imported):
+
+```ts
+import { registerLucideIcons } from '@re-code/aurora/icons';
+import { Play, Pause } from '@lucide/icons';
+
+registerLucideIcons(Play, Pause);
+```
+
+Aurora's own components (dialog, alert, toast, chip, code block, number input, menu item, avatar) render twelve core icons that load on their own, with no setup. To load any Lucide icon by name (for example from CMS data), opt in once at startup, which costs about 33 KB gzip plus one chunk per icon (1,999 emitted files):
+
+```ts
+import { enableIconAutoload } from '@re-code/aurora/icons/autoload';
+
+enableIconAutoload();
+```
+
+**Migration (breaking).** `au-icon` used to load any built-in name with no setup. Add `enableIconAutoload()` to keep that behavior, or register the icons you use. See `docs/ICONS.md`.
 
 ## Compatibility
 
@@ -90,4 +111,4 @@ Icons inside interactive controls should normally remain decorative. Put the acc
 | `aria-label`   | —              | Accessible name for a meaningful standalone icon.                                                 |
 | `decorative`   | inferred       | Defaults to decorative unless an accessible name is supplied.                                     |
 
-Unknown names and failed lazy imports keep the default slot available as a fallback. Icon color inherits `currentColor`; customize dimensions with `--aurora-icon-size*` and the default color with `--aurora-icon-color`.
+Unregistered names, names with no autoload, and failed lazy imports keep the default slot available as a fallback. Icon color inherits `currentColor`; customize dimensions with `--aurora-icon-size*` and the default color with `--aurora-icon-color`.

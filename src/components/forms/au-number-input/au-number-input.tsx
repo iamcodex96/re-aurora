@@ -9,7 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import {
   NUMBER_INPUT_DECREMENT_LABEL,
   NUMBER_INPUT_INCREMENT_LABEL,
@@ -30,6 +30,9 @@ import {
 } from '../../../shared/form-control';
 import { stepNumber } from '../internal/number-input';
 import type { StepDirection } from '../internal/number-input';
+
+const DECREMENT_ICON = 'minus' satisfies BuiltInIconName;
+const INCREMENT_ICON = 'plus' satisfies BuiltInIconName;
 
 /** A finite number from a number or a numeric string, else `undefined`. */
 const toFinite = (raw: unknown): number | undefined => {
@@ -361,7 +364,7 @@ export class AuNumberInput {
               onPointerDown={this.handleStepperPointerDown}
               onClick={this.handleDecrement}
             >
-              <au-icon icon={ICONS.outline.minus} decorative />
+              <au-icon icon={DECREMENT_ICON} decorative />
             </button>
             <input
               ref={(element) => {
@@ -393,7 +396,7 @@ export class AuNumberInput {
               onPointerDown={this.handleStepperPointerDown}
               onClick={this.handleIncrement}
             >
-              <au-icon icon={ICONS.outline.plus} decorative />
+              <au-icon icon={INCREMENT_ICON} decorative />
             </button>
           </div>
 

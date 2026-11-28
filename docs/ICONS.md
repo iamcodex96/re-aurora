@@ -1,6 +1,6 @@
 # Icons
 
-Aurora uses the official `@lucide/icons` data package and its dynamic import map. The public API is intentionally small: one `ICONS.outline` names-only constant map, one `au-icon` component, and the explicit `registerIcons()` extension point for custom SVG definitions.
+Aurora uses the official `@lucide/icons` data package and its dynamic import map. The public API is intentionally small: one `ICONS.outline` names-only constant map, one `au-icon` component, `registerLucideIcons()` for the Lucide icons an application imports, and the explicit `registerIcons()` extension point for custom SVG definitions.
 
 ## Install and use
 
@@ -19,11 +19,68 @@ The `ICONS.outline` map contains official Lucide kebab-case slugs, exposed as Ty
 
 ## Loading and bundle size
 
-Aurora does not generate, commit, or publish a TypeScript source file per icon. The names map is generated from `lucideDynamicIconImports` and contains only string constants. `au-icon` imports its adapter lazily; that adapter uses the official Lucide dynamic import map to fetch the requested icon's independent module. Promise caching prevents duplicate work when several elements request the same icon.
+`au-icon` resolves a name in this order (spec `docs/specs/phase5-step8-foundations.md`, section 8, IC-D1):
 
-For icons known statically at application build time, Lucide recommends individual named imports for the smallest tree-shaken result. Aurora's dynamic adapter is intended for its Web Component API, where the icon can be supplied through a property or CMS data at runtime. See the [Lucide package guide](https://lucide.dev/guide/packages/icons).
+1. **The registry.** An icon you registered with `registerLucideIcons()` or `registerIcons()` always wins, including over an import in flight.
+2. **Aurora's core icons.** The twelve icons that Aurora's own components render (`x`, `check`, `plus`, `minus`, `info`, `circle-check`, `triangle-alert`, `octagon-alert`, `copy`, `copy-check`, `circle-x`, `user-round`). Each is its own lazy chunk, so `au-dialog`, `au-alert`, `au-toast`, `au-chip`, `au-code-block`, `au-number-input`, `au-menu-item` and `au-avatar` show their icons with no setup.
+3. **The autoload hook**, only if the application opted in with `enableIconAutoload()` (below).
+4. **Otherwise** the default slot is shown, and one warning per document and name is logged: `au-icon:unregistered`, naming the icon. A `custom:` name that is not registered yet logs nothing, because it can be registered later.
 
-The package exposes the `./icons` entrypoint, and the data-only `./icons/mdi` migration aid (see "Migrating from `mdi-*` names"). It does not publish individual icon paths or a parallel Tabler catalogue. The `@lucide/icons` runtime dependency provides the official name map and async icon modules; no `@tabler/icons` dependency is used.
+There is no global list of icon names in the component. Aurora does not generate, commit or publish a TypeScript source file per icon.
+
+### Pay for the icons you import
+
+Register the Lucide icons the application uses, from the typed root entry of `@lucide/icons`. A bundler keeps only the icons that are imported:
+
+```ts
+import '@re-code/aurora/primitives/au-icon';
+import { registerLucideIcons } from '@re-code/aurora/icons';
+import { Play, Pause, Check } from '@lucide/icons';
+
+registerLucideIcons(Play, Pause, Check);
+```
+
+```html
+<au-icon icon="play" decorative></au-icon>
+```
+
+`registerLucideIcons(...icons)` registers each icon under its own `name`. Data without a string `name`, or with invalid nodes, throws `TypeError` and registers nothing. Add `@lucide/icons` (the same major as Aurora's) to your own dependencies, because strict package managers do not let you import a transitive dependency. Use the typed root entry (`import { Play } from '@lucide/icons'`); the per-icon subpath `@lucide/icons/icons/<slug>` has no types, so it is not documented for application code.
+
+### Opt in to loading by name
+
+If icon names come from data (a CMS, a database), opt in once at startup:
+
+```ts
+import { enableIconAutoload } from '@re-code/aurora/icons/autoload';
+
+enableIconAutoload();
+```
+
+`enableIconAutoload()` installs Lucide's dynamic import map into one hook, stored on a global symbol (`Symbol.for('@re-code/aurora/icon-autoload@1')`) that every Aurora copy shares. It is idempotent and has no side effect when imported. It has a real cost (about 33 KB gzip for the import map and one emitted chunk per icon, 1,999 in all), so it is never on by default. Storybook's preview calls it, because stories render icons by name.
+
+### Using `ICONS`
+
+`ICONS` stays public and unchanged, but it is a 2,275-entry object that costs bytes in whatever bundle imports it. For a static name, write the string literal and type it with `BuiltInIconName`, which costs nothing at runtime:
+
+```ts
+import type { BuiltInIconName } from '@re-code/aurora/icons';
+
+const SEARCH_ICON = 'search' satisfies BuiltInIconName;
+```
+
+The package exposes the `./icons` entrypoint, the opt-in `./icons/autoload` entrypoint and the data-only `./icons/mdi` migration aid (see "Migrating from `mdi-*` names"). It does not publish individual icon paths or a parallel Tabler catalogue. The `@lucide/icons` runtime dependency provides the official name map and the async icon modules; no `@tabler/icons` dependency is used.
+
+### Migrating from automatic loading (breaking)
+
+Before this change, `au-icon` loaded **any** built-in Lucide name on demand, with no setup. Now only the twelve core icons load on their own. The package is unpublished, so no released consumer breaks. To keep the old behavior in an application, add one line at startup:
+
+```ts
+import { enableIconAutoload } from '@re-code/aurora/icons/autoload';
+
+enableIconAutoload();
+```
+
+To pay only for the icons you use, prefer `registerLucideIcons(Play, ...)`. If an icon shows its fallback slot and the console reports `au-icon:unregistered`, register it or opt in. `registerIcons()` now accepts any lowercase kebab-case slug (before, only a name in `ICONS`); `isValidIconIdentifier()` is unchanged and still checks the `ICONS` list.
 
 ## Icon styling
 

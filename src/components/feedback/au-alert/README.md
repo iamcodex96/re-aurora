@@ -168,7 +168,7 @@ Defaults follow `au-badge`:
 ## Theming, forced colors and motion
 
 - **Themes:** works under default, dark, glass and minimal with no theme-specific component code. Text keeps WCAG AA contrast against the tinted background in each theme. The proof is axe `color-contrast` for every variant in every theme (AC-3.A29). The glass surface token may itself be translucent, so contrast is verified, not assumed.
-- **Not color alone:** each variant has its own icon shape: `info` → `info`, `success` → `circle-check`, `warning` → `triangle-alert`, `danger` → `octagon-alert`, taken from `ICONS.outline`. Wording is the consumer's job: the title or message should state the nature of the message (for example "Error: …").
+- **Not color alone:** each variant has its own icon shape: `info` → `info`, `success` → `circle-check`, `warning` → `triangle-alert`, `danger` → `octagon-alert`, the Lucide icons of those names, which are core icons that load with no setup. Wording is the consumer's job: the title or message should state the nature of the message (for example "Error: …").
 - **Forced colors:** background `Canvas`, border and icon `CanvasText`, text `CanvasText`. The dismiss button uses `ButtonText`, with a `Highlight` focus outline. Variants stay distinct by icon shape.
 - **Reduced motion:** the alert has no enter or exit animation. The dismiss button's hover and focus transitions are `0s` under `prefers-reduced-motion: reduce`.
 - **RTL:** layout uses logical properties. The icon sits at inline-start and the dismiss button at inline-end.

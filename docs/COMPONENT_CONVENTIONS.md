@@ -332,7 +332,7 @@ export const NEW_TAB_ICON_PATHS: readonly [string, string, string];
 
 ## Shared primitives
 
-`src/components/primitives/` is a reusable lower-level component layer, not an eighth product domain. Product-domain components may depend on primitives through public component entrypoints. Primitives must not depend on product domains. The first primitive is `au-icon`; see [Icons](ICONS.md) for its Lucide names-only constants, individual dynamic imports, deprecated `name` compatibility and custom registration API.
+`src/components/primitives/` is a reusable lower-level component layer, not an eighth product domain. Product-domain components may depend on primitives through public component entrypoints. Primitives must not depend on product domains. The first primitive is `au-icon`; see [Icons](ICONS.md) for its Lucide names-only constants, core icon chunks, opt-in autoload, deprecated `name` compatibility and custom registration API. A component that renders an icon writes its name as a literal typed `'x' satisfies BuiltInIconName`, never imports the runtime `ICONS`, `normalizeIconName` or `isBuiltInIconName` (`AC-8.IC8`), and adds the icon to `primitives/au-icon/core-icons.ts` (`AC-8.IC6` pins the two together), so it renders with no consumer setup.
 
 ## Stencil component module exports
 

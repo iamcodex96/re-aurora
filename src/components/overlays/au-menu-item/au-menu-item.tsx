@@ -1,8 +1,10 @@
 import { Component, Element, Host, Prop, Watch, h } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import { dispatchItemUpdate } from '../../../shared/roving-focus';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import { MENU_ITEM_TYPE, isMenuItemType, type MenuItemType } from '../internal/menu';
+
+const CHECK_ICON = 'check' satisfies BuiltInIconName;
 
 const ROLES: Record<MenuItemType, string> = {
   item: 'menuitem',
@@ -74,7 +76,7 @@ export class AuMenuItem {
             aria-hidden="true"
           >
             {type === MENU_ITEM_TYPE.checkbox ? (
-              <au-icon icon={ICONS.outline.check} decorative />
+              <au-icon icon={CHECK_ICON} decorative />
             ) : (
               <span class="menu-item__dot"></span>
             )}

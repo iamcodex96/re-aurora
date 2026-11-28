@@ -1,5 +1,5 @@
 import { Component, Element, Prop, State, h } from '@stencil/core';
-import { ICONS } from '../../../foundations/icons/icon.constants';
+import type { BuiltInIconName } from '../../../foundations/icons/icon.constants';
 import {
   TOAST_DEFAULT_DISMISS_LABEL,
   TOAST_VARIANT,
@@ -9,11 +9,13 @@ import type { ToastVariant } from '../internal/toast-constants';
 import { TOAST_REQUEST_EVENT } from '../internal/toast-request';
 import type { ToastRequestReason } from '../internal/toast-request';
 
+const CLOSE_ICON = 'x' satisfies BuiltInIconName;
+
 const DEFAULT_ICONS = {
-  [TOAST_VARIANT.info]: ICONS.outline.info,
-  [TOAST_VARIANT.success]: ICONS.outline.circleCheck,
-  [TOAST_VARIANT.warning]: ICONS.outline.triangleAlert,
-  [TOAST_VARIANT.danger]: ICONS.outline.octagonAlert,
+  [TOAST_VARIANT.info]: 'info' satisfies BuiltInIconName,
+  [TOAST_VARIANT.success]: 'circle-check' satisfies BuiltInIconName,
+  [TOAST_VARIANT.warning]: 'triangle-alert' satisfies BuiltInIconName,
+  [TOAST_VARIANT.danger]: 'octagon-alert' satisfies BuiltInIconName,
 } as const;
 
 /**
@@ -113,7 +115,7 @@ export class AuToast {
           aria-label={this.safeDismissLabel}
           onClick={() => this.request('dismiss-button')}
         >
-          <au-icon icon={ICONS.outline.x} decorative />
+          <au-icon icon={CLOSE_ICON} decorative />
         </button>
       </div>
     );

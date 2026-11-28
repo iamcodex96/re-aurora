@@ -1,8 +1,12 @@
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+// Stencil copies every ambient declaration of the program into dist/types. The declaration that types
+// Lucide's untyped per-icon subpath (`src/types/lucide-icon-modules.d.ts`) is internal (spec IC-D2), and
+// scripts/check-package.mjs fails when it ships.
+await rm(resolve(root, 'dist/types/types'), { recursive: true, force: true });
 const tokenTypesPath = resolve(root, 'dist/tokens.d.ts');
 await access(tokenTypesPath);
 const tokenSource = JSON.parse(

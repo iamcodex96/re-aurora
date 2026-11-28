@@ -1,6 +1,7 @@
-import { Component, Host, Prop, State, Watch, h } from '@stencil/core';
+import { Component, Element, Host, Prop, State, Watch, h } from '@stencil/core';
 import type { IconName } from '../../../foundations/icons/icon.constants';
-import { normalizeIconName } from '../../../foundations/icons/icon.constants';
+import { normalizeIconSlug } from '../../../foundations/icons/icon-slug';
+import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
   getRegisteredIcon,
   subscribeToIconRegistry,
@@ -60,7 +61,7 @@ const allowedSvgAttributes = new Set([
   shadow: true,
 })
 export class AuIcon {
-  /** Preferred Lucide icon slug, normally supplied through ICONS.outline.*. */
+  /** Preferred Lucide icon slug. It renders once registered, or loaded (core icons, or the autoload opt-in). */
   @Prop({ reflect: true }) icon?: IconName;
 
   /** @deprecated Use the `icon` property instead. Namespaced `outline:` values remain supported. */
@@ -83,6 +84,8 @@ export class AuIcon {
 
   /** Explicitly hides or exposes the icon. Without this prop, a labelled icon is meaningful. */
   @Prop() decorative?: boolean;
+
+  @Element() private host!: HTMLElement;
 
   @State() private registryRevision = 0;
 
@@ -120,13 +123,21 @@ export class AuIcon {
   }
 
   private async loadIcon(identifier?: IconName): Promise<void> {
-    const name = normalizeIconName(identifier);
+    const name = normalizeIconSlug(identifier);
     if (!name || getRegisteredIcon(name)) return;
 
     const pendingModule = (iconLoaderModulePromise ??= import('./icon-loader'));
     try {
       const { loadBuiltInIcon } = await pendingModule;
-      await loadBuiltInIcon(name);
+      if ((await loadBuiltInIcon(name)) === undefined && !getRegisteredIcon(name)) {
+        warnOncePerDocument(
+          this.host.ownerDocument,
+          `au-icon:unregistered:${name}`,
+          `[au-icon:unregistered] The icon '${name}' is not registered, so the default slot is shown. ` +
+            `Register it (registerLucideIcons(...) from '@re-code/aurora/icons', or registerIcons) ` +
+            `or opt in to loading by name with enableIconAutoload() from '@re-code/aurora/icons/autoload'.`,
+        );
+      }
     } catch {
       if (iconLoaderModulePromise === pendingModule) iconLoaderModulePromise = undefined;
       // Keep the default slot available when the loader or an icon chunk cannot be loaded.

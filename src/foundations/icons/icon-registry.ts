@@ -1,5 +1,6 @@
 import { isPlainObject } from '../../integrations/basics/index.js';
 import { normalizeIconName } from './icon.constants.js';
+import { normalizeIconSlug } from './icon-slug.js';
 import type {
   IconAttributeValue,
   IconDefinition,
@@ -49,7 +50,9 @@ const MAX_ICON_NODE_COUNT = 512;
 function normalizeRegistryName(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   if (customIconIdentifierPattern.test(value)) return value;
-  return normalizeIconName(value);
+  // A syntax check, so the registry (and `au-icon`) never loads the names list. A slug that is not a
+  // Lucide icon simply has nothing registered under it, and `isValidIconIdentifier` stays list-backed.
+  return normalizeIconSlug(value);
 }
 
 function isIconAttributeValue(value: unknown): value is IconAttributeValue {

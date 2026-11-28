@@ -10,7 +10,8 @@
     "src/components/**/tests/**/*.spec.tsx",
     "vitest.config.mts",
     "vitest-setup.ts",
-    "types/**/*.d.ts"
+    "types/**/*.d.ts",
+    "src/types/**/*.d.ts"
   ],
   "exclude": [
     "node_modules",

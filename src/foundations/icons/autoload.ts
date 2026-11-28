@@ -6,7 +6,7 @@ const importers: Readonly<Record<string, (() => Promise<unknown>) | undefined>> 
 
 /**
  * Opt in to loading any Lucide icon by name. It installs Lucide's dynamic import map into the shared
- * global hook that `au-icon` reads. It has a real cost (the import map is about 41 KB gzip and a
+ * global hook that `au-icon` reads. It has a real cost (the import map is about 33 KB gzip and a
  * consumer build emits about 2000 chunks), so nothing calls it at import: only an application that wants
  * names from data (a CMS, for example) pays. Idempotent, and shared by every Aurora copy.
  */

@@ -56,7 +56,21 @@ import { enableIconAutoload } from '@re-code/aurora/icons/autoload';
 enableIconAutoload();
 ```
 
-`enableIconAutoload()` installs Lucide's dynamic import map into one hook, stored on a global symbol (`Symbol.for('@re-code/aurora/icon-autoload@1')`) that every Aurora copy shares. It is idempotent and has no side effect when imported. It has a real cost (about 33 KB gzip for the import map and one emitted chunk per icon, 1,999 in all), so it is never on by default. Storybook's preview calls it, because stories render icons by name.
+`enableIconAutoload()` installs Lucide's dynamic import map into one hook, stored on a global symbol (`Symbol.for('@re-code/aurora/icon-autoload@1')`) that every Aurora copy shares. It is idempotent and has no side effect when imported. It has a real cost, so it is never on by default (see "Cost (measured)" below). Storybook's preview calls it, because stories render icons by name.
+
+### Cost (measured)
+
+`npm run check:package` builds throwaway Vite consumers of the packed package and enforces the budgets of `AC-8.IC1` and `AC-8.IC2` (`scripts/check-consumer-builds.mjs`, `scripts/lib/consumer-build.mjs`). Sizes are gzip level 9 of minified output (Vite 8, `@lucide/icons` 1.65.0), measured on 2026-11-28.
+
+| Consumer                                                                             | JS files emitted | Entry chunk and its static imports (gzip) |
+| ------------------------------------------------------------------------------------ | ---------------- | ----------------------------------------- |
+| `au-icon` plus ten icons from `registerLucideIcons` (the budget: 20 files, 20,000 B) | 14               | 13,037 B                                  |
+| The same, before this change (names object and import map always bundled)            | 2,000            | 49,097 B                                  |
+| Only `registerLucideIcons` from `./icons`                                            | 1                | 1,384 B                                   |
+| Only `ICONS` from `./icons`                                                          | 1                | 17,954 B (the `ICONS` object alone)       |
+| Only `enableIconAutoload()` from `./icons/autoload`                                  | 1,999            | 33,144 B (the import map)                 |
+
+The all-components consumer of `AC-8.FX7` (every component subpath plus the shared modules) went from 2,001 files and 585,791 B gzip in all to 15 files and 104,550 B gzip. The 14 files of the first row are the entry chunk, `au-icon`'s loader and the twelve core icon chunks, each 0.1 to 0.4 KB; a page downloads a core icon only when a component renders it. A consumer of `au-alert` alone emits the same twelve chunks and no sentinel (`zodiac-virgo`, `a-arrow-down`: quoted keys of the names object and of the import map).
 
 ### Using `ICONS`
 

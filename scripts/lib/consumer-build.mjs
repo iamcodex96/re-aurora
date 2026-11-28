@@ -16,14 +16,23 @@ export function formatBytes(bytes) {
 }
 
 /**
- * Builds a consumer that imports every module in `imports` and keeps them all from tree-shaking.
- * Resolves with `{ files, totalBytes, totalGzip }`, where each file is `{ name, type, bytes, gzip,
- * source }` (`source` is the text of chunks and CSS, undefined for binary assets). Rejects with an
- * error that names the specifier when the build resolves one that `rejectSpecifiers` matches.
+ * Builds a consumer that imports every module in `imports` and keeps them all from tree-shaking, or,
+ * when `entry` is given, one whose entry module is exactly that source (it can import the package and
+ * `@lucide/icons`, both linked into the temporary `node_modules`). Resolves with `{ files, totalBytes,
+ * totalGzip }`, where each file is `{ name, type, bytes, gzip, source, isEntry, imports, moduleIds }`
+ * (`source` is the text of chunks and CSS, undefined for binary assets; `imports` are a chunk's static
+ * imports and `moduleIds` the source modules bundled into it). Rejects with an error that names the
+ * specifier when the build resolves one that `rejectSpecifiers` matches.
  *
- * @param {{ root: string, imports: string[], rejectSpecifiers?: RegExp[], minify?: boolean }} options
+ * @param {{ root: string, imports?: string[], entry?: string, rejectSpecifiers?: RegExp[], minify?: boolean }} options
  */
-export async function buildConsumer({ root, imports, rejectSpecifiers = [], minify = true }) {
+export async function buildConsumer({
+  root,
+  imports = [],
+  entry: entrySource,
+  rejectSpecifiers = [],
+  minify = true,
+}) {
   // Vite comes from the repository's devDependencies, not from the temporary directory.
   const { build } = await import(
     pathToFileURL(createRequire(join(root, 'package.json')).resolve('vite')).href
@@ -31,11 +40,19 @@ export async function buildConsumer({ root, imports, rejectSpecifiers = [], mini
   const directory = await mkdtemp(join(tmpdir(), 'aurora-consumer-'));
   try {
     await mkdir(join(directory, 'node_modules', '@re-code'), { recursive: true });
+    await mkdir(join(directory, 'node_modules', '@lucide'), { recursive: true });
     await symlink(root, join(directory, 'node_modules', '@re-code', 'aurora'), 'dir');
-    const entry = [
-      ...imports.map((specifier, index) => `import * as m${index} from '${specifier}';`),
-      `globalThis.__consumer = [${imports.map((_, index) => `m${index}`).join(', ')}];`,
-    ].join('\n');
+    await symlink(
+      join(root, 'node_modules', '@lucide', 'icons'),
+      join(directory, 'node_modules', '@lucide', 'icons'),
+      'dir',
+    ).catch(() => undefined);
+    const entry =
+      entrySource ??
+      [
+        ...imports.map((specifier, index) => `import * as m${index} from '${specifier}';`),
+        `globalThis.__consumer = [${imports.map((_, index) => `m${index}`).join(', ')}];`,
+      ].join('\n');
     await writeFile(
       join(directory, 'index.html'),
       '<script type="module" src="/main.js"></script>\n',
@@ -70,6 +87,9 @@ export async function buildConsumer({ root, imports, rejectSpecifiers = [], mini
           bytes: buffer.length,
           gzip: gzipSize(buffer),
           source: typeof content === 'string' ? content : undefined,
+          isEntry: item.type === 'chunk' && item.isEntry,
+          imports: item.type === 'chunk' ? item.imports : [],
+          moduleIds: item.type === 'chunk' ? item.moduleIds : [],
         });
       }
     }

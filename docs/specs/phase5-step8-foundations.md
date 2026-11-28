@@ -1,6 +1,6 @@
 # Phase 5, Step 8: cross-cutting foundations (spec)
 
-Status: implemented (2026-11-28), all 25 tasks of section 11. The owner accepted the designer's recommendations in advance, so every item was decided. What stays open is listed in the roadmap (Step 8 follow-ups, Part B and Phase 6), and the open questions of section 13 kept their non-blocking defaults. The notes at the end of section 11 record where the implementation differs in detail from the text above.
+Status: implemented (2026-11-28), all 25 tasks of section 11. The owner accepted the designer's recommendations in advance, so every item was decided. What stays open is listed in the roadmap (Step 8 follow-ups, Part B and Phase 6), and the open questions of section 13 kept their non-blocking defaults. The notes at the end of section 11 record where tasks 22 to 25 differ in detail from the text above; earlier tasks are recorded in their commit messages.
 
 Scope (roadmap Step 8, in this order):
 

@@ -2,7 +2,7 @@
 // `scripts/check-utility-size.mjs` (budgets). Spec: docs/specs/phase5-step8-foundations.md, section 9.
 import { gzipSync } from 'node:zlib';
 
-/** UT-D6: baseline (36,051 / 5,6xx / 30,xxx B gzip at the time of writing) plus about 1.5 %. */
+/** UT-D6: baseline (36,051 / 6,991 / 29,035 B gzip, measured when the layers landed) plus about 1.5 %. */
 export const UTILITY_BUDGETS = Object.freeze({
   'utilities.css': 36_500,
   'utilities/base.css': 7_500,

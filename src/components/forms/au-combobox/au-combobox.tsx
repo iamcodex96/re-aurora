@@ -130,6 +130,8 @@ export class AuCombobox {
   @State() private focused = false;
   @State() private nativeInvalid = false;
   @State() private hasInteracted = false;
+  /** CX-D3: the user edited the text since the last commit, revert or programmatic write of `query`. */
+  @State() private queryEdited = false;
 
   private readonly baseId = createControlId('combobox');
   private readonly inputId = this.baseId;
@@ -154,6 +156,8 @@ export class AuCombobox {
   private rememberedValue: string | undefined;
   private rememberedLabel = '';
   private textAtFocus = '';
+  /** True only while `handleInput` writes `query`, so the `query` watcher can tell a user edit apart. */
+  private writingFromInput = false;
   private lastActive: string | undefined;
   private loaded = false;
 
@@ -211,6 +215,7 @@ export class AuCombobox {
     this.hasInteracted = false;
     this.focused = false;
     this.value = this.initialValue;
+    this.queryEdited = false;
     this.query = this.labelFor(this.value) ?? '';
     this.open = false;
     this.syncFormState();
@@ -250,6 +255,7 @@ export class AuCombobox {
   @Watch('query')
   @Watch('filter')
   private resultsChanged(): void {
+    if (!this.writingFromInput) this.queryEdited = false;
     this.activeValue = undefined;
   }
 
@@ -335,7 +341,16 @@ export class AuCombobox {
 
   /** The rendered options: the filter applied to the valid options. */
   private get visibleOptions(): ComboboxOption[] {
-    return filterOptions(this.items, this.query, this.safeFilter, this.locale);
+    return filterOptions(this.items, this.filterText, this.safeFilter, this.locale);
+  }
+
+  /**
+   * CX-D3: the text the filter uses. While `query` is the selected option's label and the user has
+   * not edited it, it is empty, so the popup lists every option (the selected one is active).
+   */
+  private get filterText(): string {
+    if (this.queryEdited || this.value === '') return this.query;
+    return this.query === this.labelFor(this.value) ? '' : this.query;
   }
 
   /** The active option of `visible`: the remembered one when it is still enabled, else the first enabled. */
@@ -389,6 +404,7 @@ export class AuCombobox {
     this.rememberedLabel = option.label;
     this.hasInteracted = true;
     this.value = option.value;
+    this.queryEdited = false;
     this.query = option.label;
     this.closePopup();
     this.syncFormState();
@@ -396,6 +412,7 @@ export class AuCombobox {
   }
 
   private clearSelection(): void {
+    this.queryEdited = false;
     this.query = '';
     if (this.value === '') return;
     this.value = '';
@@ -405,6 +422,7 @@ export class AuCombobox {
 
   /** CX-D5: an emptied input clears the value; any other text reverts to the selected label. */
   private settleText(): void {
+    this.queryEdited = false;
     if (this.query.trim() === '') {
       this.clearSelection();
       return;
@@ -431,7 +449,10 @@ export class AuCombobox {
   private handleInput = (event: Event): void => {
     const input = event.currentTarget as HTMLInputElement;
     this.hasInteracted = true;
+    this.writingFromInput = true;
     this.query = input.value;
+    this.writingFromInput = false;
+    this.queryEdited = true;
     this.openPopup();
   };
 

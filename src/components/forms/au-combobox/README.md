@@ -41,7 +41,7 @@ Defaults of the texts: `{count} results`, `1 result`, `No results` and `Loading�
 
 **Options (CX-D2).** An entry that is not an object, or that lacks a string `value` or a non-blank `label`, is dropped with one warning per document (`au-combobox:option`). With a repeated `value` the first entry wins. There is no light-DOM `<option>` source in v1.
 
-**Filtering (CX-D3).** The label is compared case-insensitively after `toLocaleLowerCase` of the closest `lang` and NFKD normalization with the combining marks removed, so `e` matches `é`. An empty query shows every option.
+**Filtering (CX-D3).** The label is compared case-insensitively after `toLocaleLowerCase` of the closest `lang` and NFKD normalization with the combining marks removed, so `e` matches `é`. An empty query shows every option, and so does an unedited one: while the input shows the selected option's label and the user has not edited it since the last commit, revert or programmatic write, the popup lists every option with the selected one active. The first user edit starts filtering.
 
 ## Events
 

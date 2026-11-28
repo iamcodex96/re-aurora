@@ -740,3 +740,99 @@ describe('Given au-combobox states', () => {
     expect(part(root, 'error')).toHaveAttribute('aria-live', 'polite');
   });
 });
+
+describe('Given au-combobox reopened on an unedited selected label', () => {
+  const FAKE_TIMERS: { toFake: Array<'setTimeout' | 'clearTimeout' | 'Date'> } = {
+    toFake: ['setTimeout', 'clearTimeout', 'Date'],
+  };
+  const ALL = ['Germany', 'France', 'Finland', 'Éire'];
+  async function settle(waitForChanges: () => Promise<void>, ms = 0): Promise<void> {
+    await vi.advanceTimersByTimeAsync(ms);
+    await waitForChanges();
+  }
+  const WRITE = ANNOUNCE_SETTLE + ANNOUNCE_GAP;
+
+  it('AC-7.CX19 When ArrowDown opens a combobox showing Finland, Then every option is listed with Finland active and 4 results announced, and the first edit filters', async () => {
+    vi.useFakeTimers(FAKE_TIMERS);
+    const { root, waitForChanges } = await renderCombobox({ value: 'fi' });
+    await settle(waitForChanges, WRITE + 500);
+    expect(root.query).toBe('Finland');
+    const recorder = recordAnnouncements(document);
+
+    dispatch(input(root), 'focus', {});
+    press(root, 'ArrowDown');
+    await settle(waitForChanges, WRITE);
+
+    expect(root.open).toBe(true);
+    expect(optionLabels(root)).toEqual(ALL);
+    expect(activeLabel(root)).toBe('Finland');
+    expect(optionByLabel(root, 'Finland')).toHaveAttribute('aria-selected', 'true');
+    expect(recorder.records.map(({ text }) => text)).toEqual(['4 results']);
+
+    // The first user edit starts filtering, even though the text is one character from the label.
+    type(root, 'Finlan');
+    await settle(waitForChanges, WRITE);
+    recorder.stop();
+    expect(optionLabels(root)).toEqual(['Finland']);
+  });
+
+  it('AC-7.CX19 When the edit is abandoned with Escape and a blur, Then reopening lists every option again', async () => {
+    const { root, waitForChanges } = await renderCombobox({ value: 'fi' });
+    dispatch(input(root), 'focus', {});
+    press(root, 'ArrowDown');
+    await waitForChanges();
+    type(root, 'Finlan');
+    await waitForChanges();
+    expect(optionLabels(root)).toEqual(['Finland']);
+
+    press(root, 'Escape');
+    await waitForChanges();
+    expect(root.open).toBe(false);
+    dispatch(input(root), 'blur', {});
+    await waitForChanges();
+    expect(root.query).toBe('Finland');
+
+    dispatch(input(root), 'focus', {});
+    press(root, 'ArrowDown');
+    await waitForChanges();
+    expect(root.open).toBe(true);
+    expect(optionLabels(root)).toEqual(ALL);
+    expect(activeLabel(root)).toBe('Finland');
+  });
+
+  it('AC-7.CX19 When a new selection is committed, Then reopening lists every option', async () => {
+    const { root, waitForChanges } = await renderCombobox({ value: 'fi' });
+    dispatch(input(root), 'focus', {});
+    type(root, 'ger');
+    await waitForChanges();
+    expect(optionLabels(root)).toEqual(['Germany']);
+    press(root, 'Enter');
+    await waitForChanges();
+    expect(root.query).toBe('Germany');
+
+    press(root, 'ArrowDown');
+    await waitForChanges();
+    expect(optionLabels(root)).toEqual(ALL);
+    expect(activeLabel(root)).toBe('Germany');
+  });
+
+  it('AC-7.CX19 When filter is none, Then the list is the options as given in every step', async () => {
+    const { root, waitForChanges } = await renderCombobox({ value: 'fi', filter: 'none' });
+    dispatch(input(root), 'focus', {});
+    press(root, 'ArrowDown');
+    await waitForChanges();
+    expect(optionLabels(root)).toEqual(ALL);
+
+    type(root, 'Finlan');
+    await waitForChanges();
+    expect(optionLabels(root)).toEqual(ALL);
+
+    press(root, 'Escape');
+    dispatch(input(root), 'blur', {});
+    await waitForChanges();
+    dispatch(input(root), 'focus', {});
+    press(root, 'ArrowDown');
+    await waitForChanges();
+    expect(optionLabels(root)).toEqual(ALL);
+  });
+});

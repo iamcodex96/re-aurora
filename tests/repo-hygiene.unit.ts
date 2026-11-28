@@ -72,7 +72,7 @@ describe('Step 0 — Housekeeping', () => {
         }
       >;
     };
-    const rootEntry = lock.packages[''];
+    const rootEntry = lock.packages['']!;
     expect(rootEntry.dependencies?.['@re-code/flux']).toBeUndefined();
     expect(rootEntry.dependencies?.rxjs).toBeUndefined();
     expect(rootEntry.peerDependencies).toEqual(manifest.peerDependencies);

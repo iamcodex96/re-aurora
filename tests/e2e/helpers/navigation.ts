@@ -137,6 +137,16 @@ export async function expectNoSeriousViolations(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
+/** axe (WCAG A and AA) inside one region of the page: any violation, whatever its impact. */
+export async function expectNoViolationsIn(page: Page, selector: string): Promise<void> {
+  const results = await analyze(
+    new AxeBuilder({ page })
+      .include(selector)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']),
+  );
+  expect(results.violations).toEqual([]);
+}
+
 /** axe `color-contrast` only: any violation, whatever its impact. */
 export async function expectNoContrastViolations(page: Page): Promise<void> {
   const results = await analyze(new AxeBuilder({ page }).withRules(['color-contrast']));

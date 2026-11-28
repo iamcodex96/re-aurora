@@ -133,6 +133,30 @@ export const Usage: Story = {
           </au-card>
         </div>
       </section>
+
+      <section class="card-usage__section" data-section="link-card">
+        ${usageHeading(
+          '03 / LINK CARD',
+          'A card that is one link',
+          html`Put one native <code>&lt;a class="aurora-card-link"&gt;</code> in the heading. The
+            whole card becomes the link: one tab stop, one accessible name. A secondary control
+            needs <code>position: relative; z-index: 1</code>.`,
+        )}
+        <div class="card-usage__link-card">
+          <au-card variant=${CARD_VARIANT.outlined} padding=${PADDING.medium}>
+            <h3 slot="header">
+              <a class="aurora-card-link" href="#link-card-target">Quarterly report</a>
+            </h3>
+            <p id="link-card-target">
+              The heading link covers this card. Text inside the card cannot be selected by
+              dragging.
+            </p>
+            <div slot="footer">
+              <au-button class="card-usage__action" variant="outline" size="small">Share</au-button>
+            </div>
+          </au-card>
+        </div>
+      </section>
     </main>
   `,
 };

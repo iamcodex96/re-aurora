@@ -95,6 +95,19 @@ if (missingUtilities.length > 0) {
   );
 }
 
+// AC-8.CD7 (package level): the stretched-link pattern of the link card lives in the global
+// stylesheet, so a light-DOM link in a card slot can use it (CD-D1, CD-D2).
+const requiredCardLinkRules = [
+  '.aurora-card-link::after',
+  '.aurora-card-link:focus-visible::after',
+];
+const missingCardLinkRules = requiredCardLinkRules.filter((rule) => !css.includes(rule));
+if (missingCardLinkRules.length > 0) {
+  throw new Error(
+    `AC-8.CD7: dist/styles.css is missing the link card rules:\n- ${missingCardLinkRules.join('\n- ')}`,
+  );
+}
+
 // AC-8.UT5 (package level): the prebuilt layers split the full file exactly (UT-D3).
 const readBuilt = async (path) => {
   try {

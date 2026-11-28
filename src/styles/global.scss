@@ -22,3 +22,25 @@ body {
 au-tab-panel:not(:defined) {
   display: none;
 }
+
+// Link card (Step 8, CD-D1 to CD-D3): put one native <a class="aurora-card-link"> in the heading of an
+// <au-card>. Its ::after covers the card, so the whole card is one link with one tab stop and one
+// accessible name. au-card's container is the containing block (position: relative). The radius is
+// explicit, because a pseudo-element inherits it from the <a>, not from the card.
+.aurora-card-link::after {
+  border-radius: calc(var(--aurora-card-radius, var(--aurora-radius-lg, 0.75rem)) - 1px);
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+// The ring is drawn on the overlay and inset, because the card clips its overflow. Forced colors use
+// the Highlight value of --aurora-focus-ring-color already.
+.aurora-card-link:focus-visible {
+  outline: none;
+}
+
+.aurora-card-link:focus-visible::after {
+  outline: var(--aurora-focus-ring-width, 2px) solid var(--aurora-focus-ring-color, Highlight);
+  outline-offset: calc(-1 * var(--aurora-focus-ring-width, 2px));
+}

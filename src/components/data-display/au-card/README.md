@@ -25,6 +25,29 @@ Framework-neutral HTML can still use the serialized values:
 <au-card variant="outlined" padding="medium">Content</au-card>
 ```
 
+## Link card
+
+To make the whole card one link, put one native `<a>` with the class `aurora-card-link` in the heading. The class comes from `@re-code/aurora/styles.css`. There is no new property: the card stays a plain container.
+
+```html
+<au-card variant="outlined">
+  <h3 slot="header"><a class="aurora-card-link" href="/reports/q3">Quarterly report</a></h3>
+  <p>Summary text.</p>
+  <div slot="footer">
+    <button type="button" style="position: relative; z-index: 1">Share</button>
+  </div>
+</au-card>
+```
+
+How it works: the link's `::after` stretches over the card's container, which is `position: relative`, so a click anywhere on the card follows the link. The card has one link, one tab stop, and one accessible name, which is the heading text. It does not get a role, and the host keeps no `tabindex`.
+
+- **Focus ring.** The ring is drawn on the overlay and is inset, because the card clips its overflow. It uses `--aurora-focus-ring-width` and `--aurora-focus-ring-color` (`Highlight` in forced colors), and it shows for keyboard focus only (`:focus-visible`).
+- **Secondary controls.** A button or link inside the card sits under the overlay. Give it `position: relative; z-index: 1` in your own CSS so that it stays clickable.
+- **Limits.** Text inside the card cannot be selected by dragging, because the overlay covers it. The overlay radius is the card radius minus the 1px border (`--aurora-card-radius`).
+- **Hover.** There is no hover style by default. A recipe: `au-card:has(.aurora-card-link:hover) { --aurora-card-border-color: var(--aurora-color-primary); }`.
+
+The `Usage` story of `Data Display/Card` has a runnable `link-card` section.
+
 ## Properties
 
 | Property  | Values                                                                                                              | Default   | Description                                                                                                                                                                                                                                     |
@@ -71,4 +94,4 @@ Framework-neutral HTML can still use the serialized values:
 
 ## Accessibility
 
-The card does not impose an ARIA role or heading level. Use semantic headings, lists, links, and other native elements inside its slots according to the content. The component respects forced-colors mode and does not make a non-interactive card appear interactive.
+The card does not impose an ARIA role or heading level. Use semantic headings, lists, links, and other native elements inside its slots according to the content. The component respects forced-colors mode and does not make a non-interactive card appear interactive. A link card (see above) has one link named by its heading, and keeps the card as a `generic` container.

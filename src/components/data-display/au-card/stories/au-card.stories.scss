@@ -62,6 +62,7 @@
 }
 
 .card-usage {
+  background: var(--aurora-color-canvas, #fff);
   color: var(--aurora-color-text, #202733);
   margin: 0 auto;
   max-width: 72rem;
@@ -158,4 +159,24 @@
   .card-usage__composition {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.card-usage__link-card {
+  max-width: 24rem;
+}
+
+.card-usage__link-card .aurora-card-link {
+  color: var(--aurora-color-text, inherit);
+  text-decoration: none;
+}
+
+// A secondary control sits above the link's overlay (README, "Link card").
+.card-usage__action {
+  position: relative;
+  z-index: 1;
+}
+
+// Optional hover recipe: the link's overlay covers the card, so the card reacts to the link.
+.card-usage__link-card au-card:has(.aurora-card-link:hover) {
+  --aurora-card-border-color: var(--aurora-color-primary, #3157a4);
 }

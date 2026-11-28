@@ -17,6 +17,13 @@ export interface AxNode {
   invalid: 'true' | 'false' | 'grammar' | 'spelling' | undefined;
   /** True when the node is disabled (`disabled` property, or `aria-disabled`). False otherwise. */
   disabled: boolean;
+  /** The node's numeric value (`aria-valuenow`, or the native value of a range), when it has one. */
+  value: number | undefined;
+  /** The `orientation` property (`aria-orientation`), for example `vertical` for a separator bar. */
+  orientation: 'horizontal' | 'vertical' | undefined;
+  /** The `valuemin` and `valuemax` properties. */
+  valueMin: number | undefined;
+  valueMax: number | undefined;
   /** The ids of the elements the node controls (`aria-controls`, `ariaControlsElements`), from its related nodes. */
   controls: string[];
   /** True when Chromium leaves the node out of the accessibility tree (for example under an open modal). */
@@ -31,6 +38,7 @@ interface CdpAxValue {
 }
 
 interface CdpAxNode {
+  value?: CdpAxValue;
   ignored?: boolean;
   ignoredReasons?: Array<{ name: string }>;
   role?: CdpAxValue;
@@ -38,6 +46,12 @@ interface CdpAxNode {
   description?: CdpAxValue;
   properties?: Array<{ name: string; value?: CdpAxValue }>;
 }
+
+const numberOf = (value: unknown): number | undefined =>
+  typeof value === 'number' ? value : undefined;
+
+const orientationOf = (value: unknown): 'horizontal' | 'vertical' | undefined =>
+  value === 'horizontal' || value === 'vertical' ? value : undefined;
 
 const text = (value: CdpAxValue | undefined): string | undefined =>
   typeof value?.value === 'string' ? value.value : undefined;
@@ -94,6 +108,10 @@ export async function axNode(page: Page, handle: ElementHandle): Promise<AxNode>
           ? invalid
           : undefined,
       disabled: property('disabled')?.value === true,
+      value: typeof ax.value?.value === 'number' ? ax.value.value : undefined,
+      orientation: orientationOf(property('orientation')?.value),
+      valueMin: numberOf(property('valuemin')?.value),
+      valueMax: numberOf(property('valuemax')?.value),
       controls: (property('controls')?.relatedNodes ?? []).flatMap((node) =>
         node.idref ? [node.idref] : [],
       ),

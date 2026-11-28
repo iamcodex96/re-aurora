@@ -120,6 +120,13 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Non-color cue, forced colors and motion.** The variant icon (`info`, `circle-check`, `triangle-alert`, `octagon-alert`) is always present. In forced colors a toast has a `CanvasText` border, `Canvas` background and `CanvasText` text, with `ButtonText` buttons and a `Highlight` focus outline. Under `prefers-reduced-motion` every transition is `0s`.
 - **Screen readers.** Announcement after region creation, a dedupe re-announcement, a `danger` toast and an announcement right after the region moves into a modal `au-dialog` are checked manually in Phase 6.
 
+### `au-card` link card
+
+- **One link.** The pattern (`<a class="aurora-card-link">` in the card's heading, README "Link card") makes the whole card one link: one tab stop, and an accessible name that is the heading text. The `au-card` host stays a `generic` container with no role and no `tabindex`. An `href` property that wrapped the whole card in an `<a>` would make all the card text the link's name and would forbid nested controls, so there is none.
+- **Focus.** The ring is drawn on the link's `::after` overlay and is inset (`--aurora-focus-ring-width`, `--aurora-focus-ring-color`), because the card clips its overflow. It appears for keyboard focus only (`:focus-visible`); a mouse click shows no ring. In forced colors the ring is `Highlight`.
+- **Secondary controls.** A button inside the card needs `position: relative; z-index: 1` to sit above the overlay. Its own name and tab stop are unchanged: Tab goes to the link, then to the button.
+- **Limits.** Text in the card cannot be selected by dragging. A screen reader still reads the card content in order; the link name is the heading only. Firefox, WebKit and screen-reader checks are Phase 6 items.
+
 ### `au-divider` separator
 
 - **Roles.** The base is `role="separator"`, with `aria-orientation="vertical"` only when vertical (Chromium reports `orientation` horizontal and vertical, `AC-6.DV8`). A labelled divider is named by its label through `aria-labelledby` (a separator named `Or`). `decorative` removes the role, the orientation and the name: an unlabelled decorative divider is ignored, and a decorative labelled one exposes its text as ordinary `StaticText` (visible text is never silent, WCAG 1.3.1). The lines are `aria-hidden`.

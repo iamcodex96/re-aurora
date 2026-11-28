@@ -27,6 +27,25 @@ Import `@re-code/aurora/styles.css` once in the application. This public stylesh
 
 CSS custom properties inherit across Shadow DOM boundaries. Ordinary page selectors do not reach into a component's shadow tree; use documented CSS parts or component tokens for deliberate internal customization.
 
+## Alias tokens, elevation and code tokens
+
+Some tokens are **aliases** of another token. `styles.css` declares them once, in a `:where(:root, [data-aurora-theme])` rule, so every theme root re-resolves them against its own values. A `var()` in a custom property is resolved where it is declared, so an alias declared only on `:root` would give a dark subtree (`applyTheme({ theme: 'dark' }, { target })`) the **light** value. Declaring the alias at each theme root fixes that. `:where()` adds no specificity, so a theme or a consumer override always wins. In forced colors the same selector sets `--aurora-focus-ring-color: Highlight !important`, so the alias rule cannot override the system color.
+
+| Alias                                                                                                                | Resolves to                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `--aurora-focus-ring-color`                                                                                          | `--aurora-color-focus`                                                                               |
+| `--aurora-elevation-raised`, `--aurora-elevation-floating`, `--aurora-elevation-overlay`                             | `--aurora-shadow-sm`, `--aurora-shadow-md`, `--aurora-shadow-lg`                                     |
+| `--aurora-color-code-surface`, `--aurora-color-code-text`, `--aurora-color-code-border`, `--aurora-color-code-muted` | `--aurora-color-canvas`, `--aurora-color-text`, `--aurora-color-border`, `--aurora-color-text-muted` |
+| `--aurora-font-family-code`, `--aurora-font-size-code`                                                               | `--aurora-font-family-mono`, `--aurora-font-size-sm`                                                 |
+
+`--aurora-focus-ring-width` and `--aurora-focus-ring-offset` (both `2px`) are plain values from `tokens.json` (`focusRing`). Their source is the token generators, not a theme file.
+
+**Elevation.** Components read the elevation token between their own property and the shadow token, for example `var(--aurora-dialog-shadow, var(--aurora-elevation-overlay, var(--aurora-shadow-lg, ...)))`. `au-card` (elevated variant) uses `raised`; `au-toast` and the open `au-navbar` panel use `floating`; `au-popover`, `au-menu`, the `au-combobox` popup and `au-dialog` use `overlay`. Set `--aurora-elevation-overlay: 0 0 0 1px currentColor` on any ancestor to change every overlay under it, or keep using a component property such as `--aurora-dialog-shadow` for one component. The minimal theme sets the shadow tokens to `none`, so all three elevations are `none` there.
+
+**Code surface.** `au-code-block` falls back to the code tokens before its older fallbacks, so one declaration, for example `--aurora-color-code-surface: #0b1020` on a docs page, restyles every code block, and `--aurora-code-block-background` on a host still wins. A theme that overrides the aliases changes them for its subtree. Syntax colors are not global tokens.
+
+**Glass dark focus.** In the glass theme with `data-aurora-color-scheme="dark"`, `--aurora-color-focus` is `#b6c7ff` (10.66:1 against the canvas); the earlier value was 2.78:1.
+
 ## Optional themes
 
 Import an optional theme stylesheet only when needed:
@@ -156,3 +175,30 @@ The Bootstrap 5 breakpoint map is available as `BREAKPOINTS` from `@re-code/auro
 The same mixins are forwarded by the main `@re-code/aurora/scss` entrypoint. Use `media-breakpoint-down`, `media-breakpoint-between` and `media-breakpoint-only` when a rule should apply only below, between, or inside specific breakpoint ranges.
 
 Available utility families: spacing, sizing, typography, display/flex, grid, positioning, colors and borders. They are opt-in; the default component stylesheet does not inject the utility catalogue into every consuming app. `dist/utilities.css` contains base utilities and their responsive variants; importing it is optional.
+
+### Selecting utilities, layers and purging
+
+`dist/utilities.css` is 36,051 B gzip (the tokens, the base rules of every family and the breakpoint variants; about 80 % of it is variants). Three ways to pay for less, none of which renames a class:
+
+1. **Prebuilt layers.** `@re-code/aurora/utilities/base.css` is the tokens plus the base (non-responsive) rules of every family (6,991 B gzip). `@re-code/aurora/utilities/responsive.css` is the breakpoint variants only (29,035 B gzip). `utilities.css` is `base.css` followed by `responsive.css`, so import both in that order, or just `utilities.css`. There are no per-family files, because concatenating them would put one family's responsive rules before another family's base rules.
+2. **Select in Sass.** `generate-utilities($families: all, $breakpoints: <the token breakpoints>, $layer: null)` emits only what you ask for, in the order of the full file. `$families` is `all` or a list drawn from `spacing`, `sizing`, `typography`, `flex`, `grid`, `borders`, `colors` and `positioning` (an unknown name is an error that names it). `$breakpoints` is a map such as `(md: 768px)`; `()` emits base rules only. `generate-all-utilities()` is `generate-utilities()`.
+
+   ```scss
+   @use 'pkg:@re-code/aurora/scss/utilities' as utilities;
+
+   @include utilities.emit-runtime-properties();
+   @include utilities.generate-utilities(
+     $families: (
+       spacing,
+       flex,
+     ),
+     $breakpoints: (
+       md: 768px,
+     ),
+     $layer: aurora-utilities
+   );
+   ```
+
+   `$layer` is opt-in: a name wraps the output in `@layer <name> { ... }`. Utilities in a layer lose to your unlayered CSS, so layering is never the default.
+
+3. **Purge in your bundler.** Aurora ships no class scanner: framework templates bind classes dynamically, and content scanning belongs to the application (PurgeCSS or Lightning CSS with a safelist for the classes you build at run time, for example `^(p|m|gap)-`). The class names are stable on purpose: `tests/foundations/utility-classes.snapshot.txt` lists every class of `utilities.css`, a removed or renamed class fails `npm run check:styles`, and an added class needs a deliberate snapshot update (`node scripts/check-styles.mjs --update-utility-snapshot`). `scripts/check-utility-size.mjs` (also in `check:styles`) holds each of the three files to a gzip budget.

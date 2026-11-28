@@ -1,6 +1,6 @@
 # Phase 5, Step 8: cross-cutting foundations (spec)
 
-Status: specified (2026-11-28). Not implemented. The owner accepted the designer's recommendations in advance, so every item below is decided. The only open points are listed in section 13, each with a default that does not block the work.
+Status: implemented (2026-11-28), all 25 tasks of section 11. The owner accepted the designer's recommendations in advance, so every item was decided. What stays open is listed in the roadmap (Step 8 follow-ups, Part B and Phase 6), and the open questions of section 13 kept their non-blocking defaults. The notes at the end of section 11 record where the implementation differs in detail from the text above.
 
 Scope (roadmap Step 8, in this order):
 
@@ -531,6 +531,14 @@ Every task: write the named criteria first and watch them fail for the right rea
 23. **Utility layers, snapshot and size.** AC-8.UT5 to UT8. Update `build-styles.mjs`, add the snapshot, `check-utility-size.mjs` and the exports. **Done when:** they pass.
 24. **Link card.** AC-8.CD1 to CD7. Add `position: relative` on `.card`, the `styles.css` rules, the README section and the `Usage` section. **Done when:** they are green.
 25. **Docs and roadmap.** Section 12. Run `npm run check`. **Done when:** it passes, the roadmap boxes are ticked, and the follow-up items are added.
+
+**Implementation notes (tasks 22 to 25).**
+
+- `src/scss/utilities/_index.scss` forwards `emit-runtime-properties` as well as the utility mixins, so a consumer that uses the Sass entry alone can also emit the runtime properties.
+- `dist/utilities/base.css` is compiled from its own entry, `src/styles/utilities-base.scss` (tokens plus `generate-utilities($breakpoints: ())`). `responsive.css` is the rest of the full output after that prefix (`build-styles.mjs` fails if the full file does not start with the base output), so `base.css` ends with one newline and `base.css` + `\n` + `responsive.css` is `utilities.css`.
+- The layer split, the class-name snapshot (with `--update-utility-snapshot`) and the budgets are pure functions in `scripts/lib/utility-checks.mjs`, unit-tested in `tests/foundations/utility-checks.unit.ts`. `check:styles` runs `check-styles.mjs` (UT5, UT6, CD7) and `check-utility-size.mjs` (UT7). The measured baseline on the build of this task, before and after: `utilities.css` 36,051 B gzip (331,661 B raw, byte-identical), `base.css` 6,991 B, `responsive.css` 29,035 B.
+- `AC-8.CD2` accepts the role `none` as well as `generic` for the card host: Chromium reports an element with no role as `none` when it leaves it out of the accessibility tree. `AC-8.CD3` stops the link's default action before the mouse click, because the fragment navigation moves focus away from the link, and reads `:focus` and `:focus-visible` after the click.
+- `AC-8.CD5` runs axe over the `link-card` section only (any impact). The `Usage` story now paints the themed canvas (`.card-usage` background), as the breadcrumb stories do (DD-18); without it the dark themes failed color contrast against Storybook's white page.
 
 ## 12. Files and docs
 

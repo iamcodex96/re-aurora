@@ -1,0 +1,163 @@
+.progress-story-stage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, inherit);
+  font-family: var(--aurora-font-family-body, sans-serif);
+  padding: 2rem;
+}
+
+.progress-story-grid {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, inherit);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 2rem;
+}
+
+.progress-story-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.progress-story__caption {
+  color: var(--aurora-color-text-muted, #566273);
+  font-family: var(--aurora-font-family-small, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+@media (max-width: 48rem) {
+  .progress-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}
+
+.progress-usage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+  font-family: var(--aurora-font-family-body, sans-serif);
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.progress-usage__intro {
+  margin-bottom: 2.5rem;
+  max-width: 54rem;
+}
+
+.progress-usage__eyebrow,
+.progress-usage__heading > span {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.progress-usage__intro h1 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.progress-usage__intro > p:last-child,
+.progress-usage__heading p {
+  color: var(--aurora-color-text-muted, #566273);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.progress-usage__section {
+  border-top: 1px solid var(--aurora-color-border, #d4d9e1);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.progress-usage__heading {
+  margin-bottom: 1rem;
+  max-width: 52rem;
+}
+
+.progress-usage__heading h2 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.progress-usage__row {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.progress-usage__sample {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  width: 16rem;
+}
+
+.progress-usage__sample--wide {
+  width: 24rem;
+}
+
+.progress-usage code {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.progress-usage__region {
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  padding: 1rem;
+}
+
+.progress-usage__region h3 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.progress-usage__status {
+  color: var(--aurora-color-text-muted, #566273);
+  margin: 0.75rem 0;
+}
+
+/* Plain native controls, so the samples show the pattern and not a component. */
+.progress-usage__button {
+  background: var(--aurora-color-surface, #ffffff);
+  border: 1px solid var(--aurora-color-border, #d4d9e1);
+  border-radius: var(--aurora-radius-sm, 0.375rem);
+  color: var(--aurora-color-text, #202733);
+  cursor: pointer;
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+}
+
+.progress-usage__themed {
+  --aurora-progress-fill: var(--aurora-color-success, #1b7f4a);
+  --aurora-progress-track: color-mix(
+    in srgb,
+    var(--aurora-color-success, #1b7f4a) 20%,
+    var(--aurora-color-canvas, #ffffff)
+  );
+  --aurora-progress-radius: 0.125rem;
+  --aurora-progress-block-size: 0.75rem;
+}
+
+.progress-usage__run {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}

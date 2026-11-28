@@ -1,6 +1,6 @@
 # Phase 5, Step 9: `au-progress` and `au-spinner` (re-evaluation and spec)
 
-Status: **`au-progress`: BUILD, specified, not implemented** (2026-11-28). **`au-spinner`: KEEP DEFERRED** (updated verdict, section 2). Scope: the Step 3 roadmap item "Revisit `au-spinner` / `au-progress` against the spec's conditions with new evidence from the `re;Flux` docs frontend (3 `UiProgressLinear` uses plus benchmark-run and lazy-route loading states)". The previous verdict and its revisit conditions are in [`phase5-step3-feedback.md`](phase5-step3-feedback.md), "Verdict: `au-spinner` and `au-progress`". The verdict stays with this repository's admission criteria (`docs/COMPONENT_CATALOG.md`).
+Status: **`au-progress`: BUILD, implemented** (2026-11-29). **`au-spinner`: KEEP DEFERRED** (updated verdict, section 2). Scope: the Step 3 roadmap item "Revisit `au-spinner` / `au-progress` against the spec's conditions with new evidence from the `re;Flux` docs frontend (3 `UiProgressLinear` uses plus benchmark-run and lazy-route loading states)". The previous verdict and its revisit conditions are in [`phase5-step3-feedback.md`](phase5-step3-feedback.md), "Verdict: `au-spinner` and `au-progress`". The verdict stays with this repository's admission criteria (`docs/COMPONENT_CATALOG.md`).
 
 Companion specs: [`phase5-step9-skeleton.md`](phase5-step9-skeleton.md), [`phase5-step9-link-verdict.md`](phase5-step9-link-verdict.md).
 
@@ -182,6 +182,7 @@ A scratchpad custom element whose open shadow root holds `<progress aria-label="
 **Parts:** `base`, `header`, `label`, `value`, `progress`. (`::part(progress)` reaches the element; its vendor pseudo-elements stay internal, use the custom properties.)
 
 - **Contrast:** label and readout text at least 4.5:1 on the canvas in all six theme combinations; the fill at least **3:1 against the track** (WCAG 1.4.11, the fill is the graphic that conveys the value). Not measured yet. **Pre-decided fallback** if AC-9.PG13 fails in a theme: lower the track tint from 12% to 8% first; if that is still short, add a 1px `--aurora-color-border` outline to the track (the forced-colors border, always on). The executer applies the first step that passes and records it here.
+  **Measured 2026-11-29 (Chromium, six themes, the default 12% track):** the fill against the track is 5.19 (default), 7.00 (dark), 5.17 (glass), 12.76 (minimal), 7.56 (glass dark) and 13.69 (minimal dark), all above 3:1, so **neither fallback was applied**: the track tint stays 12% and there is no track outline.
 - **Forced colors, reduced motion:** PG-D12, PG-D13.
 - **RTL:** the fill grows from the inline start (native behavior under `direction: rtl`), the indeterminate segment travels toward the inline end, the readout sits at the inline end of the header.
 

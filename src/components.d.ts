@@ -30,6 +30,7 @@ import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.cons
 import { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 import { NumberInputSize } from "./components/forms/au-number-input/au-number-input.constants";
 import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
+import { ProgressSize } from "./components/feedback/au-progress/au-progress.constants";
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
@@ -71,6 +72,7 @@ export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.cons
 export { AuNavbarToggleDetail } from "./components/navigation/au-navbar/au-navbar.types";
 export { NumberInputSize } from "./components/forms/au-number-input/au-number-input.constants";
 export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au-popover/au-popover.types";
+export { ProgressSize } from "./components/feedback/au-progress/au-progress.constants";
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
@@ -1154,6 +1156,47 @@ export namespace Components {
           * Sets `open = true`. Does nothing when the popover is already open.
          */
         "show": () => Promise<void>;
+    }
+    /**
+     * A linear progress bar that wraps a native `<progress>` in its shadow root, so the role, the value
+     * and the indeterminate mode come from the platform. The component adds a required name (a visible
+     * label or a hidden one), a readout tied to the value, one owner of `aria-valuetext`, themed
+     * cross-engine styling, and the reduced-motion and forced-colors rules. It never announces: use
+     * `announce()` for milestones (start, done, failure).
+     */
+    interface AuProgress {
+        /**
+          * Hides the visible label; the name stays on the bar as `aria-label`.
+          * @default false
+         */
+        "hideLabel": boolean;
+        /**
+          * The accessible name (required). Shown above the bar, or kept as the bar's `aria-label` with `hide-label`. A host `aria-label` is not forwarded.
+         */
+        "label"?: string;
+        /**
+          * The maximum, 100 by default. A value that is not a number above zero renders 100 and warns once.
+          * @default 100
+         */
+        "max"?: number;
+        /**
+          * Shows a visible, `aria-hidden` readout: `value-text` when set, else the localized percent.
+          * @default false
+         */
+        "showValue": boolean;
+        /**
+          * `small` (0.25rem) or `medium` (0.5rem); any other thickness is `--aurora-progress-block-size`.
+          * @default 'medium'
+         */
+        "size": ProgressSize;
+        /**
+          * The current value, clamped to `[0, max]`. Unset, empty or not a finite number is indeterminate (no value).
+         */
+        "value"?: number | undefined;
+        /**
+          * Text for `aria-valuetext` and for the visible readout (for example `2 of 5 steps`). Blank means none.
+         */
+        "valueText"?: string;
     }
     interface AuRadio {
         /**
@@ -2302,6 +2345,19 @@ declare global {
         prototype: HTMLAuPopoverElement;
         new (): HTMLAuPopoverElement;
     };
+    /**
+     * A linear progress bar that wraps a native `<progress>` in its shadow root, so the role, the value
+     * and the indeterminate mode come from the platform. The component adds a required name (a visible
+     * label or a hidden one), a readout tied to the value, one owner of `aria-valuetext`, themed
+     * cross-engine styling, and the reduced-motion and forced-colors rules. It never announces: use
+     * `announce()` for milestones (start, done, failure).
+     */
+    interface HTMLAuProgressElement extends Components.AuProgress, HTMLStencilElement {
+    }
+    var HTMLAuProgressElement: {
+        prototype: HTMLAuProgressElement;
+        new (): HTMLAuProgressElement;
+    };
     interface HTMLAuRadioElement extends Components.AuRadio, HTMLStencilElement {
     }
     var HTMLAuRadioElement: {
@@ -2515,6 +2571,7 @@ declare global {
         "au-navbar": HTMLAuNavbarElement;
         "au-number-input": HTMLAuNumberInputElement;
         "au-popover": HTMLAuPopoverElement;
+        "au-progress": HTMLAuProgressElement;
         "au-radio": HTMLAuRadioElement;
         "au-radio-group": HTMLAuRadioGroupElement;
         "au-segmented-control": HTMLAuSegmentedControlElement;
@@ -3613,6 +3670,47 @@ declare namespace LocalJSX {
          */
         "placement"?: PopoverPlacement;
     }
+    /**
+     * A linear progress bar that wraps a native `<progress>` in its shadow root, so the role, the value
+     * and the indeterminate mode come from the platform. The component adds a required name (a visible
+     * label or a hidden one), a readout tied to the value, one owner of `aria-valuetext`, themed
+     * cross-engine styling, and the reduced-motion and forced-colors rules. It never announces: use
+     * `announce()` for milestones (start, done, failure).
+     */
+    interface AuProgress {
+        /**
+          * Hides the visible label; the name stays on the bar as `aria-label`.
+          * @default false
+         */
+        "hideLabel"?: boolean;
+        /**
+          * The accessible name (required). Shown above the bar, or kept as the bar's `aria-label` with `hide-label`. A host `aria-label` is not forwarded.
+         */
+        "label"?: string;
+        /**
+          * The maximum, 100 by default. A value that is not a number above zero renders 100 and warns once.
+          * @default 100
+         */
+        "max"?: number;
+        /**
+          * Shows a visible, `aria-hidden` readout: `value-text` when set, else the localized percent.
+          * @default false
+         */
+        "showValue"?: boolean;
+        /**
+          * `small` (0.25rem) or `medium` (0.5rem); any other thickness is `--aurora-progress-block-size`.
+          * @default 'medium'
+         */
+        "size"?: ProgressSize;
+        /**
+          * The current value, clamped to `[0, max]`. Unset, empty or not a finite number is indeterminate (no value).
+         */
+        "value"?: number | undefined;
+        /**
+          * Text for `aria-valuetext` and for the visible readout (for example `2 of 5 steps`). Blank means none.
+         */
+        "valueText"?: string;
+    }
     interface AuRadio {
         /**
           * Whether the radio is selected. Written by the group; a consumer write selects or clears through the group.
@@ -4665,6 +4763,15 @@ declare namespace LocalJSX {
         "open": boolean;
         "placement": PopoverPlacement;
     }
+    interface AuProgressAttributes {
+        "label": string;
+        "hideLabel": boolean;
+        "value": number | undefined;
+        "max": number;
+        "valueText": string;
+        "showValue": boolean;
+        "size": ProgressSize;
+    }
     interface AuRadioAttributes {
         "value": string;
         "label": string;
@@ -4888,6 +4995,7 @@ declare namespace LocalJSX {
         "au-navbar": Omit<AuNavbar, keyof AuNavbarAttributes> & { [K in keyof AuNavbar & keyof AuNavbarAttributes]?: AuNavbar[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `attr:${K}`]?: AuNavbarAttributes[K] } & { [K in keyof AuNavbar & keyof AuNavbarAttributes as `prop:${K}`]?: AuNavbar[K] };
         "au-number-input": Omit<AuNumberInput, keyof AuNumberInputAttributes> & { [K in keyof AuNumberInput & keyof AuNumberInputAttributes]?: AuNumberInput[K] } & { [K in keyof AuNumberInput & keyof AuNumberInputAttributes as `attr:${K}`]?: AuNumberInputAttributes[K] } & { [K in keyof AuNumberInput & keyof AuNumberInputAttributes as `prop:${K}`]?: AuNumberInput[K] };
         "au-popover": Omit<AuPopover, keyof AuPopoverAttributes> & { [K in keyof AuPopover & keyof AuPopoverAttributes]?: AuPopover[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `attr:${K}`]?: AuPopoverAttributes[K] } & { [K in keyof AuPopover & keyof AuPopoverAttributes as `prop:${K}`]?: AuPopover[K] };
+        "au-progress": Omit<AuProgress, keyof AuProgressAttributes> & { [K in keyof AuProgress & keyof AuProgressAttributes]?: AuProgress[K] } & { [K in keyof AuProgress & keyof AuProgressAttributes as `attr:${K}`]?: AuProgressAttributes[K] } & { [K in keyof AuProgress & keyof AuProgressAttributes as `prop:${K}`]?: AuProgress[K] };
         "au-radio": Omit<AuRadio, keyof AuRadioAttributes> & { [K in keyof AuRadio & keyof AuRadioAttributes]?: AuRadio[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `attr:${K}`]?: AuRadioAttributes[K] } & { [K in keyof AuRadio & keyof AuRadioAttributes as `prop:${K}`]?: AuRadio[K] };
         "au-radio-group": Omit<AuRadioGroup, keyof AuRadioGroupAttributes> & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes]?: AuRadioGroup[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `attr:${K}`]?: AuRadioGroupAttributes[K] } & { [K in keyof AuRadioGroup & keyof AuRadioGroupAttributes as `prop:${K}`]?: AuRadioGroup[K] };
         "au-segmented-control": Omit<AuSegmentedControl, keyof AuSegmentedControlAttributes> & { [K in keyof AuSegmentedControl & keyof AuSegmentedControlAttributes]?: AuSegmentedControl[K] } & { [K in keyof AuSegmentedControl & keyof AuSegmentedControlAttributes as `attr:${K}`]?: AuSegmentedControlAttributes[K] } & { [K in keyof AuSegmentedControl & keyof AuSegmentedControlAttributes as `prop:${K}`]?: AuSegmentedControl[K] };
@@ -4961,6 +5069,14 @@ declare module "@stencil/core" {
             "au-navbar": LocalJSX.IntrinsicElements["au-navbar"] & JSXBase.HTMLAttributes<HTMLAuNavbarElement>;
             "au-number-input": LocalJSX.IntrinsicElements["au-number-input"] & JSXBase.HTMLAttributes<HTMLAuNumberInputElement>;
             "au-popover": LocalJSX.IntrinsicElements["au-popover"] & JSXBase.HTMLAttributes<HTMLAuPopoverElement>;
+            /**
+             * A linear progress bar that wraps a native `<progress>` in its shadow root, so the role, the value
+             * and the indeterminate mode come from the platform. The component adds a required name (a visible
+             * label or a hidden one), a readout tied to the value, one owner of `aria-valuetext`, themed
+             * cross-engine styling, and the reduced-motion and forced-colors rules. It never announces: use
+             * `announce()` for milestones (start, done, failure).
+             */
+            "au-progress": LocalJSX.IntrinsicElements["au-progress"] & JSXBase.HTMLAttributes<HTMLAuProgressElement>;
             "au-radio": LocalJSX.IntrinsicElements["au-radio"] & JSXBase.HTMLAttributes<HTMLAuRadioElement>;
             "au-radio-group": LocalJSX.IntrinsicElements["au-radio-group"] & JSXBase.HTMLAttributes<HTMLAuRadioGroupElement>;
             "au-segmented-control": LocalJSX.IntrinsicElements["au-segmented-control"] & JSXBase.HTMLAttributes<HTMLAuSegmentedControlElement>;

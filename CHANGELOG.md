@@ -40,6 +40,14 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
   reduced motion and each bar is a `GrayText` outline in forced colors. `styles.css` gains an
   `au-skeleton:not(:defined)` rule that paints one static bar before the element upgrades (about 44 B
   gzip). Admitted narrowly: it has no call site in the docs app yet.
+- `au-progress` (`@re-code/aurora/feedback/au-progress`, with a `/constants` sidecar): a linear progress
+  bar that wraps one native `<progress>` in its shadow root, so the role and the value stay the
+  platform's. It adds a required name (`label`, or `hide-label` with an `aria-label`; one warning per
+  document when it is missing), determinate and indeterminate modes, `max`, `value-text` as the single
+  owner of `aria-valuetext` and the visible readout, an `aria-hidden` localized percent (`show-value`),
+  two sizes plus `--aurora-progress-block-size`, static stripes under reduced motion and a
+  `Highlight` on `Canvas` bar in forced colors. It is not a live region: announce milestones through
+  `announce()`. `au-spinner` stays deferred.
 
 ## [0.2.0] - 2026-11-28
 

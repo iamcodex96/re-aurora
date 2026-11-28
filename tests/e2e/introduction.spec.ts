@@ -160,6 +160,7 @@ const COMPONENT_GROUPS: ReadonlyArray<{ heading: string; links: ReadonlyArray<[s
       heading: 'Feedback',
       links: [
         ['Alert', 'feedback-alert--playground'],
+        ['Progress', 'feedback-progress--playground'],
         ['Skeleton', 'feedback-skeleton--playground'],
         ['Toast', 'feedback-toast--playground'],
       ],

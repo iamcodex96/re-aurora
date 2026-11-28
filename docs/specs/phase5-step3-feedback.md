@@ -95,6 +95,8 @@ Screen-reader output cannot be asserted in Playwright. Use the `dynamic` section
 
 **Both deferred.** No public component is created in this step. The roadmap gate is "only if a standalone need appears beyond the button's own loading state", and none has appeared.
 
+Re-evaluated in Step 9: `au-progress` built, `au-spinner` still deferred ([`phase5-step9-progress-spinner.md`](phase5-step9-progress-spinner.md)).
+
 | Criterion (`COMPONENT_CATALOG.md`) | `au-spinner`                                                                                                                                                                                                      | `au-progress`                                                                                                                                                                         |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Recurring need                  | Not shown. `au-button` is the only in-tree loading consumer, and `COMPONENT_CONVENTIONS.md` says its loading state belongs to it. None of the Step 4 components (dialog, popover, tooltip, toast) needs a loader. | Plausible across apps (uploads, multi-step tasks), but there is no in-tree consumer and no Step 4 component needs it.                                                                 |

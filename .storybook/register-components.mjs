@@ -29,6 +29,7 @@ import '../dist/components/au-nav-link.js';
 import '../dist/components/au-navbar.js';
 import '../dist/components/au-number-input.js';
 import '../dist/components/au-popover.js';
+import '../dist/components/au-progress.js';
 import '../dist/components/au-radio-group.js';
 import '../dist/components/au-radio.js';
 import '../dist/components/au-segmented-control.js';

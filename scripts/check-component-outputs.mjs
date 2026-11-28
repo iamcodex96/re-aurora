@@ -222,6 +222,19 @@ const publicConstantExports = [
     },
   ],
   [
+    './feedback/au-progress/constants',
+    {
+      import: [
+        'PROGRESS_SIZE',
+        'PROGRESS_DEFAULT_MAX',
+        'isProgressSize',
+        'resolveProgress',
+        'formatProgressPercent',
+      ],
+      types: ['ProgressSize', 'ProgressState'],
+    },
+  ],
+  [
     './feedback/au-skeleton/constants',
     {
       import: [

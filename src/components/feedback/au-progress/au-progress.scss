@@ -1,0 +1,217 @@
+/*
+ * A linear progress bar around a native <progress> (spec phase5-step9-progress-spinner, PG-D10 to
+ * PG-D13). The native element keeps the role, the value and the indeterminate mode; the vendor
+ * pseudo-elements stay inside this shadow root. The fill and the indeterminate segment are painted
+ * pseudo-elements that getComputedStyle does not report, so the tests read painted pixels.
+ *
+ * The colors go through private properties, so the forced-colors block can replace them in one place.
+ * The `animation-*` longhands are written separately (no `var()` inside a shorthand), so the authored
+ * rules can be read back.
+ */
+/*
+ * Every vendor pseudo-element has its own rule: a selector list with a pseudo-element the engine
+ * does not know is dropped whole, so `a::-webkit-x, a::-moz-y` would apply in no browser.
+ */
+@mixin stripes {
+  animation-name: none;
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--_fill) 0 0.25rem,
+    transparent 0.25rem 0.5rem
+  );
+  background-position: 0 0;
+  background-repeat: repeat;
+  background-size: auto;
+}
+
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aurora-progress-gap, 0.375rem);
+}
+
+.progress__header {
+  align-items: baseline;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.progress__label,
+.progress__value {
+  font-family: var(--aurora-font-family-body, inherit);
+  font-size: var(--aurora-progress-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: 1.4;
+}
+
+.progress__label {
+  color: var(--aurora-progress-label-color, var(--aurora-color-text, #202733));
+  font-weight: var(--aurora-font-weight-medium, 500);
+}
+
+/* Pushed to the inline end even when there is no label. */
+.progress__value {
+  color: var(--aurora-progress-value-color, var(--aurora-color-text-muted, #566273));
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+progress {
+  --_fill: var(--aurora-progress-fill, var(--aurora-color-primary, #3157a4));
+  --_track: var(
+    --aurora-progress-track,
+    color-mix(in srgb, var(--aurora-color-text, #202733) 12%, var(--aurora-color-canvas, #ffffff))
+  );
+  --_radius: var(--aurora-progress-radius, var(--aurora-radius-pill, 999px));
+  --_duration: var(
+    --aurora-progress-transition-duration,
+    var(--aurora-motion-duration-normal, 180ms)
+  );
+
+  appearance: none;
+  background-color: var(--_track);
+  block-size: var(--aurora-progress-block-size, 0.5rem);
+  border: 0;
+  border-radius: var(--_radius);
+  box-sizing: border-box;
+  color: var(--_fill);
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+.progress--small progress {
+  block-size: var(--aurora-progress-block-size, 0.25rem);
+}
+
+/* The track. */
+progress::-webkit-progress-bar {
+  background-color: var(--_track);
+  border-radius: var(--_radius);
+}
+
+/* The fill. It grows from the inline start (native behavior) and its edge transitions. */
+progress::-webkit-progress-value {
+  background-color: var(--_fill);
+  border-radius: var(--_radius);
+  transition-duration: var(--_duration);
+  transition-property: inline-size;
+  transition-timing-function: ease;
+}
+
+progress::-moz-progress-bar {
+  background-color: var(--_fill);
+  border-radius: var(--_radius);
+  transition-duration: var(--_duration);
+  transition-property: inline-size;
+  transition-timing-function: ease;
+}
+
+/*
+ * Indeterminate: a segment (40% of the track) slides from the inline start to the inline end. A
+ * background-position percentage is physical, so the right-to-left direction swaps the keyframes.
+ * Offsets of -66.67% and 166.67% put the 40% wide segment fully outside the track at both ends.
+ */
+progress:indeterminate::-webkit-progress-bar {
+  animation-duration: var(--aurora-progress-indeterminate-duration, 1.5s);
+  animation-iteration-count: infinite;
+  animation-name: au-progress-slide;
+  animation-timing-function: ease-in-out;
+  background-image: linear-gradient(var(--_fill), var(--_fill));
+  background-repeat: no-repeat;
+  background-size: 40% 100%;
+}
+
+progress:indeterminate::-moz-progress-bar {
+  animation-duration: var(--aurora-progress-indeterminate-duration, 1.5s);
+  animation-iteration-count: infinite;
+  animation-name: au-progress-slide;
+  animation-timing-function: ease-in-out;
+  background-color: transparent;
+  background-image: linear-gradient(var(--_fill), var(--_fill));
+  background-repeat: no-repeat;
+  background-size: 40% 100%;
+}
+
+progress:indeterminate:dir(rtl)::-webkit-progress-bar {
+  animation-name: au-progress-slide-rtl;
+}
+
+progress:indeterminate:dir(rtl)::-moz-progress-bar {
+  animation-name: au-progress-slide-rtl;
+}
+
+@keyframes au-progress-slide {
+  from {
+    background-position-x: -66.67%;
+  }
+
+  to {
+    background-position-x: 166.67%;
+  }
+}
+
+@keyframes au-progress-slide-rtl {
+  from {
+    background-position-x: 166.67%;
+  }
+
+  to {
+    background-position-x: -66.67%;
+  }
+}
+
+/*
+ * Reduced motion: no fill transition (even for a consumer's own duration) and a static diagonal
+ * stripe pattern over the whole track for the indeterminate bar. A static segment would read as a
+ * determinate value; stripes read as "in progress, amount unknown".
+ */
+@media (prefers-reduced-motion: reduce) {
+  progress::-webkit-progress-value {
+    transition-duration: 0s;
+  }
+
+  progress::-moz-progress-bar {
+    transition-duration: 0s;
+  }
+
+  progress:indeterminate::-webkit-progress-bar {
+    @include stripes;
+  }
+
+  progress:indeterminate::-moz-progress-bar {
+    @include stripes;
+  }
+
+  /* The right-to-left rules above are more specific: keep them static too. */
+  progress:indeterminate:dir(rtl)::-webkit-progress-bar {
+    animation-name: none;
+  }
+
+  progress:indeterminate:dir(rtl)::-moz-progress-bar {
+    animation-name: none;
+  }
+}
+
+/*
+ * Forced colors: the system palette replaces every authored color, including the consumer's
+ * custom properties. `forced-color-adjust: none` keeps the fill from being forced to the canvas
+ * color, which would erase the value; the track gets a border so its extent is visible.
+ */
+@media (forced-colors: active) {
+  progress {
+    --_fill: Highlight;
+    --_track: Canvas;
+
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+  }
+}

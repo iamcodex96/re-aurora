@@ -394,10 +394,14 @@ const publicConstantExports = [
     },
   ],
 ];
+// AC-7.TH3 (package level, DD-46): the `./theme` runtime and type names are named after the criterion.
+const criterionOf = (subpath) => (subpath === './theme' ? 'AC-7.TH3: ' : '');
 for (const [subpath, required] of publicConstantExports) {
   const entry = manifest.exports?.[subpath];
   if (!entry || typeof entry.import !== 'string' || typeof entry.types !== 'string') {
-    failures.push(`${subpath} must expose runtime and TypeScript sidecar modules.`);
+    failures.push(
+      `${criterionOf(subpath)}${subpath} must expose runtime and TypeScript sidecar modules.`,
+    );
     continue;
   }
   for (const field of ['import', 'types']) {
@@ -405,7 +409,7 @@ for (const [subpath, required] of publicConstantExports) {
       const content = await readFile(resolve(root, entry[field].slice(2)), 'utf8');
       for (const name of required[field]) {
         if (!new RegExp(`\\b${name}\\b`).test(content))
-          failures.push(`${subpath} ${field} output is missing ${name}.`);
+          failures.push(`${criterionOf(subpath)}${subpath} ${field} output is missing ${name}.`);
       }
     } catch {
       // The missing path is reported by the general package-entry check.

@@ -323,7 +323,7 @@ The docs app currently uses a home-grown `Ui*` primitive set (400+ uses). The ow
   - [ ] Phase 6: Firefox and WebKit measurements: pointer capture and drag in the splitter (including `touch-action: none` on touch), the zero-size grid track with the overflowing hit area, the `::before` handle border in forced colors, and whether the `blocking="render"` module script in `docs/THEMING.md` holds the first frame in those engines (it is not measured outside Chromium; without support the fallback is a classic inline script).
   - [x] Designer: confirmed (DD-45). TH-D4 and `AC-7.TH2` document `<script type="module" blocking="render">`. The package ships no classic inline script in v1; `docs/THEMING.md` describes the consumer fallback, and the Phase 6 item above measures other engines.
   - [x] Designer: confirmed and relabeled (DD-46): `AC-7.TH3` is a `package`-level criterion verified by `npm run check:package`.
-  - [ ] Test change (DD-46): name the `./theme` checks in `scripts/check-package.mjs` after `AC-7.TH3`, so a failure traces to the criterion.
+  - [x] Test change (DD-46): name the `./theme` checks in `scripts/check-package.mjs` after `AC-7.TH3`, so a failure traces to the criterion.
   - [x] Designer: confirmed (DD-47). `AC-7.SP5` asserts `aria-valuenow="40"` and the CDP node `value` 40, with `valueMin`, `valueMax` and `orientation`.
   - [ ] Pre-existing: `docs/COMPONENT_CATALOG.md` has the `au-combobox` section between the `au-divider` heading and its paragraph (under "Implemented layout components"); it should be moved to the forms section.
 

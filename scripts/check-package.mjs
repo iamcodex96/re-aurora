@@ -91,6 +91,11 @@ const declarationCandidates = (target) => {
   return [`${target}.d.ts`, `${target}/index.d.ts`];
 };
 const serviceProblems = [];
+// AC-7.TH3 (package level, DD-46): the packed `./theme` export resolves, exposes the public names
+// (checked in scripts/check-component-outputs.mjs, run by `build:lib`) and reaches no component. A
+// problem found for it is reported with the ID, so that a failure traces to the criterion.
+const THEME_CRITERION = 'AC-7.TH3';
+const problemPrefix = (subpath) => (subpath === './theme' ? `${THEME_CRITERION}: ` : '');
 async function walkModuleGraph(subpath, kind, entry, candidatesOf) {
   const queue = [entry.replace(/^\.\//, '')];
   const seen = new Set();
@@ -99,12 +104,16 @@ async function walkModuleGraph(subpath, kind, entry, candidatesOf) {
     if (seen.has(file)) continue;
     seen.add(file);
     if (!included.has(file)) {
-      serviceProblems.push(`${subpath} (${kind}) reaches ${file}, which is not in the tarball.`);
+      serviceProblems.push(
+        `${problemPrefix(subpath)}${subpath} (${kind}) reaches ${file}, which is not in the tarball.`,
+      );
       continue;
     }
     const source = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
     if (kind === 'import' && componentMarkers.some((marker) => marker.test(source))) {
-      serviceProblems.push(`${subpath} reaches a decorated component through ${file}.`);
+      serviceProblems.push(
+        `${problemPrefix(subpath)}${subpath} reaches a decorated component through ${file}.`,
+      );
     }
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[1] ?? match[2] ?? match[3];
@@ -118,7 +127,7 @@ for (const subpath of publicModuleSubpaths) {
   const exported = manifest.exports?.[subpath];
   const entry = exported?.import;
   if (typeof entry !== 'string') {
-    serviceProblems.push(`${subpath} is not exported from package.json.`);
+    serviceProblems.push(`${problemPrefix(subpath)}${subpath} is not exported from package.json.`);
     continue;
   }
   await walkModuleGraph(subpath, 'import', entry, runtimeCandidates);
@@ -136,6 +145,9 @@ if (missing.length > 0 || forbidden.length > 0) {
     console.error(`Unexpected development files in package:\n- ${forbidden.join('\n- ')}`);
   process.exitCode = 1;
 } else if (serviceProblems.length === 0) {
+  console.log(
+    `${THEME_CRITERION} verified: ./theme is exported, ships in the tarball and reaches no component.`,
+  );
   console.log(
     `Package content check passed (${pack.files.length} files, ${required.length} entrypoint targets).`,
   );

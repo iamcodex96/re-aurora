@@ -68,11 +68,18 @@ export class AuChip {
   }
 
   private warnAboutProperties(): void {
-    if (this.removable && !this.hasLabel()) {
-      this.warn(
-        'missing-label',
-        'This removable chip has no label, so its remove button is named only "Remove". Put the label text inside the chip.',
-      );
+    if (!this.hasLabel()) {
+      if (this.selectable) {
+        this.warn(
+          'missing-label',
+          'This selectable chip has no label, so its toggle button has no accessible name. Put the label text inside the chip.',
+        );
+      } else if (this.removable) {
+        this.warn(
+          'missing-label',
+          'This removable chip has no label, so its remove button is named only "Remove". Put the label text inside the chip.',
+        );
+      }
     }
     if (!isChipSize(this.size)) {
       this.warn(

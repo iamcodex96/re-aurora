@@ -107,10 +107,14 @@ for (const [subpath, basename] of [...publicConstantEntries, ...publicServiceEnt
   value.types = `./${relative(root, typeMatches[0]).split(sep).join('/')}`;
 }
 
-// Public shared modules (spec phase5-step6-foundations, F1): plain modules under `src/shared/` with
-// a package export, such as the clipboard service. They are resolved from dist/collection/shared
-// and dist/types/shared by exact path, because their basename is not unique across the package.
-const publicSharedEntries = [['clipboard', 'shared/clipboard/clipboard']];
+// Public shared modules (spec phase5-step6-foundations, F1; phase5-step7, TH-D1): plain modules under
+// `src/shared/` or `src/foundations/` with a package export, such as the clipboard service and the
+// theme service. They are resolved from dist/collection and dist/types by exact path, because their
+// basename is not unique across the package.
+const publicSharedEntries = [
+  ['clipboard', 'shared/clipboard/clipboard'],
+  ['theme', 'foundations/themes/theme'],
+];
 const exists = (path) =>
   access(path).then(
     () => true,

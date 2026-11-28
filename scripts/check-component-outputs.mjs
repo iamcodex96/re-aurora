@@ -212,6 +212,22 @@ const publicConstantExports = [
     },
   ],
   [
+    './theme',
+    {
+      import: ['applyTheme', 'readTheme', 'restoreTheme', 'THEME', 'THEME_SYSTEM', 'COLOR_SCHEME'],
+      types: [
+        'applyTheme',
+        'readTheme',
+        'restoreTheme',
+        'Theme',
+        'ColorScheme',
+        'ThemeState',
+        'ThemeInput',
+        'ThemeOptions',
+      ],
+    },
+  ],
+  [
     './overlays/au-dialog/constants',
     {
       import: [

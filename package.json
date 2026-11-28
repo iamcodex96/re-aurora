@@ -283,6 +283,10 @@
       "types": "./dist/types/components/feedback/au-toast/au-toast.service.d.ts",
       "import": "./dist/collection/components/feedback/au-toast/au-toast.service.js"
     },
+    "./theme": {
+      "types": "./dist/types/foundations/themes/theme.d.ts",
+      "import": "./dist/collection/foundations/themes/theme.js"
+    },
     "./clipboard": {
       "types": "./dist/types/shared/clipboard/clipboard.d.ts",
       "import": "./dist/collection/shared/clipboard/clipboard.js"

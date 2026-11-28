@@ -41,6 +41,24 @@ export {
   SIZE,
 } from './foundations/constants';
 
+export {
+  COLOR_SCHEME,
+  THEME,
+  THEME_SYSTEM,
+  applyTheme,
+  readTheme,
+  restoreTheme,
+} from './foundations/themes/theme';
+
+export type {
+  ColorScheme,
+  RestoreThemeOptions,
+  Theme,
+  ThemeInput,
+  ThemeOptions,
+  ThemeState,
+} from './foundations/themes/theme';
+
 export type {
   Alignment,
   Color,

@@ -439,6 +439,7 @@
     "vue:types:typecheck": "node scripts/generate-vue-types.mjs --typecheck",
     "components:exports:generate": "node scripts/generate-component-exports.mjs",
     "check:storybook:config": "node scripts/check-storybook-config.mjs",
+    "check:pages": "node scripts/check-pages-subpath.mjs",
     "icons:build": "tsc -p tsconfig.icons.json && node scripts/finalize-icons-build.mjs && node scripts/generate-icon-exports.mjs",
     "check:icons": "npm run icons:names:check && node scripts/check-icon-outputs.mjs",
     "repair:vitest-config": "node scripts/repair-vitest-config.mjs",

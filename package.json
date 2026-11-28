@@ -198,6 +198,14 @@
       "types": "./dist/types/components/data-display/au-kbd/au-kbd.d.ts",
       "import": "./dist/components/au-kbd.js"
     },
+    "./data-display/au-list": {
+      "types": "./dist/types/components/data-display/au-list/au-list.d.ts",
+      "import": "./dist/components/au-list.js"
+    },
+    "./data-display/au-list-item": {
+      "types": "./dist/types/components/data-display/au-list-item/au-list-item.d.ts",
+      "import": "./dist/components/au-list-item.js"
+    },
     "./data-display/au-stat": {
       "types": "./dist/types/components/data-display/au-stat/au-stat.d.ts",
       "import": "./dist/components/au-stat.js"
@@ -393,6 +401,10 @@
     "./data-display/au-kbd/constants": {
       "types": "./dist/types/components/data-display/au-kbd/au-kbd.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-kbd/au-kbd.constants.js"
+    },
+    "./data-display/au-list/constants": {
+      "types": "./dist/types/components/data-display/au-list/au-list.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-list/au-list.constants.js"
     },
     "./data-display/au-stat/constants": {
       "types": "./dist/types/components/data-display/au-stat/au-stat.constants.d.ts",

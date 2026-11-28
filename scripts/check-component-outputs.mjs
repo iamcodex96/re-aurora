@@ -373,6 +373,13 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-list/constants',
+    {
+      import: ['LIST_SIZE'],
+      types: ['ListSize'],
+    },
+  ],
+  [
     './data-display/au-stat/constants',
     {
       import: [

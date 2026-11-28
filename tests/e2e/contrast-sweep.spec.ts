@@ -17,6 +17,7 @@ const COMPONENTS = [
   { title: 'Data Display/Accordion', tag: 'au-accordion' },
   { title: 'Data Display/Code Block', tag: 'au-code-block' },
   { title: 'Data Display/Kbd', tag: 'au-kbd' },
+  { title: 'Data Display/List', tag: 'au-list' },
   { title: 'Data Display/Stat', tag: 'au-stat' },
   { title: 'Feedback/Alert', tag: 'au-alert' },
   { title: 'Forms/Checkbox', tag: 'au-checkbox' },

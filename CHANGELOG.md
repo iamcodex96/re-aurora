@@ -19,6 +19,13 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
   override for SSR and tests), symbols get a visually hidden name (`⌘` is read "Command", names can
   be translated with the `keyNames` property), the separator is silent and the keys never run
   together in the accessibility tree. It presents a shortcut and never listens for it.
+- `au-list` and `au-list-item` (`@re-code/aurora/data-display/au-list` and `.../au-list-item`, with a
+  `/constants` sidecar for `au-list`): a list of rows with leading, title, description and trailing
+  slots, admitted narrowly for the link row. An `au-list-item` with an `href` renders one native link
+  around its title, stretched over the whole row (one tab stop, one focus ring, the title as the name
+  and the subtitle as the description), with the shared link rules, `current` (`aria-current` and a
+  non-color indicator) and `disabled`. The list host is the named `list` and `au-list-item` delegates
+  focus to its link.
 
 ## [0.2.0] - 2026-11-28
 

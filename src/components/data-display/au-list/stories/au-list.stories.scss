@@ -1,0 +1,140 @@
+.list-story-stage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, inherit);
+  font-family: var(--aurora-font-family-body, sans-serif);
+  max-width: 32rem;
+  padding: 2rem;
+}
+
+.list-story-grid {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, inherit);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 2rem;
+}
+
+.list-story-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.list-story__caption {
+  color: var(--aurora-color-text-muted, #566273);
+  font-family: var(--aurora-font-family-small, sans-serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+@media (max-width: 48rem) {
+  .list-story-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}
+
+.list-usage {
+  background: var(--aurora-color-canvas, transparent);
+  color: var(--aurora-color-text, #202733);
+  font-family: var(--aurora-font-family-body, sans-serif);
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.list-usage__intro {
+  margin-bottom: 2.5rem;
+  max-width: 54rem;
+}
+
+.list-usage__eyebrow,
+.list-usage__heading > span {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.list-usage__intro h1 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin: 0 0 0.75rem;
+}
+
+.list-usage__intro > p:last-child,
+.list-usage__heading p {
+  color: var(--aurora-color-text-muted, #566273);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.list-usage__section {
+  border-top: 1px solid var(--aurora-color-border, #d4d9e1);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+
+.list-usage__heading {
+  margin-bottom: 1rem;
+  max-width: 52rem;
+}
+
+.list-usage__heading h2 {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.list-usage__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.list-usage__sample {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 28rem;
+  min-width: 0;
+}
+
+.list-usage__sample > au-list,
+.list-usage__sample > nav,
+.list-usage__sample > div[role='log'] {
+  align-self: stretch;
+}
+
+.list-usage__nav-heading {
+  font-family: var(--aurora-font-family-heading, sans-serif);
+  font-size: 1rem;
+  margin: 0 0 0.25rem;
+}
+
+.list-usage code {
+  color: var(--aurora-color-primary, #3157a4);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.list-usage__code {
+  background: var(--aurora-color-surface-muted, #f1f3f6);
+  border-radius: var(--aurora-radius-md, 0.5rem);
+  margin: 0;
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+}
+
+.list-usage__themed {
+  --aurora-list-item-hover-background: var(--aurora-color-surface-muted, #f1f3f6);
+  --aurora-list-item-radius: 0;
+}

@@ -1,6 +1,6 @@
 # Phase 5, Step 9: `au-list` and `au-list-item` (spec)
 
-Status: proposed (designer, 2026-11-28). Not implemented. Scope: the `au-list` / `au-list-item` box of "Step 6 — Data display additions" in `docs/ROADMAP.md` (P1, 3 uses), taken up in the Step 9 session of the `re;Flux` components (branch `feat/phase5-step9-flux-components`). The roadmap has no "Step 9" heading yet; section 11 lists the roadmap edits for the executer.
+Status: **implemented** (2026-11-28; Q1 answered: keep the narrow component). Scope: the `au-list` / `au-list-item` box of "Step 6 — Data display additions" in `docs/ROADMAP.md` (P1, 3 uses), taken up in the Step 9 session of the `re;Flux` components (branch `feat/phase5-step9-flux-components`). The roadmap has no "Step 9" heading yet; section 11 lists the roadmap edits for the executer.
 
 **Verdict (section 1): admit narrowly, in `data-display`.** A static list is `<ul role="list">` plus utilities, which fails "composition first", so it is not why the component exists. The component is admitted for the **interactive row**: one native link per item whose hit area is the whole row, with one tab stop and one focus ring. The link's name is the title only and the subtitle is its description. It also carries the shared link rules (`resolveLinkState`: unavailable, new tab, `rel`) and a `current` state with a non-color cue. The leading / title / description / trailing layout and the dividers come with it. Counter-evidence is recorded in section 1, and the owner may still choose a recipe instead (Q1).
 

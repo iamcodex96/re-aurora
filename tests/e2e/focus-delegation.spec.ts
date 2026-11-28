@@ -87,3 +87,36 @@ test.describe('Given au-button and au-input delegate focus (Q6, B.11)', () => {
     expect(delegates).toEqual([false, false, false]);
   });
 });
+
+test.describe('Given au-list-item delegates focus (spec phase5-step9-list, LS-D10)', () => {
+  test('AC-9.LS22 When focus() is called on a link item, a static item with a slotted button and a disabled link item, Then only the link item moves focus, to its inner a', async ({
+    page,
+  }) => {
+    await openModuleFixture(
+      page,
+      ['au-list', 'au-list-item'],
+      `<button id="before">B</button>
+       <au-list aria-label="Rows">
+         <au-list-item id="link" href="#x">Link</au-list-item>
+         <au-list-item id="static">Static<button slot="trailing" id="inner">Act</button></au-list-item>
+         <au-list-item id="off" href="#x" disabled>Off</au-list-item>
+       </au-list>`,
+    );
+    await expect(page.locator('#link a')).toHaveCount(1);
+    expect(
+      await page.evaluate(() => document.querySelector('#link')?.shadowRoot?.delegatesFocus),
+    ).toBe(true);
+
+    await focusOf(page, '#link');
+    expect(await focusPath(page)).toEqual({ host: 'link', inner: 'a' });
+
+    for (const id of ['static', 'off']) {
+      await page.locator('#before').focus();
+      await focusOf(page, `#${id}`);
+      expect(await focusPath(page), `#${id} must not take focus`).toEqual({
+        host: 'before',
+        inner: undefined,
+      });
+    }
+  });
+});

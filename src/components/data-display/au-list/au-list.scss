@@ -1,0 +1,33 @@
+// The list paints nothing. It hands its size and divider to the items through private custom
+// properties, which inherit through the slot: the list writes no attribute or prop on its items.
+:host {
+  --_aurora-list-item-padding-block: var(
+    --aurora-list-item-padding-block-medium,
+    var(--aurora-spacing-small, 0.5rem)
+  );
+  --_aurora-list-item-font-size: var(
+    --aurora-list-item-font-size-medium,
+    var(--aurora-font-size-md, 1rem)
+  );
+
+  display: block;
+}
+
+:host([size='small']) {
+  --_aurora-list-item-padding-block: var(
+    --aurora-list-item-padding-block-small,
+    var(--aurora-spacing-extra-small, 0.25rem)
+  );
+  --_aurora-list-item-font-size: var(
+    --aurora-list-item-font-size-small,
+    var(--aurora-font-size-sm, 0.875rem)
+  );
+}
+
+:host([dividers]) {
+  --_aurora-list-divider-width: 1px;
+}
+
+.list {
+  display: block;
+}

@@ -138,7 +138,7 @@ Component JavaScript is emitted to `dist/components/<tag>.js`; component declara
 
 ## Focus delegation
 
-A component whose shadow root holds **exactly one** focusable element, its control, attaches the shadow root with `shadow: { delegatesFocus: true }`. In v1 that is `au-button` (the inner `button`, or the `a` in link mode) and `au-input` (the inner `input`). Then `host.focus()`, the `autofocus` attribute (including the first-focus step of `au-dialog`, D6) and a click on the host's own box reach the control, for every consumer and not only for `au-dialog`.
+A component whose shadow root holds **exactly one** focusable element, its control, attaches the shadow root with `shadow: { delegatesFocus: true }`. In v1 that is `au-button` (the inner `button`, or the `a` in link mode), `au-input` (the inner `input`) and `au-list-item` (the inner `a` in link mode; a static item has no focusable element in its shadow root and takes no focus). Then `host.focus()`, the `autofocus` attribute (including the first-focus step of `au-dialog`, D6) and a click on the host's own box reach the control, for every consumer and not only for `au-dialog`.
 
 - The host gets no `tabindex`, so the Tab order is unchanged: one stop, on the control.
 - A disabled or unavailable control takes no focus, so `host.focus()` does nothing.
@@ -325,6 +325,8 @@ export const NEW_TAB_ICON_PATHS: readonly [string, string, string];
 6. **Unavailable links**: `role="link"`, `aria-disabled="true"`, no `href`, not focusable, and the click is canceled and stopped at the inner `<a>`. A disabled ancestor fieldset counts as unavailable.
 7. **Router integration**: cancel the native composed `click`. There is no router property and no custom navigate event (see [event conventions](EVENTS.md)).
 8. **Focus**: one tab stop and one focus ring, on the element that carries `href`. The host is never focusable.
+
+**`au-list-item` takes `current` as a prop (documented deviation from rule 2).** Its host is a `listitem`, so a consumer `aria-current` on the host would double the state with the link's. The item reads the non-ARIA `current` prop (`normalizeAriaCurrent`), renders `aria-current` on the inner `<a>` in link mode and on its own host when it is static, and removes a consumer `aria-current` from the host with one warning (`au-list-item:aria-current`). Spec: `docs/specs/phase5-step9-list.md`, LS-D7.
 
 **Navigation is not a composite widget (documented deviation from "Grouped components").** Site navigation (`au-navbar`, `au-sidebar-nav`, `au-breadcrumb`, `au-toc`) keeps every link in the normal Tab order: item discovery, the ownership table and roving focus do not apply, there are no arrow keys and no `menu`, `menubar` or `tree` role (APG "Disclosure navigation"). Parents write no attribute and no prop on an `au-nav-link`; they style it through private inherited `--_aurora-nav-link-*` properties.
 

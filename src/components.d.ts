@@ -23,6 +23,7 @@ import { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 import { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 import { KbdKeyNames, KbdPlatform } from "./components/data-display/au-kbd/au-kbd.constants";
 import { LabelSize } from "./components/forms/au-label/au-label.constants";
+import { ListSize } from "./components/data-display/au-list/au-list.types";
 import { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
 import { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 import { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
@@ -61,6 +62,7 @@ export { AuIconSize } from "./components/primitives/au-icon/au-icon.constants";
 export { InputMode, InputSize, InputType } from "./components/forms/au-input/au-input.constants";
 export { KbdKeyNames, KbdPlatform } from "./components/data-display/au-kbd/au-kbd.constants";
 export { LabelSize } from "./components/forms/au-label/au-label.constants";
+export { ListSize } from "./components/data-display/au-list/au-list.types";
 export { MenuItemType, MenuPlacement } from "./components/overlays/internal/menu";
 export { AuMenuCloseDetail, AuMenuSelectDetail } from "./components/overlays/au-menu/au-menu.types";
 export { NavbarCollapse } from "./components/navigation/au-navbar/au-navbar.constants";
@@ -873,6 +875,57 @@ export namespace Components {
           * @default 'medium'
          */
         "size": LabelSize;
+    }
+    /**
+     * A list of rows. The host is the `list` (component-owned role), and its items are
+     * `au-list-item` children. The consumer names the list on the host (`aria-label` or
+     * `aria-labelledby`); the component writes no name. `size` and `dividers` reach the items through
+     * private inherited custom properties, so the parent writes nothing on its children.
+     */
+    interface AuList {
+        /**
+          * Draws a divider between rows (a border above every item but the first).
+          * @default false
+         */
+        "dividers": boolean;
+        /**
+          * Row density: `small` or `medium`. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size": ListSize;
+    }
+    /**
+     * One row of an `au-list`. The host is the `listitem` (component-owned role). The title is the
+     * default slot; `leading`, `description` and `trailing` hold decorative or secondary content.
+     * With an `href` the row is one native link: the link wraps the title only and is stretched over
+     * the whole row, so the row has one tab stop, one focus ring and the title as its name.
+     */
+    interface AuListItem {
+        /**
+          * The current item: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Set by the consumer or router. On a link it is `aria-current` of the inner link; on a static item it is `aria-current` of the host. Never reflected.
+         */
+        "current"?: string;
+        /**
+          * Makes a link row unavailable (not focusable, click canceled). Ignored on a static item.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Destination. A non-blank value turns the row into a link. Rendered as written. Not reflected.
+         */
+        "href"?: string;
+        /**
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Not reflected.
+         */
+        "rel"?: string;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Not reflected.
+         */
+        "target"?: string;
     }
     interface AuMenu {
         /**
@@ -2077,6 +2130,30 @@ declare global {
         prototype: HTMLAuLabelElement;
         new (): HTMLAuLabelElement;
     };
+    /**
+     * A list of rows. The host is the `list` (component-owned role), and its items are
+     * `au-list-item` children. The consumer names the list on the host (`aria-label` or
+     * `aria-labelledby`); the component writes no name. `size` and `dividers` reach the items through
+     * private inherited custom properties, so the parent writes nothing on its children.
+     */
+    interface HTMLAuListElement extends Components.AuList, HTMLStencilElement {
+    }
+    var HTMLAuListElement: {
+        prototype: HTMLAuListElement;
+        new (): HTMLAuListElement;
+    };
+    /**
+     * One row of an `au-list`. The host is the `listitem` (component-owned role). The title is the
+     * default slot; `leading`, `description` and `trailing` hold decorative or secondary content.
+     * With an `href` the row is one native link: the link wraps the title only and is stretched over
+     * the whole row, so the row has one tab stop, one focus ring and the title as its name.
+     */
+    interface HTMLAuListItemElement extends Components.AuListItem, HTMLStencilElement {
+    }
+    var HTMLAuListItemElement: {
+        prototype: HTMLAuListItemElement;
+        new (): HTMLAuListItemElement;
+    };
     interface HTMLAuMenuElementEventMap {
         "au-open": void;
         "au-close": AuMenuCloseDetail;
@@ -2323,6 +2400,8 @@ declare global {
         "au-input": HTMLAuInputElement;
         "au-kbd": HTMLAuKbdElement;
         "au-label": HTMLAuLabelElement;
+        "au-list": HTMLAuListElement;
+        "au-list-item": HTMLAuListItemElement;
         "au-menu": HTMLAuMenuElement;
         "au-menu-item": HTMLAuMenuItemElement;
         "au-nav-group": HTMLAuNavGroupElement;
@@ -3146,6 +3225,57 @@ declare namespace LocalJSX {
           * @default 'medium'
          */
         "size"?: LabelSize;
+    }
+    /**
+     * A list of rows. The host is the `list` (component-owned role), and its items are
+     * `au-list-item` children. The consumer names the list on the host (`aria-label` or
+     * `aria-labelledby`); the component writes no name. `size` and `dividers` reach the items through
+     * private inherited custom properties, so the parent writes nothing on its children.
+     */
+    interface AuList {
+        /**
+          * Draws a divider between rows (a border above every item but the first).
+          * @default false
+         */
+        "dividers"?: boolean;
+        /**
+          * Row density: `small` or `medium`. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size"?: ListSize;
+    }
+    /**
+     * One row of an `au-list`. The host is the `listitem` (component-owned role). The title is the
+     * default slot; `leading`, `description` and `trailing` hold decorative or secondary content.
+     * With an `href` the row is one native link: the link wraps the title only and is stretched over
+     * the whole row, so the row has one tab stop, one focus ring and the title as its name.
+     */
+    interface AuListItem {
+        /**
+          * The current item: `page`, `step`, `location`, `date`, `time` or `true`. `false` is omitted. Set by the consumer or router. On a link it is `aria-current` of the inner link; on a static item it is `aria-current` of the host. Never reflected.
+         */
+        "current"?: string;
+        /**
+          * Makes a link row unavailable (not focusable, click canceled). Ignored on a static item.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Destination. A non-blank value turns the row into a link. Rendered as written. Not reflected.
+         */
+        "href"?: string;
+        /**
+          * Visually hidden text that tells a screen reader a link opens a new tab. Localizable.
+         */
+        "newTabLabel"?: string;
+        /**
+          * Link `rel` tokens. Merged with `noopener noreferrer` for `_blank`. Not reflected.
+         */
+        "rel"?: string;
+        /**
+          * Link target. `_blank` adds `rel` tokens and the new-tab indicator. Not reflected.
+         */
+        "target"?: string;
     }
     interface AuMenu {
         /**
@@ -4293,6 +4423,18 @@ declare namespace LocalJSX {
         "required": boolean;
         "size": LabelSize;
     }
+    interface AuListAttributes {
+        "size": ListSize;
+        "dividers": boolean;
+    }
+    interface AuListItemAttributes {
+        "href": string;
+        "target": string;
+        "rel": string;
+        "newTabLabel": string;
+        "current": string;
+        "disabled": boolean;
+    }
     interface AuMenuAttributes {
         "open": boolean;
         "placement": MenuPlacement;
@@ -4550,6 +4692,8 @@ declare namespace LocalJSX {
         "au-input": Omit<AuInput, keyof AuInputAttributes> & { [K in keyof AuInput & keyof AuInputAttributes]?: AuInput[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `attr:${K}`]?: AuInputAttributes[K] } & { [K in keyof AuInput & keyof AuInputAttributes as `prop:${K}`]?: AuInput[K] };
         "au-kbd": Omit<AuKbd, keyof AuKbdAttributes> & { [K in keyof AuKbd & keyof AuKbdAttributes]?: AuKbd[K] } & { [K in keyof AuKbd & keyof AuKbdAttributes as `attr:${K}`]?: AuKbdAttributes[K] } & { [K in keyof AuKbd & keyof AuKbdAttributes as `prop:${K}`]?: AuKbd[K] };
         "au-label": Omit<AuLabel, keyof AuLabelAttributes> & { [K in keyof AuLabel & keyof AuLabelAttributes]?: AuLabel[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `attr:${K}`]?: AuLabelAttributes[K] } & { [K in keyof AuLabel & keyof AuLabelAttributes as `prop:${K}`]?: AuLabel[K] };
+        "au-list": Omit<AuList, keyof AuListAttributes> & { [K in keyof AuList & keyof AuListAttributes]?: AuList[K] } & { [K in keyof AuList & keyof AuListAttributes as `attr:${K}`]?: AuListAttributes[K] } & { [K in keyof AuList & keyof AuListAttributes as `prop:${K}`]?: AuList[K] };
+        "au-list-item": Omit<AuListItem, keyof AuListItemAttributes> & { [K in keyof AuListItem & keyof AuListItemAttributes]?: AuListItem[K] } & { [K in keyof AuListItem & keyof AuListItemAttributes as `attr:${K}`]?: AuListItemAttributes[K] } & { [K in keyof AuListItem & keyof AuListItemAttributes as `prop:${K}`]?: AuListItem[K] };
         "au-menu": Omit<AuMenu, keyof AuMenuAttributes> & { [K in keyof AuMenu & keyof AuMenuAttributes]?: AuMenu[K] } & { [K in keyof AuMenu & keyof AuMenuAttributes as `attr:${K}`]?: AuMenuAttributes[K] } & { [K in keyof AuMenu & keyof AuMenuAttributes as `prop:${K}`]?: AuMenu[K] };
         "au-menu-item": Omit<AuMenuItem, keyof AuMenuItemAttributes> & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes]?: AuMenuItem[K] } & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes as `attr:${K}`]?: AuMenuItemAttributes[K] } & { [K in keyof AuMenuItem & keyof AuMenuItemAttributes as `prop:${K}`]?: AuMenuItem[K] };
         "au-nav-group": Omit<AuNavGroup, keyof AuNavGroupAttributes> & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes]?: AuNavGroup[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `attr:${K}`]?: AuNavGroupAttributes[K] } & { [K in keyof AuNavGroup & keyof AuNavGroupAttributes as `prop:${K}`]?: AuNavGroup[K] };
@@ -4607,6 +4751,20 @@ declare module "@stencil/core" {
              */
             "au-kbd": LocalJSX.IntrinsicElements["au-kbd"] & JSXBase.HTMLAttributes<HTMLAuKbdElement>;
             "au-label": LocalJSX.IntrinsicElements["au-label"] & JSXBase.HTMLAttributes<HTMLAuLabelElement>;
+            /**
+             * A list of rows. The host is the `list` (component-owned role), and its items are
+             * `au-list-item` children. The consumer names the list on the host (`aria-label` or
+             * `aria-labelledby`); the component writes no name. `size` and `dividers` reach the items through
+             * private inherited custom properties, so the parent writes nothing on its children.
+             */
+            "au-list": LocalJSX.IntrinsicElements["au-list"] & JSXBase.HTMLAttributes<HTMLAuListElement>;
+            /**
+             * One row of an `au-list`. The host is the `listitem` (component-owned role). The title is the
+             * default slot; `leading`, `description` and `trailing` hold decorative or secondary content.
+             * With an `href` the row is one native link: the link wraps the title only and is stretched over
+             * the whole row, so the row has one tab stop, one focus ring and the title as its name.
+             */
+            "au-list-item": LocalJSX.IntrinsicElements["au-list-item"] & JSXBase.HTMLAttributes<HTMLAuListItemElement>;
             "au-menu": LocalJSX.IntrinsicElements["au-menu"] & JSXBase.HTMLAttributes<HTMLAuMenuElement>;
             "au-menu-item": LocalJSX.IntrinsicElements["au-menu-item"] & JSXBase.HTMLAttributes<HTMLAuMenuItemElement>;
             "au-nav-group": LocalJSX.IntrinsicElements["au-nav-group"] & JSXBase.HTMLAttributes<HTMLAuNavGroupElement>;

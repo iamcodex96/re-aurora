@@ -20,6 +20,8 @@ import '../dist/components/au-icon.js';
 import '../dist/components/au-input.js';
 import '../dist/components/au-kbd.js';
 import '../dist/components/au-label.js';
+import '../dist/components/au-list-item.js';
+import '../dist/components/au-list.js';
 import '../dist/components/au-menu-item.js';
 import '../dist/components/au-menu.js';
 import '../dist/components/au-nav-group.js';

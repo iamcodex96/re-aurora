@@ -1,4 +1,5 @@
 import { Component, Element, Host, Method, Prop, State, Watch, h } from '@stencil/core';
+import { observeMutations, observeVisibility, type Unobserve } from '../../../shared/observers';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import { revealInScrollContainer } from '../internal/reveal';
 import {
@@ -71,10 +72,13 @@ export class AuToc {
   private headings: HTMLElement[] = [];
   private entries: TocEntry[] = [];
   private signature = '';
-  private observer: IntersectionObserver | undefined;
+  /** Stops the visibility observation of the current discovery. */
+  private stopVisibility: Unobserve | undefined;
+  /** True while a visibility observation exists, so the active heading is tracked (TC7). */
+  private tracking = false;
   /** The margin the observer was really built with (the default after an invalid value). */
   private usedMargin = TOC_DEFAULT_ROOT_MARGIN;
-  private mutationObserver: MutationObserver | undefined;
+  private stopMutations: Unobserve | undefined;
   private observedContainer: ParentNode | null = null;
   /** Identifies the pending re-discovery frame, so teardown can cancel it. */
   private discoverToken: object | null = null;
@@ -114,23 +118,22 @@ export class AuToc {
 
   @Watch('rootMargin')
   protected handleMarginChange(): void {
-    if (!this.loaded) return;
-    this.createObserver();
-    this.discover(true);
+    // Every discovery builds its own observation, with the new margin.
+    if (this.loaded) this.discover(true);
   }
 
   private start(): void {
     this.stop();
-    this.createObserver();
     this.listenForScrollEnd();
     this.discover(false);
   }
 
   private stop(): void {
-    this.observer?.disconnect();
-    this.observer = undefined;
-    this.mutationObserver?.disconnect();
-    this.mutationObserver = undefined;
+    this.stopVisibility?.();
+    this.stopVisibility = undefined;
+    this.tracking = false;
+    this.stopMutations?.();
+    this.stopMutations = undefined;
     this.observedContainer = null;
     this.scrollEndView?.removeEventListener('scrollend', this.handleScrollEnd);
     this.scrollEndView = undefined;
@@ -138,20 +141,24 @@ export class AuToc {
     this.releaseLockState();
   }
 
-  /** The `IntersectionObserver` is a trigger only: it recomputes from fresh geometry (TC6). */
-  private createObserver(): void {
-    this.observer?.disconnect();
-    this.observer = undefined;
-    if (typeof IntersectionObserver === 'undefined') return;
-    const build = (rootMargin: string): IntersectionObserver =>
-      new IntersectionObserver(() => this.recompute(), {
+  /**
+   * The visibility observation is a trigger only: it recomputes from fresh geometry (TC6). Each
+   * discovery replaces the previous observation with one new `observeVisibility` call. An invalid
+   * margin throws from it (OB-D5), so the default is used and the problem is warned once.
+   */
+  private observeHeadings(headings: HTMLElement[]): void {
+    this.stopVisibility?.();
+    this.stopVisibility = undefined;
+    this.tracking = typeof IntersectionObserver !== 'undefined';
+    const observe = (rootMargin: string): Unobserve =>
+      observeVisibility(headings, () => this.recompute(), {
         root: null,
         rootMargin,
         threshold: [0, 1],
       });
     const requested = this.rootMargin?.trim() || TOC_DEFAULT_ROOT_MARGIN;
     try {
-      this.observer = build(requested);
+      this.stopVisibility = observe(requested);
       this.usedMargin = requested;
     } catch {
       warnOncePerDocument(
@@ -160,7 +167,7 @@ export class AuToc {
         `au-toc: root-margin "${requested}" is invalid, so the default margin is used.`,
       );
       this.usedMargin = TOC_DEFAULT_ROOT_MARGIN;
-      this.observer = build(TOC_DEFAULT_ROOT_MARGIN);
+      this.stopVisibility = observe(TOC_DEFAULT_ROOT_MARGIN);
     }
   }
 
@@ -262,21 +269,19 @@ export class AuToc {
       this.tree = buildTocTree(entries);
     }
     this.observeContainer(container);
-    this.observer?.disconnect();
-    for (const heading of headings) this.observer?.observe(heading);
+    this.observeHeadings(headings);
     // The first discovery waits for the observer's own initial callback; later ones recompute.
     if (recompute) this.recompute();
   }
 
   /** Watches the container for changes that alter the list, at most one re-discovery per frame (TC4). */
   private observeContainer(container: ParentNode | null): void {
-    if (container === this.observedContainer && this.mutationObserver) return;
-    this.mutationObserver?.disconnect();
-    this.mutationObserver = undefined;
+    if (container === this.observedContainer && this.stopMutations) return;
+    this.stopMutations?.();
+    this.stopMutations = undefined;
     this.observedContainer = container;
-    if (!container || typeof MutationObserver === 'undefined') return;
-    this.mutationObserver = new MutationObserver(() => this.scheduleDiscover());
-    this.mutationObserver.observe(container, {
+    if (!container) return;
+    this.stopMutations = observeMutations(container, () => this.scheduleDiscover(), {
       childList: true,
       subtree: true,
       characterData: true,
@@ -307,7 +312,7 @@ export class AuToc {
 
   /** Applies the pure rule (TC6) to the headings' fresh geometry. */
   private recompute(): void {
-    if (this.locked || !this.observer) return;
+    if (this.locked || !this.tracking) return;
     const doc = this.host.ownerDocument;
     const view = doc.defaultView;
     if (!view) return;

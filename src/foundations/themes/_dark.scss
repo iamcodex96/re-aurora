@@ -5,6 +5,7 @@
   --aurora-color-canvas: #111723;
   --aurora-color-surface: #1a2332;
   --aurora-color-surface-raised: #222e40;
+  --aurora-color-surface-muted: #243044;
   --aurora-color-text: #f4f7fc;
   --aurora-color-text-muted: #c1ccdc;
   --aurora-color-primary: #a9bdff;
@@ -16,6 +17,7 @@
   --aurora-color-danger: #ffb4b9;
   --aurora-color-success: #8ee0b6;
   --aurora-color-warning: #f5d17e;
+  --aurora-color-info: #8ec5ff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,6 +27,7 @@
     --aurora-color-canvas: #111723;
     --aurora-color-surface: #1a2332;
     --aurora-color-surface-raised: #222e40;
+    --aurora-color-surface-muted: #243044;
     --aurora-color-text: #f4f7fc;
     --aurora-color-text-muted: #c1ccdc;
     --aurora-color-primary: #a9bdff;
@@ -36,5 +39,6 @@
     --aurora-color-danger: #ffb4b9;
     --aurora-color-success: #8ee0b6;
     --aurora-color-warning: #f5d17e;
+    --aurora-color-info: #8ec5ff;
   }
 }

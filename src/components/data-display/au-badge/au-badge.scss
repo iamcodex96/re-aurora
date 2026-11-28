@@ -67,12 +67,15 @@
 }
 
 .badge--color-info {
-  --_badge-color: var(--aurora-badge-info-color, #2563a6);
+  --_badge-color: var(--aurora-badge-info-color, var(--aurora-color-info, #205a9a));
   --_badge-background: var(
     --aurora-badge-info-background,
-    color-mix(in srgb, #3b82c4 13%, transparent)
+    color-mix(in srgb, var(--aurora-color-info, #205a9a) 13%, transparent)
   );
-  --_badge-border: var(--aurora-badge-info-border, color-mix(in srgb, #3b82c4 35%, transparent));
+  --_badge-border: var(
+    --aurora-badge-info-border,
+    color-mix(in srgb, var(--aurora-color-info, #205a9a) 35%, transparent)
+  );
 }
 
 .badge--color-success {

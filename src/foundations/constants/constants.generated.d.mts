@@ -74,7 +74,7 @@ export declare const COLORS: Readonly<{
   readonly "success": "var(--aurora-color-success)";
   readonly "warning": "var(--aurora-color-warning)";
   readonly "danger": "var(--aurora-color-danger)";
-  readonly "info": "var(--aurora-color-primary)";
+  readonly "info": "var(--aurora-color-info)";
 }>;
 export type Colors = (typeof COLORS)[keyof typeof COLORS];
 

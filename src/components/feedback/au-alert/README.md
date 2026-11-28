@@ -162,7 +162,7 @@ Per variant (`{variant}` = `info`, `success`, `warning`, `danger`): `--aurora-al
 Defaults follow `au-badge`:
 
 - The success, warning and danger accents derive from `--aurora-color-success`, `--aurora-color-warning` and `--aurora-color-danger`, mixed toward `var(--aurora-color-surface)` for the background and the border. They are not mixed toward `transparent`: page content must not show through the message.
-- There is no global `--aurora-color-info` token yet, so the info accent uses the same component-level fallback as `au-badge` (`#2563a6` / `#3b82c4`). See the open roadmap item.
+- The info accent is the global `--aurora-color-info` token (every theme defines it), the same one `au-badge` uses; `#205a9a` is only the fallback outside the themes.
 - Message text uses `--aurora-color-text` in every variant, never the accent color, so contrast does not depend on the variant.
 
 ## Theming, forced colors and motion

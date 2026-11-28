@@ -67,7 +67,7 @@ export const COLORS = Object.freeze({
   "success": "var(--aurora-color-success)",
   "warning": "var(--aurora-color-warning)",
   "danger": "var(--aurora-color-danger)",
-  "info": "var(--aurora-color-primary)"
+  "info": "var(--aurora-color-info)"
 });
 
 export const RADIUS = Object.freeze({

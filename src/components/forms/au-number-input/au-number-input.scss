@@ -28,13 +28,7 @@
     --aurora-number-input-font-family,
     var(--aurora-font-family, inherit)
   );
-  // There is no muted surface token, so the muted fills are the surface mixed with the text color.
-  // That follows every theme, light or dark (a literal light gray would not).
-  --_number-input-muted: color-mix(
-    in srgb,
-    var(--aurora-color-surface, #fff),
-    var(--aurora-color-text, #202733) 7%
-  );
+  --_number-input-muted: var(--aurora-color-surface-muted, #f0f2f5);
   --_number-input-stepper-background: var(
     --aurora-number-input-stepper-background,
     var(--_number-input-muted)

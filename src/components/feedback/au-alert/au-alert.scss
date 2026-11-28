@@ -14,19 +14,19 @@
 
 /*
  * Variant accents. The success, warning and danger tints mix the semantic color toward the surface
- * (not toward transparent) so page content never shows through. There is no global info token yet,
- * so info uses a component-level fallback, as au-badge does.
+ * (not toward transparent) so page content never shows through. The info accent is the global
+ * `--aurora-color-info` token, with a literal fallback for use outside the themes.
  */
 .alert--info {
   --_alert-background: var(
     --aurora-alert-info-background,
-    color-mix(in srgb, #3b82c4 12%, var(--aurora-color-surface, #fff))
+    color-mix(in srgb, var(--aurora-color-info, #205a9a) 12%, var(--aurora-color-surface, #fff))
   );
   --_alert-border: var(
     --aurora-alert-info-border,
-    color-mix(in srgb, #3b82c4 45%, var(--aurora-color-surface, #fff))
+    color-mix(in srgb, var(--aurora-color-info, #205a9a) 45%, var(--aurora-color-surface, #fff))
   );
-  --_alert-icon-color: var(--aurora-alert-info-icon-color, #2563a6);
+  --_alert-icon-color: var(--aurora-alert-info-icon-color, var(--aurora-color-info, #205a9a));
 }
 
 .alert--success {

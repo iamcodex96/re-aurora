@@ -130,6 +130,10 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 
 `au-combobox` has **no custom event**. Typing produces the inner input's native `input`, which is composed: it reaches the host with the host as `target` and is **not** re-dispatched, and `query` is updated before a listener runs (read `host.query`; the async recipe listens to it). A **commit** (Enter on the active option, or a click on an enabled option) dispatches **one** composed, bubbling host `change`, and only when `value` actually changed. Emptying the input and then blurring it or pressing Enter clears the value and dispatches one `change` if it was non-empty. Setting `value`, `query`, `options` or `open` from code, form reset and state restore dispatch nothing, and neither does the revert of the text on blur. There is no open or close event in v1 (`open` is reflected for CSS).
 
+### Splitter event: `au-splitter-change`
+
+`au-splitter` has no native control and no native event for "the boundary moved", so it has one custom event, `au-splitter-change`, with `detail: { value: number }` (the start pane's share in percent). It bubbles, is composed and is **not cancelable**. It is **user-only** and fires **once per interaction**: once per handled key that changed `value` (arrows, Home, End and Enter, including the Enter collapse and restore), and once at `pointerup` when a drag changed the value. It never fires per `pointermove` (the host `value` is live during a drag for anyone who reads it, and the panes can be observed with `ResizeObserver`), never for a programmatic write of `value`, `min`, `max` or `step`, and never for a `pointercancel`, which restores the value from before the drag. Persist the value from this event.
+
 ### Clipboard event: `au-copy`
 
 `copyText()` (`@re-code/aurora/clipboard`) is a service, not an element, and it reports every copy with one `au-copy` event. It is an after-event: it reports the result, and nothing can be canceled (`cancelable: false`, `bubbles: true`, `composed: true`). It is built with the document-derived `CustomEvent` constructor.

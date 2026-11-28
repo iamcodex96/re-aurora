@@ -156,6 +156,14 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-divider` is admitted **narrowly**: a plain horizontal rule is `<hr>` plus three CSS declarations and stays outside the catalogue, so the component rests on what `<hr>` cannot express. One structure serves every case, a `div` with `role="separator"` holding two decorative border lines and a label span (`<hr>` is void). It supports a **label** (the slotted text names the separator through `aria-labelledby`; the component owns the `labelled` attribute), **vertical** orientation (stretches in a flex row, `aria-orientation` only when vertical), logical **inset** and label **align**, and **`decorative`**, which removes the semantics while visible label text stays readable. The lines are borders so forced colors keep them. It has no dependency, event or method, and imports only `warn-once`. Spec: `docs/specs/phase5-step6-divider-avatar.md`, Part A.
 
+### `au-splitter` — implemented
+
+`au-splitter` is a resizable two-pane layout (code and preview, list and detail) with the APG window splitter semantics. It is admitted in **`layout`** because there is no native equivalent: CSS `resize` has no keyboard, no semantics and no value, and building the pattern by hand means a focusable `role="separator"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-controls`, arrow, Home, End and Enter keys, pointer capture and RTL. The two panes are the `start` and `end` slots in a three-track grid whose middle track is zero-sized, so the split sits under the middle of the 24 CSS px hit area. `value` is the start pane's share in percent (a percentage survives container resizes and needs no measurement), `orientation` names the layout of the panes, and the user-only `au-splitter-change` event fires once per key and once at `pointerup`, never per `pointermove`. It has no dependency and imports only `warn-once` and a pure key helper, so `src/domains/dependencies.json` is unchanged. Spec: `docs/specs/phase5-step7-form-action.md`, section 7.1. More than two panes, nested coordination, collapse buttons, pixel minimums, persistence and continuous change events are deliberately out of scope.
+
+### Theme provider element — not built
+
+A `<au-theme-provider>` would only set one attribute that consumers can already write (`data-aurora-theme` on any element), so it fails "composition first". What is worth sharing is the **mapping and persistence rules** (`system`, the forced light theme on the root, the color-scheme axis of glass and minimal, and storage failures), and those are a framework-neutral module, `applyTheme`, `readTheme` and `restoreTheme` from `@re-code/aurora/theme` (`src/foundations/themes/theme.ts`), plus a `theme-switcher` recipe in the `au-segmented-control` `Usage` story. See `docs/THEMING.md` and spec section 7.2.
+
 ## Component admission criteria
 
 Before adding a public component, answer these questions:

@@ -44,6 +44,54 @@ Then scope it:
 
 The default stylesheet is neutral. Glass and minimal can opt into their dark color-scheme variant by adding `data-aurora-color-scheme="dark"` to the same theme boundary. Glass has a reduced-transparency fallback; minimal removes decorative elevation and reduces corner radii.
 
+The attribute values are `default`, `dark`, `glass` and `minimal`. **`data-aurora-theme="default"` forces the light theme**: without the attribute, the default theme follows `prefers-color-scheme` (the automatic dark rule matches only `:root:not([data-aurora-theme])`), and with `default` on the root it stays light. On a non-root element `default` cannot reset tokens inherited from a dark ancestor, so wrap with a theme that sets them (or write no attribute).
+
+## Theme service and switcher
+
+There is no theme provider element: writing one attribute needs no component (`data-aurora-theme` on any element, as above). What is worth sharing are the mapping and persistence rules, which are easy to get subtly wrong. `@re-code/aurora/theme` (also exported from the package root) is a small, framework-neutral module with no element, no module state and no access to `document` at import time, so it is safe to import on a server:
+
+```ts
+import { applyTheme, readTheme, restoreTheme, THEME, COLOR_SCHEME } from '@re-code/aurora/theme';
+
+applyTheme({ theme: THEME.glass, colorScheme: COLOR_SCHEME.dark }); // on <html>
+applyTheme({ theme: 'system' }); // remove the attributes: follow the system
+applyTheme({ theme: THEME.dark }, { target: panel }); // a subtree only
+readTheme(); // { theme: 'system', colorScheme: null }
+```
+
+| State              | Attributes written on the target                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `system`           | None: `data-aurora-theme` and `data-aurora-color-scheme` are removed.                                                                                                    |
+| `default`          | `data-aurora-theme="default"` on the root (forces light). On another element the attributes are removed, with one warning per document (`aurora-theme:default-subtree`). |
+| `dark`             | `data-aurora-theme="dark"`, no color scheme.                                                                                                                             |
+| `glass`, `minimal` | The theme, plus `data-aurora-color-scheme="dark"` only when `colorScheme` is `dark`.                                                                                     |
+| Anything else      | Nothing changes, one warning (`aurora-theme:unknown`), and the current state is returned.                                                                                |
+
+`applyTheme` returns the state as `readTheme(target)` reads it back. **The module loads no CSS**: `glass` and `minimal` still need `@re-code/aurora/themes/glass.css` and `.../minimal.css`.
+
+**Persistence is optional.** With `storageKey`, `applyTheme` stores the resulting state as JSON in `localStorage` (a blocked or full storage is ignored silently), and `restoreTheme({ storageKey, target?, fallback? })` reads it back, validates it, applies it, and otherwise applies `fallback` (default `system`). `restoreTheme` never writes. There is no cross-tab sync.
+
+To avoid a flash of the wrong theme, restore it before first paint with a **render-blocking** module script in the `<head>`:
+
+```html
+<script type="module" blocking="render">
+  import { restoreTheme } from '@re-code/aurora/theme';
+  restoreTheme({ storageKey: 'aurora-theme' });
+</script>
+```
+
+A plain `<script type="module">` is deferred and **loses the race**: in Chromium the first animation frame ran before it in every measured load, so the page painted once with no theme. `blocking="render"` held the first frame back and the stored theme was in place (the Playwright theme spec asserts this). Browsers without support for the `blocking` attribute can still flash; the fallback is a small classic inline script that reads your own stored value and writes `data-aurora-theme`. Phase 6 measures Firefox and WebKit.
+
+A switcher is a segmented control plus a few lines of script (`Forms/Segmented Control` › `Usage` › theme switcher):
+
+```ts
+control.addEventListener('change', () =>
+  applyTheme({ theme: control.value }, { storageKey: 'aurora-theme' }),
+);
+```
+
+If the docs app (or any app) is dark-only, none of this is needed: write `<html data-aurora-theme="dark">` statically, or call `applyTheme({ theme: 'dark' })` once, and ship no switcher.
+
 ## Sass configuration and utility generation
 
 The `pkg:` importer is part of Dart Sass. Enable it with `sass --pkg-importer=node` on the CLI or `new sass.NodePackageImporter()` when using the JavaScript API.

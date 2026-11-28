@@ -205,6 +205,16 @@ Decorative icons receive `aria-hidden="true"` on the host; meaningful icons expo
 - **Forced colors, motion, size.** The surface is `Canvas` with a `CanvasText` border, a focused item is `Highlight` / `HighlightText`, a disabled item is `GrayText`. Under `prefers-reduced-motion: reduce` every transition is `0s`. Items are at least 24px high.
 - **Not verified with a screen reader:** the name from the trigger, Tab out of the menu and typeahead are only checked through the Chromium accessibility tree (Phase 6).
 
+### `au-splitter` window splitter
+
+- **Role, name and value.** The separator is a focusable `role="separator"` (`tabindex="0"`) with `aria-valuenow` (the start pane's share, rounded to an integer), `aria-valuemin`, `aria-valuemax`, `aria-controls` pointing at the start pane in the same shadow root, and an `aria-label` from `label` (default `Resize panes`; name the panes when a page has several). Chromium's accessibility tree reports `separator` with the value, the minimum, the maximum and the orientation (AC-7.SP5).
+- **Orientation.** `orientation` describes the panes: side by side is a vertical bar with `aria-orientation="vertical"`, stacked is a horizontal bar with `aria-orientation="horizontal"`.
+- **Keyboard.** The APG window splitter keys: the two arrows of the layout axis (swapped under RTL), Home, End and the optional Enter collapse and restore. Alt, Ctrl and Meta are left to the browser. A pointer is optional, so everything is available from the keyboard.
+- **Pointer and target size.** The separator's hit area is at least 24 CSS px across (`--aurora-splitter-hit-size`), with a thinner visible line. Pointer capture keeps a drag going outside the separator.
+- **Contrast, forced colors, motion.** The visible line is `--aurora-color-text-muted`, at least 3:1 against the canvas in the six theme combinations. The focus ring is on the separator. In forced colors the line is `ButtonText` and `Highlight` while focused, hovered or dragged (it is a border, because forced colors erase backgrounds). The handle's color transition is `0s` under `prefers-reduced-motion: reduce`, and nothing animates the resize.
+- **Disabled.** No `tabindex`, `aria-disabled="true"`, keys and pointer ignored.
+- **Screen readers.** Phase 6 checks that the value is announced as it changes. Only the Chromium accessibility tree was read.
+
 ### `au-code-block` code, copy and scroll region
 
 - **Source and reading.** The shadow `pre > code` holds one element per line (`span`, or `mark` for a highlighted line) separated by literal newline text nodes, under `white-space: pre`. The light DOM is never slotted, so the code is not read twice. Highlighted tokens are `span` elements with a `part` and no role: the accessibility tree under `code` holds only `StaticText`, `InlineTextBox` and `mark` (checked in Chromium by `AC-6.CB28`).

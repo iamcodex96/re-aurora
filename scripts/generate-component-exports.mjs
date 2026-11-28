@@ -116,6 +116,7 @@ const publicSharedEntries = [
   ['clipboard', 'shared/clipboard/clipboard'],
   ['observers', 'shared/observers/index'],
   ['announcer', 'shared/live-announcer/public'],
+  ['flux', 'integrations/flux/provide'],
   ['theme', 'foundations/themes/theme'],
 ];
 const exists = (path) =>

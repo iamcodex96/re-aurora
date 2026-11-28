@@ -303,6 +303,10 @@
       "types": "./dist/types/shared/live-announcer/public.d.ts",
       "import": "./dist/collection/shared/live-announcer/public.js"
     },
+    "./flux": {
+      "types": "./dist/types/integrations/flux/provide.d.ts",
+      "import": "./dist/collection/integrations/flux/provide.js"
+    },
     "./overlays/au-dialog/constants": {
       "types": "./dist/types/components/overlays/au-dialog/au-dialog.constants.d.ts",
       "import": "./dist/collection/components/overlays/au-dialog/au-dialog.constants.js"

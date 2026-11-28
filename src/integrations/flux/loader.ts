@@ -1,6 +1,9 @@
 import type { MotionPreferences, MotionPreferencesOptions } from '@re-code/flux/core';
 import type { DOMAnimateOptions, DOMAnimation, DOMAnimationTarget } from '@re-code/flux/dom';
 
+import { noteFrameCoordinator, providedFluxModules } from './registry';
+import type { FluxModules } from './registry';
+
 type FluxDomModule = typeof import('@re-code/flux/dom');
 
 export interface FluxRuntime {
@@ -9,19 +12,41 @@ export interface FluxRuntime {
 }
 
 let runtimePromise: Promise<FluxRuntime> | undefined;
+const providedRuntimes = new WeakMap<FluxModules, FluxRuntime>();
+
+function runtimeFromProvided(modules: FluxModules): FluxRuntime {
+  let runtime = providedRuntimes.get(modules);
+  if (!runtime) {
+    runtime = {
+      animate: modules.dom.animate as FluxRuntime['animate'],
+      createMotionPreferences: (options?: MotionPreferencesOptions) =>
+        new modules.core.MotionPreferences(options as never) as MotionPreferences,
+    };
+    providedRuntimes.set(modules, runtime);
+  }
+  return runtime;
+}
 
 /**
  * Loads the Flux DOM/core adapters only when a consumer requests animation.
+ * A runtime handed over through `provideFlux()` is used without importing Flux at all.
  * Concurrent requests share the same import; a failed import can be retried.
  */
 export function loadFlux(): Promise<FluxRuntime> {
+  const provided = providedFluxModules();
+  if (provided) return Promise.resolve(runtimeFromProvided(provided));
+
   if (!runtimePromise) {
     runtimePromise = Promise.all([import('@re-code/flux/dom'), import('@re-code/flux/core')])
-      .then(([dom, core]) => ({
-        animate: dom.animate,
-        createMotionPreferences: (options?: MotionPreferencesOptions) =>
-          new core.MotionPreferences(options),
-      }))
+      .then(([dom, core]) => {
+        // A runtime without a coordinator (the unit mocks) is not counted; `in` avoids strict-mock getters.
+        noteFrameCoordinator('frameCoordinator' in core ? core.frameCoordinator : undefined);
+        return {
+          animate: dom.animate,
+          createMotionPreferences: (options?: MotionPreferencesOptions) =>
+            new core.MotionPreferences(options),
+        };
+      })
       .catch((error: unknown) => {
         runtimePromise = undefined;
         throw new Error(

@@ -39,6 +39,16 @@ if (!/import\s+['"]\.\.\/dist\/utilities\.css['"]\s*;?/.test(preview)) {
     ".storybook/preview.ts must import '../dist/utilities.css' so foundation utility stories render as documented.",
   );
 }
+if (
+  !/import\s*\{\s*enableIconAutoload\s*\}\s*from\s*['"]\.\.\/src\/foundations\/icons\/autoload['"]/.test(
+    preview,
+  ) ||
+  !/^\s*enableIconAutoload\(\)\s*;?\s*$/m.test(preview)
+) {
+  errors.push(
+    '.storybook/preview.ts must call enableIconAutoload() (AC-8.IC10): the stories render any icon by name.',
+  );
+}
 if (errors.length) {
   console.error('Storybook source configuration check failed:\n- ' + errors.join('\n- '));
   process.exitCode = 1;

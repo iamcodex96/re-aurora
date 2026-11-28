@@ -6,6 +6,7 @@ import {
   subscribeToIconRegistry,
   unregisterIcons,
 } from '../../../../foundations/icons/icon-registry';
+import { enableIconAutoload } from '../../../../foundations/icons/autoload';
 import { loadBuiltInIcon } from '../icon-loader';
 import type { IconRegistration } from '../../../../foundations/icons/icon.types';
 
@@ -70,7 +71,11 @@ async function waitForRegisteredIcon(name: string): Promise<void> {
   });
 }
 
+const AUTOLOAD_KEY = Symbol.for('@re-code/aurora/icon-autoload@1');
+const autoloadScope = globalThis as typeof globalThis & { [key: symbol]: unknown };
+
 afterEach(() => {
+  delete autoloadScope[AUTOLOAD_KEY];
   unregisterIcons(
     searchRegistration.name,
     infoRegistration.name,
@@ -263,5 +268,15 @@ describe('Given au-icon', () => {
   it('When the icon name is unknown, Then the default slot remains available as a fallback', async () => {
     const { root } = await render(h('au-icon', { icon: 'custom:missing' }, 'fallback'));
     expect(root.shadowRoot?.querySelector('slot')).not.toBeNull();
+  });
+
+  it('AC-8.IC4 Given enableIconAutoload() is called twice, When the shared hook is read, Then exactly one hook is installed', () => {
+    expect(autoloadScope[AUTOLOAD_KEY]).toBeUndefined();
+    enableIconAutoload();
+    const hook = autoloadScope[AUTOLOAD_KEY];
+    enableIconAutoload();
+
+    expect(hook).toBeDefined();
+    expect(autoloadScope[AUTOLOAD_KEY]).toBe(hook);
   });
 });

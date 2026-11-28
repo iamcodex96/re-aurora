@@ -19,7 +19,13 @@ manifest.exports['./icons/mdi'] = {
   types: './dist/icons/foundations/icons/mdi-map.d.ts',
   import: './dist/icons/foundations/icons/mdi-map.js',
 };
+// The opt-in autoload (AC-8.IC11): the only module that imports Lucide's dynamic import map. './icons'
+// never imports it.
+manifest.exports['./icons/autoload'] = {
+  types: './dist/icons/foundations/icons/autoload.d.ts',
+  import: './dist/icons/foundations/icons/autoload.js',
+};
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 console.log(
-  'Generated one public icon entrypoint backed by the Lucide dynamic import map, and the data-only ./icons/mdi entrypoint.',
+  'Generated one public icon entrypoint backed by the Lucide dynamic import map, the data-only ./icons/mdi entrypoint and the opt-in ./icons/autoload entrypoint.',
 );

@@ -19,6 +19,7 @@ export {
   subscribeToIconRegistry,
   isValidIconIdentifier,
 } from './icon-registry.js';
+export { registerLucideIcons } from './register-lucide-icons.js';
 export type {
   IconAttributeValue,
   IconDefinition,

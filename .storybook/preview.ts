@@ -6,6 +6,10 @@ import '../dist/themes/glass.css';
 import '../dist/themes/minimal.css';
 import './preview.scss';
 import type { Preview } from '@storybook/web-components-vite';
+import { enableIconAutoload } from '../src/foundations/icons/autoload';
+
+// Stories render icons by name (the icon catalogue, any story), so the preview opts in to autoload.
+enableIconAutoload();
 
 const preview: Preview = {
   globalTypes: {

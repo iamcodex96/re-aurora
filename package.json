@@ -386,6 +386,10 @@
     "./icons/mdi": {
       "types": "./dist/icons/foundations/icons/mdi-map.d.ts",
       "import": "./dist/icons/foundations/icons/mdi-map.js"
+    },
+    "./icons/autoload": {
+      "types": "./dist/icons/foundations/icons/autoload.d.ts",
+      "import": "./dist/icons/foundations/icons/autoload.js"
     }
   },
   "scripts": {

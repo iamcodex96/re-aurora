@@ -12,8 +12,9 @@ if (
 ) {
   failures.push("The './icons' export must expose dist/icons/index.js and its declarations.");
 }
-// The only icon subpaths besides './icons': the separate, data-only mdi map (AC-8.MD6).
-const publicIconSubpaths = new Set(['./icons/mdi']);
+// The only icon subpaths besides './icons': the separate, data-only mdi map (AC-8.MD6) and the opt-in
+// autoload (AC-8.IC11).
+const publicIconSubpaths = new Set(['./icons/mdi', './icons/autoload']);
 const extraIconExports = Object.keys(manifest.exports ?? {}).filter(
   (key) => key.startsWith('./icons/') && !publicIconSubpaths.has(key),
 );
@@ -50,6 +51,26 @@ try {
   await access(resolve(root, 'dist/icons/foundations/icons/mdi-map.d.ts'));
 } catch {
   failures.push('AC-8.MD6: the emitted mdi map (js and declarations) is missing.');
+}
+// AC-8.IC11: './icons/autoload' resolves with types, and the './icons' entry module never imports it (or
+// the Lucide dynamic import map that it installs).
+const autoloadExport = manifest.exports?.['./icons/autoload'];
+if (
+  autoloadExport?.types !== './dist/icons/foundations/icons/autoload.d.ts' ||
+  autoloadExport?.import !== './dist/icons/foundations/icons/autoload.js'
+) {
+  failures.push(
+    "AC-8.IC11: the './icons/autoload' export must expose dist/icons/foundations/icons/autoload.js and its declarations.",
+  );
+}
+try {
+  await access(resolve(root, 'dist/icons/foundations/icons/autoload.js'));
+  await access(resolve(root, 'dist/icons/foundations/icons/autoload.d.ts'));
+  const iconsEntry = await readFile(resolve(root, 'dist/icons/foundations/icons/index.js'), 'utf8');
+  if (/autoload|@lucide\/icons\/dynamic/.test(iconsEntry))
+    failures.push('AC-8.IC11: the ./icons entry module must not import the autoload module.');
+} catch {
+  failures.push('AC-8.IC11: the emitted autoload module (js and declarations) is missing.');
 }
 if (typeof manifest.dependencies?.['@lucide/icons'] !== 'string') {
   failures.push('The runtime dependency @lucide/icons must be declared in package.json.');

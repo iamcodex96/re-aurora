@@ -22,3 +22,4 @@ src/foundations/tokens/_config.scss
 src/foundations/constants/_config.scss
 .storybook/preview-head.html
 .storybook/register-components.mjs
+tests/types/generated/

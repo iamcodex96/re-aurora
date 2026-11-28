@@ -12,5 +12,14 @@
     "vitest-setup.ts",
     "types/**/*.d.ts"
   ],
-  "exclude": ["node_modules", "dist", "loader", "storybook-static", "src/components/**/stories"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "loader",
+    "storybook-static",
+    "src/components/**/stories",
+    "tests/types/vue-stub.d.ts",
+    "tests/types/vue-global-components.ts",
+    "tests/types/generated"
+  ]
 }

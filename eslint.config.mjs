@@ -6,6 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'tests/types/generated/**',
       'loader/**',
       'node_modules/**',
       'storybook-static/**',

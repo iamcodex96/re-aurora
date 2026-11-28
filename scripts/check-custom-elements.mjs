@@ -4,7 +4,8 @@
 //             tag set equals the HTMLElementTagNameMap keys of dist/types/components.d.ts;
 //   AC-8.CE2  the decorator metadata is carried (spot checks);
 //   CE-D5 (b) every attribute and event name of the manifest appears in the README of its component;
-//   AC-8.CE5  package.json points at the manifest and exports it.
+//   AC-8.CE5  package.json points at the manifest and exports it and the Vue types, and dist/types/vue.d.ts
+//             declares exactly the manifest's tag set, each over an existing LocalJSX interface.
 import { access, readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ import {
   declaredTags,
   findUndocumented,
 } from './lib/custom-elements-check.mjs';
+import { declaredVueTags, renderVueTypes, tagToInterfaceName } from './lib/vue-types.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const read = (path) => readFile(resolve(root, path), 'utf8');
@@ -39,6 +41,10 @@ if (typeof manifestPath !== 'string' || !manifestPath.startsWith('./')) {
 if (packageJson.exports?.['./custom-elements.json'] !== manifestPath) {
   fail('AC-8.CE5', 'package.json must export ./custom-elements.json as the "customElements" file.');
 }
+
+const vueTypes = packageJson.exports?.['./vue']?.types;
+if (vueTypes !== './dist/types/vue.d.ts')
+  fail('AC-8.CE5', 'package.json must export ./vue with the types file ./dist/types/vue.d.ts.');
 
 let manifest;
 try {
@@ -74,6 +80,40 @@ if (manifest) {
       'AC-8.CE1',
       `the manifest tag set differs from the HTMLElementTagNameMap keys (missing: ${missing.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'}).`,
     );
+  }
+
+  // AC-8.CE5: the Vue types declare exactly the manifest's tag set, and are the generator's output.
+  let vueSource = '';
+  try {
+    vueSource = await read(vueTypes ?? 'dist/types/vue.d.ts');
+  } catch (error) {
+    fail('AC-8.CE5', `the Vue types could not be read (${vueTypes}): ${error?.message ?? error}`);
+  }
+  if (vueSource) {
+    const vueTags = declaredVueTags(vueSource);
+    if (!sameSet(tags, vueTags)) {
+      const missing = tags.filter((tag) => !vueTags.includes(tag));
+      const extra = vueTags.filter((tag) => !tags.includes(tag));
+      fail(
+        'AC-8.CE5',
+        `vue.d.ts declares a different tag set than the manifest (missing: ${missing.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'}).`,
+      );
+    }
+    const expected = renderVueTypes(tags, {
+      componentsModule: './components',
+      source: 'dist/custom-elements.json',
+    });
+    if (vueSource !== expected)
+      fail(
+        'AC-8.CE5',
+        'vue.d.ts differs from the output of scripts/generate-vue-types.mjs (do not edit it by hand).',
+      );
+    const localJsx = typings.slice(typings.indexOf('declare namespace LocalJSX'));
+    for (const tag of tags) {
+      const name = tagToInterfaceName(tag);
+      if (!new RegExp(`^\\s+interface ${name}\\s*\\{`, 'm').test(localJsx))
+        fail('AC-8.CE5', `vue.d.ts maps ${tag} to LocalJSX.${name}, which components.d.ts lacks.`);
+    }
   }
 
   // AC-8.CE2: decorator metadata reaches the manifest.
@@ -128,6 +168,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    'AC-8.CE1, AC-8.CE2 verified: the manifest matches the exports and the public types.',
+    'AC-8.CE1, AC-8.CE2, AC-8.CE5 verified: the manifest and the Vue types match the exports and the public types.',
   );
 }

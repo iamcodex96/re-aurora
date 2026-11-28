@@ -154,15 +154,17 @@ test.describe('Given au-field with other controls', () => {
 
 test.describe('Given au-field in every theme', () => {
   for (const { name, theme, scheme } of THEMES) {
-    test(`AC-7.FD5 When the Variants story is shown in the ${name} theme, Then axe reports no serious violation and no contrast failure`, async ({
+    test(`AC-7.FD5 When the Playground and Variants stories are shown in the ${name} theme, Then axe reports no serious violation and no contrast failure`, async ({
       page,
       request,
     }) => {
-      await openStory(page, request, 'Variants');
-      await applyTheme(page, theme, scheme);
-      await frames(page, 4);
-      await expectNoSeriousViolations(page);
-      await expectNoContrastViolations(page);
+      for (const story of ['Playground', 'Variants']) {
+        await openStory(page, request, story);
+        await applyTheme(page, theme, scheme);
+        await frames(page, 4);
+        await expectNoSeriousViolations(page);
+        await expectNoContrastViolations(page);
+      }
     });
   }
 

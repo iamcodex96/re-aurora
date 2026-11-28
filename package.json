@@ -382,6 +382,10 @@
     },
     "./scss/interactions.scss": {
       "sass": "./dist/scss/interactions.scss"
+    },
+    "./icons/mdi": {
+      "types": "./dist/icons/foundations/icons/mdi-map.d.ts",
+      "import": "./dist/icons/foundations/icons/mdi-map.js"
     }
   },
   "scripts": {

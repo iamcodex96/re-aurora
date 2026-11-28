@@ -74,6 +74,7 @@ const publicModuleSubpaths = [
     './observers',
     './announcer',
     './flux',
+    './icons/mdi',
     ...Object.keys(manifest.exports ?? {}).filter((subpath) => /^\.\/.+\/constants$/.test(subpath)),
   ]),
 ];
@@ -102,6 +103,7 @@ const MODULE_CRITERIA = {
   './observers': 'AC-8.OB12',
   './announcer': 'AC-8.AN9',
   './flux': 'AC-8.FX8',
+  './icons/mdi': 'AC-8.MD6',
 };
 const problemPrefix = (subpath) =>
   subpath === './theme'

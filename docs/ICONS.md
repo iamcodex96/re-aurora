@@ -23,7 +23,7 @@ Aurora does not generate, commit, or publish a TypeScript source file per icon. 
 
 For icons known statically at application build time, Lucide recommends individual named imports for the smallest tree-shaken result. Aurora's dynamic adapter is intended for its Web Component API, where the icon can be supplied through a property or CMS data at runtime. See the [Lucide package guide](https://lucide.dev/guide/packages/icons).
 
-The package exposes a single `./icons` entrypoint. It does not publish individual icon paths or a parallel Tabler catalogue. The `@lucide/icons` runtime dependency provides the official name map and async icon modules; no `@tabler/icons` dependency is used.
+The package exposes the `./icons` entrypoint, and the data-only `./icons/mdi` migration aid (see "Migrating from `mdi-*` names"). It does not publish individual icon paths or a parallel Tabler catalogue. The `@lucide/icons` runtime dependency provides the official name map and async icon modules; no `@tabler/icons` dependency is used.
 
 ## Icon styling
 
@@ -64,6 +64,32 @@ registerIcons(companyMark);
 ```
 
 The registry validates identifiers, SVG node names, dimensions, primitive attributes, nested depth and total node count. Explicit registrations take precedence over an in-flight built-in import.
+
+## Migrating from `mdi-*` names
+
+`@re-code/aurora/icons/mdi` maps the 70 `mdi-*` icon names that the `re;Flux` docs app uses to Lucide names (spec `docs/specs/phase5-step8-foundations.md`, section 7). It is a separate subpath: importing `./icons` never loads it, and it never loads the `ICONS` names object (its only import is a type).
+
+```ts
+import { MDI_TO_LUCIDE, mdiToLucide } from '@re-code/aurora/icons/mdi';
+
+mdiToLucide('mdi-content-copy'); // 'copy'
+mdiToLucide(' play '); // 'play' (trimmed; the `mdi-` prefix is optional)
+mdiToLucide('mdi-unknown'); // undefined
+MDI_TO_LUCIDE['restart']; // 'rotate-ccw' (a frozen record keyed without the prefix)
+```
+
+`mdiToLucide(name)` trims the value, removes one leading `mdi-` and returns the Lucide name, or `undefined` for an unknown name or a value that is not a string. Every target is a canonical Lucide module (it has its own file in `@lucide/icons`, and is not one of Lucide's deprecated aliases), so no alias is added to `ICONS`. Two notes on fidelity: `mdi-circle` is a filled shape, so use `fill="currentColor"` on `circle`; the `*-outline` and `*-variant` names map to their base shape.
+
+Lucide ships no brand icons, so `github` maps to `custom:github`, which the application registers with its own path data (the brand's usage terms are the application's):
+
+```ts
+import { registerIcons } from '@re-code/aurora/icons';
+
+registerIcons({
+  name: 'custom:github',
+  data: { size: 24, node: [['path', { d: '<your GitHub mark path>' }]] },
+});
+```
 
 ## Accessibility
 

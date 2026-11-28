@@ -12,13 +12,45 @@ if (
 ) {
   failures.push("The './icons' export must expose dist/icons/index.js and its declarations.");
 }
-const extraIconExports = Object.keys(manifest.exports ?? {}).filter((key) =>
-  key.startsWith('./icons/'),
+// The only icon subpaths besides './icons': the separate, data-only mdi map (AC-8.MD6).
+const publicIconSubpaths = new Set(['./icons/mdi']);
+const extraIconExports = Object.keys(manifest.exports ?? {}).filter(
+  (key) => key.startsWith('./icons/') && !publicIconSubpaths.has(key),
 );
 if (extraIconExports.length)
   failures.push(
     `Individual icon export subpaths must not be generated: ${extraIconExports.join(', ')}`,
   );
+// AC-8.MD6: './icons/mdi' resolves with types, and its emitted module carries no names object.
+const mdiExport = manifest.exports?.['./icons/mdi'];
+if (
+  mdiExport?.types !== './dist/icons/foundations/icons/mdi-map.d.ts' ||
+  mdiExport?.import !== './dist/icons/foundations/icons/mdi-map.js'
+) {
+  failures.push(
+    "AC-8.MD6: the './icons/mdi' export must expose dist/icons/foundations/icons/mdi-map.js and its declarations.",
+  );
+}
+try {
+  const mdiModule = await readFile(
+    resolve(root, 'dist/icons/foundations/icons/mdi-map.js'),
+    'utf8',
+  );
+  // `zodiac-virgo` is a key of the ICONS names object and of Lucide's import map.
+  if (mdiModule.includes('zodiac-virgo'))
+    failures.push('AC-8.MD6: the emitted mdi map contains the ICONS names object (zodiac-virgo).');
+  if (/^\s*(import|export)\b[^\n]*\bfrom\b/m.test(mdiModule) || /\bimport\s*\(/.test(mdiModule))
+    failures.push('AC-8.MD6: the emitted mdi map must have no import.');
+  const indexModule = await readFile(
+    resolve(root, 'dist/icons/foundations/icons/index.js'),
+    'utf8',
+  );
+  if (indexModule.includes('mdi-map'))
+    failures.push('AC-8.MD6: the ./icons entry must not import the mdi map.');
+  await access(resolve(root, 'dist/icons/foundations/icons/mdi-map.d.ts'));
+} catch {
+  failures.push('AC-8.MD6: the emitted mdi map (js and declarations) is missing.');
+}
 if (typeof manifest.dependencies?.['@lucide/icons'] !== 'string') {
   failures.push('The runtime dependency @lucide/icons must be declared in package.json.');
 }

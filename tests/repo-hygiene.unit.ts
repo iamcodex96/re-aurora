@@ -14,6 +14,8 @@ const tracked = (): string[] =>
 const manifest = JSON.parse(read('package.json')) as {
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
+  peerDependencies?: Record<string, string>;
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>;
   exports: Record<string, unknown>;
 };
 
@@ -40,12 +42,43 @@ describe('Step 0 — Housekeeping', () => {
     expect(read('.gitignore')).toContain('src/integrations/basics/*.d.ts');
   });
 
-  it('AC-4 Given the Flux peer dependency, When rxjs is declared, Then it stays only because Flux requires it, with the reason documented', () => {
-    expect(manifest.dependencies['@re-code/flux']).toBeDefined();
+  it('AC-8.FX1 Given package.json and package-lock.json, When they are read, Then Flux and rxjs are optional peers with exact dev pins and the same lock root entry', () => {
+    expect(manifest.dependencies['@re-code/flux']).toBeUndefined();
+    expect(manifest.dependencies.rxjs).toBeUndefined();
+    expect(manifest.peerDependencies).toEqual({
+      '@re-code/flux': '^0.5.0-beta.0',
+      rxjs: '^7.8.0',
+    });
+    expect(manifest.peerDependenciesMeta).toEqual({
+      '@re-code/flux': { optional: true },
+      rxjs: { optional: true },
+    });
+    expect(manifest.devDependencies['@re-code/flux']).toBe('0.5.0-beta.0');
+    expect(manifest.devDependencies.rxjs).toBeDefined();
+
     const flux = JSON.parse(read('node_modules/@re-code/flux/package.json')) as {
       peerDependencies?: Record<string, string>;
     };
-    expect(Boolean(flux.peerDependencies?.rxjs)).toBe(Boolean(manifest.dependencies.rxjs));
+    expect(manifest.peerDependencies?.rxjs).toBe(flux.peerDependencies?.rxjs);
+
+    const lock = JSON.parse(read('package-lock.json')) as {
+      packages: Record<
+        string,
+        {
+          dependencies?: Record<string, string>;
+          devDependencies?: Record<string, string>;
+          peerDependencies?: Record<string, string>;
+          peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+        }
+      >;
+    };
+    const rootEntry = lock.packages[''];
+    expect(rootEntry.dependencies?.['@re-code/flux']).toBeUndefined();
+    expect(rootEntry.dependencies?.rxjs).toBeUndefined();
+    expect(rootEntry.peerDependencies).toEqual(manifest.peerDependencies);
+    expect(rootEntry.peerDependenciesMeta).toEqual(manifest.peerDependenciesMeta);
+    expect(rootEntry.devDependencies?.['@re-code/flux']).toBe('0.5.0-beta.0');
+    expect(rootEntry.devDependencies?.rxjs).toBe(manifest.devDependencies.rxjs);
   });
 
   it('AC-5 Given ci.yml, When read, Then it uses npm ci with npm caching and never npm install', () => {

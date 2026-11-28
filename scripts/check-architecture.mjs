@@ -221,9 +221,21 @@ for (const obsoleteSource of obsoleteRuntimeSources) {
 
 const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const runtimeDependencies = Object.keys(packageJson.dependencies ?? {});
-for (const packageName of ['@re-code/basics', '@re-code/flux', 'rxjs']) {
-  if (!runtimeDependencies.includes(packageName)) {
-    violations.push(`${packageName} must be declared as an Aurora production dependency.`);
+if (!runtimeDependencies.includes('@re-code/basics')) {
+  violations.push('@re-code/basics must be declared as an Aurora production dependency.');
+}
+// Flux and rxjs are optional peers (AC-8.FX2): an application that uses Flux installs it once, and
+// an application without Flux installs nothing.
+for (const packageName of ['@re-code/flux', 'rxjs']) {
+  if (runtimeDependencies.includes(packageName)) {
+    violations.push(
+      `${packageName} must not be an Aurora production dependency; declare it as an optional peer.`,
+    );
+  }
+  if (!packageJson.peerDependencies?.[packageName]) {
+    violations.push(`${packageName} must be declared in peerDependencies.`);
+  } else if (packageJson.peerDependenciesMeta?.[packageName]?.optional !== true) {
+    violations.push(`${packageName} must be an optional peer (peerDependenciesMeta.optional).`);
   }
 }
 if (runtimeDependencies.includes('jquery')) {

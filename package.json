@@ -419,6 +419,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.64.1",
+    "@re-code/flux": "0.5.0-beta.0",
     "@stencil/core": "4.45.2",
     "@stencil/sass": "3.3.3",
     "@stencil/vitest": "1.16.1",
@@ -431,6 +432,7 @@
     "happy-dom": "21.0.4",
     "lit": "3.3.3",
     "prettier": "3.9.10",
+    "rxjs": "^7.8.0",
     "sass": "1.105.2",
     "storybook": "10.6.5",
     "typescript": "5.9.3",
@@ -441,8 +443,18 @@
   "sass": "./dist/scss/index.scss",
   "dependencies": {
     "@lucide/icons": "1.65.0",
-    "@re-code/basics": "^0.1.0",
-    "@re-code/flux": "0.5.0-beta.0",
+    "@re-code/basics": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@re-code/flux": "^0.5.0-beta.0",
     "rxjs": "^7.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@re-code/flux": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    }
   }
 }

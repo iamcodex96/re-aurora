@@ -71,19 +71,19 @@ Both follow the [event conventions](../../../../docs/EVENTS.md). The native `cli
 
 ### Custom properties
 
-| Property                                    | Fallback                                                                          |
-| ------------------------------------------- | --------------------------------------------------------------------------------- |
-| `--aurora-chip-background`                  | `--aurora-color-canvas` (opaque in every theme)                                   |
-| `--aurora-chip-color`                       | `--aurora-color-text`                                                             |
-| `--aurora-chip-border-color`                | `--aurora-color-border` (the `outline` variant; `soft` has no border)             |
-| `--aurora-chip-radius`                      | `--aurora-radius-pill`                                                            |
-| `--aurora-chip-font-size-small` / `-medium` | `--aurora-font-size-xs` / `--aurora-font-size-sm`                                 |
-| `--aurora-chip-selected-background`         | `color-mix(in srgb, var(--aurora-color-primary) 12%, var(--aurora-color-canvas))` |
-| `--aurora-chip-selected-color`              | `--aurora-color-text`                                                             |
-| `--aurora-chip-selected-border-color`       | `--aurora-color-primary`                                                          |
-| `--aurora-chip-remove-hover-background`     | `color-mix(in srgb, var(--aurora-color-text) 10%, transparent)`                   |
-| `--aurora-chip-focus-ring-color`            | `--aurora-color-focus`                                                            |
-| `--aurora-chip-transition-duration`         | `--aurora-motion-duration-fast`                                                   |
+| Property                                    | Fallback                                                                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--aurora-chip-background`                  | `soft`: `color-mix(in srgb, var(--aurora-color-text) 10%, var(--aurora-color-canvas))`; `outline`: `--aurora-color-canvas` (both opaque in every theme) |
+| `--aurora-chip-color`                       | `--aurora-color-text`                                                                                                                                   |
+| `--aurora-chip-border-color`                | `--aurora-color-border` (the `outline` variant; `soft` has no border)                                                                                   |
+| `--aurora-chip-radius`                      | `--aurora-radius-pill`                                                                                                                                  |
+| `--aurora-chip-font-size-small` / `-medium` | `--aurora-font-size-xs` / `--aurora-font-size-sm`                                                                                                       |
+| `--aurora-chip-selected-background`         | `color-mix(in srgb, var(--aurora-color-primary) 12%, var(--aurora-color-canvas))`                                                                       |
+| `--aurora-chip-selected-color`              | `--aurora-color-text`                                                                                                                                   |
+| `--aurora-chip-selected-border-color`       | `--aurora-color-primary`                                                                                                                                |
+| `--aurora-chip-remove-hover-background`     | `color-mix(in srgb, var(--aurora-color-text) 10%, transparent)`                                                                                         |
+| `--aurora-chip-focus-ring-color`            | `--aurora-color-focus`                                                                                                                                  |
+| `--aurora-chip-transition-duration`         | `--aurora-motion-duration-fast`                                                                                                                         |
 
 ## Selection
 

@@ -21,7 +21,10 @@
   --_chip-border-color: transparent;
 
   align-items: center;
-  background: var(--aurora-chip-background, var(--aurora-color-canvas, #f7f8fa));
+  background: var(
+    --aurora-chip-background,
+    color-mix(in srgb, var(--aurora-color-text, #1d2430) 10%, var(--aurora-color-canvas, #f7f8fa))
+  );
   border: 1px solid var(--_chip-border-color);
   border-radius: var(--aurora-chip-radius, var(--aurora-radius-pill, 999px));
   box-sizing: border-box;
@@ -54,6 +57,8 @@
 
 .chip--variant-outline {
   --_chip-border-color: var(--aurora-chip-border-color, var(--aurora-color-border, #d4d9e1));
+
+  background: var(--aurora-chip-background, var(--aurora-color-canvas, #f7f8fa));
 }
 
 .chip--selected {

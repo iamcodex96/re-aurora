@@ -336,7 +336,96 @@ test.describe('Given au-chip in every theme', () => {
         );
       }
     });
+
+    test(`AC-6.CH24 When the Variants story is shown in the ${name} theme, Then a soft chip is a tint of the canvas and an outline chip is the canvas`, async ({
+      page,
+      request,
+    }) => {
+      await openChipStory(page, request, 'Variants');
+      await applyTheme(page, theme, scheme);
+      await expect(page.locator('au-chip').first()).toBeVisible();
+      await frames(page, 3);
+
+      const surface = (variant: string): Promise<{ background: string; border: string } | null> =>
+        page.evaluate((name) => {
+          const base = document
+            .querySelector(`au-chip[data-variant="${name}"]`)
+            ?.shadowRoot?.querySelector('[part="base"]');
+          if (!base) return null;
+          const style = getComputedStyle(base);
+          return { background: style.backgroundColor, border: style.borderTopColor };
+        }, variant);
+
+      const canvas = await probe(page, 'background', 'var(--aurora-color-canvas)');
+      const tint = await probe(
+        page,
+        'background',
+        'color-mix(in srgb, var(--aurora-color-text) 10%, var(--aurora-color-canvas))',
+      );
+
+      // The surface transitions, so wait for it to settle on the expected value.
+      await expect
+        .poll(async () => (await surface('soft'))?.background, {
+          ...POLL,
+          message: 'soft background is the 10% text tint of the canvas',
+        })
+        .toBe(tint);
+      const soft = await surface('soft');
+      expect(soft, '[data-variant="soft"] must be in the Variants story').not.toBeNull();
+      expect(
+        contrast(soft?.background ?? '', canvas),
+        'soft background against the canvas',
+      ).toBeGreaterThanOrEqual(1.15);
+
+      const outline = await surface('outline');
+      expect(outline, '[data-variant="outline"] must be in the Variants story').not.toBeNull();
+      expect(outline?.background, 'outline background is the canvas').toBe(canvas);
+      expect(
+        channels(outline?.border ?? '')[3],
+        'outline border is not transparent',
+      ).toBeGreaterThan(0);
+
+      // The CH16 label contrast still holds on both surfaces.
+      for (const variant of ['soft', 'outline']) {
+        const color = await page.evaluate((name) => {
+          const label = document
+            .querySelector(`au-chip[data-variant="${name}"]`)
+            ?.shadowRoot?.querySelector('[part="label"]');
+          return label ? getComputedStyle(label).color : '';
+        }, variant);
+        const background = variant === 'soft' ? soft?.background : outline?.background;
+        expect(
+          contrast(color, background ?? ''),
+          `${variant} label contrast`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    });
   }
+
+  test('AC-6.CH24 When --aurora-chip-background is set on a soft chip, Then that value is its background', async ({
+    page,
+    request,
+  }) => {
+    await openChipStory(page, request, 'Variants');
+    await expect(page.locator('au-chip[data-variant="soft"]')).toBeVisible();
+    await page.evaluate(() => {
+      const chip = document.querySelector('au-chip[data-variant="soft"]') as HTMLElement;
+      chip.style.setProperty('--aurora-chip-background', 'rgb(1, 2, 3)');
+    });
+    // The surface transitions, so poll until it settles.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const base = document
+              .querySelector('au-chip[data-variant="soft"]')
+              ?.shadowRoot?.querySelector('[part="base"]');
+            return base ? getComputedStyle(base).backgroundColor : null;
+          }),
+        POLL,
+      )
+      .toBe('rgb(1, 2, 3)');
+  });
 });
 
 test.describe('Given the other au-chip stories', () => {

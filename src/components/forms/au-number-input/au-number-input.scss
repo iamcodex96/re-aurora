@@ -1,3 +1,302 @@
+@use '../../../foundations/interactions' as interactions;
+
 :host {
+  --_number-input-background: var(
+    --aurora-number-input-background,
+    var(--aurora-color-surface, #fff)
+  );
+  --_number-input-border: var(--aurora-number-input-border, var(--aurora-color-border, #cbd2dc));
+  --_number-input-border-hover: var(
+    --aurora-number-input-border-hover,
+    var(--aurora-color-primary, #3157a4)
+  );
+  --_number-input-border-focus: var(
+    --aurora-number-input-border-focus,
+    var(--aurora-color-focus, Highlight)
+  );
+  --_number-input-border-invalid: var(
+    --aurora-number-input-border-invalid,
+    var(--aurora-color-danger, #a32635)
+  );
+  --_number-input-color: var(--aurora-number-input-color, var(--aurora-color-text, #202733));
+  --_number-input-placeholder: var(
+    --aurora-number-input-placeholder-color,
+    var(--aurora-color-text-muted, #707987)
+  );
+  --_number-input-radius: var(--aurora-number-input-radius, var(--aurora-radius-md, 0.5rem));
+  --_number-input-font-family: var(
+    --aurora-number-input-font-family,
+    var(--aurora-font-family, inherit)
+  );
+  // There is no muted surface token, so the muted fills are the surface mixed with the text color.
+  // That follows every theme, light or dark (a literal light gray would not).
+  --_number-input-muted: color-mix(
+    in srgb,
+    var(--aurora-color-surface, #fff),
+    var(--aurora-color-text, #202733) 7%
+  );
+  --_number-input-stepper-background: var(
+    --aurora-number-input-stepper-background,
+    var(--_number-input-muted)
+  );
+  --_number-input-stepper-hover-background: var(
+    --aurora-number-input-stepper-hover-background,
+    color-mix(in srgb, var(--_number-input-stepper-background), var(--_number-input-color) 10%)
+  );
+  --_number-input-stepper-color: var(
+    --aurora-number-input-stepper-color,
+    var(--aurora-color-text, #202733)
+  );
+  --_number-input-transition-duration: var(
+    --aurora-number-input-transition-duration,
+    var(--aurora-motion-duration-fast, 120ms)
+  );
+
   display: block;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.number-input {
+  color: var(--_number-input-color);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--_number-input-font-family);
+  gap: 0.375rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.number-input__label {
+  align-items: baseline;
+  color: var(--aurora-number-input-label-color, var(--aurora-color-text, #202733));
+  display: inline-flex;
+  font-size: var(--aurora-number-input-label-font-size, var(--aurora-font-size-sm, 0.875rem));
+  font-weight: var(--aurora-number-input-label-font-weight, var(--aurora-font-weight-medium, 500));
+  gap: 0.25rem;
+  line-height: var(--aurora-line-height-normal, 1.5);
+}
+
+.number-input__required {
+  color: var(--aurora-number-input-required-color, var(--aurora-color-danger, #a32635));
+  font-weight: var(--aurora-font-weight-bold, 700);
+}
+
+.number-input__field {
+  align-items: stretch;
+  background: var(--_number-input-background);
+  border: 1px solid var(--_number-input-border);
+  border-radius: var(--_number-input-radius);
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    border-color var(--_number-input-transition-duration) var(--aurora-motion-easing-standard, ease),
+    box-shadow var(--_number-input-transition-duration) var(--aurora-motion-easing-standard, ease),
+    background-color var(--_number-input-transition-duration)
+      var(--aurora-motion-easing-standard, ease);
+  width: 100%;
+}
+
+.number-input__field:hover {
+  border-color: var(--_number-input-border-hover);
+}
+
+// The ring is on the field, not the input, so it is not clipped by the field's overflow.
+.number-input--focused .number-input__field {
+  border-color: var(--_number-input-border-focus);
+  @include interactions.focus-ring;
+}
+
+.number-input__control {
+  appearance: textfield;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-sizing: border-box;
+  color: inherit;
+  flex: 1 1 auto;
+  font: inherit;
+  line-height: var(--aurora-line-height-normal, 1.5);
+  min-width: 0;
+  outline: 0;
+  padding: 0.625rem 0.75rem;
+  text-align: center;
+  width: 100%;
+}
+
+// The component draws its own steppers, so the native spin buttons are hidden.
+.number-input__control::-webkit-inner-spin-button,
+.number-input__control::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.number-input__control::placeholder {
+  color: var(--_number-input-placeholder);
+  opacity: 1;
+}
+
+.number-input__stepper {
+  align-items: center;
+  appearance: none;
+  background: var(--_number-input-stepper-background);
+  border: 0;
+  box-sizing: border-box;
+  color: var(--_number-input-stepper-color);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font: inherit;
+  inline-size: var(--aurora-number-input-stepper-size, var(--_number-input-stepper-size, 2.5rem));
+  justify-content: center;
+  margin: 0;
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  padding: 0;
+  transition: background-color var(--_number-input-transition-duration)
+    var(--aurora-motion-easing-standard, ease);
+}
+
+.number-input__stepper--decrement {
+  border-inline-end: 1px solid var(--_number-input-border);
+}
+
+.number-input__stepper--increment {
+  border-inline-start: 1px solid var(--_number-input-border);
+}
+
+.number-input__stepper:hover:not(:disabled) {
+  background: var(--_number-input-stepper-hover-background);
+}
+
+.number-input__stepper:disabled {
+  cursor: var(--aurora-disabled-cursor, not-allowed);
+  opacity: var(--aurora-disabled-opacity, 0.58);
+}
+
+.number-input__stepper au-icon {
+  pointer-events: none;
+}
+
+.number-input--small {
+  --_number-input-stepper-size: 2rem;
+}
+
+.number-input--medium {
+  --_number-input-stepper-size: 2.5rem;
+}
+
+.number-input--large {
+  --_number-input-stepper-size: 3rem;
+}
+
+.number-input--small .number-input__control {
+  font-size: var(--aurora-number-input-small-font-size, var(--aurora-font-size-sm, 0.875rem));
+  min-height: 2rem;
+  padding-block: 0.375rem;
+}
+
+.number-input--medium .number-input__control {
+  font-size: var(--aurora-number-input-medium-font-size, var(--aurora-font-size-md, 1rem));
+  min-height: 2.5rem;
+}
+
+.number-input--large .number-input__control {
+  font-size: var(--aurora-number-input-large-font-size, var(--aurora-font-size-lg, 1.125rem));
+  min-height: 3rem;
+  padding-block: 0.75rem;
+}
+
+.number-input__hint,
+.number-input__error {
+  font-family: var(--aurora-font-family-description, var(--aurora-font-family-body, inherit));
+  font-size: var(--aurora-number-input-description-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: var(--aurora-line-height-normal, 1.5);
+  margin: 0;
+}
+
+.number-input__hint {
+  color: var(--aurora-number-input-hint-color, var(--aurora-color-text-muted, #707987));
+}
+
+.number-input__error {
+  color: var(--aurora-number-input-error-color, var(--aurora-color-danger, #a32635));
+}
+
+.number-input--invalid .number-input__field,
+.number-input--invalid .number-input__field:hover {
+  border-color: var(--_number-input-border-invalid);
+}
+
+.number-input--invalid.number-input--focused .number-input__field {
+  box-shadow: 0 0 0 3px
+    var(
+      --aurora-number-input-invalid-focus-ring,
+      color-mix(in srgb, var(--_number-input-border-invalid), transparent 82%)
+    );
+}
+
+.number-input--disabled .number-input__field {
+  background: var(--aurora-number-input-disabled-background, var(--_number-input-muted));
+  border-color: var(--aurora-number-input-disabled-border, var(--aurora-color-border, #cbd2dc));
+  @include interactions.disabled-state;
+  opacity: var(--aurora-number-input-disabled-opacity, var(--aurora-disabled-opacity, 0.65));
+}
+
+.number-input--disabled .number-input__control {
+  cursor: not-allowed;
+}
+
+.number-input--readonly .number-input__field {
+  background: var(--aurora-number-input-readonly-background, var(--_number-input-muted));
+}
+
+// The duration is zeroed on the token, so a consumer's own duration cannot escape the policy.
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    --_number-input-transition-duration: 0ms;
+  }
+
+  .number-input__field,
+  .number-input__stepper {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .number-input__field {
+    border-color: FieldText;
+    forced-color-adjust: auto;
+  }
+
+  .number-input__control {
+    color: FieldText;
+  }
+
+  .number-input--focused .number-input__field {
+    @include interactions.focus-ring;
+  }
+
+  .number-input__stepper {
+    background: ButtonFace;
+    color: ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  .number-input__stepper:disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+
+  .number-input--invalid .number-input__field {
+    border-color: Mark;
+  }
+
+  .number-input--disabled .number-input__field {
+    border-color: GrayText;
+    opacity: 1;
+  }
 }

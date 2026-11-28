@@ -71,6 +71,7 @@ const publicModuleSubpaths = [
     './feedback/au-toast/service',
     './clipboard',
     './theme',
+    './observers',
     ...Object.keys(manifest.exports ?? {}).filter((subpath) => /^\.\/.+\/constants$/.test(subpath)),
   ]),
 ];
@@ -95,7 +96,13 @@ const serviceProblems = [];
 // (checked in scripts/check-component-outputs.mjs, run by `build:lib`) and reaches no component. A
 // problem found for it is reported with the ID, so that a failure traces to the criterion.
 const THEME_CRITERION = 'AC-7.TH3';
-const problemPrefix = (subpath) => (subpath === './theme' ? `${THEME_CRITERION}: ` : '');
+const OBSERVERS_CRITERION = 'AC-8.OB12';
+const problemPrefix = (subpath) =>
+  subpath === './theme'
+    ? `${THEME_CRITERION}: `
+    : subpath === './observers'
+      ? `${OBSERVERS_CRITERION}: `
+      : '';
 async function walkModuleGraph(subpath, kind, entry, candidatesOf) {
   const queue = [entry.replace(/^\.\//, '')];
   const seen = new Set();

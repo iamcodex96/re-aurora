@@ -178,6 +178,23 @@ if (
 
 const publicConstantExports = [
   [
+    './observers',
+    {
+      import: ['observeVisibility', 'observeSize', 'observeMedia', 'observeMutations'],
+      types: [
+        'observeVisibility',
+        'observeSize',
+        'observeMedia',
+        'observeMutations',
+        'Unobserve',
+        'ObserveOptions',
+        'ObserveVisibilityOptions',
+        'ObserveSizeOptions',
+        'VisibilityPolicy',
+      ],
+    },
+  ],
+  [
     './feedback/au-alert/constants',
     {
       import: ['ALERT_VARIANT', 'ALERT_LIVE', 'ALERT_DEFAULT_DISMISS_LABEL'],
@@ -394,8 +411,10 @@ const publicConstantExports = [
     },
   ],
 ];
-// AC-7.TH3 (package level, DD-46): the `./theme` runtime and type names are named after the criterion.
-const criterionOf = (subpath) => (subpath === './theme' ? 'AC-7.TH3: ' : '');
+// AC-7.TH3 (package level, DD-46) and AC-8.OB12: the `./theme` and `./observers` runtime and type
+// names are named after their criterion.
+const CRITERIA = { './theme': 'AC-7.TH3', './observers': 'AC-8.OB12' };
+const criterionOf = (subpath) => (CRITERIA[subpath] ? `${CRITERIA[subpath]}: ` : '');
 for (const [subpath, required] of publicConstantExports) {
   const entry = manifest.exports?.[subpath];
   if (!entry || typeof entry.import !== 'string' || typeof entry.types !== 'string') {
@@ -414,6 +433,76 @@ for (const [subpath, required] of publicConstantExports) {
     } catch {
       // The missing path is reported by the general package-entry check.
     }
+  }
+}
+
+// Public shared modules whose runtime exports are exactly the listed names (AC-8.OB12): the
+// inclusion check above would let an extra export through, and the targets are fixed by the spec.
+function runtimeExportNames(source) {
+  const file = ts.createSourceFile(
+    'module.js',
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.JS,
+  );
+  const names = new Set();
+  for (const statement of file.statements) {
+    if (ts.isExportDeclaration(statement)) {
+      if (statement.isTypeOnly) continue;
+      if (!statement.exportClause) names.add('*');
+      else if (ts.isNamedExports(statement.exportClause))
+        for (const element of statement.exportClause.elements)
+          if (!element.isTypeOnly) names.add(element.name.text);
+      continue;
+    }
+    if (ts.isExportAssignment(statement)) {
+      names.add('default');
+      continue;
+    }
+    const exported = ts
+      .getModifiers(statement)
+      ?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+    if (!exported) continue;
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations)
+        if (ts.isIdentifier(declaration.name)) names.add(declaration.name.text);
+    } else if (
+      (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) &&
+      statement.name
+    ) {
+      names.add(statement.name.text);
+    }
+  }
+  return names;
+}
+const exactSharedModules = [
+  {
+    subpath: './observers',
+    criterion: 'AC-8.OB12',
+    import: './dist/collection/shared/observers/index.js',
+    types: './dist/types/shared/observers/index.d.ts',
+    runtime: ['observeVisibility', 'observeSize', 'observeMedia', 'observeMutations'],
+  },
+];
+for (const module of exactSharedModules) {
+  const entry = manifest.exports?.[module.subpath];
+  const prefix = `${module.criterion}: ${module.subpath}`;
+  if (entry?.import !== module.import || entry?.types !== module.types) {
+    failures.push(`${prefix} must point to ${module.import} with types at ${module.types}.`);
+    continue;
+  }
+  try {
+    const found = [
+      ...runtimeExportNames(await readFile(resolve(root, module.import.slice(2)), 'utf8')),
+    ].sort();
+    const expected = [...module.runtime].sort();
+    if (JSON.stringify(found) !== JSON.stringify(expected))
+      failures.push(
+        `${prefix} runtime exports must be exactly ${expected.join(', ')}; found ${found.join(', ') || 'none'}.`,
+      );
+  } catch {
+    // The missing path is reported by the general package-entry check.
   }
 }
 

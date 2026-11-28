@@ -295,6 +295,10 @@
       "types": "./dist/types/shared/clipboard/clipboard.d.ts",
       "import": "./dist/collection/shared/clipboard/clipboard.js"
     },
+    "./observers": {
+      "types": "./dist/types/shared/observers/index.d.ts",
+      "import": "./dist/collection/shared/observers/index.js"
+    },
     "./overlays/au-dialog/constants": {
       "types": "./dist/types/components/overlays/au-dialog/au-dialog.constants.d.ts",
       "import": "./dist/collection/components/overlays/au-dialog/au-dialog.constants.js"

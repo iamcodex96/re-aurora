@@ -114,6 +114,7 @@ for (const [subpath, basename] of [...publicConstantEntries, ...publicServiceEnt
 // basename is not unique across the package.
 const publicSharedEntries = [
   ['clipboard', 'shared/clipboard/clipboard'],
+  ['observers', 'shared/observers/index'],
   ['theme', 'foundations/themes/theme'],
 ];
 const exists = (path) =>

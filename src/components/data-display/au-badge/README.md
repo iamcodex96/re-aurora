@@ -52,6 +52,8 @@ Plain HTML can use the serialized values:
 
 The component supports `--aurora-badge-radius`, `--aurora-badge-font-family`, `--aurora-badge-font-weight`, `--aurora-badge-font-size-small`, `--aurora-badge-font-size-medium`, and per-color `--aurora-badge-{color}-{color|background|border}` overrides. Neutral solid badges additionally support `--aurora-badge-neutral-solid-background` and `--aurora-badge-neutral-solid-color`.
 
+The `warning` text color is `--aurora-badge-warning-color`, which falls back to the theme's `--aurora-color-warning` (and to `#795300` when no theme token exists). It used to fall back to a fixed amber that was 4.19:1 on a light surface and about 2:1 on a dark one, so it follows the theme now, like `info` and `success`. Override `--aurora-badge-warning-color` to set another color; you then own its contrast.
+
 ## Accessibility
 
 The component does not add an ARIA role, live-region behavior, or interactive semantics. Use native text and surrounding context to communicate meaning; never rely on color alone.

@@ -91,7 +91,7 @@
 }
 
 .badge--color-warning {
-  --_badge-color: var(--aurora-badge-warning-color, #93620b);
+  --_badge-color: var(--aurora-badge-warning-color, var(--aurora-color-warning, #795300));
   --_badge-background: var(
     --aurora-badge-warning-background,
     color-mix(in srgb, var(--aurora-color-warning, #c48a18) 15%, transparent)

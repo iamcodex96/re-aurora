@@ -23,3 +23,6 @@ src/foundations/constants/_config.scss
 .storybook/preview-head.html
 .storybook/register-components.mjs
 tests/types/generated/
+
+# Other checkouts (git worktrees) are not part of this repository.
+.claude/worktrees/

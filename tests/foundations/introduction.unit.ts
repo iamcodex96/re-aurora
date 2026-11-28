@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { ICONS } from '../../src/foundations/icons/icon.constants.generated';
 import {
   exportedStoryNames,
   findComponentStoryFiles,
@@ -10,7 +11,7 @@ import {
 
 /**
  * Storybook landing page, source-level criteria (docs/specs/storybook-landing.md, AC-L1, L2, L6,
- * L10, L16, L29). Files are read inside each test, never at collection time, so a missing file
+ * L10, L16, L29; docs/specs/storybook-landing-v2.md, AC-L33 to L36). Files are read inside each test, never at collection time, so a missing file
  * fails the one criterion that needs it. Nothing here imports `scripts/repair-storybook-config.mjs`:
  * it writes `.storybook/*` as soon as it is loaded, so it is read as text.
  */
@@ -19,6 +20,7 @@ const PREVIEW = '.storybook/preview.ts';
 const REPAIR = 'scripts/repair-storybook-config.mjs';
 const STORY = 'stories/Introduction.stories.ts';
 const STYLES = 'stories/Introduction.scss';
+const ROADMAP = 'docs/ROADMAP.md';
 
 const read = (path: string): string => readFileSync(join(root, path), 'utf8');
 
@@ -232,6 +234,121 @@ describe('Given the Storybook landing page (docs/specs/storybook-landing.md)', (
     expect(source, 'the stylesheet is not empty').toContain('.aurora-introduction');
     expect(scssViolations(source)).toEqual([]);
   });
+
+  it('AC-L33 Given stories/Introduction.scss, When it is scanned, Then it has no gradient, no theme or scheme selector, only the canvas token as background-image, only the backdrop token as backdrop-filter, and no literal px in a media query', () => {
+    const source = readRequired(STYLES);
+    expect(canvasRuleViolations(source)).toEqual([]);
+
+    // D-L11 and D-L12 require both declarations, so an empty stylesheet cannot pass vacuously.
+    const css = stripComments(source);
+    const names = declarations(css).map(({ property: name }) => name);
+    expect(names, 'a background-image declaration paints the canvas').toContain('background-image');
+    expect(names, 'a backdrop-filter declaration blurs the panels').toContain('backdrop-filter');
+    expect(names, 'the -webkit- twin of backdrop-filter is declared').toContain(
+      '-webkit-backdrop-filter',
+    );
+  });
+
+  it('AC-L33 Given a stylesheet that breaks each rule, When it is scanned, Then every break is reported (the scanner is not vacuous)', () => {
+    const broken = `
+      .a { background-image: linear-gradient(red, blue); }
+      .b { background-image: none; }
+      .c { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+      [data-aurora-theme='glass'] .d { color: inherit; }
+      [data-aurora-color-scheme=dark] .e { color: inherit; }
+      @media (min-width: 768px) { .f { color: inherit; } }
+    `;
+    const found = canvasRuleViolations(broken).join('\n');
+    expect(found).toContain('gradient(');
+    expect(found).toContain('[data-aurora-theme');
+    expect(found).toContain('[data-aurora-color-scheme');
+    expect(found).toContain('background-image: none');
+    expect(found).toContain('backdrop-filter: blur(4px)');
+    expect(found).toContain('-webkit-backdrop-filter: blur(4px)');
+    expect(found).toContain('px in @media');
+    expect(canvasRuleViolations('.ok { background-image: var(--aurora-effect-canvas); }')).toEqual(
+      [],
+    );
+  });
+
+  it('AC-L34 Given stories/Introduction.scss, When its property names are scanned, Then it declares no physical left or right property and no left or right text-align or float', () => {
+    const source = readRequired(STYLES);
+    expect(physicalViolations(source)).toEqual([]);
+    expect(source, 'the stylesheet is not empty').toContain('.aurora-introduction');
+  });
+
+  it('AC-L34 Given a stylesheet that uses physical properties, When it is scanned, Then each is reported (the scanner is not vacuous)', () => {
+    const broken = `
+      .a { margin-left: 1px; padding-right: 2px; left: 0; right: 0; border-left-color: red; border-right: 1px solid; }
+      .b { text-align: left; float: right; }
+    `;
+    const found = physicalViolations(broken).join('\n');
+    for (const name of [
+      'margin-left',
+      'padding-right',
+      'left',
+      'right',
+      'border-left-color',
+      'border-right',
+      'text-align: left',
+      'float: right',
+    ]) {
+      expect(found, `reports ${name}`).toContain(name);
+    }
+    expect(physicalViolations('.ok { margin-inline-start: 1px; text-align: start; }')).toEqual([]);
+  });
+
+  it('AC-L35 Given stories/Introduction.stories.ts, When it is scanned, Then it never uses variant="glass", every au-icon is decorative, and every domain, theme and principle icon is a Lucide name in ICONS.outline', () => {
+    const source = readRequired(STORY);
+    expect(source).not.toContain('variant="glass"');
+
+    const tags = [...source.matchAll(/<au-icon\b[^>]*>/g)].map(([tag]) => tag);
+    expect(tags.length, 'the template renders au-icon elements').toBeGreaterThan(0);
+    for (const tag of tags) {
+      expect(tag, 'au-icon is decorative').toMatch(/\bdecorative\b/);
+    }
+
+    const constants = iconConstants(source);
+    expect(Object.keys(constants).sort(), 'the three icon constants of table 2.5').toEqual([
+      'DOMAIN_ICONS',
+      'PRINCIPLE_ICONS',
+      'THEME_ICONS',
+    ]);
+    expect(constants['DOMAIN_ICONS']).toEqual([
+      'mouse-pointer-click',
+      'text-cursor-input',
+      'bell',
+      'layers',
+      'compass',
+      'layout-grid',
+      'columns-2',
+      'shapes',
+    ]);
+    expect(constants['THEME_ICONS']).toEqual(['sun', 'moon', 'sparkles', 'type']);
+    expect(constants['PRINCIPLE_ICONS']).toEqual(['accessibility', 'flask-conical', 'timer-off']);
+
+    const lucide = new Set<string>(Object.values(ICONS.outline));
+    for (const name of Object.values(constants).flat()) {
+      expect(lucide.has(name), `${name} is a value of ICONS.outline`).toBe(true);
+    }
+  });
+
+  it('AC-L36 Given the status milestones in the story, When each label that starts with Phase <n> is compared with docs/ROADMAP.md, Then a "## Phase <n>" heading exists for it', () => {
+    const source = readRequired(STORY);
+    const roadmap = readRequired(ROADMAP);
+    const labels = milestoneLabels(source);
+    expect(labels.length, 'the story declares the MILESTONES constant with three labels').toBe(3);
+    const phases = labels.flatMap((label) => {
+      const match = /^Phase (\d+)\b/.exec(label);
+      return match ? [match[1] as string] : [];
+    });
+    expect(phases.length, 'at least one milestone names a roadmap phase').toBeGreaterThan(0);
+    for (const phase of phases) {
+      expect(roadmap, `ROADMAP.md has "## Phase ${phase}"`).toMatch(
+        new RegExp(`^## Phase ${phase}\\b`, 'm'),
+      );
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -323,4 +440,111 @@ function scssViolations(raw: string): string[] {
     }
   }
   return found;
+}
+
+// ---------------------------------------------------------------------------------------------
+// AC-L33 to AC-L36 scanners (docs/specs/storybook-landing-v2.md)
+// ---------------------------------------------------------------------------------------------
+
+/** The v2 source rules for the canvas and the panels (D-L11, D-L12), as a list of breaks. */
+function canvasRuleViolations(raw: string): string[] {
+  const source = stripComments(raw);
+  const found: string[] = [];
+  if (/gradient\(/.test(source)) found.push('gradient(');
+  if (/\[data-aurora-theme/.test(source)) found.push('[data-aurora-theme selector');
+  if (/\[data-aurora-color-scheme/.test(source)) found.push('[data-aurora-color-scheme selector');
+
+  for (const { property: name, value } of declarations(source)) {
+    if (name === 'background-image' && value !== 'var(--aurora-effect-canvas)') {
+      found.push(`${name}: ${value}`);
+    }
+    if (
+      (name === 'backdrop-filter' || name === '-webkit-backdrop-filter') &&
+      value !== 'var(--aurora-effect-surface-backdrop)'
+    ) {
+      found.push(`${name}: ${value}`);
+    }
+  }
+  for (const query of source.matchAll(/@media[^{]*\{/g)) {
+    if (/\d(\.\d+)?px/.test(query[0])) found.push(`px in @media: ${query[0].trim()}`);
+  }
+  return found;
+}
+
+/** Physical-direction properties and values (D-L24), as a list of breaks. */
+function physicalViolations(raw: string): string[] {
+  const found: string[] = [];
+  for (const { property: name, value } of declarations(stripComments(raw))) {
+    if (
+      name === 'left' ||
+      name === 'right' ||
+      name === 'margin-left' ||
+      name === 'margin-right' ||
+      name === 'padding-left' ||
+      name === 'padding-right' ||
+      name.startsWith('border-left') ||
+      name.startsWith('border-right')
+    ) {
+      found.push(name);
+    }
+    if ((name === 'text-align' || name === 'float') && /^(left|right)$/i.test(value)) {
+      found.push(`${name}: ${value}`);
+    }
+  }
+  return found;
+}
+
+/** `const NAME = [...]` or `const NAME = {...}` initializers of the story, found by name. */
+function constantInitializer(source: string, name: string): ts.Expression | undefined {
+  const file = ts.createSourceFile(STORY, source, ts.ScriptTarget.Latest, true);
+  let found: ts.Expression | undefined;
+  const visit = (node: Node): void => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === name &&
+      node.initializer
+    ) {
+      found = ts.isAsExpression(node.initializer) ? node.initializer.expression : node.initializer;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return found;
+}
+
+/** The icon names of every `*_ICONS` object constant: the string values of its properties. */
+function iconConstants(source: string): Record<string, string[]> {
+  const file = ts.createSourceFile(STORY, source, ts.ScriptTarget.Latest, true);
+  const result: Record<string, string[]> = {};
+  const visit = (node: Node): void => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text.endsWith('_ICONS')
+    ) {
+      const initializer = constantInitializer(source, node.name.text);
+      result[node.name.text] =
+        initializer && ts.isObjectLiteralExpression(initializer)
+          ? initializer.properties.flatMap((member) =>
+              ts.isPropertyAssignment(member) && ts.isStringLiteral(member.initializer)
+                ? [member.initializer.text]
+                : [],
+            )
+          : [];
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return result;
+}
+
+/** The first string of every entry of the `MILESTONES` array constant. */
+function milestoneLabels(source: string): string[] {
+  const initializer = constantInitializer(source, 'MILESTONES');
+  if (!initializer || !ts.isArrayLiteralExpression(initializer)) return [];
+  return initializer.elements.flatMap((element) => {
+    const first = ts.isArrayLiteralExpression(element) ? element.elements[0] : undefined;
+    return first && ts.isStringLiteral(first) ? [first.text] : [];
+  });
 }

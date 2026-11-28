@@ -85,6 +85,9 @@ Implement this phase incrementally. Validate each utility family and its Storybo
 ### Storybook landing
 
 - [x] Add a Storybook landing page (`stories/Introduction.stories.ts`, first in the sidebar) with install, component map, a theme and color-scheme preview through toolbar globals, principles, status and docs. Spec: `docs/specs/storybook-landing.md` (AC-L1 to AC-L32).
+- [x] Give the Storybook landing a presentation: hero, live showcase of real components, theme-driven canvas and glass panels, domain cards, install tabs, status timeline, 12-column grid. Spec: `docs/specs/storybook-landing-v2.md` (amends AC-L7 to L9, L17 to L23, L25, L30, L31; adds AC-L33 to AC-L61).
+- [x] Fix the `au-badge` `color="warning"` soft variant contrast: its text color was the fixed `#93620b` (4.19:1 on a light surface, about 2:1 on dark ones), found by AC-L24 on the landing's status badge. It now follows `--aurora-color-warning` (`src/components/data-display/au-badge/au-badge.scss`, `--aurora-badge-warning-color` stays the override), covered by `tests/e2e/badge-warning.spec.ts` (AC-BW1 to AC-BW3). The `danger` badge still has a fixed text color (`#a63838`); check it the same way before using it on dark themes.
+- [ ] Do the manual visual review of the landing (`docs/specs/storybook-landing-v2.md`, section 5, ten points), including the empty slot next to `Actions` in the component map at `md` (Forms spans both tracks; no `dense` flow, so the focus order stays the DOM order).
 
 ## Phase 3 — Initial component selection
 

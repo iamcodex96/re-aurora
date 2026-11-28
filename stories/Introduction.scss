@@ -1,12 +1,22 @@
 // Storybook landing page. Colors, borders, radii, spacing, fonts and focus come from --aurora-*
-// tokens only (docs/specs/storybook-landing.md, D-L10): no literal colors, no var() fallbacks, no
-// animation. dist/styles.css is always loaded by the preview, so the tokens always resolve.
+// tokens only (docs/specs/storybook-landing.md D-L10, docs/specs/storybook-landing-v2.md): no
+// literal colors, no var() fallbacks, no gradient of its own, no theme selector, no animation.
+// The theme character (the canvas effect, the glass blur) arrives through theme tokens, and
+// dist/styles.css is always loaded by the preview, so the tokens always resolve. Logical
+// properties only (D-L24): the page mirrors under dir="rtl" with no extra rule.
+
+@use '../src/foundations/responsive' as responsive;
+
+// Root: the page owns the padding (D-L14) and paints the theme canvas (D-L11).
 
 .aurora-introduction {
   box-sizing: border-box;
-  min-height: 100vh;
-  padding: var(--aurora-spacing-extra-large) var(--aurora-spacing-large);
-  background: var(--aurora-color-canvas);
+  min-block-size: 100vh;
+  padding-block: var(--aurora-spacing-large) var(--aurora-spacing-double-extra-large);
+  padding-inline: clamp(var(--aurora-spacing-small), 4vw, var(--aurora-spacing-double-extra-large));
+  background-color: var(--aurora-color-canvas);
+  background-image: var(--aurora-effect-canvas);
+  background-attachment: fixed;
   color: var(--aurora-color-text);
   font-family: var(--aurora-font-family-body);
   line-height: var(--aurora-line-height-relaxed);
@@ -19,7 +29,7 @@
 }
 
 .aurora-introduction__content {
-  max-width: 72rem;
+  max-inline-size: var(--aurora-size-wide);
   margin-inline: auto;
 }
 
@@ -32,7 +42,8 @@
 }
 
 .aurora-introduction h1 {
-  font-size: var(--aurora-font-size-4xl);
+  font-size: clamp(var(--aurora-font-size-3xl), 7vw, calc(var(--aurora-font-size-4xl) * 1.5));
+  letter-spacing: var(--aurora-letter-spacing-tight);
 }
 
 .aurora-introduction h2 {
@@ -45,19 +56,14 @@
 
 .aurora-introduction p {
   margin: 0;
-  max-width: 48rem;
+  max-inline-size: 48rem;
 }
 
-.aurora-introduction ul {
+.aurora-introduction ul,
+.aurora-introduction ol {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.aurora-introduction__lede {
-  margin-top: var(--aurora-spacing-small);
-  color: var(--aurora-color-text-muted);
-  font-size: var(--aurora-font-size-xl);
 }
 
 .aurora-introduction a {
@@ -81,72 +87,183 @@
   font-size: var(--aurora-font-size-sm);
 }
 
-// On this page
+// Panels (D-L12): the only surfaces that blur, and only when the theme sets the token. They never
+// nest, because a nested backdrop-filter would blur its parent panel instead of the canvas.
 
-.aurora-introduction__toc {
-  margin-top: var(--aurora-spacing-large);
+.aurora-introduction__panel {
+  min-inline-size: 0;
+  padding: var(--aurora-spacing-medium);
+  border: var(--aurora-border-width-1) solid var(--aurora-color-border);
+  border-radius: var(--aurora-radius-lg);
+  background: var(--aurora-color-surface);
+  backdrop-filter: var(--aurora-effect-surface-backdrop);
+  -webkit-backdrop-filter: var(--aurora-effect-surface-backdrop);
+  transition: border-color var(--aurora-motion-duration-fast);
+}
+
+.aurora-introduction__panel:hover,
+.aurora-introduction__panel:focus-within {
+  border-color: var(--aurora-color-primary);
+}
+
+@include responsive.media-breakpoint-up(md) {
+  .aurora-introduction__panel {
+    padding: var(--aurora-spacing-large);
+  }
+}
+
+// Top bar: not sticky (D-L16), so it can never cover a focused element.
+
+.aurora-introduction__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aurora-spacing-small) var(--aurora-spacing-large);
   padding-block: var(--aurora-spacing-small);
-  border-block: var(--aurora-border-width-1) solid var(--aurora-color-border);
+}
+
+.aurora-introduction__brand {
+  font-family: var(--aurora-font-family-heading);
+  font-size: var(--aurora-font-size-lg);
+  font-weight: var(--aurora-font-weight-semibold);
 }
 
 .aurora-introduction__toc ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--aurora-spacing-small) var(--aurora-spacing-large);
+  gap: var(--aurora-spacing-extra-small) var(--aurora-spacing-large);
 }
 
-// Sections
+// Hero: copy and showcase, side by side from lg on a 12-column grid.
 
-.aurora-introduction__section {
+.aurora-introduction__hero {
+  display: grid;
+  align-items: start;
+  gap: var(--aurora-spacing-large);
+  padding-block: var(--aurora-spacing-extra-large) var(--aurora-spacing-double-extra-large);
+  border-block-end: var(--aurora-border-width-1) solid var(--aurora-color-border);
+}
+
+.aurora-introduction__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--aurora-spacing-medium);
+  min-inline-size: 0;
+}
+
+.aurora-introduction__lede {
+  color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-lg);
+}
+
+.aurora-introduction__lede--hero {
+  color: var(--aurora-color-text);
+  font-size: var(--aurora-font-size-xl);
+}
+
+.aurora-introduction__sublede {
+  color: var(--aurora-color-text-muted);
+}
+
+.aurora-introduction__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aurora-spacing-small);
+}
+
+.aurora-introduction__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aurora-spacing-medium) var(--aurora-spacing-extra-large);
+  margin: 0;
+  padding-block-start: var(--aurora-spacing-medium);
+}
+
+.aurora-introduction__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.aurora-introduction__stats dt {
+  color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-sm);
+}
+
+.aurora-introduction__stats dd {
+  margin: 0;
+  font-family: var(--aurora-font-family-heading);
+  font-size: var(--aurora-font-size-2xl);
+  font-weight: var(--aurora-font-weight-semibold);
+  line-height: var(--aurora-line-height-tight);
+}
+
+@include responsive.media-breakpoint-up(lg) {
+  .aurora-introduction__hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__copy {
+    grid-column: 1 / span 5;
+  }
+
+  .aurora-introduction__showcase {
+    grid-column: 6 / span 7;
+  }
+}
+
+// Showcase: real components, one frame.
+
+.aurora-introduction__showcase {
   display: grid;
   gap: var(--aurora-spacing-medium);
-  margin-top: var(--aurora-spacing-extra-large);
-  scroll-margin-top: var(--aurora-spacing-large);
+  margin: 0;
+  box-shadow: var(--aurora-elevation-raised);
 }
 
-.aurora-introduction__code {
-  display: grid;
-  gap: var(--aurora-spacing-small);
-  max-width: 48rem;
+.aurora-introduction__showcase figcaption {
+  color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-sm);
 }
-
-// Component map: one column at 320px, three or more at 1280px.
-
-.aurora-introduction__map {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: var(--aurora-spacing-large);
-}
-
-.aurora-introduction__group {
-  min-width: 0;
-  padding: var(--aurora-spacing-medium);
-  border: var(--aurora-border-width-1) solid var(--aurora-color-border);
-  border-radius: var(--aurora-radius-md);
-  background: var(--aurora-color-surface);
-}
-
-.aurora-introduction__group ul {
-  display: grid;
-  gap: var(--aurora-spacing-extra-small);
-  margin-top: var(--aurora-spacing-small);
-}
-
-// Themes
 
 .aurora-introduction__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--aurora-spacing-large);
+  gap: var(--aurora-spacing-medium) var(--aurora-spacing-large);
 }
 
 .aurora-introduction__note {
   color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-sm);
 }
 
-.aurora-introduction__demo {
-  max-width: 48rem;
+.aurora-introduction__board {
+  display: grid;
+  gap: var(--aurora-spacing-medium);
+}
+
+.aurora-introduction__board > * {
+  min-inline-size: 0;
+}
+
+.aurora-introduction__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aurora-spacing-small);
+}
+
+.aurora-introduction__panel-title {
+  margin: 0;
+  font-family: var(--aurora-font-family-heading);
+  font-size: var(--aurora-font-size-md);
+  font-weight: var(--aurora-font-weight-semibold);
+}
+
+.aurora-introduction__stack {
+  display: grid;
+  gap: var(--aurora-spacing-medium);
 }
 
 .aurora-introduction__row {
@@ -154,22 +271,208 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--aurora-spacing-small);
-  margin-bottom: var(--aurora-spacing-medium);
 }
 
-// Principles
-
-.aurora-introduction__principles {
+.aurora-introduction__changes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--aurora-spacing-extra-small);
+  padding-block-start: var(--aurora-spacing-small);
+  font-size: var(--aurora-font-size-sm);
+}
+
+@include responsive.media-breakpoint-up(md) {
+  .aurora-introduction__board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__board-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+// Sections: every top-level section has the same rhythm (D-L15).
+
+.aurora-introduction__section {
+  display: grid;
+  gap: var(--aurora-spacing-large);
+  margin-block-start: var(--aurora-spacing-double-extra-large);
+  scroll-margin-block-start: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__section > * {
+  min-inline-size: 0;
+}
+
+// Themes: four cards, two by two from md, four in a row from lg.
+
+.aurora-introduction__themes {
+  display: grid;
   gap: var(--aurora-spacing-large);
 }
 
-.aurora-introduction__principles h3 {
-  margin-bottom: var(--aurora-spacing-small);
+.aurora-introduction__theme {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--aurora-spacing-small);
 }
 
-// Documentation
+@include responsive.media-breakpoint-up(md) {
+  .aurora-introduction__themes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include responsive.media-breakpoint-up(lg) {
+  .aurora-introduction__themes {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__theme {
+    grid-column: span 3;
+  }
+}
+
+// Component map: one track below md, two from md, twelve from lg. Forms is the wide domain.
+
+.aurora-introduction__map {
+  display: grid;
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__domain {
+  display: grid;
+  align-content: start;
+  gap: var(--aurora-spacing-small);
+}
+
+.aurora-introduction__domain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aurora-spacing-small);
+}
+
+.aurora-introduction__domain-head h3 {
+  flex: 1 1 auto;
+}
+
+.aurora-introduction__domain > p {
+  color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-sm);
+}
+
+.aurora-introduction__links {
+  display: grid;
+  gap: var(--aurora-spacing-extra-small);
+  padding-block-start: var(--aurora-spacing-small);
+}
+
+@include responsive.media-breakpoint-up(md) {
+  .aurora-introduction__map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__domain--wide {
+    grid-column: 1 / -1;
+  }
+
+  .aurora-introduction__domain--wide .aurora-introduction__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--aurora-spacing-extra-small) var(--aurora-spacing-large);
+  }
+}
+
+@include responsive.media-breakpoint-up(lg) {
+  .aurora-introduction__map {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__domain {
+    grid-column: span 4;
+  }
+
+  .aurora-introduction__domain--wide {
+    grid-column: span 8;
+  }
+}
+
+// Install: three steps, the first full width from lg.
+
+.aurora-introduction__steps {
+  display: grid;
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__steps h3 {
+  margin-block-end: var(--aurora-spacing-small);
+}
+
+.aurora-introduction__steps au-tabs {
+  display: block;
+}
+
+@include responsive.media-breakpoint-up(lg) {
+  .aurora-introduction__steps {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__step--wide {
+    grid-column: 1 / -1;
+  }
+
+  .aurora-introduction__step {
+    grid-column: span 6;
+  }
+}
+
+// Principles: side by side from md.
+
+.aurora-introduction__principles {
+  display: grid;
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__principles .aurora-introduction__panel {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--aurora-spacing-small);
+}
+
+@include responsive.media-breakpoint-up(md) {
+  .aurora-introduction__principles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// Status: a timeline, joined by a rule along the inline-start edge.
+
+.aurora-introduction__timeline {
+  display: grid;
+}
+
+.aurora-introduction__timeline li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aurora-spacing-small);
+  padding-block: var(--aurora-spacing-small);
+  padding-inline-start: var(--aurora-spacing-medium);
+  border-inline-start: var(--aurora-border-width-2) solid var(--aurora-color-border);
+}
+
+// Documentation: a band, two columns from md.
+
+.aurora-introduction__docs-band {
+  display: grid;
+  gap: var(--aurora-spacing-large);
+}
+
+.aurora-introduction__docs-band h3 {
+  margin-block-end: var(--aurora-spacing-small);
+}
 
 .aurora-introduction__docs {
   display: grid;
@@ -180,4 +483,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--aurora-spacing-small) var(--aurora-spacing-large);
+}
+
+.aurora-introduction__colophon {
+  color: var(--aurora-color-text-muted);
+  font-size: var(--aurora-font-size-sm);
+}
+
+@include responsive.media-breakpoint-up(md) {
+  .aurora-introduction__docs-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aurora-introduction__colophon {
+    grid-column: 1 / -1;
+  }
 }

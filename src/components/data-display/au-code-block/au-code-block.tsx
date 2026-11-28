@@ -2,6 +2,7 @@ import { Component, Element, Host, Prop, State, forceUpdate, h } from '@stencil/
 import { ICONS } from '../../../foundations/icons/icon.constants';
 import { copyText } from '../../../shared/clipboard/clipboard';
 import { announce } from '../../../shared/live-announcer';
+import { observeMutations, observeSize, type Unobserve } from '../../../shared/observers';
 import { warnOncePerDocument } from '../../../shared/warn-once';
 import {
   CODE_BLOCK_ANNOUNCE_KEY,
@@ -94,7 +95,7 @@ export class AuCodeBlock {
   /** True while the scroller overflows (or still has focus after it stopped): it is then a focusable region. */
   @State() private scrollable = false;
 
-  private observer: MutationObserver | undefined;
+  private stopMutations: Unobserve | undefined;
   private loaded = false;
   /** The effective source of the current render (spec D2, D3, D4). */
   private view = { code: '', language: '' };
@@ -107,7 +108,7 @@ export class AuCodeBlock {
   private controller: AbortController | undefined;
   private scroller: HTMLElement | undefined;
   private codeElement: HTMLElement | undefined;
-  private sizeObserver: ResizeObserver | undefined;
+  private stopSize: Unobserve | undefined;
   private scrollerFocused = false;
   private copySequence = 0;
   private feedbackTimer: ReturnType<typeof setTimeout> | undefined;
@@ -121,10 +122,10 @@ export class AuCodeBlock {
   }
 
   disconnectedCallback(): void {
-    this.observer?.disconnect();
-    this.observer = undefined;
-    this.sizeObserver?.disconnect();
-    this.sizeObserver = undefined;
+    this.stopMutations?.();
+    this.stopMutations = undefined;
+    this.stopSize?.();
+    this.stopSize = undefined;
     this.clearFeedbackTimer();
   }
 
@@ -202,11 +203,8 @@ export class AuCodeBlock {
    * measured after each render only.
    */
   private observeSize(): void {
-    if (this.sizeObserver || typeof ResizeObserver === 'undefined') return;
-    if (!this.scroller || !this.codeElement) return;
-    this.sizeObserver = new ResizeObserver(this.measure);
-    this.sizeObserver.observe(this.scroller);
-    this.sizeObserver.observe(this.codeElement);
+    if (this.stopSize || !this.scroller || !this.codeElement) return;
+    this.stopSize = observeSize([this.scroller, this.codeElement], this.measure);
   }
 
   /** The scroller is a focusable region only while it overflows; it keeps the attributes while focused. */
@@ -313,17 +311,20 @@ export class AuCodeBlock {
 
   /** Re-reads the light DOM when it changes, but only while it is the source (spec D2). */
   private observe(): void {
-    if (this.observer || typeof MutationObserver === 'undefined') return;
-    this.observer = new MutationObserver(() => {
-      if (typeof this.code !== 'string') forceUpdate(this);
-    });
-    this.observer.observe(this.host, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class'],
-    });
+    if (this.stopMutations) return;
+    this.stopMutations = observeMutations(
+      this.host,
+      () => {
+        if (typeof this.code !== 'string') forceUpdate(this);
+      },
+      {
+        childList: true,
+        characterData: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
+      },
+    );
   }
 
   private renderLines(code: string) {

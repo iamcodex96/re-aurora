@@ -11,7 +11,11 @@ const specifiers = (source: string): string[] =>
     match[1] === undefined ? [] : [match[1]],
   );
 
-const components = ['src/components/navigation/au-toc/au-toc.tsx'];
+const components = [
+  'src/components/navigation/au-toc/au-toc.tsx',
+  'src/components/data-display/au-code-block/au-code-block.tsx',
+  'src/components/navigation/au-navbar/au-navbar.tsx',
+];
 
 describe('Given the migrated components', () => {
   for (const path of components) {

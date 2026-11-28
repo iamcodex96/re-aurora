@@ -10,6 +10,7 @@ import {
   h,
 } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
+import { observeSize, type Unobserve } from '../../../shared/observers';
 import {
   NAVBAR_COLLAPSE,
   NAVBAR_DEFAULT_COLLAPSE,
@@ -71,7 +72,7 @@ export class AuNavbar {
   @State() private collapsedByWidth = false;
 
   private inlineSize: number | null = null;
-  private observer: ResizeObserver | undefined;
+  private stopObserving: Unobserve | undefined;
   private loaded = false;
   private navElement: HTMLElement | undefined;
   private menuButtonElement: HTMLButtonElement | undefined;
@@ -128,8 +129,8 @@ export class AuNavbar {
   }
 
   disconnectedCallback(): void {
-    this.observer?.disconnect();
-    this.observer = undefined;
+    this.stopObserving?.();
+    this.stopObserving = undefined;
     clearTimeout(this.linkCloseTimer);
     this.syncDocumentListener(true);
   }
@@ -168,15 +169,14 @@ export class AuNavbar {
 
   /** Observe the host's border-box inline size: the single source of truth for the collapse. */
   private observe(): void {
-    if (typeof ResizeObserver === 'undefined' || this.observer) return;
-    this.observer = new ResizeObserver((entries) => {
+    if (this.stopObserving) return;
+    this.stopObserving = observeSize(this.host, (entries) => {
       const entry = entries[entries.length - 1];
       if (!entry) return;
       const size = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
       this.inlineSize = size;
       this.applyLayout();
     });
-    this.observer.observe(this.host);
   }
 
   /** Move to the collapsed or expanded layout, closing the menu and keeping focus (NB6, NB7). */

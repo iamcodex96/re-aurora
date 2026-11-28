@@ -5,6 +5,7 @@ import {
   checkLayerSplit,
   compareClassSnapshot,
   extractClassSelectors,
+  gzipSize,
 } from './lib/utility-checks.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -107,6 +108,84 @@ if (missingCardLinkRules.length > 0) {
     `AC-8.CD7: dist/styles.css is missing the link card rules:\n- ${missingCardLinkRules.join('\n- ')}`,
   );
 }
+
+// AC-9.TBP1 (package level): the cell rules of au-table live in the global stylesheet, with zero
+// specificity, so a table is styled before the element upgrades and any consumer rule wins
+// (TB-D3). The gzip size has an absolute budget: it is the price every consumer of styles.css pays.
+// Raising it is a reviewed change (au-skeleton, phase5-step9-skeleton.md SK-D9, shares the file).
+const STYLES_GZIP_BUDGET = 3_400;
+const requiredTableRules = [
+  ['cell rules of the direct table', /:where\(au-table > table > [^{]*\b(?:th|td)\b[^{]*\)\s*\{/],
+  ['sort indicator', /:where\([^{]*th\[data-table-sort\] > button\)::after\s*\{/],
+  ['numeric cells', /:where\([^{]*\[data-table-numeric\]\)\s*\{/],
+  ['sticky header cells', /:where\(au-table\[sticky-header\] > [^{]*\bth\b[^{]*\)\s*\{/],
+  ['display block before upgrade', /:where\(au-table\)\s*\{[^}]*display:\s*block/],
+];
+const missingTableRules = requiredTableRules
+  .filter(([, pattern]) => !pattern.test(css))
+  .map(([name]) => name);
+if (missingTableRules.length > 0) {
+  throw new Error(
+    `AC-9.TBP1: dist/styles.css is missing the au-table rules:\n- ${missingTableRules.join('\n- ')}`,
+  );
+}
+// Every selector that names the table must be zero specificity: once the :where() groups are
+// removed, only combinators and pseudo-elements may remain (no type, class, id or attribute).
+const withoutWhere = (selector) => {
+  let rest = selector;
+  for (;;) {
+    const start = rest.indexOf(':where(');
+    if (start === -1) return rest;
+    let depth = 0;
+    let end = start;
+    for (let index = start + ':where'.length; index < rest.length; index += 1) {
+      if (rest[index] === '(') depth += 1;
+      if (rest[index] === ')') depth -= 1;
+      if (depth === 0) {
+        end = index;
+        break;
+      }
+    }
+    rest = `${rest.slice(0, start)}${rest.slice(end + 1)}`;
+  }
+};
+const splitSelectorList = (list) => {
+  const selectors = [];
+  let depth = 0;
+  let current = '';
+  for (const character of list) {
+    if (character === '(') depth += 1;
+    if (character === ')') depth -= 1;
+    if (character === ',' && depth === 0) {
+      selectors.push(current);
+      current = '';
+    } else {
+      current += character;
+    }
+  }
+  selectors.push(current);
+  return selectors;
+};
+const heavyTableSelectors = [];
+for (const match of css.matchAll(/(?:^|[{}])\s*([^{}@;]+)\{/g)) {
+  for (const selector of splitSelectorList(match[1])) {
+    if (!/au-table|data-table-/.test(selector)) continue;
+    const rest = withoutWhere(selector.trim());
+    if (!/^(?:\s|>|::[a-z-]+)*$/.test(rest)) heavyTableSelectors.push(selector.trim());
+  }
+}
+if (heavyTableSelectors.length > 0) {
+  throw new Error(
+    `AC-9.TBP1: table selectors outside :where() have a type, class or attribute selector or a pseudo-class:\n- ${heavyTableSelectors.join('\n- ')}`,
+  );
+}
+const stylesGzip = gzipSize(css);
+if (stylesGzip > STYLES_GZIP_BUDGET) {
+  throw new Error(
+    `AC-9.TBP1: dist/styles.css is ${stylesGzip} B gzip, over the budget of ${STYLES_GZIP_BUDGET} B.`,
+  );
+}
+console.log(`AC-9.TBP1: dist/styles.css ${stylesGzip} B gzip (budget ${STYLES_GZIP_BUDGET} B).`);
 
 // AC-8.UT5 (package level): the prebuilt layers split the full file exactly (UT-D3).
 const readBuilt = async (path) => {

@@ -394,6 +394,19 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-table/constants',
+    {
+      import: [
+        'TABLE_SIZE',
+        'TABLE_SORT_DIRECTION',
+        'TABLE_SORT_ATTRIBUTE',
+        'TABLE_NUMERIC_ATTRIBUTE',
+        'TABLE_DEFAULT_LABEL',
+      ],
+      types: ['TableSize', 'TableSortDirection', 'AuSortDetail'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],

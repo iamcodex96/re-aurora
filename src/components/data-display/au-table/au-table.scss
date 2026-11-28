@@ -1,0 +1,27 @@
+// The shadow root is only the scroller. The cell rules are in the global stylesheet
+// (src/styles/_table.scss), because ::slotted() cannot reach the cells of a light-DOM table.
+:host {
+  display: block;
+}
+
+// A scroll container on both axes. A sticky header sticks to it, so it only sticks when the block
+// size is bounded: --aurora-table-max-block-size, or ::part(scroller) { max-block-size }.
+[part='scroller'] {
+  max-block-size: var(--aurora-table-max-block-size, none);
+  overflow: auto;
+}
+
+// The ring is inset: the scroller clips its own outer edge. Forced colors get Highlight from
+// --aurora-focus-ring-color.
+[part='scroller']:focus-visible {
+  outline: var(--aurora-focus-ring-width, 2px) solid
+    var(--aurora-table-focus-ring-color, var(--aurora-focus-ring-color, Highlight));
+  outline-offset: calc(-1 * var(--aurora-focus-ring-width, 2px));
+}
+
+@media print {
+  [part='scroller'] {
+    max-block-size: none;
+    overflow: visible;
+  }
+}

@@ -210,6 +210,10 @@
       "types": "./dist/types/components/data-display/au-stat/au-stat.d.ts",
       "import": "./dist/components/au-stat.js"
     },
+    "./data-display/au-table": {
+      "types": "./dist/types/components/data-display/au-table/au-table.d.ts",
+      "import": "./dist/components/au-table.js"
+    },
     "./data-display/au-chip": {
       "types": "./dist/types/components/data-display/au-chip/au-chip.d.ts",
       "import": "./dist/components/au-chip.js"
@@ -409,6 +413,10 @@
     "./data-display/au-stat/constants": {
       "types": "./dist/types/components/data-display/au-stat/au-stat.constants.d.ts",
       "import": "./dist/collection/components/data-display/au-stat/au-stat.constants.js"
+    },
+    "./data-display/au-table/constants": {
+      "types": "./dist/types/components/data-display/au-table/au-table.constants.d.ts",
+      "import": "./dist/collection/components/data-display/au-table/au-table.constants.js"
     },
     "./layout/au-divider/constants": {
       "types": "./dist/types/components/layout/au-divider/au-divider.constants.d.ts",

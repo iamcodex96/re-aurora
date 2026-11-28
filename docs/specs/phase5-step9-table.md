@@ -1,6 +1,6 @@
 # Phase 5, Step 9: `au-table` (spec)
 
-Status: proposed (designer, 2026-11-28). Not implemented. Scope: the `au-table` box of "Step 6 — Data display additions" in `docs/ROADMAP.md` (P1, 5 uses), which is also the "data table" entry of "Not now". It is taken up in the Step 9 session of the `re;Flux` components (branch `feat/phase5-step9-flux-components`); section 12 lists the roadmap edits for the executer.
+Status: **implemented** (2026-11-28; Q1 answered: no announcement in v1; Q5 answered: keep the cell rules in `styles.css`). Scope: the `au-table` box of "Step 6 — Data display additions" in `docs/ROADMAP.md` (P1, 5 uses), which is also the "data table" entry of "Not now". It is taken up in the Step 9 session of the `re;Flux` components (branch `feat/phase5-step9-flux-components`); section 12 lists the roadmap edits for the executer.
 
 **Verdict (section 1): admit `au-table` in `data-display`, as an enhancer of a consumer-written native `<table>`. It is not a data grid.** Styling alone would fail admission and would be a recipe; Flux is right about that part. The component is admitted for three behaviors a stylesheet cannot give:
 

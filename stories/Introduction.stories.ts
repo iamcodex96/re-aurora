@@ -67,6 +67,7 @@ const COMPONENT_GROUPS: ReadonlyArray<{ heading: string; links: readonly Compone
       ['Kbd', 'data-display-kbd--playground', 'au-kbd'],
       ['List', 'data-display-list--playground', 'au-list'],
       ['Stat', 'data-display-stat--playground', 'au-stat'],
+      ['Table', 'data-display-table--playground', 'au-table'],
     ],
   },
   {

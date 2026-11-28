@@ -1,6 +1,7 @@
 @use '../foundations/themes/default';
 @use '../foundations/themes/dark';
 @use '../foundations/accessibility';
+@use 'table';
 
 body {
   font-family: var(--aurora-font-family-body, var(--aurora-font-family-sans, sans-serif));

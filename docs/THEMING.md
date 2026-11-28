@@ -46,6 +46,8 @@ Some tokens are **aliases** of another token. `styles.css` declares them once, i
 
 **Glass dark focus.** In the glass theme with `data-aurora-color-scheme="dark"`, `--aurora-color-focus` is `#b6c7ff` (10.66:1 against the canvas); the earlier value was 2.78:1.
 
+**Table cell rules.** `styles.css` also holds the cell rules of `au-table` (`src/styles/_table.scss`), because `::slotted()` cannot reach the cells of a light-DOM table. Every selector is wrapped in `:where()`, so it has zero specificity: any consumer rule wins, and the table is styled before the element upgrades. They add about 0.8 kB gzip, budgeted in `scripts/check-styles.mjs` (`AC-9.TBP1`). Inside a consumer's own shadow root, adopt `styles.css` there too. The properties are `--aurora-table-*`, listed in the component README.
+
 ## Optional themes
 
 Import an optional theme stylesheet only when needed:

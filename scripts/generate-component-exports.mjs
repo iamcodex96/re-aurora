@@ -69,6 +69,7 @@ const publicConstantEntries = [
   ['data-display/au-kbd/constants', 'au-kbd.constants'],
   ['data-display/au-list/constants', 'au-list.constants'],
   ['data-display/au-stat/constants', 'au-stat.constants'],
+  ['data-display/au-table/constants', 'au-table.constants'],
   ['forms/au-combobox/constants', 'au-combobox.constants'],
   ['forms/au-segmented-control/constants', 'au-segmented-control.constants'],
   ['forms/au-slider/constants', 'au-slider.constants'],

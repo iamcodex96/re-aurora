@@ -38,6 +38,7 @@ import { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-sli
 import { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
 import { AuSplitterChangeDetail } from "./components/layout/au-splitter/au-splitter.types";
 import { StatIntent, StatLive, StatSize, StatTrend } from "./components/data-display/au-stat/au-stat.types";
+import { AuSortDetail, TableSize, TableSortDirection } from "./components/data-display/au-table/au-table.types";
 import { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 import { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -77,6 +78,7 @@ export { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-sli
 export { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
 export { AuSplitterChangeDetail } from "./components/layout/au-splitter/au-splitter.types";
 export { StatIntent, StatLive, StatSize, StatTrend } from "./components/data-display/au-stat/au-stat.types";
+export { AuSortDetail, TableSize, TableSortDirection } from "./components/data-display/au-table/au-table.types";
 export { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 export { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -1689,6 +1691,45 @@ export namespace Components {
          */
         "value"?: string;
     }
+    /**
+     * An enhancer for a consumer-written native `<table>` (spec phase5-step9-table, TB-D1). The shadow
+     * root is only a scroller around the default slot, so the table stays one light-DOM subtree and the
+     * component never creates, moves or removes a node in it. The only attribute it writes there is
+     * `aria-sort` on the sortable headers (TB-D6). It never reorders rows: the consumer sorts in the
+     * `au-sort` handler (TB-D8).
+     */
+    interface AuTable {
+        /**
+          * Name of the scroll region while it overflows. Blank falls back to the caption text, then to `Table`.
+          * @default undefined
+         */
+        "label": string | undefined;
+        /**
+          * Cell density: `small` or `medium`. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size": TableSize;
+        /**
+          * Direction of the sorted column. An unsupported value is ascending and warns once.
+          * @default 'ascending'
+         */
+        "sortDirection": TableSortDirection;
+        /**
+          * Key of the sorted column (the `data-table-sort` value of its header). Unset: no column is sorted.
+          * @default undefined
+         */
+        "sortKey": string | undefined;
+        /**
+          * Keeps the header row visible while the table scrolls inside a scroller with a bounded block size.
+          * @default false
+         */
+        "stickyHeader": boolean;
+        /**
+          * Gives every other body row a stripe background.
+          * @default false
+         */
+        "striped": boolean;
+    }
     interface AuTabs {
         /**
           * `manual`: arrows move focus, Enter or Space selects. `automatic`: focus selects. Unsupported values fall back to `manual`.
@@ -1948,6 +1989,10 @@ export interface AuPopoverCustomEvent<T> extends CustomEvent<T> {
 export interface AuSplitterCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLAuSplitterElement;
+}
+export interface AuTableCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLAuTableElement;
 }
 export interface AuTabsCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -2320,6 +2365,30 @@ declare global {
         prototype: HTMLAuTabPanelElement;
         new (): HTMLAuTabPanelElement;
     };
+    interface HTMLAuTableElementEventMap {
+        "au-sort": AuSortDetail;
+    }
+    /**
+     * An enhancer for a consumer-written native `<table>` (spec phase5-step9-table, TB-D1). The shadow
+     * root is only a scroller around the default slot, so the table stays one light-DOM subtree and the
+     * component never creates, moves or removes a node in it. The only attribute it writes there is
+     * `aria-sort` on the sortable headers (TB-D6). It never reorders rows: the consumer sorts in the
+     * `au-sort` handler (TB-D8).
+     */
+    interface HTMLAuTableElement extends Components.AuTable, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLAuTableElementEventMap>(type: K, listener: (this: HTMLAuTableElement, ev: AuTableCustomEvent<HTMLAuTableElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLAuTableElementEventMap>(type: K, listener: (this: HTMLAuTableElement, ev: AuTableCustomEvent<HTMLAuTableElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLAuTableElement: {
+        prototype: HTMLAuTableElement;
+        new (): HTMLAuTableElement;
+    };
     interface HTMLAuTabsElementEventMap {
         "au-tab-change": AuTabChangeDetail;
     }
@@ -2421,6 +2490,7 @@ declare global {
         "au-switch": HTMLAuSwitchElement;
         "au-tab": HTMLAuTabElement;
         "au-tab-panel": HTMLAuTabPanelElement;
+        "au-table": HTMLAuTableElement;
         "au-tabs": HTMLAuTabsElement;
         "au-textarea": HTMLAuTextareaElement;
         "au-toast": HTMLAuToastElement;
@@ -4023,6 +4093,49 @@ declare namespace LocalJSX {
          */
         "value"?: string;
     }
+    /**
+     * An enhancer for a consumer-written native `<table>` (spec phase5-step9-table, TB-D1). The shadow
+     * root is only a scroller around the default slot, so the table stays one light-DOM subtree and the
+     * component never creates, moves or removes a node in it. The only attribute it writes there is
+     * `aria-sort` on the sortable headers (TB-D6). It never reorders rows: the consumer sorts in the
+     * `au-sort` handler (TB-D8).
+     */
+    interface AuTable {
+        /**
+          * Name of the scroll region while it overflows. Blank falls back to the caption text, then to `Table`.
+          * @default undefined
+         */
+        "label"?: string | undefined;
+        /**
+          * A user activation of a sortable header changed the sort. `detail` is the new state, already written to `sortKey` and `sortDirection`. Programmatic writes of those properties are silent. The component never reorders the rows: sort the data or the DOM in the handler.
+         */
+        "onAu-sort"?: (event: AuTableCustomEvent<AuSortDetail>) => void;
+        /**
+          * Cell density: `small` or `medium`. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size"?: TableSize;
+        /**
+          * Direction of the sorted column. An unsupported value is ascending and warns once.
+          * @default 'ascending'
+         */
+        "sortDirection"?: TableSortDirection;
+        /**
+          * Key of the sorted column (the `data-table-sort` value of its header). Unset: no column is sorted.
+          * @default undefined
+         */
+        "sortKey"?: string | undefined;
+        /**
+          * Keeps the header row visible while the table scrolls inside a scroller with a bounded block size.
+          * @default false
+         */
+        "stickyHeader"?: boolean;
+        /**
+          * Gives every other body row a stripe background.
+          * @default false
+         */
+        "striped"?: boolean;
+    }
     interface AuTabs {
         /**
           * `manual`: arrows move focus, Enter or Space selects. `automatic`: focus selects. Unsupported values fall back to `manual`.
@@ -4618,6 +4731,14 @@ declare namespace LocalJSX {
         "active": boolean;
         "noTabStop": boolean;
     }
+    interface AuTableAttributes {
+        "sortKey": string | undefined;
+        "sortDirection": TableSortDirection;
+        "stickyHeader": boolean;
+        "striped": boolean;
+        "size": TableSize;
+        "label": string | undefined;
+    }
     interface AuTabsAttributes {
         "selected": string;
         "orientation": TabsOrientation;
@@ -4713,6 +4834,7 @@ declare namespace LocalJSX {
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-tab": Omit<AuTab, keyof AuTabAttributes> & { [K in keyof AuTab & keyof AuTabAttributes]?: AuTab[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `attr:${K}`]?: AuTabAttributes[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `prop:${K}`]?: AuTab[K] };
         "au-tab-panel": Omit<AuTabPanel, keyof AuTabPanelAttributes> & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes]?: AuTabPanel[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `attr:${K}`]?: AuTabPanelAttributes[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `prop:${K}`]?: AuTabPanel[K] };
+        "au-table": Omit<AuTable, keyof AuTableAttributes> & { [K in keyof AuTable & keyof AuTableAttributes]?: AuTable[K] } & { [K in keyof AuTable & keyof AuTableAttributes as `attr:${K}`]?: AuTableAttributes[K] } & { [K in keyof AuTable & keyof AuTableAttributes as `prop:${K}`]?: AuTable[K] };
         "au-tabs": Omit<AuTabs, keyof AuTabsAttributes> & { [K in keyof AuTabs & keyof AuTabsAttributes]?: AuTabs[K] } & { [K in keyof AuTabs & keyof AuTabsAttributes as `attr:${K}`]?: AuTabsAttributes[K] } & { [K in keyof AuTabs & keyof AuTabsAttributes as `prop:${K}`]?: AuTabs[K] };
         "au-textarea": Omit<AuTextarea, keyof AuTextareaAttributes> & { [K in keyof AuTextarea & keyof AuTextareaAttributes]?: AuTextarea[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `attr:${K}`]?: AuTextareaAttributes[K] } & { [K in keyof AuTextarea & keyof AuTextareaAttributes as `prop:${K}`]?: AuTextarea[K] };
         "au-toast": Omit<AuToast, keyof AuToastAttributes> & { [K in keyof AuToast & keyof AuToastAttributes]?: AuToast[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `attr:${K}`]?: AuToastAttributes[K] } & { [K in keyof AuToast & keyof AuToastAttributes as `prop:${K}`]?: AuToast[K] };
@@ -4789,6 +4911,14 @@ declare module "@stencil/core" {
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-tab": LocalJSX.IntrinsicElements["au-tab"] & JSXBase.HTMLAttributes<HTMLAuTabElement>;
             "au-tab-panel": LocalJSX.IntrinsicElements["au-tab-panel"] & JSXBase.HTMLAttributes<HTMLAuTabPanelElement>;
+            /**
+             * An enhancer for a consumer-written native `<table>` (spec phase5-step9-table, TB-D1). The shadow
+             * root is only a scroller around the default slot, so the table stays one light-DOM subtree and the
+             * component never creates, moves or removes a node in it. The only attribute it writes there is
+             * `aria-sort` on the sortable headers (TB-D6). It never reorders rows: the consumer sorts in the
+             * `au-sort` handler (TB-D8).
+             */
+            "au-table": LocalJSX.IntrinsicElements["au-table"] & JSXBase.HTMLAttributes<HTMLAuTableElement>;
             "au-tabs": LocalJSX.IntrinsicElements["au-tabs"] & JSXBase.HTMLAttributes<HTMLAuTabsElement>;
             "au-textarea": LocalJSX.IntrinsicElements["au-textarea"] & JSXBase.HTMLAttributes<HTMLAuTextareaElement>;
             /**

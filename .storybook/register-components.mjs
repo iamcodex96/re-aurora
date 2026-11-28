@@ -41,6 +41,7 @@ import '../dist/components/au-stat.js';
 import '../dist/components/au-switch.js';
 import '../dist/components/au-tab-panel.js';
 import '../dist/components/au-tab.js';
+import '../dist/components/au-table.js';
 import '../dist/components/au-tabs.js';
 import '../dist/components/au-textarea.js';
 import '../dist/components/au-toast-region.js';

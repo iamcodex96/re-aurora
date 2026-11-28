@@ -26,6 +26,13 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
   and the subtitle as the description), with the shared link rules, `current` (`aria-current` and a
   non-color indicator) and `disabled`. The list host is the named `list` and `au-list-item` delegates
   focus to its link.
+- `au-table` (`@re-code/aurora/data-display/au-table`, with a `/constants` sidecar): an enhancer for a
+  native `<table>` that you write, not a data grid. Sortable headers (`data-table-sort` and a native
+  button, `sort-key` and `sort-direction`, an `aria-sort` owned by the component and a user-only,
+  non-cancelable `au-sort` event; you reorder the rows), a scroll region that is a named, focusable group
+  only while it overflows, and a sticky header inside a bounded scroller. The cell styles (zero
+  specificity, working before the element upgrades) ship in `styles.css`, which grows by about 0.8 kB
+  gzip.
 
 ## [0.2.0] - 2026-11-28
 

@@ -19,6 +19,7 @@ const COMPONENTS = [
   { title: 'Data Display/Kbd', tag: 'au-kbd' },
   { title: 'Data Display/List', tag: 'au-list' },
   { title: 'Data Display/Stat', tag: 'au-stat' },
+  { title: 'Data Display/Table', tag: 'au-table' },
   { title: 'Feedback/Alert', tag: 'au-alert' },
   { title: 'Forms/Checkbox', tag: 'au-checkbox' },
   { title: 'Forms/Combobox', tag: 'au-combobox' },

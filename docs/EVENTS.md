@@ -134,6 +134,15 @@ Overlays (`au-dialog` and `au-popover`) follow these rules. `au-tooltip` has no 
 
 `au-splitter` has no native control and no native event for "the boundary moved", so it has one custom event, `au-splitter-change`, with `detail: { value: number }` (the start pane's share in percent). It bubbles, is composed and is **not cancelable**. It is **user-only** and fires **once per interaction**: once per handled key that changed `value` (arrows, Home, End and Enter, including the Enter collapse and restore), and once at `pointerup` when a drag changed the value. It never fires per `pointermove` (the host `value` is live during a drag for anyone who reads it, and the panes can be observed with `ResizeObserver`), never for a programmatic write of `value`, `min`, `max` or `step`, and never for a `pointercancel`, which restores the value from before the drag. Persist the value from this event.
 
+### Table event: `au-sort`
+
+`au-table` fires `au-sort` after a **user** activation of a sortable header (a click, or Enter or Space on its native button) changed the sort. It is an after-event: `bubbles: true`, `composed: true`, `cancelable: false`, `detail: { key, direction }` with `direction` `'ascending'` or `'descending'`.
+
+- **User-only.** Writing `sort-key` or `sort-direction` from code updates `aria-sort` and dispatches nothing, like `au-chip-change`.
+- **State first.** The component writes `sortKey` and `sortDirection` and `aria-sort`, and then dispatches, so `table.sortKey === detail.key` inside a listener.
+- **The consumer sorts.** The component never reorders a row: it reports a requested ordering that the consumer carries out (it owns the data, the comparator and the locale). That is why the name is a generic verb, like `au-toggle` and `au-copy`, and not `au-*-change`, which reports the value of a control.
+- **Veto.** The click that activates a header is the native one: `preventDefault()` on the header button's click prevents the sort and the event.
+
 ### Clipboard event: `au-copy`
 
 `copyText()` (`@re-code/aurora/clipboard`) is a service, not an element, and it reports every copy with one `au-copy` event. It is an after-event: it reports the result, and nothing can be canceled (`cancelable: false`, `bubbles: true`, `composed: true`). It is built with the document-derived `CustomEvent` constructor.

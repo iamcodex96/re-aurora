@@ -1,0 +1,166 @@
+// Cell rules for <au-table> (spec phase5-step9-table, TB-D2, TB-D3, TB-D10 to TB-D12). They live in
+// the global stylesheet because ::slotted() cannot reach the cells of a light-DOM table, and so a
+// table is styled before the element upgrades. Every selector is wrapped in :where(): zero
+// specificity, so any consumer rule wins. They only reach the direct table (au-table > table), its
+// thead, tbody and tfoot, and the rows that are direct children of those: a nested table is not styled.
+// The table keeps display: table and border-collapse: separate, so borders travel with a sticky header.
+
+$sections: 'au-table > table > :is(thead, tbody, tfoot) > tr';
+$cells: '#{$sections} > :is(th, td), au-table > table > tr > :is(th, td)';
+$head-cells: 'au-table > table > thead > tr > :is(th, td)';
+$numeric-cells: '#{$sections} > :is(th, td)[data-table-numeric], au-table > table > tr > :is(th, td)[data-table-numeric]';
+$sort-header: 'au-table > table > thead > tr > th[data-table-sort]';
+$sort-button: '#{$sort-header} > button';
+$ring: var(--aurora-focus-ring-width, 2px);
+
+:where(au-table) {
+  --_aurora-table-padding-block: var(
+    --aurora-table-cell-padding-block-medium,
+    var(--aurora-spacing-small, 0.5rem)
+  );
+  --_aurora-table-font-size: var(--aurora-table-font-size-medium, var(--aurora-font-size-md, 1rem));
+  --_aurora-table-padding-inline: var(
+    --aurora-table-cell-padding-inline,
+    var(--aurora-spacing-medium, 1rem)
+  );
+
+  display: block;
+}
+
+:where(au-table[size='small']) {
+  --_aurora-table-padding-block: var(
+    --aurora-table-cell-padding-block-small,
+    var(--aurora-spacing-extra-small, 0.25rem)
+  );
+  --_aurora-table-font-size: var(
+    --aurora-table-font-size-small,
+    var(--aurora-font-size-sm, 0.875rem)
+  );
+}
+
+:where(au-table > table) {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--aurora-table-color, var(--aurora-color-text));
+  font-size: var(--_aurora-table-font-size);
+  inline-size: 100%;
+}
+
+:where(au-table > table > caption) {
+  color: var(--aurora-table-caption-color, var(--aurora-color-text-muted));
+  padding: var(--_aurora-table-padding-block) var(--_aurora-table-padding-inline);
+  text-align: start;
+}
+
+:where(#{$cells}) {
+  border-block-end: 1px solid var(--aurora-table-border-color, var(--aurora-color-border));
+  padding: var(--_aurora-table-padding-block) var(--_aurora-table-padding-inline);
+  text-align: start;
+}
+
+:where(#{$head-cells}) {
+  background: var(
+    --aurora-table-header-background,
+    color-mix(in srgb, var(--aurora-color-text) 6%, var(--aurora-color-canvas))
+  );
+  color: var(--aurora-table-header-color, var(--aurora-color-text));
+  font-weight: var(--aurora-table-header-font-weight, var(--aurora-font-weight-semibold, 600));
+}
+
+:where(au-table[striped] > table > tbody > tr:nth-child(even) > :is(th, td)) {
+  background: var(
+    --aurora-table-stripe-background,
+    color-mix(in srgb, var(--aurora-color-text) 4%, var(--aurora-color-canvas))
+  );
+  print-color-adjust: exact;
+}
+
+:where(au-table[sticky-header] > table > thead > tr > :is(th, td)) {
+  inset-block-start: 0;
+  position: sticky;
+  z-index: 1;
+}
+
+:where(#{$numeric-cells}) {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+// The sort button fills its header cell (negative margins cancel the cell padding), so the whole
+// cell is the hit area. The indicator is CSS content with an empty alternative text: it is drawn
+// but never spoken, and it is a different shape in each of the three states.
+:where(#{$sort-button}) {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.5em;
+  inline-size: calc(100% + 2 * var(--_aurora-table-padding-inline));
+  justify-content: space-between;
+  margin: calc(-1 * var(--_aurora-table-padding-block))
+    calc(-1 * var(--_aurora-table-padding-inline));
+  padding: var(--_aurora-table-padding-block) var(--_aurora-table-padding-inline);
+  text-align: inherit;
+  transition: background-color var(--aurora-motion-duration-fast, 150ms) ease;
+}
+
+// A numeric column reads right to left of the number, so its indicator leads and the label
+// lines up with the digits below it.
+:where(#{$sort-header}[data-table-numeric] > button) {
+  flex-direction: row-reverse;
+}
+
+:where(#{$sort-button}:hover) {
+  background: var(--aurora-table-sort-hover-background, var(--aurora-color-surface-muted));
+}
+
+:where(#{$sort-button}:focus-visible) {
+  outline: $ring solid
+    var(--aurora-table-focus-ring-color, var(--aurora-focus-ring-color, Highlight));
+  outline-offset: calc(-1 * #{$ring});
+}
+
+:where(#{$sort-button})::after {
+  content: unquote('"\\2195" / ""');
+  flex: none;
+}
+
+:where(#{$sort-header}[aria-sort='ascending'] > button)::after {
+  content: unquote('"\\2191" / ""');
+}
+
+:where(#{$sort-header}[aria-sort='descending'] > button)::after {
+  content: unquote('"\\2193" / ""');
+}
+
+@media (forced-colors: active) {
+  :where(#{$head-cells}) {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  :where(#{$cells}) {
+    border-block-end-color: CanvasText;
+  }
+
+  :where(au-table[striped] > table > tbody > tr:nth-child(even) > :is(th, td)) {
+    background: Canvas;
+  }
+
+  :where(#{$sort-button}) {
+    color: ButtonText;
+  }
+
+  :where(#{$sort-button})::after {
+    color: currentcolor;
+  }
+}
+
+@media print {
+  :where(au-table[sticky-header] > table > thead > tr > :is(th, td)) {
+    position: static;
+  }
+}

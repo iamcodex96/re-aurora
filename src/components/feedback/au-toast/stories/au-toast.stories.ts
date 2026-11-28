@@ -105,7 +105,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Transient notifications through the `showToast()` service and one `au-toast-region` per document. The region owns the queue, the timers and always-connected live-region announcers, and it moves into the topmost modal dialog so toasts stay usable there. The Playground places a region in markup to choose its placement and maximum.',
+          'Transient notifications through the `showToast()` service and one `au-toast-region` per document. The region owns the queue and the timers, announces each toast through the document live-region announcer, and moves into the topmost modal dialog so toasts stay usable there. The Playground places a region in markup to choose its placement and maximum.',
       },
     },
   },
@@ -167,9 +167,9 @@ export const Usage: Story = {
         <h1>Using toasts</h1>
         <p>
           A toast is a transient notification shown with the <code>showToast()</code> service. One
-          <code>au-toast-region</code> per document owns the queue, the timers and the live-region
-          announcers; it is created in <code>body</code> on the first call. Every demo below is
-          live, so use the buttons.
+          <code>au-toast-region</code> per document owns the queue and the timers and announces each
+          toast through the document live-region announcer; it is created in <code>body</code> on
+          the first call. Every demo below is live, so use the buttons.
         </p>
       </header>
 

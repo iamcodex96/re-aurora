@@ -24,6 +24,18 @@ au-tab-panel:not(:defined) {
   display: none;
 }
 
+// A skeleton is most needed during first paint, and an undefined shadow-DOM element paints nothing
+// (au-skeleton SK-D9): until it is defined, draw one static bar. Import au-skeleton in the app shell.
+au-skeleton:not(:defined) {
+  background: var(
+    --aurora-skeleton-background,
+    color-mix(in srgb, var(--aurora-color-text) 10%, var(--aurora-color-canvas))
+  );
+  block-size: 0.875em;
+  border-radius: var(--aurora-radius-sm, 0.25rem);
+  display: block;
+}
+
 // Link card (Step 8, CD-D1 to CD-D3): put one native <a class="aurora-card-link"> in the heading of an
 // <au-card>. Its ::after covers the card, so the whole card is one link with one tab stop and one
 // accessible name. au-card's container is the containing block (position: relative). The radius is

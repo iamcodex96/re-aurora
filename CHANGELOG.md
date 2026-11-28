@@ -33,6 +33,13 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
   only while it overflows, and a sticky header inside a bounded scroller. The cell styles (zero
   specificity, working before the element upgrades) ship in `styles.css`, which grows by about 0.8 kB
   gzip.
+- `au-skeleton` (`@re-code/aurora/feedback/au-skeleton`, with a `/constants` sidecar): a decorative
+  placeholder for content that is loading, in `text` (with `lines` and a shorter last line), `circle` and
+  `rect` shapes. The host is always `aria-hidden="true"` and has no role, so the loading semantics stay
+  yours (`aria-busy` on the region and one message through `announce()`). The shimmer is static under
+  reduced motion and each bar is a `GrayText` outline in forced colors. `styles.css` gains an
+  `au-skeleton:not(:defined)` rule that paints one static bar before the element upgrades (about 44 B
+  gzip). Admitted narrowly: it has no call site in the docs app yet.
 
 ## [0.2.0] - 2026-11-28
 

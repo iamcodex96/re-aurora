@@ -230,6 +230,10 @@
       "types": "./dist/types/components/feedback/au-alert/au-alert.d.ts",
       "import": "./dist/components/au-alert.js"
     },
+    "./feedback/au-skeleton": {
+      "types": "./dist/types/components/feedback/au-skeleton/au-skeleton.d.ts",
+      "import": "./dist/components/au-skeleton.js"
+    },
     "./feedback/au-toast": {
       "types": "./dist/types/components/feedback/au-toast/au-toast.d.ts",
       "import": "./dist/components/au-toast.js"
@@ -317,6 +321,10 @@
     "./feedback/au-alert/constants": {
       "types": "./dist/types/components/feedback/au-alert/au-alert.constants.d.ts",
       "import": "./dist/collection/components/feedback/au-alert/au-alert.constants.js"
+    },
+    "./feedback/au-skeleton/constants": {
+      "types": "./dist/types/components/feedback/au-skeleton/au-skeleton.constants.d.ts",
+      "import": "./dist/collection/components/feedback/au-skeleton/au-skeleton.constants.js"
     },
     "./feedback/au-toast/constants": {
       "types": "./dist/types/components/feedback/au-toast/au-toast.constants.d.ts",

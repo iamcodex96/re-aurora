@@ -35,6 +35,7 @@ import '../dist/components/au-segmented-control.js';
 import '../dist/components/au-segmented-option.js';
 import '../dist/components/au-select.js';
 import '../dist/components/au-sidebar-nav.js';
+import '../dist/components/au-skeleton.js';
 import '../dist/components/au-slider.js';
 import '../dist/components/au-splitter.js';
 import '../dist/components/au-stat.js';

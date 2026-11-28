@@ -121,6 +121,10 @@ const requiredTableRules = [
   ['sticky header cells', /:where\(au-table\[sticky-header\] > [^{]*\bth\b[^{]*\)\s*\{/],
   ['display block before upgrade', /:where\(au-table\)\s*\{[^}]*display:\s*block/],
 ];
+// au-skeleton (phase5-step9-skeleton.md SK-D9): a static bar before the element is defined.
+if (!/au-skeleton:not\(:defined\)\s*\{[^}]*display:\s*block/.test(css)) {
+  throw new Error('AC-9.SK12: dist/styles.css is missing the au-skeleton:not(:defined) rule.');
+}
 const missingTableRules = requiredTableRules
   .filter(([, pattern]) => !pattern.test(css))
   .map(([name]) => name);

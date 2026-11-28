@@ -1,0 +1,123 @@
+/*
+ * A decorative placeholder (spec phase5-step9-skeleton). The bars are real elements, never
+ * pseudo-elements, so a test and a consumer read their computed styles. The base color is a plain
+ * background-color (opaque in every theme); the shimmer is a background-image highlight moved by a
+ * keyframe animation. The literal fallbacks inside the token references keep a bar visible on a
+ * page that has not loaded styles.css.
+ */
+:host {
+  display: block;
+}
+
+:host([shape='circle']) {
+  inline-size: fit-content;
+}
+
+.skeleton {
+  display: block;
+}
+
+/* A text skeleton paints nothing itself: its lines do. */
+.skeleton--text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aurora-skeleton-line-gap, 0.5em);
+  inline-size: var(--aurora-skeleton-inline-size, 100%);
+}
+
+.skeleton__line,
+.skeleton--circle,
+.skeleton--rect {
+  background-color: var(
+    --aurora-skeleton-background,
+    color-mix(in srgb, var(--aurora-color-text, #202733) 10%, var(--aurora-color-canvas, #ffffff))
+  );
+  box-sizing: border-box;
+}
+
+.skeleton__line {
+  block-size: var(--aurora-skeleton-line-block-size, 0.875em);
+  border-radius: var(--aurora-skeleton-radius, var(--aurora-radius-sm, 0.25rem));
+  inline-size: 100%;
+}
+
+.skeleton__line--last {
+  inline-size: var(--aurora-skeleton-last-line-inline-size, 60%);
+}
+
+.skeleton--circle {
+  block-size: var(--aurora-skeleton-size, 2.5rem);
+  border-radius: 50%;
+  inline-size: var(--aurora-skeleton-size, 2.5rem);
+}
+
+.skeleton--rect {
+  block-size: var(--aurora-skeleton-block-size, 6rem);
+  border-radius: var(--aurora-skeleton-radius, var(--aurora-radius-md, 0.5rem));
+  inline-size: var(--aurora-skeleton-inline-size, 100%);
+}
+
+/*
+ * Shimmer (SK-D5): the image is twice as wide as the bar, so moving its position from 100% to 0
+ * carries the highlight from the inline start edge to the inline end edge. The duration is its own
+ * property, not a motion token: the motion tokens go to 0ms under reduced motion, and an infinite
+ * 0ms animation is not static.
+ */
+.skeleton--shimmer .skeleton__line,
+.skeleton--shimmer.skeleton--circle,
+.skeleton--shimmer.skeleton--rect {
+  animation: skeleton-shimmer var(--aurora-skeleton-animation-duration, 1.5s) ease-in-out infinite;
+  background-image: linear-gradient(
+    90deg,
+    transparent 25%,
+    var(
+        --aurora-skeleton-highlight,
+        color-mix(in srgb, var(--aurora-color-canvas, #ffffff) 60%, transparent)
+      )
+      50%,
+    transparent 75%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Right to left: the highlight travels from the right (inline start) to the left. */
+:host(:dir(rtl)) .skeleton--shimmer .skeleton__line,
+:host(:dir(rtl)) .skeleton--shimmer.skeleton--circle,
+:host(:dir(rtl)) .skeleton--shimmer.skeleton--rect {
+  animation-direction: reverse;
+}
+
+/* Reduced motion is static, explicitly (SK-D6): the bar shows its plain base color. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton--shimmer .skeleton__line,
+  .skeleton--shimmer.skeleton--circle,
+  .skeleton--shimmer.skeleton--rect {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Forced colors drop backgrounds to Canvas, so each bar becomes a GrayText outline (SK-D7). */
+@media (forced-colors: active) {
+  .skeleton__line,
+  .skeleton--circle,
+  .skeleton--rect,
+  .skeleton--shimmer .skeleton__line,
+  .skeleton--shimmer.skeleton--circle,
+  .skeleton--shimmer.skeleton--rect {
+    animation: none;
+    background: Canvas;
+    border: 1px solid GrayText;
+  }
+}

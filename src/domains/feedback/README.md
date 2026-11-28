@@ -1,6 +1,6 @@
 # Feedback domain
 
-Components that communicate status, progress, loading, and outcomes. Potential examples include alert, message, toast, progress, loader, and a reusable content skeleton.
+Components that communicate status, progress, loading, and outcomes. Current components are `au-alert`, `au-toast` and `au-toast-region`, and `au-skeleton` (a decorative content placeholder, admitted narrowly). Potential examples include message, progress and loader.
 
 A component's own loading state belongs inside that component; do not create a parallel skeleton/view implementation for every component. A general skeleton component is only justified when it has independent, recurring use cases and its own stable API. Live-region and announcement behavior is part of the relevant component contract.
 

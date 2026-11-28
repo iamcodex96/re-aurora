@@ -1,6 +1,6 @@
 # Phase 5, Step 9: `au-skeleton` (spec)
 
-Status: **specified, not implemented** (2026-11-28). Admitted narrowly in `feedback` (section 1). Scope: the Step 6 roadmap line "`au-skeleton` (P2): reduced-motion-safe placeholder with `aria-busy` guidance", taken up in Step 9 (the `re;Flux` component batch, branch `feat/phase5-step9-flux-components`).
+Status: **implemented** (2026-11-29). Admitted narrowly in `feedback` (section 1). Scope: the Step 6 roadmap line "`au-skeleton` (P2): reduced-motion-safe placeholder with `aria-busy` guidance", taken up in Step 9 (the `re;Flux` component batch, branch `feat/phase5-step9-flux-components`).
 
 Evidence: `re;Flux` wishlist row A.1 #22 (P2): "Lazy routes and Visual Lab stages. Reduced motion safe shimmer, `aria-busy` guidance." Measured in `apps/docs/src` (read-only, 2026-11-28): **zero** skeleton call sites (no `skeleton` string anywhere), and the lazy routes (`router/index.ts`, 20+ `() => import(...)` routes) render a bare `<RouterView />` with **no loading UI at all**. The design proposal's loading states are a 2px progress hairline plus `aria-busy` on the stage (MotionStage), the text "Loading index…" (command palette) and "Measuring…" (quality chip, telemetry dock). None of those is a skeleton. **This is a P2 request admitted on catalogue grounds, not on measured use** (section 1).
 

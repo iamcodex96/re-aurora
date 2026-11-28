@@ -33,6 +33,7 @@ import { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au
 import { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 import { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 import { SelectSize } from "./components/forms/au-select/au-select.constants";
+import { SkeletonAnimation, SkeletonShape } from "./components/feedback/au-skeleton/au-skeleton.constants";
 import { SliderOrientation } from "./components/forms/au-slider/au-slider.constants";
 import { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
 import { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
@@ -73,6 +74,7 @@ export { AuPopoverCloseDetail, PopoverPlacement } from "./components/overlays/au
 export { RadioGroupOrientation } from "./components/forms/au-radio-group/au-radio-group.constants";
 export { SegmentedControlOrientation, SegmentedControlSize, SegmentedOptionMode } from "./components/forms/internal/segmented";
 export { SelectSize } from "./components/forms/au-select/au-select.constants";
+export { SkeletonAnimation, SkeletonShape } from "./components/feedback/au-skeleton/au-skeleton.constants";
 export { SliderOrientation } from "./components/forms/au-slider/au-slider.constants";
 export { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
 export { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
@@ -1411,6 +1413,29 @@ export namespace Components {
          */
         "revealCurrent": () => Promise<void>;
     }
+    /**
+     * A decorative placeholder for content that is still loading: text bars (`lines`), a circle or a
+     * rectangle, with a shimmer that is static under reduced motion. It is hidden from assistive
+     * technology (the host always carries `aria-hidden="true"`, and never a role): the loading
+     * semantics belong to the consumer's region (`aria-busy`) and to a message through `announce()`.
+     */
+    interface AuSkeleton {
+        /**
+          * `shimmer` moves a highlight across the bars; `none` is static. Reduced motion is always static. An unsupported value renders `shimmer` and warns once.
+          * @default 'shimmer'
+         */
+        "animation": SkeletonAnimation;
+        /**
+          * The number of lines of a `text` skeleton, from 1 to 20; the last of several is shorter. Ignored for `circle` and `rect`. An invalid value renders one line (or twenty when too large) and warns once.
+          * @default 1
+         */
+        "lines": number;
+        /**
+          * What the placeholder stands in for: `text` (lines), `circle` (an avatar) or `rect` (media or a card block). An unsupported value renders `text` and warns once.
+          * @default 'text'
+         */
+        "shape": SkeletonShape;
+    }
     interface AuSlider {
         /**
           * Accessible name used when no visible label is provided.
@@ -2313,6 +2338,18 @@ declare global {
         prototype: HTMLAuSidebarNavElement;
         new (): HTMLAuSidebarNavElement;
     };
+    /**
+     * A decorative placeholder for content that is still loading: text bars (`lines`), a circle or a
+     * rectangle, with a shimmer that is static under reduced motion. It is hidden from assistive
+     * technology (the host always carries `aria-hidden="true"`, and never a role): the loading
+     * semantics belong to the consumer's region (`aria-busy`) and to a message through `announce()`.
+     */
+    interface HTMLAuSkeletonElement extends Components.AuSkeleton, HTMLStencilElement {
+    }
+    var HTMLAuSkeletonElement: {
+        prototype: HTMLAuSkeletonElement;
+        new (): HTMLAuSkeletonElement;
+    };
     interface HTMLAuSliderElement extends Components.AuSlider, HTMLStencilElement {
     }
     var HTMLAuSliderElement: {
@@ -2484,6 +2521,7 @@ declare global {
         "au-segmented-option": HTMLAuSegmentedOptionElement;
         "au-select": HTMLAuSelectElement;
         "au-sidebar-nav": HTMLAuSidebarNavElement;
+        "au-skeleton": HTMLAuSkeletonElement;
         "au-slider": HTMLAuSliderElement;
         "au-splitter": HTMLAuSplitterElement;
         "au-stat": HTMLAuStatElement;
@@ -3817,6 +3855,29 @@ declare namespace LocalJSX {
          */
         "noAutoReveal"?: boolean;
     }
+    /**
+     * A decorative placeholder for content that is still loading: text bars (`lines`), a circle or a
+     * rectangle, with a shimmer that is static under reduced motion. It is hidden from assistive
+     * technology (the host always carries `aria-hidden="true"`, and never a role): the loading
+     * semantics belong to the consumer's region (`aria-busy`) and to a message through `announce()`.
+     */
+    interface AuSkeleton {
+        /**
+          * `shimmer` moves a highlight across the bars; `none` is static. Reduced motion is always static. An unsupported value renders `shimmer` and warns once.
+          * @default 'shimmer'
+         */
+        "animation"?: SkeletonAnimation;
+        /**
+          * The number of lines of a `text` skeleton, from 1 to 20; the last of several is shorter. Ignored for `circle` and `rect`. An invalid value renders one line (or twenty when too large) and warns once.
+          * @default 1
+         */
+        "lines"?: number;
+        /**
+          * What the placeholder stands in for: `text` (lines), `circle` (an avatar) or `rect` (media or a card block). An unsupported value renders `text` and warns once.
+          * @default 'text'
+         */
+        "shape"?: SkeletonShape;
+    }
     interface AuSlider {
         /**
           * Accessible name used when no visible label is provided.
@@ -4666,6 +4727,11 @@ declare namespace LocalJSX {
         "label": string;
         "noAutoReveal": boolean;
     }
+    interface AuSkeletonAttributes {
+        "shape": SkeletonShape;
+        "lines": number;
+        "animation": SkeletonAnimation;
+    }
     interface AuSliderAttributes {
         "name": string;
         "form": string;
@@ -4828,6 +4894,7 @@ declare namespace LocalJSX {
         "au-segmented-option": Omit<AuSegmentedOption, keyof AuSegmentedOptionAttributes> & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes]?: AuSegmentedOption[K] } & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes as `attr:${K}`]?: AuSegmentedOptionAttributes[K] } & { [K in keyof AuSegmentedOption & keyof AuSegmentedOptionAttributes as `prop:${K}`]?: AuSegmentedOption[K] };
         "au-select": Omit<AuSelect, keyof AuSelectAttributes> & { [K in keyof AuSelect & keyof AuSelectAttributes]?: AuSelect[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `attr:${K}`]?: AuSelectAttributes[K] } & { [K in keyof AuSelect & keyof AuSelectAttributes as `prop:${K}`]?: AuSelect[K] };
         "au-sidebar-nav": Omit<AuSidebarNav, keyof AuSidebarNavAttributes> & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes]?: AuSidebarNav[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `attr:${K}`]?: AuSidebarNavAttributes[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `prop:${K}`]?: AuSidebarNav[K] };
+        "au-skeleton": Omit<AuSkeleton, keyof AuSkeletonAttributes> & { [K in keyof AuSkeleton & keyof AuSkeletonAttributes]?: AuSkeleton[K] } & { [K in keyof AuSkeleton & keyof AuSkeletonAttributes as `attr:${K}`]?: AuSkeletonAttributes[K] } & { [K in keyof AuSkeleton & keyof AuSkeletonAttributes as `prop:${K}`]?: AuSkeleton[K] };
         "au-slider": Omit<AuSlider, keyof AuSliderAttributes> & { [K in keyof AuSlider & keyof AuSliderAttributes]?: AuSlider[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `attr:${K}`]?: AuSliderAttributes[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `prop:${K}`]?: AuSlider[K] };
         "au-splitter": Omit<AuSplitter, keyof AuSplitterAttributes> & { [K in keyof AuSplitter & keyof AuSplitterAttributes]?: AuSplitter[K] } & { [K in keyof AuSplitter & keyof AuSplitterAttributes as `attr:${K}`]?: AuSplitterAttributes[K] } & { [K in keyof AuSplitter & keyof AuSplitterAttributes as `prop:${K}`]?: AuSplitter[K] };
         "au-stat": Omit<AuStat, keyof AuStatAttributes> & { [K in keyof AuStat & keyof AuStatAttributes]?: AuStat[K] } & { [K in keyof AuStat & keyof AuStatAttributes as `attr:${K}`]?: AuStatAttributes[K] } & { [K in keyof AuStat & keyof AuStatAttributes as `prop:${K}`]?: AuStat[K] };
@@ -4900,6 +4967,13 @@ declare module "@stencil/core" {
             "au-segmented-option": LocalJSX.IntrinsicElements["au-segmented-option"] & JSXBase.HTMLAttributes<HTMLAuSegmentedOptionElement>;
             "au-select": LocalJSX.IntrinsicElements["au-select"] & JSXBase.HTMLAttributes<HTMLAuSelectElement>;
             "au-sidebar-nav": LocalJSX.IntrinsicElements["au-sidebar-nav"] & JSXBase.HTMLAttributes<HTMLAuSidebarNavElement>;
+            /**
+             * A decorative placeholder for content that is still loading: text bars (`lines`), a circle or a
+             * rectangle, with a shimmer that is static under reduced motion. It is hidden from assistive
+             * technology (the host always carries `aria-hidden="true"`, and never a role): the loading
+             * semantics belong to the consumer's region (`aria-busy`) and to a message through `announce()`.
+             */
+            "au-skeleton": LocalJSX.IntrinsicElements["au-skeleton"] & JSXBase.HTMLAttributes<HTMLAuSkeletonElement>;
             "au-slider": LocalJSX.IntrinsicElements["au-slider"] & JSXBase.HTMLAttributes<HTMLAuSliderElement>;
             "au-splitter": LocalJSX.IntrinsicElements["au-splitter"] & JSXBase.HTMLAttributes<HTMLAuSplitterElement>;
             /**

@@ -21,6 +21,7 @@ const COMPONENTS = [
   { title: 'Data Display/Stat', tag: 'au-stat' },
   { title: 'Data Display/Table', tag: 'au-table' },
   { title: 'Feedback/Alert', tag: 'au-alert' },
+  { title: 'Feedback/Skeleton', tag: 'au-skeleton' },
   { title: 'Forms/Checkbox', tag: 'au-checkbox' },
   { title: 'Forms/Combobox', tag: 'au-combobox' },
   { title: 'Forms/Field', tag: 'au-field' },

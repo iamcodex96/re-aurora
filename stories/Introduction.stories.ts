@@ -31,6 +31,7 @@ const COMPONENT_GROUPS: ReadonlyArray<{ heading: string; links: readonly Compone
     heading: 'Feedback',
     links: [
       ['Alert', 'feedback-alert--playground', 'au-alert'],
+      ['Skeleton', 'feedback-skeleton--playground', 'au-skeleton'],
       ['Toast', 'feedback-toast--playground', 'au-toast'],
     ],
   },

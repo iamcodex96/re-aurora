@@ -222,6 +222,18 @@ const publicConstantExports = [
     },
   ],
   [
+    './feedback/au-skeleton/constants',
+    {
+      import: [
+        'SKELETON_SHAPE',
+        'SKELETON_ANIMATION',
+        'SKELETON_MAX_LINES',
+        'normalizeSkeletonLines',
+      ],
+      types: ['SkeletonShape', 'SkeletonAnimation'],
+    },
+  ],
+  [
     './feedback/au-toast/constants',
     {
       import: [

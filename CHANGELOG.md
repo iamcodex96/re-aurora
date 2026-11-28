@@ -6,6 +6,14 @@ All notable changes to `@re-code/aurora` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `au-stat` (`@re-code/aurora/data-display/au-stat`, with a `/constants` sidecar): a metric tile with a
+  label, a value, a unit and a delta, one native description list per stat. The direction (`trend`) is
+  shown by an icon and a hidden word, and is independent of the good-or-bad `intent`. Values use tabular
+  numerals, and `live="polite"` announces changes through the shared announcer (never on first render).
+  `trending-up` and `trending-down` join the core icons.
+
 ## [0.2.0] - 2026-11-28
 
 The first public release, published by the owner on the default `latest` tag (no `beta` tag: while the

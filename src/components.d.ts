@@ -35,6 +35,7 @@ import { SliderOrientation } from "./components/forms/au-slider/au-slider.consta
 import { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
 import { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
 import { AuSplitterChangeDetail } from "./components/layout/au-splitter/au-splitter.types";
+import { StatIntent, StatLive, StatSize, StatTrend } from "./components/data-display/au-stat/au-stat.types";
 import { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 import { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 import { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -71,6 +72,7 @@ export { SliderOrientation } from "./components/forms/au-slider/au-slider.consta
 export { SliderFormatter, SliderMark } from "./components/forms/au-slider/au-slider.types";
 export { SplitterOrientation } from "./components/layout/au-splitter/au-splitter.constants";
 export { AuSplitterChangeDetail } from "./components/layout/au-splitter/au-splitter.types";
+export { StatIntent, StatLive, StatSize, StatTrend } from "./components/data-display/au-stat/au-stat.types";
 export { TabsActivation, TabsOrientation } from "./components/navigation/au-tabs/au-tabs.constants";
 export { AuTabChangeDetail } from "./components/navigation/au-tabs/au-tabs.types";
 export { TextareaResize, TextareaSize } from "./components/forms/au-textarea/au-textarea.constants";
@@ -1454,6 +1456,72 @@ export namespace Components {
          */
         "value": number;
     }
+    /**
+     * A metric: a label, a value with an optional unit, and an optional change (delta) with a
+     * direction. One native description list per stat, no ARIA. The direction (`trend`) and the
+     * good-or-bad color (`intent`) are independent; the component never infers one from the other.
+     */
+    interface AuStat {
+        /**
+          * The change, rendered as written, sign included (`+3.2 %`).
+          * @default ''
+         */
+        "delta": string;
+        /**
+          * Hidden direction word for `trend="down"`. Blank falls back to `Down`.
+          * @default 'Down'
+         */
+        "downLabel": string;
+        /**
+          * Hidden text (and announcement) for a blank value. Blank falls back to `No data`.
+          * @default 'No data'
+         */
+        "emptyLabel": string;
+        /**
+          * Hidden direction word for `trend="flat"`. Blank falls back to `Unchanged`.
+          * @default 'Unchanged'
+         */
+        "flatLabel": string;
+        /**
+          * Color of the delta row only, independent of `trend`. Unsupported values render `neutral` and warn once.
+          * @default 'neutral'
+         */
+        "intent": StatIntent;
+        /**
+          * The term of the description list. Trimmed. A blank label warns once.
+          * @default ''
+         */
+        "label": string;
+        /**
+          * `polite` announces changes through the document announcer. Unsupported values render `off` and warn once.
+          * @default 'off'
+         */
+        "live": StatLive;
+        /**
+          * Size of the value. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size": StatSize;
+        /**
+          * Direction of the change. Adds a decorative icon and a visually hidden direction word. Unsupported values render no direction and warn once.
+         */
+        "trend"?: StatTrend;
+        /**
+          * The unit, shown after the value. Omitted when blank.
+          * @default ''
+         */
+        "unit": string;
+        /**
+          * Hidden direction word for `trend="up"`. Blank falls back to `Up`.
+          * @default 'Up'
+         */
+        "upLabel": string;
+        /**
+          * The value, rendered as written (`String()` for a number). Blank shows the empty state.
+          * @default ''
+         */
+        "value": string | number;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -2112,6 +2180,17 @@ declare global {
         prototype: HTMLAuSplitterElement;
         new (): HTMLAuSplitterElement;
     };
+    /**
+     * A metric: a label, a value with an optional unit, and an optional change (delta) with a
+     * direction. One native description list per stat, no ARIA. The direction (`trend`) and the
+     * good-or-bad color (`intent`) are independent; the component never infers one from the other.
+     */
+    interface HTMLAuStatElement extends Components.AuStat, HTMLStencilElement {
+    }
+    var HTMLAuStatElement: {
+        prototype: HTMLAuStatElement;
+        new (): HTMLAuStatElement;
+    };
     interface HTMLAuSwitchElement extends Components.AuSwitch, HTMLStencilElement {
     }
     var HTMLAuSwitchElement: {
@@ -2224,6 +2303,7 @@ declare global {
         "au-sidebar-nav": HTMLAuSidebarNavElement;
         "au-slider": HTMLAuSliderElement;
         "au-splitter": HTMLAuSplitterElement;
+        "au-stat": HTMLAuStatElement;
         "au-switch": HTMLAuSwitchElement;
         "au-tab": HTMLAuTabElement;
         "au-tab-panel": HTMLAuTabPanelElement;
@@ -3604,6 +3684,72 @@ declare namespace LocalJSX {
          */
         "value"?: number;
     }
+    /**
+     * A metric: a label, a value with an optional unit, and an optional change (delta) with a
+     * direction. One native description list per stat, no ARIA. The direction (`trend`) and the
+     * good-or-bad color (`intent`) are independent; the component never infers one from the other.
+     */
+    interface AuStat {
+        /**
+          * The change, rendered as written, sign included (`+3.2 %`).
+          * @default ''
+         */
+        "delta"?: string;
+        /**
+          * Hidden direction word for `trend="down"`. Blank falls back to `Down`.
+          * @default 'Down'
+         */
+        "downLabel"?: string;
+        /**
+          * Hidden text (and announcement) for a blank value. Blank falls back to `No data`.
+          * @default 'No data'
+         */
+        "emptyLabel"?: string;
+        /**
+          * Hidden direction word for `trend="flat"`. Blank falls back to `Unchanged`.
+          * @default 'Unchanged'
+         */
+        "flatLabel"?: string;
+        /**
+          * Color of the delta row only, independent of `trend`. Unsupported values render `neutral` and warn once.
+          * @default 'neutral'
+         */
+        "intent"?: StatIntent;
+        /**
+          * The term of the description list. Trimmed. A blank label warns once.
+          * @default ''
+         */
+        "label"?: string;
+        /**
+          * `polite` announces changes through the document announcer. Unsupported values render `off` and warn once.
+          * @default 'off'
+         */
+        "live"?: StatLive;
+        /**
+          * Size of the value. Unsupported values render `medium` and warn once.
+          * @default 'medium'
+         */
+        "size"?: StatSize;
+        /**
+          * Direction of the change. Adds a decorative icon and a visually hidden direction word. Unsupported values render no direction and warn once.
+         */
+        "trend"?: StatTrend;
+        /**
+          * The unit, shown after the value. Omitted when blank.
+          * @default ''
+         */
+        "unit"?: string;
+        /**
+          * Hidden direction word for `trend="up"`. Blank falls back to `Up`.
+          * @default 'Up'
+         */
+        "upLabel"?: string;
+        /**
+          * The value, rendered as written (`String()` for a number). Blank shows the empty state.
+          * @default ''
+         */
+        "value"?: string | number;
+    }
     interface AuSwitch {
         /**
           * Accessible name used when there is neither a label nor slotted label content.
@@ -4232,6 +4378,20 @@ declare namespace LocalJSX {
         "label": string;
         "disabled": boolean;
     }
+    interface AuStatAttributes {
+        "label": string;
+        "value": string;
+        "unit": string;
+        "delta": string;
+        "trend": StatTrend;
+        "intent": StatIntent;
+        "live": StatLive;
+        "size": StatSize;
+        "upLabel": string;
+        "downLabel": string;
+        "flatLabel": string;
+        "emptyLabel": string;
+    }
     interface AuSwitchAttributes {
         "checked": boolean;
         "value": string;
@@ -4344,6 +4504,7 @@ declare namespace LocalJSX {
         "au-sidebar-nav": Omit<AuSidebarNav, keyof AuSidebarNavAttributes> & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes]?: AuSidebarNav[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `attr:${K}`]?: AuSidebarNavAttributes[K] } & { [K in keyof AuSidebarNav & keyof AuSidebarNavAttributes as `prop:${K}`]?: AuSidebarNav[K] };
         "au-slider": Omit<AuSlider, keyof AuSliderAttributes> & { [K in keyof AuSlider & keyof AuSliderAttributes]?: AuSlider[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `attr:${K}`]?: AuSliderAttributes[K] } & { [K in keyof AuSlider & keyof AuSliderAttributes as `prop:${K}`]?: AuSlider[K] };
         "au-splitter": Omit<AuSplitter, keyof AuSplitterAttributes> & { [K in keyof AuSplitter & keyof AuSplitterAttributes]?: AuSplitter[K] } & { [K in keyof AuSplitter & keyof AuSplitterAttributes as `attr:${K}`]?: AuSplitterAttributes[K] } & { [K in keyof AuSplitter & keyof AuSplitterAttributes as `prop:${K}`]?: AuSplitter[K] };
+        "au-stat": Omit<AuStat, keyof AuStatAttributes> & { [K in keyof AuStat & keyof AuStatAttributes]?: AuStat[K] } & { [K in keyof AuStat & keyof AuStatAttributes as `attr:${K}`]?: AuStatAttributes[K] } & { [K in keyof AuStat & keyof AuStatAttributes as `prop:${K}`]?: AuStat[K] };
         "au-switch": Omit<AuSwitch, keyof AuSwitchAttributes> & { [K in keyof AuSwitch & keyof AuSwitchAttributes]?: AuSwitch[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `attr:${K}`]?: AuSwitchAttributes[K] } & { [K in keyof AuSwitch & keyof AuSwitchAttributes as `prop:${K}`]?: AuSwitch[K] };
         "au-tab": Omit<AuTab, keyof AuTabAttributes> & { [K in keyof AuTab & keyof AuTabAttributes]?: AuTab[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `attr:${K}`]?: AuTabAttributes[K] } & { [K in keyof AuTab & keyof AuTabAttributes as `prop:${K}`]?: AuTab[K] };
         "au-tab-panel": Omit<AuTabPanel, keyof AuTabPanelAttributes> & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes]?: AuTabPanel[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `attr:${K}`]?: AuTabPanelAttributes[K] } & { [K in keyof AuTabPanel & keyof AuTabPanelAttributes as `prop:${K}`]?: AuTabPanel[K] };
@@ -4394,6 +4555,12 @@ declare module "@stencil/core" {
             "au-sidebar-nav": LocalJSX.IntrinsicElements["au-sidebar-nav"] & JSXBase.HTMLAttributes<HTMLAuSidebarNavElement>;
             "au-slider": LocalJSX.IntrinsicElements["au-slider"] & JSXBase.HTMLAttributes<HTMLAuSliderElement>;
             "au-splitter": LocalJSX.IntrinsicElements["au-splitter"] & JSXBase.HTMLAttributes<HTMLAuSplitterElement>;
+            /**
+             * A metric: a label, a value with an optional unit, and an optional change (delta) with a
+             * direction. One native description list per stat, no ARIA. The direction (`trend`) and the
+             * good-or-bad color (`intent`) are independent; the component never infers one from the other.
+             */
+            "au-stat": LocalJSX.IntrinsicElements["au-stat"] & JSXBase.HTMLAttributes<HTMLAuStatElement>;
             "au-switch": LocalJSX.IntrinsicElements["au-switch"] & JSXBase.HTMLAttributes<HTMLAuSwitchElement>;
             "au-tab": LocalJSX.IntrinsicElements["au-tab"] & JSXBase.HTMLAttributes<HTMLAuTabElement>;
             "au-tab-panel": LocalJSX.IntrinsicElements["au-tab-panel"] & JSXBase.HTMLAttributes<HTMLAuTabPanelElement>;

@@ -8,7 +8,7 @@ import { ICONS } from '../../src/foundations/icons/icon.constants';
 
 /**
  * Spec: docs/specs/phase5-step8-foundations.md, section 8 (IC-D1, IC-D2, IC-D4). Icon resolution has no
- * global name list: components use literals typed `BuiltInIconName`, and Aurora ships a 12-entry map of
+ * global name list: components use literals typed `BuiltInIconName`, and Aurora ships a 14-entry map of
  * core icon importers.
  */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -59,7 +59,7 @@ describe('AC-8.IC6 Given core-icons.ts and the icon literals in src/components',
     const keys = coreKeys();
     expect(componentLiterals().length).toBeGreaterThan(0);
     expect(keys).toEqual(componentLiterals());
-    expect(keys).toHaveLength(12);
+    expect(keys).toHaveLength(14);
   });
 
   it('AC-8.IC6 When AVATAR_DEFAULT_ICON is read, Then it is part of the literal set', () => {

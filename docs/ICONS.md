@@ -22,7 +22,7 @@ The `ICONS.outline` map contains official Lucide kebab-case slugs, exposed as Ty
 `au-icon` resolves a name in this order (spec `docs/specs/phase5-step8-foundations.md`, section 8, IC-D1):
 
 1. **The registry.** An icon you registered with `registerLucideIcons()` or `registerIcons()` always wins, including over an import in flight.
-2. **Aurora's core icons.** The twelve icons that Aurora's own components render (`x`, `check`, `plus`, `minus`, `info`, `circle-check`, `triangle-alert`, `octagon-alert`, `copy`, `copy-check`, `circle-x`, `user-round`). Each is its own lazy chunk, so `au-dialog`, `au-alert`, `au-toast`, `au-chip`, `au-code-block`, `au-number-input`, `au-menu-item` and `au-avatar` show their icons with no setup.
+2. **Aurora's core icons.** The fourteen icons that Aurora's own components render (`x`, `check`, `plus`, `minus`, `info`, `circle-check`, `triangle-alert`, `octagon-alert`, `copy`, `copy-check`, `circle-x`, `user-round`, `trending-up`, `trending-down`). Each is its own lazy chunk, so `au-dialog`, `au-alert`, `au-toast`, `au-chip`, `au-code-block`, `au-number-input`, `au-menu-item`, `au-avatar` and `au-stat` show their icons with no setup.
 3. **The autoload hook**, only if the application opted in with `enableIconAutoload()` (below).
 4. **Otherwise** the default slot is shown, and one warning per document and name is logged: `au-icon:unregistered`, naming the icon. A `custom:` name that is not registered yet logs nothing, because it can be registered later.
 
@@ -64,13 +64,13 @@ enableIconAutoload();
 
 | Consumer                                                                             | JS files emitted | Entry chunk and its static imports (gzip) |
 | ------------------------------------------------------------------------------------ | ---------------- | ----------------------------------------- |
-| `au-icon` plus ten icons from `registerLucideIcons` (the budget: 20 files, 20,000 B) | 14               | 13,037 B                                  |
+| `au-icon` plus ten icons from `registerLucideIcons` (the budget: 20 files, 20,000 B) | 16               | 13,037 B                                  |
 | The same, before this change (names object and import map always bundled)            | 2,000            | 49,097 B                                  |
 | Only `registerLucideIcons` from `./icons`                                            | 1                | 1,384 B                                   |
 | Only `ICONS` from `./icons`                                                          | 1                | 17,954 B (the `ICONS` object alone)       |
 | Only `enableIconAutoload()` from `./icons/autoload`                                  | 1,999            | 33,144 B (the import map)                 |
 
-The all-components consumer of `AC-8.FX7` (every component subpath plus the shared modules) went from 2,001 files and 585,791 B gzip in all to 15 files and 104,550 B gzip. The 14 files of the first row are the entry chunk, `au-icon`'s loader and the twelve core icon chunks, each 0.1 to 0.4 KB; a page downloads a core icon only when a component renders it. A consumer of `au-alert` alone emits the same twelve chunks and no sentinel (`zodiac-virgo`, `a-arrow-down`: quoted keys of the names object and of the import map).
+The all-components consumer of `AC-8.FX7` (every component subpath plus the shared modules) went from 2,001 files and 585,791 B gzip in all to 15 files and 104,550 B gzip. The 16 files of the first row (14 before `au-stat` added `trending-up` and `trending-down`) are the entry chunk, `au-icon`'s loader and the fourteen core icon chunks, each 0.1 to 0.4 KB; a page downloads a core icon only when a component renders it. A consumer of `au-alert` alone emits the same fourteen chunks and no sentinel (`zodiac-virgo`, `a-arrow-down`: quoted keys of the names object and of the import map).
 
 ### Using `ICONS`
 
@@ -86,7 +86,7 @@ The package exposes the `./icons` entrypoint, the opt-in `./icons/autoload` entr
 
 ### Migrating from automatic loading (breaking)
 
-Before this change, `au-icon` loaded **any** built-in Lucide name on demand, with no setup. Now only the twelve core icons load on their own. The package is unpublished, so no released consumer breaks. To keep the old behavior in an application, add one line at startup:
+Before this change, `au-icon` loaded **any** built-in Lucide name on demand, with no setup. Now only the fourteen core icons load on their own. The package is unpublished, so no released consumer breaks. To keep the old behavior in an application, add one line at startup:
 
 ```ts
 import { enableIconAutoload } from '@re-code/aurora/icons/autoload';

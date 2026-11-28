@@ -64,6 +64,7 @@ const COMPONENT_GROUPS: ReadonlyArray<{ heading: string; links: readonly Compone
       ['Card', 'data-display-card--playground', 'au-card'],
       ['Chip', 'data-display-chip--playground', 'au-chip'],
       ['Code Block', 'data-display-code-block--playground', 'au-code-block'],
+      ['Stat', 'data-display-stat--playground', 'au-stat'],
     ],
   },
   {

@@ -17,4 +17,6 @@ export const CORE_ICON_IMPORTERS: Readonly<Record<string, () => Promise<{ defaul
   'copy-check': () => import('@lucide/icons/icons/copy-check'),
   'circle-x': () => import('@lucide/icons/icons/circle-x'),
   'user-round': () => import('@lucide/icons/icons/user-round'),
+  'trending-up': () => import('@lucide/icons/icons/trending-up'),
+  'trending-down': () => import('@lucide/icons/icons/trending-down'),
 };

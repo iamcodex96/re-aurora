@@ -1,0 +1,140 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.stat {
+  --_stat-value-font-size: var(--aurora-stat-value-font-size, var(--aurora-font-size-2xl, 1.5rem));
+  --_stat-delta-color: var(--aurora-stat-neutral-color, var(--aurora-color-text-muted, #566273));
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+}
+
+.stat--small {
+  --_stat-value-font-size: var(--aurora-stat-value-font-size, var(--aurora-font-size-xl, 1.25rem));
+}
+
+.stat--medium {
+  --_stat-value-font-size: var(--aurora-stat-value-font-size, var(--aurora-font-size-2xl, 1.5rem));
+}
+
+.stat--large {
+  --_stat-value-font-size: var(
+    --aurora-stat-value-font-size,
+    var(--aurora-font-size-3xl, 1.875rem)
+  );
+}
+
+.stat--intent-neutral {
+  --_stat-delta-color: var(--aurora-stat-neutral-color, var(--aurora-color-text-muted, #566273));
+}
+
+.stat--intent-success {
+  --_stat-delta-color: var(--aurora-stat-success-color, var(--aurora-color-success, #176b48));
+}
+
+.stat--intent-danger {
+  --_stat-delta-color: var(--aurora-stat-danger-color, var(--aurora-color-danger, #a32635));
+}
+
+.stat__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aurora-stat-gap, var(--aurora-spacing-extra-small, 0.25rem));
+  min-width: 0;
+}
+
+.stat__label {
+  align-items: center;
+  color: var(--aurora-stat-label-color, var(--aurora-color-text-muted, #566273));
+  display: flex;
+  font-family: var(--aurora-font-family-small, Lato, sans-serif);
+  font-size: var(--aurora-stat-label-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.stat__start {
+  display: contents;
+}
+
+::slotted([slot='start']) {
+  flex: none;
+  margin-inline-end: 0.375em;
+}
+
+.stat__value {
+  color: var(--aurora-stat-value-color, var(--aurora-color-text, #202733));
+  font-family: var(--aurora-font-family-heading, Montserrat, sans-serif);
+  font-size: var(--_stat-value-font-size);
+  font-weight: var(--aurora-stat-value-font-weight, var(--aurora-font-weight-semibold, 600));
+  line-height: 1.2;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.stat__number,
+.stat__delta-text {
+  /* Kerning pairs such as "1." would still make a changing value jitter with tabular digits. */
+  font-kerning: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__unit {
+  color: var(--aurora-stat-unit-color, var(--aurora-color-text-muted, #566273));
+  font-size: 0.6em;
+  font-weight: var(--aurora-font-weight-normal, 400);
+}
+
+.stat__delta {
+  color: var(--_stat-delta-color);
+  font-family: var(--aurora-font-family-small, Lato, sans-serif);
+  font-size: var(--aurora-stat-delta-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.stat__trend-icon {
+  --aurora-icon-size: 1em;
+  vertical-align: -0.125em;
+}
+
+.stat__description {
+  color: var(--aurora-stat-label-color, var(--aurora-color-text-muted, #566273));
+  font-family: var(--aurora-font-family-small, Lato, sans-serif);
+  font-size: var(--aurora-stat-label-font-size, var(--aurora-font-size-sm, 0.875rem));
+  line-height: 1.35;
+  margin: 0;
+}
+
+/* A private copy of the au-button rule (the shared mixin is a separate Phase 2 item). */
+.stat__visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* Nothing moves: a changing value is not animated (ST-D15), so there is no reduced-motion branch. */
+
+@media (forced-colors: active) {
+  .stat__label,
+  .stat__value,
+  .stat__unit,
+  .stat__delta,
+  .stat__delta-text,
+  .stat__description,
+  .stat__trend-icon {
+    color: CanvasText;
+  }
+}

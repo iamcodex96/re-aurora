@@ -366,6 +366,20 @@ const publicConstantExports = [
     },
   ],
   [
+    './data-display/au-stat/constants',
+    {
+      import: [
+        'STAT_SIZE',
+        'STAT_TREND',
+        'STAT_INTENT',
+        'STAT_LIVE',
+        'STAT_DEFAULT_LABELS',
+        'STAT_TREND_ICON',
+      ],
+      types: ['StatSize', 'StatTrend', 'StatIntent', 'StatLive'],
+    },
+  ],
+  [
     './data-display/au-badge/constants',
     {
       import: ['BADGE_COLOR', 'BADGE_VARIANT', 'BADGE_SIZE'],

@@ -1,6 +1,6 @@
 # au-icon
 
-`au-icon` renders an inline SVG from the official Lucide icon catalogue. Consumers pass a stable kebab-case icon name; the icon renders once it is registered (`registerLucideIcons()`), is one of Aurora's twelve core icons, or the application opted in to loading by name with `enableIconAutoload()`. Otherwise the default slot is shown and one `au-icon:unregistered` warning is logged per document and name.
+`au-icon` renders an inline SVG from the official Lucide icon catalogue. Consumers pass a stable kebab-case icon name; the icon renders once it is registered (`registerLucideIcons()`), is one of Aurora's fourteen core icons, or the application opted in to loading by name with `enableIconAutoload()`. Otherwise the default slot is shown and one `au-icon:unregistered` warning is logged per document and name.
 
 ## Usage
 
@@ -34,7 +34,7 @@ import { Play, Pause } from '@lucide/icons';
 registerLucideIcons(Play, Pause);
 ```
 
-Aurora's own components (dialog, alert, toast, chip, code block, number input, menu item, avatar) render twelve core icons that load on their own, with no setup. To load any Lucide icon by name (for example from CMS data), opt in once at startup, which costs about 33 KB gzip plus one chunk per icon (1,999 emitted files):
+Aurora's own components (dialog, alert, toast, chip, code block, number input, menu item, avatar, stat) render fourteen core icons that load on their own, with no setup. To load any Lucide icon by name (for example from CMS data), opt in once at startup, which costs about 33 KB gzip plus one chunk per icon (1,999 emitted files):
 
 ```ts
 import { enableIconAutoload } from '@re-code/aurora/icons/autoload';

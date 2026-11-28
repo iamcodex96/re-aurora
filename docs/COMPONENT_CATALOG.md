@@ -44,6 +44,10 @@ Cross-cutting behaviors such as focus management, visibility observation, or for
 
 `au-avatar` shows a person or entity as an image, else initials, else an icon, in five sizes (24 to 64 px) and two shapes. A named avatar is one `image` node whose name is `label`, whatever is displayed (the `img` always has `alt=""`); `decorative`, or a blank label (which warns once), hides it. Initials come from `initials` or are derived grapheme-safely from the label (`Intl.Segmenter`, code-point fallback). The component owns `image-state` and classifies an image that settled before it listened. It uses only the `au-icon` primitive, so `src/domains/dependencies.json` is unchanged. **`au-avatar-group` is deferred**: the stack and the "+N" overflow are a documented CSS recipe (`initials="+3"` plus a localizable `label`). Spec: `docs/specs/phase5-step6-divider-avatar.md`, Part B.
 
+### `au-stat` — implemented
+
+`au-stat` shows one metric: a `label`, a `value` with an optional `unit`, and an optional `delta` with a direction. Each stat is one native description list (`dl > div > dt + dd`) with no ARIA, so a row of stats is a `ul role="list"` and a tile is an `au-stat` in an `au-card` (it paints no surface). **Direction and intent are independent**: `trend` (`up`, `down`, `flat`) adds a decorative icon and a visually hidden direction word, `intent` (`neutral`, `success`, `danger`) only colors the delta row, and the component never infers one from the other. Text is rendered as written with tabular numerals; there is no number formatting. A blank value shows an empty state. `live="polite"` announces changes through the shared document announcer (keyed per instance, never on first render, never while hidden) and the component renders no live region of its own. It uses only the `au-icon` primitive, so `src/domains/dependencies.json` is unchanged. Spec: `docs/specs/phase5-step9-stat.md`.
+
 ## Implemented forms components
 
 ### `au-textarea` — implemented

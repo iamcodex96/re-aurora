@@ -1,6 +1,6 @@
 # Phase 5, Step 9: `au-stat` (spec)
 
-Status: **specified, not implemented** (2026-11-28). Scope: the `au-stat` box of "Step 6 — Data display additions" in `docs/ROADMAP.md` (P1), done in the Step 9 session on the branch `feat/phase5-step9-flux-components`. It covers label, value, unit, delta and trend, tabular numerals, an optional live announcement, semantic structure, theming and forced colors.
+Status: **implemented** (2026-11-28). Scope: the `au-stat` box of "Step 6 — Data display additions" in `docs/ROADMAP.md` (P1), done in the Step 9 session on the branch `feat/phase5-step9-flux-components`. It covers label, value, unit, delta and trend, tabular numerals, an optional live announcement, semantic structure, theming and forced colors.
 
 **Verdict: admit `au-stat` in `data-display`** (all seven admission criteria pass, section 1).
 

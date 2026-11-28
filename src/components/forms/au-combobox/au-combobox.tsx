@@ -191,6 +191,7 @@ export class AuCombobox {
   }
 
   componentDidRender(): void {
+    this.syncInputValue();
     this.syncFormState();
     this.syncPopup();
     this.syncDocumentListener();
@@ -538,6 +539,16 @@ export class AuCombobox {
       true,
     );
     this.documentListening = false;
+  }
+
+  /**
+   * The input text is `query`, but the vdom only writes it when its last rendered value differs. A
+   * fast keystroke followed by a blur can change `query` back before a render ran, which would leave
+   * the typed text on screen, so the native value is reconciled after every render.
+   */
+  private syncInputValue(): void {
+    const input = this.inputElement;
+    if (input && input.value !== this.query) input.value = this.query;
   }
 
   /** CX-D10: show and hide the manual popover, anchored to the field, with the script fallback. */

@@ -314,6 +314,19 @@ describe('Given au-combobox commit and revert', () => {
     expect(events.filter((event) => event.type === 'change')).toEqual([]);
   });
 
+  it('AC-7.CX5 When the user types and blurs before Stencil renders, Then the typed text does not stay in the input', async () => {
+    const { root, waitForChanges } = await renderCombobox();
+    dispatch(input(root), 'focus', {});
+
+    // No await between the keystroke and the blur: `query` goes '' -> 'xyz' -> '' before one render.
+    type(root, 'xyz');
+    dispatch(input(root), 'blur', {});
+    await waitForChanges();
+
+    expect(root.query).toBe('');
+    expect(input(root).value).toBe('');
+  });
+
   it('AC-7.CX5 When the user types text with no selection and blurs, Then the input is emptied', async () => {
     const { root, waitForChanges } = await renderCombobox();
     dispatch(input(root), 'focus', {});

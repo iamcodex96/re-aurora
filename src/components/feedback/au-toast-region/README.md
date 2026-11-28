@@ -1,6 +1,6 @@
 # au-toast-region
 
-The single per-document outlet for transient notifications. It owns the queue, the timers, the live-region announcers, the visible stack and the modal placement. Consumers use the `showToast()` service (see [`au-toast`](../au-toast/README.md)). They place the element themselves only to choose its placement and labels.
+The single per-document outlet for transient notifications. It owns the queue, the timers, the keys of its announcements, the visible stack and the modal placement. Consumers use the `showToast()` service (see [`au-toast`](../au-toast/README.md)). They place the element themselves only to choose its placement and labels.
 
 Status: implemented. Acceptance criteria, decisions and tasks: [`docs/specs/phase5-step4-toast.md`](../../../../docs/specs/phase5-step4-toast.md) (Part D); shared contracts: [`docs/specs/phase5-step4-overlays.md`](../../../../docs/specs/phase5-step4-overlays.md) (Part A).
 
@@ -22,7 +22,7 @@ showToast({
 handle.dismiss();
 ```
 
-Optional placement and labels, in the app shell, **before** any toast is shown (an early region gives the announcers the longest time to settle):
+Optional placement and labels, in the app shell, **before** any toast is shown (an early region is ready before the first toast):
 
 ```html
 <au-toast-region
@@ -81,9 +81,9 @@ All running timers pause together while **any** of these holds: the pointer is o
 
 ## Announcements
 
-The shadow root always contains two visually hidden announcers, rendered before any toast exists: `role="status"` (polite) and `role="alert"` (assertive), each with `aria-atomic="true"`. They never get `aria-live`. `danger` uses the `alert` announcer, the other variants use `status`, unless `live` overrides it. No visible toast element carries a live role, so nothing is announced twice.
+The region has **no live elements of its own**. A toast is announced through the document announcer (`announce()` from `src/shared/live-announcer`, [README](../../../shared/live-announcer/README.md)), which owns a polite `role="status"` and an assertive `role="alert"` element (each `aria-atomic="true"`, never `aria-live`) in a visually hidden host that moves into the topmost modal dialog by itself. `danger` uses the assertive element, the other variants the polite one, unless `live` overrides it. No visible toast element carries a live role, so nothing is announced twice.
 
-A toast is announced by **writing its text into the announcer**, as a single text node: wait until the region has been connected without interruption for 250 ms (counted from the last connect, moves included), set the text to `''`, write it 100 ms later, space writes in the same announcer at least 500 ms apart, and clear the text 7000 ms after the write. A disconnect pauses the procedure and drops no text. These delays are internal and may be tuned.
+A toast is announced by **writing its text into the document announcer**, as a single text node, keyed `au-toast:<id>`: wait until the announcer's host has been in place without interruption for 250 ms, set the text to `''`, write it 100 ms later, space writes in the same element at least 500 ms apart (so a toast and any other `announce()` caller share one interval), and clear the text 7000 ms after the write. Enqueuing the same id again before the text was written replaces it, so the latest text is heard once. A region that drops its state (R3, R13) cancels its pending texts with `cancelAnnouncement()`. Dismissing a toast before its text was written does not cancel the text (recorded under Phase 6). These delays are internal and may be tuned.
 
 ## Under a modal dialog
 
@@ -94,7 +94,7 @@ A modal dialog makes everything outside it inert, and the top layer alone does n
 - **After every move**, the popover is shown again, so the region is above the dialog.
 - **Home** is the parent and next sibling the region had at its last connect that was not one of its own moves. The region moves back when the dialog it visits closes (it listens for `close` on that dialog).
 - **Triggers:** a document-level capture `focusin` (deferred to a microtask), every `enqueue`, and the `close` of the dialog it visits. The region never moves while focus is inside it, except when the dialog it visits closes, or when it re-homes after being unmounted with the dialog.
-- **State survives moves:** queue, visible items, remaining timer time and pending announcements stay. A move is an internal re-sync: no event is dispatched, and the settle delay of the announcements restarts.
+- **State survives moves:** queue, visible items, remaining timer time and pending announcements stay. A move is an internal re-sync: no event is dispatched. Pending texts belong to the document announcer, which places itself, so a move of the region does not restart their settle delay.
 - **Unmounted with its dialog:** if the region is removed from the document while it visits a modal (for example a framework unmounting the dialog), it re-appends itself to home. A region removed from its home is a deliberate removal: its timers pause, and the next `showToast()` creates a new region. If the old one is connected again while another is registered, it logs one warning naming `second` and drops its queue.
 
 Accepted, documented consequences:
@@ -129,8 +129,6 @@ The toasts are in the Tab order at the region's DOM position: the end of `body` 
 
 ```text
 #shadow-root
-  div.announcer[role=status][aria-atomic=true]      (visually hidden, always present)
-  div.announcer[role=alert][aria-atomic=true]       (visually hidden, always present)
   section[part=stack][role=region][aria-label=<label>][hidden when no visible toast]
     au-toast[exportparts=...] ...                    (one per visible toast, arrival order)
 ```

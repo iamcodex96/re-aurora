@@ -58,19 +58,6 @@
   inset-inline: auto var(--_offset);
 }
 
-/* The live-region announcers: visually hidden, but rendered and exposed. */
-.announcer {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
-
 .stack {
   display: flex;
   flex-direction: column;

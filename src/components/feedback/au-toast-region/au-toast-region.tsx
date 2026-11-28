@@ -1,6 +1,6 @@
 import { Component, Element, Host, Listen, Method, Prop, State, Watch, h } from '@stencil/core';
+import { ANNOUNCE_POLITENESS, announce, cancelAnnouncement } from '../../../shared/live-announcer';
 import { warnOncePerDocument } from '../../../shared/warn-once';
-import { ToastAnnouncer } from '../internal/toast-announcer';
 import {
   TOAST_DEFAULT_DISMISS_LABEL,
   TOAST_DISMISS_REASON,
@@ -25,6 +25,15 @@ import type {
   ToastOptions,
 } from '../internal/toast-types';
 
+/** The document announcer's key of a toast: it replaces a pending text of the same toast (AN-D2). */
+const announcementKey = (id: string): string => `au-toast:${id}`;
+
+/**
+ * How long a key stays in the region's record of announced toasts. A text is written within
+ * seconds, so a key older than this has been written and cancelling it would do nothing.
+ */
+const ANNOUNCED_KEY_TTL_MS = 60_000;
+
 /** What the region keeps per toast. `persistent` is set when a timeout was canceled (R17). */
 type ToastEntry = Omit<NormalizedToast, 'valid' | 'warnings'> & { persistent: boolean };
 
@@ -32,7 +41,8 @@ const EXPORT_PARTS = 'toast, icon, content, title, message, action, dismiss';
 
 /**
  * The per-document outlet for transient notifications. It owns the queue, the timers, the
- * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+ * visible stack and the keys of its announcements (spec D.4). It announces on the document
+ * announcer (`shared/live-announcer`, spec phase5-step8-foundations AN-D2). Consumers use `showToast()`, which is a thin DOM
  * client of `enqueue()` and `dismiss()`.
  */
 @Component({
@@ -61,10 +71,8 @@ export class AuToastRegion {
 
   private queue = new ToastQueue<ToastEntry>();
   private readonly timers = new ToastTimers((id) => this.handleTimeout(id));
-  private statusElement: HTMLElement | undefined;
-  private alertElement: HTMLElement | undefined;
-  private readonly statusAnnouncer = new ToastAnnouncer(() => this.statusElement);
-  private readonly alertAnnouncer = new ToastAnnouncer(() => this.alertElement);
+  /** Keys given to the document announcer, with the time of the call, so `dropState()` can cancel them. */
+  private readonly announcedKeys = new Map<string, number>();
   private renderWaiters: Array<() => void> = [];
   /** True while this region is the one registered for its document (R3). */
   private primary = false;
@@ -111,7 +119,7 @@ export class AuToastRegion {
     const result = this.queue.enqueue(id, entry);
     if (result === 'visible' || result === 'updated-visible') {
       this.startTimer(id, entry);
-      this.announce(entry);
+      this.announce(id, entry);
     }
     await this.commit();
   }
@@ -203,14 +211,10 @@ export class AuToastRegion {
         '[au-toast-region] The Popover API is not available in this browser. The region uses position: fixed with --aurora-toast-region-z-index and cannot rise above a modal dialog.',
       );
     }
-    this.statusAnnouncer.connect();
-    this.alertAnnouncer.connect();
     this.updatePause();
   }
 
   disconnectedCallback(): void {
-    this.statusAnnouncer.disconnect();
-    this.alertAnnouncer.disconnect();
     // A move disconnects and reconnects in one task. Only a region that is still out after the
     // microtask was removed on purpose (R13).
     queueMicrotask(() => {
@@ -351,10 +355,26 @@ export class AuToastRegion {
     if (entry.duration > 0) this.timers.start(id, entry.duration);
   }
 
-  private announce(entry: ToastEntry): void {
-    const announcer =
-      entry.live === TOAST_LIVE.assertive ? this.alertAnnouncer : this.statusAnnouncer;
-    announcer.announce(entry.announcement);
+  private announce(id: string, entry: ToastEntry): void {
+    const doc = this.host.ownerDocument;
+    const key = announcementKey(id);
+    const now = Date.now();
+    for (const [announced, at] of this.announcedKeys) {
+      if (now - at > ANNOUNCED_KEY_TTL_MS) this.announcedKeys.delete(announced);
+    }
+    this.announcedKeys.delete(key);
+    this.announcedKeys.set(key, now);
+    announce(
+      entry.announcement,
+      {
+        politeness:
+          entry.live === TOAST_LIVE.assertive
+            ? ANNOUNCE_POLITENESS.assertive
+            : ANNOUNCE_POLITENESS.polite,
+        key,
+      },
+      doc,
+    );
   }
 
   /** Starts the timers and the announcements of toasts that just became visible. */
@@ -363,7 +383,7 @@ export class AuToastRegion {
       const entry = this.queue.get(id);
       if (!entry) continue;
       this.startTimer(id, entry);
-      this.announce(entry);
+      this.announce(id, entry);
     }
   }
 
@@ -476,8 +496,10 @@ export class AuToastRegion {
   private dropState(): void {
     this.primary = false;
     this.timers.clearAll();
-    this.statusAnnouncer.reset();
-    this.alertAnnouncer.reset();
+    // A dropped region keeps nothing (R3, R13): its pending texts are never written.
+    const doc = this.host.ownerDocument;
+    for (const key of this.announcedKeys.keys()) cancelAnnouncement(key, doc);
+    this.announcedKeys.clear();
     this.queue = new ToastQueue<ToastEntry>(this.maxVisible);
     this.version += 1;
   }
@@ -486,22 +508,6 @@ export class AuToastRegion {
     const visible = this.queue.visible;
     return (
       <Host>
-        <div
-          class="announcer"
-          role="status"
-          aria-atomic="true"
-          ref={(element) => {
-            this.statusElement = element;
-          }}
-        />
-        <div
-          class="announcer"
-          role="alert"
-          aria-atomic="true"
-          ref={(element) => {
-            this.alertElement = element;
-          }}
-        />
         <section
           part="stack"
           role="region"

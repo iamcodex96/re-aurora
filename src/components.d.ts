@@ -1686,7 +1686,8 @@ export namespace Components {
     }
     /**
      * The per-document outlet for transient notifications. It owns the queue, the timers, the
-     * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+     * visible stack and the keys of its announcements (spec D.4). It announces on the document
+     * announcer (`shared/live-announcer`, spec phase5-step8-foundations AN-D2). Consumers use `showToast()`, which is a thin DOM
      * client of `enqueue()` and `dismiss()`.
      */
     interface AuToastRegion {
@@ -2161,7 +2162,8 @@ declare global {
     };
     /**
      * The per-document outlet for transient notifications. It owns the queue, the timers, the
-     * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+     * visible stack and the keys of its announcements (spec D.4). It announces on the document
+     * announcer (`shared/live-announcer`, spec phase5-step8-foundations AN-D2). Consumers use `showToast()`, which is a thin DOM
      * client of `enqueue()` and `dismiss()`.
      */
     interface HTMLAuToastRegionElement extends Components.AuToastRegion, HTMLStencilElement {
@@ -3826,7 +3828,8 @@ declare namespace LocalJSX {
     }
     /**
      * The per-document outlet for transient notifications. It owns the queue, the timers, the
-     * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+     * visible stack and the keys of its announcements (spec D.4). It announces on the document
+     * announcer (`shared/live-announcer`, spec phase5-step8-foundations AN-D2). Consumers use `showToast()`, which is a thin DOM
      * client of `enqueue()` and `dismiss()`.
      */
     interface AuToastRegion {
@@ -4400,7 +4403,8 @@ declare module "@stencil/core" {
             "au-toast": LocalJSX.IntrinsicElements["au-toast"] & JSXBase.HTMLAttributes<HTMLAuToastElement>;
             /**
              * The per-document outlet for transient notifications. It owns the queue, the timers, the
-             * announcers and the visible stack (spec D.4). Consumers use `showToast()`, which is a thin DOM
+             * visible stack and the keys of its announcements (spec D.4). It announces on the document
+             * announcer (`shared/live-announcer`, spec phase5-step8-foundations AN-D2). Consumers use `showToast()`, which is a thin DOM
              * client of `enqueue()` and `dismiss()`.
              */
             "au-toast-region": LocalJSX.IntrinsicElements["au-toast-region"] & JSXBase.HTMLAttributes<HTMLAuToastRegionElement>;

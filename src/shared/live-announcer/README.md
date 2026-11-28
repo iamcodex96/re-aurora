@@ -16,4 +16,4 @@ announce('3 results', { politeness: 'assertive' });
 - **Cancel.** `cancelAnnouncement(key, doc?)` drops a pending (not yet written) text with that key from both queues. A text already written is not affected, a blank key does nothing, and it never creates the announcer. The registry object `@1` gains an optional `cancel(key)` (additive, the key stays `@1`), so a copy from another bundle without it is skipped.
 - **Disposal.** `disposeAnnouncer(doc)` drops pending texts, clears timers, removes the host and the registry entry. Specs call it in `afterEach`. No component does.
 - **Used by** `au-code-block` (the copy status) and `au-combobox` (polite result counts and the loading text, keyed `au-combobox:<instance id>` so fast typing replaces a pending text).
-- **Not used by** `au-toast-region` (it keeps its own announcers) or `au-alert` (its body is the live region).
+- **Also used by** `au-toast-region`, which announces every toast keyed `au-toast:<id>` and cancels its pending keys when it drops its state. **Not used by** `au-alert` (its body is the live region).
